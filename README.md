@@ -1,11 +1,12 @@
 # ParseISP.jl
 
 [![Docs (stable)](https://img.shields.io/badge/docs-stable-blue.svg)](https://arpst-unimelb.github.io/ParseISP.jl/stable/)
-[![Docs (dev)](https://img.shields.io/badge/docs-dev-blue.svg)](https://arpst-unimelb.github.io/ParseISP.jl/dev/)
 [![Package tests](https://github.com/ARPST-UniMelb/ParseISP.jl/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ARPST-UniMelb/ParseISP.jl/actions/workflows/tests.yml?query=branch%3Amain)
 
 **ParseISP.jl** turns AEMO's [Integrated System Plan (ISP)](https://www.aemo.com.au/energy-systems/major-publications/integrated-system-plan-isp/2026-integrated-system-plan-isp) into structured datasets of the National Electricity Market (NEM), ready for power-system modelling and analysis.
 `ParseISP` currently supports both the **2026 ISP** and the **2024 ISP**.
+
+[Read the documentation](https://arpst-unimelb.github.io/ParseISP.jl/stable/) for tutorials, data setup, output tables, modelling assumptions, and the API reference.
 
 ## Installation
 
@@ -69,9 +70,7 @@ For date windows (`drange`) and REZ resolution, see [Builder options](https://ar
 - To read a table from `2026-isp-inputs-and-assumptions-workbook.xlsm` into a `DataFrame` without building a dataset, see [Reading inputs workbook tables](https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2026/tutorials/reading-workbook-tables/).
 - To download AEMO's 2026 ISP report PDFs, run `download_ISP26_reports(outdir = joinpath("data", "ISP26", "pisp-reports"))`. [AEMO ISP source material](https://arpst-unimelb.github.io/ParseISP.jl/stable/editions/source-material/) describes each report.
 
-## Documentation
-
-The full documentation is at **[arpst-unimelb.github.io/ParseISP.jl/stable](https://arpst-unimelb.github.io/ParseISP.jl/stable/)**.
+## Further reading
 
 | Page | Covers |
 | --- | --- |
@@ -84,5 +83,7 @@ The full documentation is at **[arpst-unimelb.github.io/ParseISP.jl/stable](http
 | [API reference](https://arpst-unimelb.github.io/ParseISP.jl/stable/api/) | Builders, options, and helpers |
 | [2024 ISP](https://arpst-unimelb.github.io/ParseISP.jl/stable/editions/isp2024/) | The earlier edition, built with `build_ISP24_datasets` |
 | [Contributing](https://arpst-unimelb.github.io/ParseISP.jl/stable/contributing/) | Development checkout, tests, and building the documentation |
+
+## Feedback
 
 Please report bugs and send feedback through the [issue tracker](https://github.com/ARPST-UniMelb/ParseISP.jl/issues).
