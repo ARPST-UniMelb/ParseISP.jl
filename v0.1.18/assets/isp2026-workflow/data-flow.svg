@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1165" height="1145" viewBox="0 0 1165 1145" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.2 L8.8,5 L1,8.8 Z" fill="#8E98A3"/></marker></defs><rect x="0.5" y="0.5" width="1164" height="1144" rx="16" fill="#FFFFFF" stroke="#E6E2DA"/><text x="40.0" y="44.0" font-size="14" fill="#1D2127" font-weight="650" text-anchor="start">How ParseISP builds a 2026 ISP dataset</text>
+<rect x="40" y="92.5" width="190" height="40" rx="9" fill="#EDF3F8" stroke="#3A6788" stroke-width="1.2"/>
+<rect x="40" y="101.5" width="3.5" height="22" rx="1.75" fill="#3A6788"/>
+<text x="56.0" y="117.0" font-size="13" fill="#1D2127" font-weight="620" text-anchor="start">IASR workbook*</text>
+<rect x="40" y="289.0" width="190" height="40" rx="9" fill="#FBF2E2" stroke="#A2670F" stroke-width="1.2"/>
+<rect x="40" y="298.0" width="3.5" height="22" rx="1.75" fill="#A2670F"/>
+<text x="56.0" y="313.5" font-size="13" fill="#1D2127" font-weight="620" text-anchor="start">Core outlook</text>
+<rect x="40" y="388.0" width="190" height="40" rx="9" fill="#F2EDF8" stroke="#6B4E9B" stroke-width="1.2"/>
+<rect x="40" y="397.0" width="3.5" height="22" rx="1.75" fill="#6B4E9B"/>
+<text x="56.0" y="412.5" font-size="13" fill="#1D2127" font-weight="620" text-anchor="start">PLEXOS model</text>
+<rect x="40" y="471.0" width="190" height="40" rx="9" fill="#EDF3F8" stroke="#3A6788" stroke-width="1.2"/>
+<rect x="40" y="480.0" width="3.5" height="22" rx="1.75" fill="#3A6788"/>
+<text x="56.0" y="495.5" font-size="13" fill="#1D2127" font-weight="620" text-anchor="start">EV workbook</text>
+<rect x="40" y="938.0" width="190" height="40" rx="9" fill="#E6F3EE" stroke="#2C7564" stroke-width="1.2"/>
+<rect x="40" y="947.0" width="3.5" height="22" rx="1.75" fill="#2C7564"/>
+<text x="56.0" y="962.5" font-size="13" fill="#1D2127" font-weight="620" text-anchor="start">ISP traces</text>
+<path d="M258,112.5 L258,854.0" fill="none" stroke="#3A6788" stroke-width="1.6"/>
+<path d="M276,223.0 L276,392.0" fill="none" stroke="#A2670F" stroke-width="1.6"/>
+<path d="M294,128.5 L294,942.0" fill="none" stroke="#6B4E9B" stroke-width="1.6"/>
+<path d="M312,491.0 L312,491.0" fill="none" stroke="#3A6788" stroke-width="1.6"/>
+<path d="M330,679.5 L330,1053.0" fill="none" stroke="#2C7564" stroke-width="1.6"/>
+<path d="M230.0,112.5 L258.0,112.5" fill="none" stroke="#3A6788" stroke-width="1.6"/>
+<path d="M258.0,112.5 L358.0,112.5" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="258" cy="112.5" r="2.6" fill="#3A6788"/>
+<path d="M258.0,207.0 L289.5,207.0 A4.5,4.5 0 0 1 298.5,207.0 L358.0,207.0" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="258" cy="207.0" r="2.6" fill="#3A6788"/>
+<path d="M258.0,293.0 L271.5,293.0 A4.5,4.5 0 0 1 280.5,293.0 L289.5,293.0 A4.5,4.5 0 0 1 298.5,293.0 L358.0,293.0" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="258" cy="293.0" r="2.6" fill="#3A6788"/>
+<path d="M258.0,376.0 L271.5,376.0 A4.5,4.5 0 0 1 280.5,376.0 L289.5,376.0 A4.5,4.5 0 0 1 298.5,376.0 L358.0,376.0" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="258" cy="376.0" r="2.6" fill="#3A6788"/>
+<path d="M258.0,475.0 L289.5,475.0 A4.5,4.5 0 0 1 298.5,475.0 L358.0,475.0" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="258" cy="475.0" r="2.6" fill="#3A6788"/>
+<path d="M258.0,569.0 L289.5,569.0 A4.5,4.5 0 0 1 298.5,569.0 L358.0,569.0" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="258" cy="569.0" r="2.6" fill="#3A6788"/>
+<path d="M258.0,647.5 L289.5,647.5 A4.5,4.5 0 0 1 298.5,647.5 L358.0,647.5" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="258" cy="647.5" r="2.6" fill="#3A6788"/>
+<path d="M258.0,758.5 L289.5,758.5 A4.5,4.5 0 0 1 298.5,758.5 L325.5,758.5 A4.5,4.5 0 0 1 334.5,758.5 L358.0,758.5" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="258" cy="758.5" r="2.6" fill="#3A6788"/>
+<path d="M258.0,854.0 L289.5,854.0 A4.5,4.5 0 0 1 298.5,854.0 L325.5,854.0 A4.5,4.5 0 0 1 334.5,854.0 L358.0,854.0" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="258" cy="854.0" r="2.6" fill="#3A6788"/>
+<path d="M230.0,309.0 L253.5,309.0 A4.5,4.5 0 0 1 262.5,309.0 L276.0,309.0" fill="none" stroke="#A2670F" stroke-width="1.6"/>
+<path d="M276.0,223.0 L289.5,223.0 A4.5,4.5 0 0 1 298.5,223.0 L358.0,223.0" fill="none" stroke="#A2670F" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="276" cy="223.0" r="2.6" fill="#A2670F"/>
+<path d="M276.0,309.0 L289.5,309.0 A4.5,4.5 0 0 1 298.5,309.0 L358.0,309.0" fill="none" stroke="#A2670F" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="276" cy="309.0" r="2.6" fill="#A2670F"/>
+<path d="M276.0,392.0 L289.5,392.0 A4.5,4.5 0 0 1 298.5,392.0 L358.0,392.0" fill="none" stroke="#A2670F" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="276" cy="392.0" r="2.6" fill="#A2670F"/>
+<path d="M230.0,408.0 L253.5,408.0 A4.5,4.5 0 0 1 262.5,408.0 L294.0,408.0" fill="none" stroke="#6B4E9B" stroke-width="1.6"/>
+<path d="M294.0,128.5 L358.0,128.5" fill="none" stroke="#6B4E9B" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="294" cy="128.5" r="2.6" fill="#6B4E9B"/>
+<path d="M294.0,408.0 L358.0,408.0" fill="none" stroke="#6B4E9B" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="294" cy="408.0" r="2.6" fill="#6B4E9B"/>
+<path d="M294.0,663.5 L358.0,663.5" fill="none" stroke="#6B4E9B" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="294" cy="663.5" r="2.6" fill="#6B4E9B"/>
+<path d="M294.0,774.5 L325.5,774.5 A4.5,4.5 0 0 1 334.5,774.5 L358.0,774.5" fill="none" stroke="#6B4E9B" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="294" cy="774.5" r="2.6" fill="#6B4E9B"/>
+<path d="M294.0,942.0 L325.5,942.0 A4.5,4.5 0 0 1 334.5,942.0 L358.0,942.0" fill="none" stroke="#6B4E9B" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="294" cy="942.0" r="2.6" fill="#6B4E9B"/>
+<path d="M230.0,491.0 L253.5,491.0 A4.5,4.5 0 0 1 262.5,491.0 L289.5,491.0 A4.5,4.5 0 0 1 298.5,491.0 L312.0,491.0" fill="none" stroke="#3A6788" stroke-width="1.6"/>
+<path d="M312.0,491.0 L358.0,491.0" fill="none" stroke="#3A6788" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M230.0,958.0 L330.0,958.0" fill="none" stroke="#2C7564" stroke-width="1.6"/>
+<path d="M330.0,679.5 L358.0,679.5" fill="none" stroke="#2C7564" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="330" cy="679.5" r="2.6" fill="#2C7564"/>
+<path d="M330.0,958.0 L358.0,958.0" fill="none" stroke="#2C7564" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="330" cy="958.0" r="2.6" fill="#2C7564"/>
+<path d="M330.0,1053.0 L358.0,1053.0" fill="none" stroke="#2C7564" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="330" cy="1053.0" r="2.6" fill="#2C7564"/>
+<rect x="360" y="76" width="455" height="89" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="98.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Existing and planned project</text>
+<text x="376.0" y="116.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="650">Existing units</tspan><tspan fill="#1D2127" font-weight="400"> run from the start.</tspan></text>
+<text x="376.0" y="133.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="650">Committed and anticipated</tspan><tspan fill="#1D2127" font-weight="400"> projects start on their </tspan><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> commissioning date.</tspan></text>
+<text x="376.0" y="150.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="650">Named solar and wind</tspan><tspan fill="#1D2127" font-weight="400"> take their </tspan><tspan fill="#6B4E9B" font-weight="650">PLEXOS</tspan><tspan fill="#1D2127" font-weight="400"> capacity and trace.</tspan></text>
+<rect x="360" y="179" width="455" height="72" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="201.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Network</text>
+<text x="376.0" y="219.0" font-size="11.2" xml:space="preserve"><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> gives </tspan><tspan fill="#1D2127" font-weight="650">existing</tspan><tspan fill="#1D2127" font-weight="400"> transfer limits, </tspan><tspan fill="#1D2127" font-weight="650">committed</tspan><tspan fill="#1D2127" font-weight="400"> projects, and </tspan><tspan fill="#1D2127" font-weight="650">augmentation</tspan><tspan fill="#1D2127" font-weight="400"> options.</tspan></text>
+<text x="376.0" y="236.0" font-size="11.2" xml:space="preserve"><tspan fill="#A2670F" font-weight="650">Core</tspan><tspan fill="#1D2127" font-weight="400"> says when each upgrade is built.</tspan></text>
+<rect x="360" y="265" width="455" height="72" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="287.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">New entrant</text>
+<text x="376.0" y="305.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="650">New capacity = </tspan><tspan fill="#A2670F" font-weight="650">Core capacity</tspan><tspan fill="#1D2127" font-weight="650"> − </tspan><tspan fill="#3A6788" font-weight="650">IASR named capacity</tspan></text>
+<text x="376.0" y="322.0" font-size="11.2" xml:space="preserve"><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> gives the technology, cost, and unit size of each new unit.</tspan></text>
+<rect x="360" y="351" width="455" height="82" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="373.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Retirement</text>
+<text x="376.0" y="391.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">The </tspan><tspan fill="#6B4E9B" font-weight="650">PLEXOS model</tspan><tspan fill="#1D2127" font-weight="400"> gives each </tspan><tspan fill="#1D2127" font-weight="650">retiring</tspan><tspan fill="#1D2127" font-weight="400"> unit and its date.</tspan></text>
+<text x="376.0" y="408.0" font-size="11.2" xml:space="preserve"><tspan fill="#A2670F" font-weight="650">Core</tspan><tspan fill="#1D2127" font-weight="400"> and </tspan><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> confirm the list.</tspan></text>
+<rect x="360" y="447" width="455" height="72" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="469.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Demand response and EV</text>
+<text x="376.0" y="487.0" font-size="11.2" xml:space="preserve"><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> gives demand response and EV energy by region.</tspan></text>
+<text x="376.0" y="504.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">The </tspan><tspan fill="#3A6788" font-weight="650">EV workbook</tspan><tspan fill="#1D2127" font-weight="400"> gives charging patterns and vehicle numbers.</tspan></text>
+<rect x="360" y="533" width="455" height="72" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="555.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Data centre</text>
+<text x="376.0" y="573.0" font-size="11.2" xml:space="preserve"><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> gives annual data-centre energy by region.</tspan></text>
+<text x="376.0" y="590.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">Demand already includes it, so it is reported on its own.</tspan></text>
+<rect x="360" y="619" width="455" height="89" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="641.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Gas</text>
+<text x="376.0" y="659.0" font-size="11.2" xml:space="preserve"><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> gives pipelines, processing facilities, storage, and basins.</tspan></text>
+<text x="376.0" y="676.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">The </tspan><tspan fill="#6B4E9B" font-weight="650">PLEXOS model</tspan><tspan fill="#1D2127" font-weight="400"> says which generators share each gas zone's limit.</tspan></text>
+<text x="376.0" y="693.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">The </tspan><tspan fill="#2C7564" font-weight="650">ISP gas traces</tspan><tspan fill="#1D2127" font-weight="400"> give each zone's daily gas limit.</tspan></text>
+<rect x="360" y="722" width="455" height="89" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="744.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Hydrogen</text>
+<text x="376.0" y="762.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">The </tspan><tspan fill="#6B4E9B" font-weight="650">PLEXOS model</tspan><tspan fill="#1D2127" font-weight="400"> gives each electrolyser, its REZ, and its maximum load.</tspan></text>
+<text x="376.0" y="779.0" font-size="11.2" xml:space="preserve"><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> gives monthly hydrogen energy, fitted within that maximum load.</tspan></text>
+<text x="376.0" y="796.0" font-size="11.2" xml:space="preserve"><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> adds a constant baseload of 5.4% of each REZ's capacity.</tspan></text>
+<rect x="360" y="825" width="455" height="58" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="847.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Arc furnace</text>
+<text x="376.0" y="865.0" font-size="11.2" xml:space="preserve"><tspan fill="#3A6788" font-weight="650">IASR</tspan><tspan fill="#1D2127" font-weight="400"> gives annual green-steel electricity by subregion, as a constant load.</tspan></text>
+<rect x="360" y="897" width="455" height="106" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="919.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Weather</text>
+<text x="376.0" y="937.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">Demand, rooftop solar, solar, and wind follow </tspan><tspan fill="#2C7564" font-weight="650">historical weather years</tspan><tspan fill="#1D2127" font-weight="400">.</tspan></text>
+<text x="376.0" y="954.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="650">Demand = modelling demand − EV charging (EVVPP)</tspan></text>
+<text x="376.0" y="971.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">EVVPP and interconnector losses (ICL) get their own schedules.</tspan></text>
+<text x="376.0" y="988.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">Hydro inflows come from the </tspan><tspan fill="#6B4E9B" font-weight="650">PLEXOS model</tspan><tspan fill="#1D2127" font-weight="400">.</tspan></text>
+<rect x="360" y="1017" width="455" height="72" rx="9" fill="#FFFFFF" stroke="#E6E2DA" stroke-width="1.2"/>
+<text x="376.0" y="1039.0" font-size="13" fill="#1D2127" font-weight="650" text-anchor="start">Season</text>
+<text x="376.0" y="1057.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">The </tspan><tspan fill="#2C7564" font-weight="650">ISP timeslice trace</tspan><tspan fill="#1D2127" font-weight="400"> says when each region is in its summer or winter state.</tspan></text>
+<text x="376.0" y="1074.0" font-size="11.2" xml:space="preserve"><tspan fill="#1D2127" font-weight="400">That state switches generator, storage, and line ratings.</tspan></text>
+<rect x="945" y="150" width="180" height="105" rx="9" fill="#262A31" stroke="#262A31" stroke-width="1.2"/>
+<text x="961.0" y="175.0" font-size="13" fill="#FFFFFF" font-weight="620" text-anchor="start">Time Static</text>
+<text x="961.0" y="191.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">bus · line · storage</text>
+<text x="961.0" y="206.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">demand · demand response</text>
+<text x="961.0" y="221.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">thermal · hydro · renewables</text>
+<text x="961.0" y="236.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">pipeline · basin</text>
+<text x="961.0" y="251.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">electrolyser</text>
+<rect x="945" y="430" width="180" height="105" rx="9" fill="#262A31" stroke="#262A31" stroke-width="1.2"/>
+<text x="961.0" y="455.0" font-size="13" fill="#FFFFFF" font-weight="620" text-anchor="start">Time Varying</text>
+<text x="961.0" y="471.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">unit counts · capacity</text>
+<text x="961.0" y="486.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">availability · inflow</text>
+<text x="961.0" y="501.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">demand · data-centre energy</text>
+<text x="961.0" y="516.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">offtake limit</text>
+<text x="961.0" y="531.0" font-size="11.2" fill="#C8CDD4" font-weight="400" text-anchor="start">electrolyser · furnace load</text>
+<path d="M815,113.5 L855,113.5" fill="none" stroke="#1D2127" stroke-width="1.4"/>
+<path d="M815,208.0 L855,208.0" fill="none" stroke="#1D2127" stroke-width="1.4"/>
+<path d="M815,294.0 L855,294.0" fill="none" stroke="#1D2127" stroke-width="1.4"/>
+<path d="M815,476.0 L855,476.0" fill="none" stroke="#1D2127" stroke-width="1.4"/>
+<path d="M815,656.5 L855,656.5" fill="none" stroke="#1D2127" stroke-width="1.4"/>
+<path d="M815,759.5 L855,759.5" fill="none" stroke="#1D2127" stroke-width="1.4"/>
+<path d="M815.0,127.5 L850.5,127.5 A4.5,4.5 0 0 1 859.5,127.5 L885.0,127.5" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,222.0 L850.5,222.0 A4.5,4.5 0 0 1 859.5,222.0 L885.0,222.0" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,308.0 L850.5,308.0 A4.5,4.5 0 0 1 859.5,308.0 L885.0,308.0" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,392.0 L850.5,392.0 A4.5,4.5 0 0 1 859.5,392.0 L885.0,392.0" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,490.0 L850.5,490.0 A4.5,4.5 0 0 1 859.5,490.0 L885.0,490.0" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,569.0 L850.5,569.0 A4.5,4.5 0 0 1 859.5,569.0 L885.0,569.0" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,670.5 L850.5,670.5 A4.5,4.5 0 0 1 859.5,670.5 L885.0,670.5" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,773.5 L885.0,773.5" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,854.0 L885.0,854.0" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,950.0 L885.0,950.0" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M815.0,1053.0 L885.0,1053.0" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M855,113.5 L855,759.5" fill="none" stroke="#1D2127" stroke-width="1.4"/>
+<path d="M855,202.5 L943,202.5" fill="none" stroke="#1D2127" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M885,127.5 L885,1053.0" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M885,482.5 L943,482.5" fill="none" stroke="#5E6772" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+<text x="945.0" y="557.0" font-size="10.5" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">Solid: rows in static tables.</text>
+<text x="945.0" y="573.0" font-size="10.5" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">Dashed: changes over time.</text>
+<text x="40.0" y="1125.0" font-size="10.5" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">* The 2019 and 2024 IASR workbooks are used to fill missing data.</text></svg>
