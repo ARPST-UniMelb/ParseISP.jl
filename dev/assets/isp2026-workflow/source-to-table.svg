@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2080" height="616" viewBox="0 0 2080 616" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.2 L8.8,5 L1,8.8 Z" fill="#8E98A3"/></marker></defs><rect x="0.5" y="0.5" width="2079" height="615" rx="16" fill="#FFFFFF" stroke="#E6E2DA"/><text x="40.0" y="46.0" font-size="17" fill="#1D2127" font-weight="650" text-anchor="start">Which source feeds which output table</text>
+<text x="730.0" y="68.0" font-size="13" fill="#1D2127" font-weight="700" text-anchor="middle" letter-spacing="1.1">STATIC TABLES</text>
+<text x="1620.0" y="68.0" font-size="13" fill="#1D2127" font-weight="700" text-anchor="middle" letter-spacing="1.1">SCHEDULES</text>
+<path d="M650.0,100 L650.0,94 L896.0,94 L896.0,100" fill="none" stroke="#9AA3AD" stroke-width="1.1"/>
+<text x="773.0" y="90.0" font-size="12.5" fill="#5E6772" font-weight="600" text-anchor="middle">Generator</text>
+<path d="M1368.0,100 L1368.0,94 L1614.0,94 L1614.0,100" fill="none" stroke="#9AA3AD" stroke-width="1.1"/>
+<text x="1491.0" y="90.0" font-size="12.5" fill="#5E6772" font-weight="600" text-anchor="middle">Generator</text>
+<text x="343.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Bus</text>
+<text x="429.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Demand</text>
+<text x="515.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">EV charging</text>
+<text x="601.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Line</text>
+<text x="687.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Thermal</text>
+<text x="773.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Hydro</text>
+<text x="859.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Solar, wind</text>
+<text x="945.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Storage</text>
+<text x="1031.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Demand resp.</text>
+<text x="1117.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Gas</text>
+<text x="1233.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Demand</text>
+<text x="1319.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">EV charging</text>
+<text x="1405.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Thermal</text>
+<text x="1491.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Hydro</text>
+<text x="1577.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Solar, wind</text>
+<text x="1663.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Storage</text>
+<text x="1749.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Line</text>
+<text x="1835.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Data centre</text>
+<text x="1921.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Gas</text>
+<text x="2007.0" y="124.0" font-size="13.5" fill="#1D2127" font-weight="600" text-anchor="middle">Demand resp.</text>
+<rect x="24" y="143" width="2032" height="42" rx="8" fill="#EDF3F8" fill-opacity="0.6"/>
+<rect x="24" y="143" width="4" height="42" rx="2" fill="#3A6788"/>
+<text x="42.0" y="169.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">IASR workbook</text>
+<circle cx="343.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="601.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="687.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="773.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="859.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="945.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="1117.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="1233.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="1319.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="1405.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="1491.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="1577.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="1663.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="1749.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="1835.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<circle cx="2007.0" cy="164.0" r="10.5" fill="#3A6788"/>
+<rect x="24" y="191" width="2032" height="42" rx="8" fill="#EDF3F8" fill-opacity="0.6"/>
+<rect x="24" y="191" width="4" height="42" rx="2" fill="#3A6788"/>
+<text x="42.0" y="217.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">EV workbook</text>
+<circle cx="1319.0" cy="212.0" r="10.5" fill="#3A6788"/>
+<circle cx="2007.0" cy="212.0" r="10.5" fill="#3A6788"/>
+<rect x="24" y="239" width="2032" height="42" rx="8" fill="#EDF3F8" fill-opacity="0.6"/>
+<rect x="24" y="239" width="4" height="42" rx="2" fill="#3A6788"/>
+<text x="42.0" y="265.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">2019 and 2024 IASR workbooks</text>
+<circle cx="687.0" cy="260.0" r="10.5" fill="#3A6788"/>
+<rect x="24" y="287" width="2032" height="42" rx="8" fill="#FBF2E2" fill-opacity="0.6"/>
+<rect x="24" y="287" width="4" height="42" rx="2" fill="#A2670F"/>
+<text x="42.0" y="313.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">Core outlook</text>
+<circle cx="859.0" cy="308.0" r="10.5" fill="#A2670F"/>
+<circle cx="945.0" cy="308.0" r="10.5" fill="#A2670F"/>
+<circle cx="1405.0" cy="308.0" r="10.5" fill="#A2670F"/>
+<circle cx="1577.0" cy="308.0" r="10.5" fill="#A2670F"/>
+<circle cx="1663.0" cy="308.0" r="10.5" fill="#A2670F"/>
+<circle cx="1749.0" cy="308.0" r="10.5" fill="#A2670F"/>
+<rect x="24" y="335" width="2032" height="42" rx="8" fill="#F2EDF8" fill-opacity="0.6"/>
+<rect x="24" y="335" width="4" height="42" rx="2" fill="#6B4E9B"/>
+<text x="42.0" y="361.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">PLEXOS model</text>
+<circle cx="1117.0" cy="356.0" r="10.5" fill="#6B4E9B"/>
+<circle cx="1405.0" cy="356.0" r="10.5" fill="#6B4E9B"/>
+<circle cx="1491.0" cy="356.0" r="10.5" fill="#6B4E9B"/>
+<circle cx="1577.0" cy="356.0" r="10.5" fill="#6B4E9B"/>
+<circle cx="1663.0" cy="356.0" r="10.5" fill="#6B4E9B"/>
+<rect x="24" y="383" width="2032" height="42" rx="8" fill="#E6F3EE" fill-opacity="0.6"/>
+<rect x="24" y="383" width="4" height="42" rx="2" fill="#2C7564"/>
+<text x="42.0" y="409.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">ISP traces</text>
+<circle cx="1233.0" cy="404.0" r="10.5" fill="#2C7564"/>
+<circle cx="1319.0" cy="404.0" r="10.5" fill="#2C7564"/>
+<circle cx="1405.0" cy="404.0" r="10.5" fill="#2C7564"/>
+<circle cx="1491.0" cy="404.0" r="10.5" fill="#2C7564"/>
+<circle cx="1577.0" cy="404.0" r="10.5" fill="#2C7564"/>
+<circle cx="1663.0" cy="404.0" r="10.5" fill="#2C7564"/>
+<circle cx="1749.0" cy="404.0" r="10.5" fill="#2C7564"/>
+<circle cx="1921.0" cy="404.0" r="10.5" fill="#2C7564"/>
+<rect x="24" y="431" width="2032" height="42" rx="8" fill="#F1F2F4" fill-opacity="0.6"/>
+<rect x="24" y="431" width="4" height="42" rx="2" fill="#5E6772"/>
+<text x="42.0" y="457.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">ParseISP conventions</text>
+<circle cx="343.0" cy="452.0" r="10.5" fill="#5E6772"/>
+<circle cx="429.0" cy="452.0" r="10.5" fill="#5E6772"/>
+<circle cx="515.0" cy="452.0" r="10.5" fill="#5E6772"/>
+<circle cx="1031.0" cy="452.0" r="10.5" fill="#5E6772"/>
+<line x1="1175.0" y1="70" x2="1175.0" y2="476" stroke="#E6E2DA" stroke-width="1.4"/>
+<circle cx="48" cy="500" r="7" fill="#5E6772"/>
+<text x="62.0" y="504.0" font-size="13.5" fill="#5E6772" font-weight="400" text-anchor="start">The source contributes to that part of the dataset. Schedules record how values change over time.</text>
+<text x="42.0" y="528.0" font-size="13" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">PLEXOS model: retiring units and dates, hydro inflows, and the generators in each gas zone. ISP traces: demand, coordinated EV charging, interconnector losses, rooftop solar, solar, wind, the seasonal timeslice, and daily gas limits.</text>
+<text x="42.0" y="568.0" font-size="13" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">IASR workbook for Bus and demand: regional reference nodes, and each subregion's share of coordinated EV charging.</text>
+<text x="42.0" y="548.0" font-size="13" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">Core outlook and IASR combine for new entrants: new capacity = Core capacity − IASR named capacity.</text></svg>
