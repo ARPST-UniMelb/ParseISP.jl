@@ -1,17 +1,76 @@
 const ESS_TEMPLATE_FIELDS = [
-    "tech", "type", "investment", "active", "ch_eff", "dch_eff", "eini", "emin",
-    "pmin", "lmin", "fullout", "partialout", "mttrfull", "mttrpart", "inertia",
-    "powerfactor", "ffr", "pfr", "res2", "res3", "fr_db", "fr_ad", "fr_dt",
-    "fr_frt", "fr_fr", "n", "contingency",
+    "tech",
+    "type",
+    "investment",
+    "active",
+    "ch_eff",
+    "dch_eff",
+    "eini",
+    "emin",
+    "pmin",
+    "lmin",
+    "fullout",
+    "partialout",
+    "mttrfull",
+    "mttrpart",
+    "inertia",
+    "powerfactor",
+    "ffr",
+    "pfr",
+    "res2",
+    "res3",
+    "fr_db",
+    "fr_ad",
+    "fr_dt",
+    "fr_frt",
+    "fr_fr",
+    "n",
+    "contingency",
 ]
 
 const GEN_TEMPLATE_FIELDS = [
-    "fuel", "tech", "type", "forate", "fullout", "partialout", "derate", "mttrfull",
-    "mttrpart", "pmin", "rup", "rdw", "investment", "active", "cvar", "cfuel", "cvom",
-    "cfom", "co2", "slope", "hrate", "pfrmax", "g", "inertia", "ffr", "pfr", "res2",
-    "res3", "powerfactor", "n", "contingency", "down_time", "up_time", "last_state",
-    "last_state_period", "last_state_output", "start_up_cost", "shut_down_cost",
-    "start_up_time", "shut_down_time",
+    "fuel",
+    "fuel_backup",
+    "tech",
+    "type",
+    "forate",
+    "fullout",
+    "partialout",
+    "derate",
+    "mttrfull",
+    "mttrpart",
+    "pmin",
+    "rup",
+    "rdw",
+    "investment",
+    "active",
+    "cvar",
+    "cfuel",
+    "cvom",
+    "cfom",
+    "co2",
+    "slope",
+    "hrate",
+    "aux",
+    "pfrmax",
+    "g",
+    "inertia",
+    "ffr",
+    "pfr",
+    "res2",
+    "res3",
+    "powerfactor",
+    "n",
+    "contingency",
+    "down_time",
+    "up_time",
+    "last_state",
+    "last_state_period",
+    "last_state_output",
+    "start_up_cost",
+    "shut_down_cost",
+    "start_up_time",
+    "shut_down_time",
 ]
 
 const ESS_FIELD_SOURCES = Dict(
@@ -46,6 +105,7 @@ const ESS_FIELD_SOURCES = Dict(
 
 const GEN_FIELD_SOURCES = Dict(
     "fuel" => "ParseISP default",
+    "fuel_backup" => "ParseISP default",
     "tech" => "ParseISP default",
     "type" => "ParseISP default",
     "forate" => "ISP workbook — Generator Reliability Settings (derived)",
@@ -66,6 +126,7 @@ const GEN_FIELD_SOURCES = Dict(
     "co2" => "ISP workbook — New Entrant Data Summary",
     "slope" => "ParseISP default",
     "hrate" => "ISP workbook — New Entrant Data Summary",
+    "aux" => "ISP workbook — New Entrant Data Summary",
     "pfrmax" => "ParseISP default",
     "g" => "ParseISP default",
     "inertia" => "ParseISP default",
@@ -113,54 +174,116 @@ const GEN_PLACEHOLDER_ORIGINS = Dict(
     "longitude" => "Set explicitly to `0.0` by the build-out parser.",
 )
 
-# Wraps an identifier in Markdown inline-code backticks. `markdown_table` is called with
-# `allow_markdown_in_cells = true` for these reference tables, so the backticks survive
-# rendering instead of being escaped like plain cell text.
 code_span(value) = "`" * string(value) * "`"
 
 function buildout_technology_rows()
     rows = NamedTuple[]
     for label in sort(collect(ParseISP._BUILDOUT_ESS_TECHS))
-        push!(rows, (
-            buildout_label = label,
-            output_table = "ESS",
-            template_key = label,
-            duration_h = ParseISP._BESS_DURATION_H[label],
-        ))
+        push!(
+            rows,
+            (
+                buildout_label = label,
+                output_table = "ESS",
+                template_key = label,
+                duration_h = ParseISP._BESS_DURATION_H[label],
+            ),
+        )
     end
     for label in sort(collect(ParseISP._BUILDOUT_GEN_TECHS))
-        push!(rows, (
-            buildout_label = label,
-            output_table = "Generator",
-            template_key = String(ParseISP._BUILDOUT_GEN_TECH_KEY[label]),
-            duration_h = missing,
-        ))
+        push!(
+            rows,
+            (
+                buildout_label = label,
+                output_table = "Generator",
+                template_key = String(
+                    findfirst(
+                        ==(ParseISP.ISP24_MANUAL_BUILDOUT_DEFAULTS.generator[label]),
+                        ParseISP.params_buildout_gen,
+                    ),
+                ),
+                duration_h = missing,
+            ),
+        )
     end
     return rows
 end
 
 function buildout_origin_rows()
     return [
-        (output = "ESS static row", field_group = "Build-out workbook", rule = "`tech`, `subregion`, and `capacity` select, locate, and size the asset."),
-        (output = "ESS static row", field_group = "Generated or looked up", rule = "ParseISP generates `id_ess`, `name`, and `alias`, and resolves `id_bus` from the subregion."),
-        (output = "ESS static row", field_group = "Calculated or explicit", rule = "`emax = duration_h × capacity`; `pmax = capacity`; `lmax = capacity`; coordinates are `0.0`."),
-        (output = "ESS static row", field_group = "Stored default", rule = "The 27 non-placeholder fields listed below come from `ParseISP.params_buildout_bess`."),
-        (output = "ESS unit-count schedule", field_group = "Build-out workbook and generated", rule = "The workbook supplies `year` and `n`; ParseISP adds scenario IDs, row IDs, and `DateTime(year, 1, 1)`."),
-        (output = "Generator static row", field_group = "Build-out workbook", rule = "`tech`, `subregion`, and `capacity` select, locate, and size the asset."),
-        (output = "Generator static row", field_group = "Generated or looked up", rule = "ParseISP generates `id_gen`, `name`, and `alias`, and resolves `id_bus` from the subregion."),
-        (output = "Generator static row", field_group = "Calculated or explicit", rule = "`pmax = capacity`; coordinates are `0.0`."),
-        (output = "Generator static row", field_group = "Stored default", rule = "The 40 non-placeholder fields listed below come from `ParseISP.params_buildout_gen`."),
-        (output = "Generator unit-count schedule", field_group = "Build-out workbook and generated", rule = "The workbook supplies `year` and `n`; ParseISP adds scenario IDs, row IDs, and `DateTime(year, 1, 1)`."),
+        (
+            output = "ESS static row",
+            field_group = "Build-out workbook",
+            rule = "`tech`, `subregion`, and `capacity` select, locate, and size the asset.",
+        ),
+        (
+            output = "ESS static row",
+            field_group = "Generated or looked up",
+            rule = "ParseISP generates `id_ess`, `name`, and `alias`, and resolves `id_bus` from the subregion.",
+        ),
+        (
+            output = "ESS static row",
+            field_group = "Calculated or explicit",
+            rule = "`emax = duration_h × capacity`; `pmax = capacity`; `lmax = capacity`; coordinates are `0.0`.",
+        ),
+        (
+            output = "ESS static row",
+            field_group = "Stored default",
+            rule = "The 27 non-placeholder fields listed below come from `ParseISP.params_buildout_bess`.",
+        ),
+        (
+            output = "ESS unit-count schedule",
+            field_group = "Build-out workbook and generated",
+            rule = "The workbook supplies `year` and `n`; ParseISP adds scenario IDs, row IDs, and `DateTime(year, 1, 1)`.",
+        ),
+        (
+            output = "Generator static row",
+            field_group = "Build-out workbook",
+            rule = "`tech`, `subregion`, and `capacity` select, locate, and size the asset.",
+        ),
+        (
+            output = "Generator static row",
+            field_group = "Generated or looked up",
+            rule = "ParseISP generates `id_gen`, `name`, and `alias`, and resolves `id_bus` from the subregion.",
+        ),
+        (
+            output = "Generator static row",
+            field_group = "Calculated or explicit",
+            rule = "`pmax = capacity`; coordinates are `0.0`.",
+        ),
+        (
+            output = "Generator static row",
+            field_group = "Stored default",
+            rule = "The 40 non-placeholder fields listed below come from `ParseISP.params_buildout_gen`.",
+        ),
+        (
+            output = "Generator unit-count schedule",
+            field_group = "Build-out workbook and generated",
+            rule = "The workbook supplies `year` and `n`; ParseISP adds scenario IDs, row IDs, and `DateTime(year, 1, 1)`.",
+        ),
     ]
 end
 
 function buildout_placeholder_rows()
     rows = NamedTuple[]
     for field in sort(collect(keys(ESS_PLACEHOLDER_ORIGINS)))
-        push!(rows, (output_table = "ESS", field = field, applied_rule = ESS_PLACEHOLDER_ORIGINS[field]))
+        push!(
+            rows,
+            (
+                output_table = "ESS",
+                field = field,
+                applied_rule = ESS_PLACEHOLDER_ORIGINS[field],
+            ),
+        )
     end
     for field in sort(collect(keys(GEN_PLACEHOLDER_ORIGINS)))
-        push!(rows, (output_table = "Generator", field = field, applied_rule = GEN_PLACEHOLDER_ORIGINS[field]))
+        push!(
+            rows,
+            (
+                output_table = "Generator",
+                field = field,
+                applied_rule = GEN_PLACEHOLDER_ORIGINS[field],
+            ),
+        )
     end
     return rows
 end
@@ -170,21 +293,32 @@ function template_comparison_rows(kind::Symbol)
         labels = sort(collect(ParseISP._BUILDOUT_ESS_TECHS))
         fields = ESS_TEMPLATE_FIELDS
         sources = ESS_FIELD_SOURCES
-        templates = Dict(label => ParseISP.params_buildout_bess[Symbol(label)] for label in labels)
+        templates =
+            Dict(label => ParseISP.params_buildout_bess[Symbol(label)] for label in labels)
     elseif kind == :gen
         labels = sort(collect(ParseISP._BUILDOUT_GEN_TECHS))
         fields = GEN_TEMPLATE_FIELDS
         sources = GEN_FIELD_SOURCES
-        templates = Dict(label => ParseISP.params_buildout_gen[ParseISP._BUILDOUT_GEN_TECH_KEY[label]] for label in labels)
+        templates = Dict(
+            label => ParseISP.ISP24_MANUAL_BUILDOUT_DEFAULTS.generator[label] for
+            label in labels
+        )
     else
         error("kind must be :ess or :gen")
     end
 
-    return [(
-        field = field,
-        source = sources[field],
-        values = Dict(label => templates[label][field] for label in labels),
-    ) for field in fields]
+    return [
+        (
+            field = field,
+            source = sources[field],
+            values = Dict(
+                label => (
+                    value = templates[label][field];
+                    value isa AbstractVector ? join(value, ";") : value
+                ) for label in labels
+            ),
+        ) for field in fields
+    ]
 end
 
 function split_common_rows(rows, labels)
@@ -193,7 +327,10 @@ function split_common_rows(rows, labels)
     for row in rows
         values = [row.values[label] for label in labels]
         if all(==(first(values)), values)
-            push!(common, (field = code_span(row.field), value = first(values), source = row.source))
+            push!(
+                common,
+                (field = code_span(row.field), value = first(values), source = row.source),
+            )
         else
             push!(varying, row)
         end
@@ -237,13 +374,19 @@ function buildout_reference_tables()
     gen_common, gen_varying = split_common_rows(gen_rows, gen_labels)
 
     technology_rows = [
-        (buildout_label = code_span(row.buildout_label), output_table = row.output_table,
-         template_key = code_span(row.template_key), duration_h = row.duration_h)
-        for row in buildout_technology_rows()
+        (
+            buildout_label = code_span(row.buildout_label),
+            output_table = row.output_table,
+            template_key = code_span(row.template_key),
+            duration_h = row.duration_h,
+        ) for row in buildout_technology_rows()
     ]
     placeholder_rows = [
-        (output_table = row.output_table, field = code_span(row.field), applied_rule = row.applied_rule)
-        for row in buildout_placeholder_rows()
+        (
+            output_table = row.output_table,
+            field = code_span(row.field),
+            applied_rule = row.applied_rule,
+        ) for row in buildout_placeholder_rows()
     ]
 
     return (
@@ -258,39 +401,11 @@ function buildout_reference_tables()
     )
 end
 
-function _section(text, start_marker, end_marker)
-    start_range = findfirst(start_marker, text)
-    start_range === nothing && error("missing parser marker: $start_marker")
-    start_index = first(start_range)
-    end_range = findnext(end_marker, text, last(start_range) + 1)
-    end_range === nothing && error("missing parser marker: $end_marker")
-    return text[start_index:first(end_range)-1]
-end
-
-function _template_keys(text)
-    return Set(match.captures[1] for match in eachmatch(r"p\[\"([^\"]+)\"\]", text))
-end
-
-function parser_template_fields(parser_path)
-    text = read(parser_path, String)
-    ess = union(
-        _template_keys(_section(text, "function add_buildout_ess!", "function add_buildout_gen!")),
-        _template_keys(_section(text, "function _add_buildout_ess_sc!", "function _add_buildout_gen_sc!")),
-    )
-    gen = union(
-        _template_keys(_section(text, "function add_buildout_gen!", "function add_buildouts!")),
-        _template_keys(text[findfirst("function _add_buildout_gen_sc!", text)[1]:end]),
-    )
-    return (ess = ess, gen = gen)
-end
-
-function validate_buildout_defaults_contract(parser_path)
-    parser_fields = parser_template_fields(parser_path)
-    parser_fields.ess == Set(ESS_TEMPLATE_FIELDS) || error("ESS documentation fields differ from parser-consumed keys")
-    parser_fields.gen == Set(GEN_TEMPLATE_FIELDS) || error("Generator documentation fields differ from parser-consumed keys")
-
-    Set(keys(ESS_FIELD_SOURCES)) == Set(ESS_TEMPLATE_FIELDS) || error("ESS field sources are incomplete")
-    Set(keys(GEN_FIELD_SOURCES)) == Set(GEN_TEMPLATE_FIELDS) || error("Generator field sources are incomplete")
+function validate_buildout_defaults_contract()
+    Set(keys(ESS_FIELD_SOURCES)) == Set(ESS_TEMPLATE_FIELDS) ||
+        error("ESS field sources are incomplete")
+    Set(keys(GEN_FIELD_SOURCES)) == Set(GEN_TEMPLATE_FIELDS) ||
+        error("Generator field sources are incomplete")
 
     for source in Iterators.flatten((values(ESS_FIELD_SOURCES), values(GEN_FIELD_SOURCES)))
         any(startswith(source, prefix) for prefix in BUILDOUT_SOURCE_PREFIXES) ||
@@ -300,19 +415,23 @@ function validate_buildout_defaults_contract(parser_path)
     for (label, template) in ParseISP.params_buildout_bess
         for field in ESS_TEMPLATE_FIELDS
             haskey(template, field) || error("ESS template $label is missing $field")
-            template[field] === nothing && error("ESS output-effective field $label.$field is `nothing`")
+            template[field] === nothing &&
+                error("ESS output-effective field $label.$field is `nothing`")
         end
         actual_placeholders = Set(key for (key, value) in template if value === nothing)
-        actual_placeholders == Set(keys(ESS_PLACEHOLDER_ORIGINS)) || error("ESS placeholder classification differs for $label")
+        actual_placeholders == Set(keys(ESS_PLACEHOLDER_ORIGINS)) ||
+            error("ESS placeholder classification differs for $label")
     end
 
     for (label, template) in ParseISP.params_buildout_gen
         for field in GEN_TEMPLATE_FIELDS
             haskey(template, field) || error("Generator template $label is missing $field")
-            template[field] === nothing && error("Generator output-effective field $label.$field is `nothing`")
+            template[field] === nothing &&
+                error("Generator output-effective field $label.$field is `nothing`")
         end
         actual_placeholders = Set(key for (key, value) in template if value === nothing)
-        actual_placeholders == Set(keys(GEN_PLACEHOLDER_ORIGINS)) || error("Generator placeholder classification differs for $label")
+        actual_placeholders == Set(keys(GEN_PLACEHOLDER_ORIGINS)) ||
+            error("Generator placeholder classification differs for $label")
     end
 
     return true

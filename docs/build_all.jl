@@ -21,8 +21,7 @@ function run_stage(label, command)
         run(Cmd(command; dir = REPO_ROOT))
     catch
         println(stderr, "\nERROR: Documentation build stopped during: $label")
-        label == "Literate regeneration" &&
-            println(stderr, "Documenter was not run.")
+        label == "Literate regeneration" && println(stderr, "Documenter was not run.")
         rethrow()
     end
 end

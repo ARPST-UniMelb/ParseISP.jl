@@ -1,0 +1,96 @@
+# %% [markdown]
+# ## Other hydrogen assumptions
+#
+# Various hydrogen-related assumptions.
+
+# %% [markdown]
+# ### Hydrogen heat content (GJ/t)
+#
+# Table set ranges: title `Other hydrogen assumptions!B2:C2`; notes `Other hydrogen assumptions!B3:C3`; table `Other hydrogen assumptions!B4:C5`.
+
+# %%
+other_hydrogen_assumptions_hydrogen_heat_content = parse_table_set(
+    "Other hydrogen assumptions",
+    "Hydrogen heat content (GJ/t)",
+    title_range="B2:C2",
+    note_ranges=("B3:C3",),
+    table_range="B4:C5",
+)
+show_table(other_hydrogen_assumptions_hydrogen_heat_content)
+
+# %% [markdown]
+# ### Electrolyser electricity consumption rate (kWh/kg H2) by technology and financial year
+#
+# Table set ranges: title `Other hydrogen assumptions!B7:AF7`; notes `Other hydrogen assumptions!B8:AF8`; table `Other hydrogen assumptions!B9:AF11`.
+
+# %%
+other_hydrogen_assumptions_electrolyser_electricity_consumption_rate = parse_table_set(
+    "Other hydrogen assumptions",
+    "Electrolyser electricity consumption rate (kWh/kg H2) by technology and financial year",
+    title_range="B7:AF7",
+    note_ranges=("B8:AF8",),
+    table_range="B9:AF11",
+)
+show_table(other_hydrogen_assumptions_electrolyser_electricity_consumption_rate)
+
+# %% [markdown]
+# ### Water cost for hydrogen production ($/MWh of hydrogen production load, real 2025 dollars) by technology and financial year
+#
+# Table set ranges: title `Other hydrogen assumptions!B13:AF13`; notes `Other hydrogen assumptions!B14:AF14`; table `Other hydrogen assumptions!B15:AF17`.
+
+# %%
+other_hydrogen_assumptions_water_cost_for_hydrogen_production = parse_table_set(
+    "Other hydrogen assumptions",
+    "Water cost for hydrogen production ($/MWh of hydrogen production load, real 2025 dollars) by technology and financial year",
+    title_range="B13:AF13",
+    note_ranges=("B14:AF14",),
+    table_range="B15:AF17",
+)
+show_table(other_hydrogen_assumptions_water_cost_for_hydrogen_production)
+
+# %% [markdown]
+# ### Ammonia-conversion electricity adjustment (kWh/kg H2) by financial year
+#
+# Table set ranges: title `Other hydrogen assumptions!B19:AF19`; notes `Other hydrogen assumptions!B20:AF20`, `Other hydrogen assumptions!B23:B23`; table `Other hydrogen assumptions!B21:AF22`.
+
+# %%
+other_hydrogen_assumptions_ammonia_conversion_electricity_adjustment = parse_table_set(
+    "Other hydrogen assumptions",
+    "Ammonia-conversion electricity adjustment (kWh/kg H2) by financial year",
+    title_range="B19:AF19",
+    note_ranges=("B20:AF20", "B23:B23"),
+    table_range="B21:AF22",
+)
+show_table(other_hydrogen_assumptions_ammonia_conversion_electricity_adjustment)
+
+# %% [markdown]
+# ### Minimum annual electrolyser utilisation factor (%) by financial year
+#
+# Table set ranges: title `Other hydrogen assumptions!B26:AF26`; notes `Other hydrogen assumptions!B27:AF28`; table `Other hydrogen assumptions!B29:AF30`.
+
+# %%
+other_hydrogen_assumptions_minimum_annual_electrolyser_utilisation_factor = (
+    parse_table_set(
+        "Other hydrogen assumptions",
+        "Minimum annual electrolyser utilisation factor (%) by financial year",
+        title_range="B26:AF26",
+        note_ranges=("B27:AF28",),
+        table_range="B29:AF30",
+    )
+)
+show_table(other_hydrogen_assumptions_minimum_annual_electrolyser_utilisation_factor)
+
+# %% [markdown]
+# ### Electrolyser balance of plant (% of total electrolyser capacity) for domestic- and export-focused electrolysers
+#
+# Table set ranges: title `Other hydrogen assumptions!B32:C32`; notes `Other hydrogen assumptions!B33:C33`; table `Other hydrogen assumptions!B34:C35`.
+
+# %%
+other_hydrogen_assumptions_electrolyser_balance_of_plant = parse_table_set(
+    "Other hydrogen assumptions",
+    "Electrolyser balance of plant (% of total electrolyser capacity) for domestic- and export-focused electrolysers",
+    title_range="B32:C32",
+    note_ranges=("B33:C33",),
+    table_range="B34:C35",
+)
+show_table(other_hydrogen_assumptions_electrolyser_balance_of_plant)

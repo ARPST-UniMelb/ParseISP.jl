@@ -1,0 +1,38 @@
+register_source_specs!(
+    _isp2026_xlsx_source(
+        id = :electrification_consultant_forecast_mapping,
+        worksheet = "Electrification",
+        cell_range = "B8:E9",
+        title_range = "B7:E7",
+        note_ranges = ["B2:B5", "B10:E10"],
+        description = "Electrification, Consultant forecast mapping",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :electrification_slower_growth,
+        worksheet = "Electrification",
+        cell_range = "B13:AF19",
+        title_range = "B12:AF12",
+        note_ranges = ["B2:B5"],
+        description = "Electrification, Electrification (TWh) — Slower Growth",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :electrification_step_change,
+        worksheet = "Electrification",
+        cell_range = "B22:AF28",
+        title_range = "B21:AF21",
+        note_ranges = ["B2:B5"],
+        description = "Electrification, Electrification (TWh) — Step Change",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :electrification_accelerated_transition,
+        worksheet = "Electrification",
+        cell_range = "B31:AF37",
+        title_range = "B30:AF30",
+        note_ranges = ["B2:B5", "B10:E10"],
+        description = "Electrification, Electrification (TWh) — Accelerated Transition, with the WEM row using High-scenario data based on Green Energy Exports",
+        source_family = :inputs_and_assumptions,
+    ),
+)

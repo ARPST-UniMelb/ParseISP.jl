@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 concurrency:
@@ -39,6 +41,9 @@ jobs:
           using Pkg
           Pkg.develop(PackageSpec(path = pwd()))
           Pkg.instantiate()
+
+      - name: Run documentation check
+        run: julia --color=yes --project=docs docs/check.jl
 
       - name: Build and deploy committed documentation
         env:

@@ -2,7 +2,7 @@
 EditURL = "../../../../literate/isp2024/reference/buildout_defaults.jl"
 ```
 
-# ISP 2024: Build-out defaults
+# 2024 ISP: Build-out defaults
 
 Optional build-out rows combine a user-supplied workbook with the generator and storage defaults used by ParseISP.
 The workbook supplies the technology, subregion, capacity, build year, and unit count.
@@ -16,13 +16,11 @@ ParseISP uses the selected template to complete the static asset row and create 
 using ParseISP
 using DataFrames
 
-const REPO_ROOT = normpath(get(ENV, "ParseISP_DOCS_REPO_ROOT", joinpath(@__DIR__, "..", "..", "..", "..")))
+working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd())
 
-include(joinpath(REPO_ROOT, "docs", "utils", "ParseISPDocUtils.jl"))
+include(joinpath(working_directory, "docs", "utils", "ParseISPDocUtils.jl"))
 import .ParseISPDocUtils
 
-const BUILDOUT_PARSER = joinpath(REPO_ROOT, "src", "parsers", "ParseISP-2024buildout.jl")
-ParseISPDocUtils.validate_buildout_defaults_contract(BUILDOUT_PARSER)
 ````
 
 ```@raw html
@@ -33,9 +31,11 @@ ParseISPDocUtils.validate_buildout_defaults_contract(BUILDOUT_PARSER)
 
 The build-out workbook is user-supplied and is separate from AEMO's ISP workbooks.
 Stored template values are classified as `ISP workbook`, `Published report`, or `ParseISP default`.
-`ParseISP default` denotes a value currently maintained in ParseISP whose upstream workbook or report source has not yet been identified.
+`ParseISP default` denotes a package assumption without an identified AEMO workbook or report source.
 
-Field meanings and units are defined in the [output tables](output-tables.md).
+The templates retain the 2024 build-out convention. The inputs workbook's `Storage properties` sheet supplies the battery and pumped-hydro efficiency assumptions in `B4:H13` and `B22:K26`. [Max Ramp Rates](sources/inputs_and_assumptions/max-ramp-rates.md) gives the new-entrant gas ramp rates in `H8:J14`. The [output tables](output-tables.md) define the fields and units.
+
+The gas templates use the Northern Queensland costs, heat rates, emissions, and auxiliary loads from [New Entrant Data Summary](sources/inputs_and_assumptions/new-entrant-data-summary.md), rows 12, 24, and 36. The fixed operating cost is converted from dollars per kW per year to dollars per MW per year.
 
 ## Supported build-out technology labels
 
@@ -47,14 +47,14 @@ A workbook label selects one ParseISP template. Storage labels also select the d
 
 ````julia
 reference_tables = ParseISPDocUtils.buildout_reference_tables()
-ParseISPDocUtils.markdown_table(reference_tables.technology; allow_markdown_in_cells = true)
+reference_tables.technology
 ````
 
 ```@raw html
 </details>
 ```
 
-| **buildout_label** | **output_table** | **template_key** | **duration_h** |
+| buildout_label | output_table | template_key | duration_h |
 |:--|:--|:--|--:|
 | `bess_1h` | ESS | `bess_1h` | 1.0 |
 | `bess_2h` | ESS | `bess_2h` | 2.0 |
@@ -69,21 +69,21 @@ ParseISPDocUtils.markdown_table(reference_tables.technology; allow_markdown_in_c
 
 ## How a build-out row is assembled
 
-ParseISP does not copy a complete static row from the workbook. Each output field is supplied by the build-out workbook, generated or looked up, calculated explicitly, or read from the selected stored defaults.
+Each output field comes from the build-out workbook, a generated or looked-up value, an explicit calculation, or the selected stored defaults.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
 ```
 
 ````julia
-ParseISPDocUtils.markdown_table(reference_tables.origins; allow_markdown_in_cells = true)
+reference_tables.origins
 ````
 
 ```@raw html
 </details>
 ```
 
-| **output** | **field_group** | **rule** |
+| output | field_group | rule |
 |:--|:--|:--|
 | ESS static row | Build-out workbook | `tech`, `subregion`, and `capacity` select, locate, and size the asset. |
 | ESS static row | Generated or looked up | ParseISP generates `id_ess`, `name`, and `alias`, and resolves `id_bus` from the subregion. |
@@ -106,14 +106,14 @@ ParseISPDocUtils.markdown_table(reference_tables.origins; allow_markdown_in_cell
 ```
 
 ````julia
-ParseISPDocUtils.markdown_table(reference_tables.placeholders; allow_markdown_in_cells = true)
+reference_tables.placeholders
 ````
 
 ```@raw html
 </details>
 ```
 
-| **output_table** | **field** | **applied_rule** |
+| output_table | field | applied_rule |
 |:--|:--|:--|
 | ESS | `alias` | Set equal to the generated name. |
 | ESS | `capacity` | Read from the build-out workbook. |
@@ -147,14 +147,14 @@ The static `n = 0` value is distinct from the time-varying unit count supplied b
 ```
 
 ````julia
-ParseISPDocUtils.markdown_table(reference_tables.ess_common; allow_markdown_in_cells = true)
+reference_tables.ess_common
 ````
 
 ```@raw html
 </details>
 ```
 
-| **field** | **value** | **source** |
+| field | value | source |
 |:--|--:|:--|
 | `investment` | 0.0 | ParseISP default |
 | `active` | 1.0 | ParseISP default |
@@ -188,14 +188,14 @@ Source of each varying field:
 ```
 
 ````julia
-ParseISPDocUtils.markdown_table(reference_tables.ess_varying_fields; allow_markdown_in_cells = true)
+reference_tables.ess_varying_fields
 ````
 
 ```@raw html
 </details>
 ```
 
-| **field** | **source** |
+| field | source |
 |:--|:--|
 | `tech` | ParseISP default |
 | `type` | ParseISP default |
@@ -212,14 +212,14 @@ Value of each varying field by storage technology:
 ```
 
 ````julia
-ParseISPDocUtils.markdown_table(reference_tables.ess_varying_values; allow_markdown_in_cells = true)
+reference_tables.ess_varying_values
 ````
 
 ```@raw html
 </details>
 ```
 
-| **buildout_label** | **tech** | **type** | **ch_eff** | **dch_eff** | **fullout** | **mttrfull** |
+| buildout_label | tech | type | ch_eff | dch_eff | fullout | mttrfull |
 |:--|:--|:--|--:|--:|--:|--:|
 | `bess_1h` | BESS | SHALLOW | 0.916515 | 0.916515 | 0.0225 | 48.0 |
 | `bess_2h` | BESS | SHALLOW | 0.916515 | 0.916515 | 0.0225 | 48.0 |
@@ -241,16 +241,17 @@ The static `n = 0` value is distinct from the time-varying unit count supplied b
 ```
 
 ````julia
-ParseISPDocUtils.markdown_table(reference_tables.gen_common; allow_markdown_in_cells = true)
+reference_tables.gen_common
 ````
 
 ```@raw html
 </details>
 ```
 
-| **field** | **value** | **source** |
+| field | value | source |
 |:--|:--|:--|
 | `fuel` | Natural Gas | ParseISP default |
+| `fuel_backup` |  | ParseISP default |
 | `partialout` | 0.0 | ParseISP default |
 | `derate` | 0.0 | ParseISP default |
 | `mttrpart` | 0.0 | ParseISP default |
@@ -284,14 +285,14 @@ ParseISPDocUtils.markdown_table(reference_tables.gen_common; allow_markdown_in_c
 ```
 
 ````julia
-ParseISPDocUtils.markdown_table(reference_tables.gen_varying; allow_markdown_in_cells = true)
+reference_tables.gen_varying
 ````
 
 ```@raw html
 </details>
 ```
 
-| **field** | **source** | **ccgt** | **ocgt_l** | **ocgt_s** |
+| field | source | ccgt | ocgt_l | ocgt_s |
 |:--|:--|:--|:--|:--|
 | `tech` | ParseISP default | CCGT | OCGT | OCGT |
 | `type` | ParseISP default | CCGT | OCGT | OCGT |
@@ -306,6 +307,7 @@ ParseISPDocUtils.markdown_table(reference_tables.gen_varying; allow_markdown_in_
 | `co2` | ISP workbook — New Entrant Data Summary | 173.502 | 266.905 | 248.812 |
 | `slope` | ParseISP default | 0.4 | 0.6 | 0.6 |
 | `hrate` | ISP workbook — New Entrant Data Summary | 7.24923 | 10.9312 | 10.1902 |
+| `aux` | ISP workbook — New Entrant Data Summary | 2.5 | 1.1 | 1.7 |
 | `down_time` | ParseISP default | 4.0 | 0.0 | 0.0 |
 | `up_time` | ParseISP default | 4.0 | 0.0 | 0.0 |
 

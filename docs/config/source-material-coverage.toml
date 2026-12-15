@@ -16,8 +16,8 @@ notes = "Shared range reader used by the parser, scraper, and documentation evid
 
 [[source_read]]
 id = "hydro-workbook-reference-years"
-source_path = "src/utils/dataframes/ParseISPutils-df-hydro.jl"
-line = 64
+source_path = "src/parsers/ParseISP-2024hydro.jl"
+line = 11
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -29,8 +29,8 @@ notes = "Default range used to build the Snowy reference-year lookup."
 
 [[source_read]]
 id = "network-capability"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 62
+source_path = "src/source_specs/ParseISP-2024network.jl"
+line = 1
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -42,8 +42,8 @@ notes = "Seasonal forward and reverse transfer limits."
 
 [[source_read]]
 id = "transmission-reliability"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 63
+source_path = "src/source_specs/ParseISP-2024network.jl"
+line = 9
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -55,8 +55,8 @@ notes = "Line outage and repair assumptions."
 
 [[source_read]]
 id = "flow-path-augmentation"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 254
+source_path = "src/source_specs/ParseISP-2024network.jl"
+line = 17
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -68,8 +68,8 @@ notes = "Candidate flow-path augmentations and timing/cost fields."
 
 [[source_read]]
 id = "summary-mapping-generator"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 333
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 3
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -81,8 +81,8 @@ notes = "Existing generator name mapping."
 
 [[source_read]]
 id = "summary-mapping-mlf"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 334
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 11
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -94,8 +94,8 @@ notes = "Marginal loss factor source column."
 
 [[source_read]]
 id = "maximum-capacity-existing"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 340
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 19
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -107,8 +107,8 @@ notes = "Existing-generator maximum-capacity records."
 
 [[source_read]]
 id = "maximum-capacity-committed"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 344
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 27
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -120,8 +120,8 @@ notes = "Committed generator capacity and commissioning records."
 
 [[source_read]]
 id = "maximum-capacity-anticipated"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 345
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 35
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -133,8 +133,8 @@ notes = "Anticipated generator capacity and commissioning records."
 
 [[source_read]]
 id = "summary-mapping-generator-detail"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 347
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 43
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -146,8 +146,8 @@ notes = "Generator-unit identifiers, technology, and location mapping."
 
 [[source_read]]
 id = "coal-generation-limits"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 380
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 51
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -159,8 +159,8 @@ notes = "Coal minimum-stable-level records."
 
 [[source_read]]
 id = "gpg-minimum-stable-level"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 381
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 59
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -172,8 +172,8 @@ notes = "Unit-level gas minimum-stable-level records."
 
 [[source_read]]
 id = "minimum-up-down-2024"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 385
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 67
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -185,8 +185,8 @@ notes = "Unit-level minimum up/down times available in the 2024 workbook."
 
 [[source_read]]
 id = "minimum-up-down-2019-supplement"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 386
+source_path = "src/source_specs/ParseISP-2019specs.jl"
+line = 3
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2019-input-and-assumptions-workbook-v1-3-dec-19.xlsx"
@@ -198,8 +198,8 @@ notes = "Supplementary 2019 minimum up/down values used where the 2024 workbook 
 
 [[source_read]]
 id = "maximum-ramp-rates"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 390
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 89
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -211,8 +211,8 @@ notes = "Existing unit ramp-up and ramp-down limits."
 
 [[source_read]]
 id = "retirement-source"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 460
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 97
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -224,8 +224,8 @@ notes = "Technical-life and announced retirement source rows."
 
 [[source_read]]
 id = "reliability-existing"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 478
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 105
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -237,8 +237,8 @@ notes = "Existing technology outage and derating assumptions."
 
 [[source_read]]
 id = "reliability-new-entrant-generator"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 479
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 113
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -250,21 +250,47 @@ notes = "New-entrant generator outage and repair assumptions."
 
 [[source_read]]
 id = "existing-generator-summary"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 485
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 123
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
 worksheet = "Existing Gen Data Summary"
-range = "B10:U319"
+range = "B10:U264"
 owner = "shared-source-existing-generation-storage"
 status = "active"
-notes = "Station-level source summary used to populate generator records."
+notes = "Station-level source summary used to populate generator records: Existing generators table."
+
+[[source_read]]
+id = "existing-generator-summary-committed"
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 131
+edition = "2024"
+classification = "aemo_raw_source"
+artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
+worksheet = "Existing Gen Data Summary"
+range = "B268:U297"
+owner = "shared-source-existing-generation-storage"
+status = "active"
+notes = "Station-level source summary used to populate generator records: Committed generators table."
+
+[[source_read]]
+id = "existing-generator-summary-anticipated"
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 139
+edition = "2024"
+classification = "aemo_raw_source"
+artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
+worksheet = "Existing Gen Data Summary"
+range = "B301:U319"
+owner = "shared-source-existing-generation-storage"
+status = "active"
+notes = "Station-level source summary used to populate generator records: Anticipated projects table."
 
 [[source_read]]
 id = "existing-generator-summary-additional"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 486
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 153
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -276,8 +302,8 @@ notes = "Additional existing/committed source summary rows."
 
 [[source_read]]
 id = "emissions-intensity"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 633
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 137
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -289,8 +315,8 @@ notes = "Existing-generator emissions intensities."
 
 [[source_read]]
 id = "battery-properties"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 936
+source_path = "src/source_specs/ParseISP-2024storage.jl"
+line = 4
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -302,8 +328,8 @@ notes = "Battery duration, efficiency, and operating assumptions."
 
 [[source_read]]
 id = "pumped-hydro-properties"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 937
+source_path = "src/source_specs/ParseISP-2024storage.jl"
+line = 12
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -315,8 +341,8 @@ notes = "Pumped-hydro duration, efficiency, and operating assumptions."
 
 [[source_read]]
 id = "battery-maximum-capacity"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 938
+source_path = "src/source_specs/ParseISP-2024storage.jl"
+line = 20
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -328,8 +354,8 @@ notes = "Existing, committed, and anticipated battery capacities."
 
 [[source_read]]
 id = "battery-summary-mapping"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 939
+source_path = "src/source_specs/ParseISP-2024storage.jl"
+line = 28
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -341,8 +367,8 @@ notes = "Storage identifiers and source mapping."
 
 [[source_read]]
 id = "reliability-new-entrant-storage"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 940
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 113
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -354,21 +380,34 @@ notes = "The same new-entrant reliability table supplies storage reliability ass
 
 [[source_read]]
 id = "renewable-existing-solar-source"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1202
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 169
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
 worksheet = "Existing Gen Data Summary"
-range = "B11:K297"
+range = "B10:K264"
 owner = "shared-source-existing-generation-storage"
 status = "active"
-notes = "Operating-capacity source for utility-scale solar."
+notes = "Operating-capacity source for utility-scale solar: Existing generators table."
+
+[[source_read]]
+id = "renewable-committed-solar-source"
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 179
+edition = "2024"
+classification = "aemo_raw_source"
+artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
+worksheet = "Existing Gen Data Summary"
+range = "B268:K297"
+owner = "shared-source-existing-generation-storage"
+status = "active"
+notes = "Operating-capacity source for utility-scale solar: Committed generators table."
 
 [[source_read]]
 id = "renewable-rez-solar-source"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1206
+source_path = "src/source_specs/ParseISP-2024outlook.jl"
+line = 4
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -380,21 +419,34 @@ notes = "REZ-to-bus mapping used for utility-scale solar."
 
 [[source_read]]
 id = "renewable-existing-wind-source"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1383
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 169
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
 worksheet = "Existing Gen Data Summary"
-range = "B11:K297"
+range = "B10:K264"
 owner = "shared-source-existing-generation-storage"
 status = "active"
-notes = "Operating-capacity source for wind."
+notes = "Operating-capacity source for wind: Existing generators table."
+
+[[source_read]]
+id = "renewable-committed-wind-source"
+source_path = "src/source_specs/ParseISP-2024generation.jl"
+line = 179
+edition = "2024"
+classification = "aemo_raw_source"
+artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
+worksheet = "Existing Gen Data Summary"
+range = "B268:K297"
+owner = "shared-source-existing-generation-storage"
+status = "active"
+notes = "Operating-capacity source for wind: Committed generators table."
 
 [[source_read]]
 id = "renewable-rez-wind-source"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1385
+source_path = "src/source_specs/ParseISP-2024outlook.jl"
+line = 4
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -406,11 +458,11 @@ notes = "REZ-to-bus mapping used for wind."
 
 [[source_read]]
 id = "aux-capacity-outlook-solar"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1242
+source_path = "src/source_specs/ParseISP-2024outlook.jl"
+line = 12
 edition = "2024"
 classification = "pisp_generated_intermediate"
-artefact = "Auxiliary/CapacityOutlook2024_Condensed.xlsx"
+artefact = "Auxiliary/CapacityOutlook2024.parquet"
 worksheet = "CapacityOutlook"
 range = "A1:G14356"
 owner = "shared-source-generation-storage-outlook"
@@ -419,11 +471,11 @@ notes = "Condensed capacity outlook used for solar schedule construction."
 
 [[source_read]]
 id = "aux-rez-capacity-solar"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1243
+source_path = "src/source_specs/ParseISP-2024outlook.jl"
+line = 28
 edition = "2024"
 classification = "pisp_generated_intermediate"
-artefact = "Auxiliary/<scenario>_REZCAP.xlsx"
+artefact = "Auxiliary/REZCapacityOutlook2024.parquet"
 worksheet = "REZ Generation Capacity"
 range = "A1:AG2238"
 owner = "shared-source-generation-storage-outlook"
@@ -432,11 +484,11 @@ notes = "Scenario-specific REZ capacity intermediate used for solar."
 
 [[source_read]]
 id = "aux-capacity-outlook-wind"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1426
+source_path = "src/source_specs/ParseISP-2024outlook.jl"
+line = 12
 edition = "2024"
 classification = "pisp_generated_intermediate"
-artefact = "Auxiliary/CapacityOutlook2024_Condensed.xlsx"
+artefact = "Auxiliary/CapacityOutlook2024.parquet"
 worksheet = "CapacityOutlook"
 range = "A1:G14356"
 owner = "shared-source-generation-storage-outlook"
@@ -445,11 +497,11 @@ notes = "Condensed capacity outlook used for wind schedule construction."
 
 [[source_read]]
 id = "aux-rez-capacity-wind"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1427
+source_path = "src/source_specs/ParseISP-2024outlook.jl"
+line = 28
 edition = "2024"
 classification = "pisp_generated_intermediate"
-artefact = "Auxiliary/<scenario>_REZCAP.xlsx"
+artefact = "Auxiliary/REZCapacityOutlook2024.parquet"
 worksheet = "REZ Generation Capacity"
 range = "A1:AG2238"
 owner = "shared-source-generation-storage-outlook"
@@ -458,8 +510,8 @@ notes = "Scenario-specific REZ capacity intermediate used for wind."
 
 [[source_read]]
 id = "aux-storage-capacity-vpp"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1572
+source_path = "src/source_specs/ParseISP-2024storage.jl"
+line = 36
 edition = "2024"
 classification = "pisp_generated_intermediate"
 artefact = "Auxiliary/StorageCapacityOutlook_2024_ISP.xlsx"
@@ -471,8 +523,8 @@ notes = "ParseISP-generated scenario storage-capacity intermediate."
 
 [[source_read]]
 id = "aux-storage-energy-vpp"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1577
+source_path = "src/source_specs/ParseISP-2024storage.jl"
+line = 45
 edition = "2024"
 classification = "pisp_generated_intermediate"
 artefact = "Auxiliary/StorageEnergyOutlook_2024_ISP.xlsx"
@@ -484,8 +536,8 @@ notes = "ParseISP-generated scenario storage-energy intermediate."
 
 [[source_read]]
 id = "aux-storage-capacity-vpp-loop"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1607
+source_path = "src/source_specs/ParseISP-2024storage.jl"
+line = 36
 edition = "2024"
 classification = "pisp_generated_intermediate"
 artefact = "Auxiliary/StorageCapacityOutlook_2024_ISP.xlsx"
@@ -497,8 +549,8 @@ notes = "Repeated active read during VPP schedule construction."
 
 [[source_read]]
 id = "aux-storage-energy-vpp-loop"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1608
+source_path = "src/source_specs/ParseISP-2024storage.jl"
+line = 45
 edition = "2024"
 classification = "pisp_generated_intermediate"
 artefact = "Auxiliary/StorageEnergyOutlook_2024_ISP.xlsx"
@@ -562,8 +614,8 @@ notes = "REZ generation-capacity outlook."
 
 [[source_read]]
 id = "dsp-progressive-change-qld-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1722
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 3
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -575,8 +627,8 @@ notes = "Progressive Change, QLD, Summer response blocks."
 
 [[source_read]]
 id = "dsp-progressive-change-qld-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1723
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 4
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -588,8 +640,8 @@ notes = "Progressive Change, QLD, Winter response blocks."
 
 [[source_read]]
 id = "dsp-progressive-change-nsw-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1725
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 5
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -601,8 +653,8 @@ notes = "Progressive Change, NSW, Summer response blocks."
 
 [[source_read]]
 id = "dsp-progressive-change-nsw-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1726
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 6
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -614,8 +666,8 @@ notes = "Progressive Change, NSW, Winter response blocks."
 
 [[source_read]]
 id = "dsp-progressive-change-sa-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1728
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 7
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -627,8 +679,8 @@ notes = "Progressive Change, SA, Summer response blocks."
 
 [[source_read]]
 id = "dsp-progressive-change-sa-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1729
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 8
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -640,8 +692,8 @@ notes = "Progressive Change, SA, Winter response blocks."
 
 [[source_read]]
 id = "dsp-progressive-change-tas-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1731
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 9
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -653,8 +705,8 @@ notes = "Progressive Change, TAS, Summer response blocks."
 
 [[source_read]]
 id = "dsp-progressive-change-tas-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1732
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 10
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -666,8 +718,8 @@ notes = "Progressive Change, TAS, Winter response blocks."
 
 [[source_read]]
 id = "dsp-progressive-change-vic-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1734
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 11
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -679,8 +731,8 @@ notes = "Progressive Change, VIC, Summer response blocks."
 
 [[source_read]]
 id = "dsp-progressive-change-vic-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1735
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 12
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -692,8 +744,8 @@ notes = "Progressive Change, VIC, Winter response blocks."
 
 [[source_read]]
 id = "dsp-step-change-qld-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1722
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 13
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -705,8 +757,8 @@ notes = "Step Change, QLD, Summer response blocks."
 
 [[source_read]]
 id = "dsp-step-change-qld-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1723
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 14
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -718,8 +770,8 @@ notes = "Step Change, QLD, Winter response blocks."
 
 [[source_read]]
 id = "dsp-step-change-nsw-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1725
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 15
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -731,8 +783,8 @@ notes = "Step Change, NSW, Summer response blocks."
 
 [[source_read]]
 id = "dsp-step-change-nsw-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1726
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 16
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -744,8 +796,8 @@ notes = "Step Change, NSW, Winter response blocks."
 
 [[source_read]]
 id = "dsp-step-change-sa-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1728
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 17
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -757,8 +809,8 @@ notes = "Step Change, SA, Summer response blocks."
 
 [[source_read]]
 id = "dsp-step-change-sa-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1729
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 18
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -770,8 +822,8 @@ notes = "Step Change, SA, Winter response blocks."
 
 [[source_read]]
 id = "dsp-step-change-tas-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1731
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 19
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -783,8 +835,8 @@ notes = "Step Change, TAS, Summer response blocks."
 
 [[source_read]]
 id = "dsp-step-change-tas-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1732
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 20
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -796,8 +848,8 @@ notes = "Step Change, TAS, Winter response blocks."
 
 [[source_read]]
 id = "dsp-step-change-vic-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1734
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 21
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -809,8 +861,8 @@ notes = "Step Change, VIC, Summer response blocks."
 
 [[source_read]]
 id = "dsp-step-change-vic-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1735
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 22
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -822,8 +874,8 @@ notes = "Step Change, VIC, Winter response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-qld-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1722
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 23
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -835,8 +887,8 @@ notes = "Green Energy Exports, QLD, Summer response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-qld-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1723
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 24
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -848,8 +900,8 @@ notes = "Green Energy Exports, QLD, Winter response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-nsw-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1725
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 25
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -861,8 +913,8 @@ notes = "Green Energy Exports, NSW, Summer response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-nsw-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1726
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 26
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -874,8 +926,8 @@ notes = "Green Energy Exports, NSW, Winter response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-sa-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1728
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 27
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -887,8 +939,8 @@ notes = "Green Energy Exports, SA, Summer response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-sa-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1729
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 28
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -900,8 +952,8 @@ notes = "Green Energy Exports, SA, Winter response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-tas-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1731
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 29
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -913,8 +965,8 @@ notes = "Green Energy Exports, TAS, Summer response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-tas-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1732
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 30
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -926,8 +978,8 @@ notes = "Green Energy Exports, TAS, Winter response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-vic-summer"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1734
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 31
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -939,8 +991,8 @@ notes = "Green Energy Exports, VIC, Summer response blocks."
 
 [[source_read]]
 id = "dsp-green-energy-exports-vic-winter"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1735
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 32
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -953,7 +1005,7 @@ notes = "Green Energy Exports, VIC, Winter response blocks."
 [[source_read]]
 id = "buildout-user-selected-sheet"
 source_path = "src/parsers/ParseISP-2024buildout.jl"
-line = 12
+line = 8
 edition = "2024"
 classification = "user_input"
 artefact = "user-supplied build-out workbook"
@@ -965,8 +1017,8 @@ notes = "Optional build-out input supplied by the package user."
 
 [[source_read]]
 id = "ev-weekend-profile"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 48
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 39
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2023-iasr-ev-workbook.xlsx"
@@ -978,8 +1030,8 @@ notes = "Half-hourly weekend charging profiles."
 
 [[source_read]]
 id = "ev-weekday-profile"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 48
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 39
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2023-iasr-ev-workbook.xlsx"
@@ -991,8 +1043,8 @@ notes = "Half-hourly weekday charging profiles."
 
 [[source_read]]
 id = "ev-bev-numbers"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 48
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 39
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2023-iasr-ev-workbook.xlsx"
@@ -1004,8 +1056,8 @@ notes = "BEV stock projections."
 
 [[source_read]]
 id = "ev-phev-numbers"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 48
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 39
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2023-iasr-ev-workbook.xlsx"
@@ -1017,8 +1069,8 @@ notes = "PHEV stock projections."
 
 [[source_read]]
 id = "ev-fcev-numbers"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 48
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 39
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2023-iasr-ev-workbook.xlsx"
@@ -1030,8 +1082,8 @@ notes = "FCEV stock projections."
 
 [[source_read]]
 id = "ev-ice-numbers"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 48
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 39
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2023-iasr-ev-workbook.xlsx"
@@ -1043,8 +1095,8 @@ notes = "Internal-combustion vehicle stock projections."
 
 [[source_read]]
 id = "ev-charge-type"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 48
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 39
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2023-iasr-ev-workbook.xlsx"
@@ -1056,8 +1108,8 @@ notes = "Charging-mode shares."
 
 [[source_read]]
 id = "ev-subregional-allocation"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 347
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 338
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024-isp-inputs-and-assumptions-workbook.xlsx"
@@ -1069,8 +1121,8 @@ notes = "Subregional EV demand allocation."
 
 [[source_read]]
 id = "ev-number-sheet-discovery"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 272
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 263
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2023-iasr-ev-workbook.xlsx"
@@ -1082,8 +1134,8 @@ notes = "EV number worksheets discovered by suffix."
 
 [[source_read]]
 id = "hydro-natural-inflow"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1871
+source_path = "src/source_specs/ParseISP-2024hydro.jl"
+line = 1
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024 ISP Model/**/MonthlyNaturalInflow*.csv"
@@ -1095,8 +1147,8 @@ notes = "Daily natural inflow records grouped into monthly and reference-year pr
 
 [[source_read]]
 id = "hydro-annual-energy-limit"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1924
+source_path = "src/source_specs/ParseISP-2024hydro.jl"
+line = 14
 edition = "2024"
 classification = "aemo_raw_source"
 artefact = "2024 ISP Model/**/MaxEnergyYear*.csv"
@@ -1108,79 +1160,79 @@ notes = "Annual hydro energy constraints."
 
 [[source_read]]
 id = "trace-demand-pv-total"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1092
+source_path = "src/source_specs/ParseISP-2024traces.jl"
+line = 7
 edition = "2024"
 classification = "excluded_trace_material"
 artefact = "demand_*/**_PV_TOT.csv"
 worksheet = "CSV"
 range = "all columns"
-owner = "editions/trace-coverage.md"
+owner = "isp2024-source-data"
 status = "active"
 notes = "Half-hourly demand/PV trace payload."
 
 [[source_read]]
 id = "trace-demand-pvlite"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1160
+source_path = "src/source_specs/ParseISP-2024traces.jl"
+line = 17
 edition = "2024"
 classification = "excluded_trace_material"
 artefact = "demand_*/**_PVLITE.csv"
 worksheet = "CSV"
 range = "all columns"
-owner = "editions/trace-coverage.md"
+owner = "isp2024-source-data"
 status = "active"
 notes = "Half-hourly demand trace payload."
 
 [[source_read]]
 id = "trace-solar-primary"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1290
+source_path = "src/source_specs/ParseISP-2024traces.jl"
+line = 27
 edition = "2024"
 classification = "excluded_trace_material"
 artefact = "solar traces/*.csv"
 worksheet = "CSV"
 range = "all columns"
-owner = "editions/trace-coverage.md"
+owner = "isp2024-source-data"
 status = "active"
 notes = "Bulk solar trace payload."
 
 [[source_read]]
 id = "trace-solar-fallback"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1314
+source_path = "src/parsers/ParseISP-2024traces.jl"
+line = 96
 edition = "2024"
 classification = "excluded_trace_material"
 artefact = "solar traces/*.csv"
 worksheet = "CSV"
 range = "all columns"
-owner = "editions/trace-coverage.md"
+owner = "isp2024-source-data"
 status = "active"
 notes = "Alternative solar trace-file match."
 
 [[source_read]]
 id = "trace-wind-primary"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1473
+source_path = "src/parsers/ParseISP-2024traces.jl"
+line = 93
 edition = "2024"
 classification = "excluded_trace_material"
 artefact = "wind traces/*.csv"
 worksheet = "CSV"
 range = "all columns"
-owner = "editions/trace-coverage.md"
+owner = "isp2024-source-data"
 status = "active"
 notes = "Bulk wind trace payload."
 
 [[source_read]]
 id = "trace-wind-fallback"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1497
+source_path = "src/parsers/ParseISP-2024traces.jl"
+line = 96
 edition = "2024"
 classification = "excluded_trace_material"
 artefact = "wind traces/*.csv"
 worksheet = "CSV"
 range = "all columns"
-owner = "editions/trace-coverage.md"
+owner = "isp2024-source-data"
 status = "active"
 notes = "Alternative wind trace-file match."
 
@@ -1193,7 +1245,7 @@ classification = "excluded_trace_material"
 artefact = "downloaded trace CSV"
 worksheet = "CSV"
 range = "all columns"
-owner = "editions/trace-coverage.md"
+owner = "isp2024-source-data"
 status = "active"
 notes = "Trace preprocessing is outside the non-trace source-material family."
 
@@ -1204,14 +1256,6 @@ classification = "package_convention"
 family = "scenario, geography, bus, area, source labels, and weather-year identifiers"
 owner = "isp2024-parameters-and-mappings"
 notes = "Canonical package identifiers used across the 2024 pipeline."
-
-[[parameter_family]]
-id = "parameters-retirements"
-source_path = "src/parameters/retirements2024ISP.jl"
-classification = "package_convention"
-family = "retirement reductions and reviewed retirement overrides"
-owner = "shared-source-generator-reliability-retirement"
-notes = "Package-defined retirement adjustments applied after source parsing."
 
 [[parameter_family]]
 id = "parameters-storage"
@@ -1256,8 +1300,8 @@ notes = "Maps downloader keys to published AEMO artefacts."
 
 [[mapping_family]]
 id = "buildout-generator-technology"
-source_path = "src/parsers/ParseISP-2024buildout.jl"
-line = 33
+source_path = "src/parameters/buildout2024ISP.jl"
+line = 235
 family = "user build-out technology labels"
 classification = "package_convention"
 owner = "isp2024-buildout-defaults"
@@ -1266,7 +1310,7 @@ notes = "Maps accepted labels to generator template keys."
 [[mapping_family]]
 id = "buildout-battery-duration"
 source_path = "src/parsers/ParseISP-2024buildout.jl"
-line = 34
+line = 33
 family = "battery duration labels"
 classification = "package_convention"
 owner = "isp2024-buildout-defaults"
@@ -1274,8 +1318,8 @@ notes = "Maps battery build-out labels to storage duration."
 
 [[mapping_family]]
 id = "hydro-month-map"
-source_path = "src/utils/dataframes/ParseISPutils-df-hydro.jl"
-line = 57
+source_path = "src/parsers/ParseISP-2024hydro.jl"
+line = 3
 family = "month labels to calendar months"
 classification = "parsed_representation"
 owner = "shared-source-hydro-inflows"
@@ -1283,8 +1327,8 @@ notes = "Normalises workbook month labels."
 
 [[mapping_family]]
 id = "line-reliability-map"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 67
+source_path = "src/parsers/ParseISP-2024network.jl"
+line = 60
 family = "named interconnector reliability rows"
 classification = "parsed_representation"
 owner = "shared-source-network-transmission"
@@ -1292,8 +1336,8 @@ notes = "Assigns selected source rows to ParseISP line records."
 
 [[mapping_family]]
 id = "generator-month-map"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 329
+source_path = "src/parsers/ParseISP-2024hydro.jl"
+line = 3
 family = "month labels to calendar months"
 classification = "parsed_representation"
 owner = "shared-source-existing-generation-storage"
@@ -1301,8 +1345,8 @@ notes = "Normalises monthly source columns."
 
 [[mapping_family]]
 id = "generator-duid-aliases"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 441
+source_path = "src/parsers/ParseISP-2024generation.jl"
+line = 124
 family = "generator-unit aliases"
 classification = "package_convention"
 owner = "shared-source-existing-generation-storage"
@@ -1310,8 +1354,8 @@ notes = "Resolves source naming mismatches for selected generating units."
 
 [[mapping_family]]
 id = "generator-emissions-fallbacks"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 639
+source_path = "src/parsers/ParseISP-2024generation.jl"
+line = 335
 family = "technology emissions fallbacks"
 classification = "package_convention"
 owner = "shared-source-existing-generation-storage"
@@ -1319,8 +1363,8 @@ notes = "Fallback values used when a source record does not supply a direct matc
 
 [[mapping_family]]
 id = "generator-cost-slopes"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 661
+source_path = "src/parsers/ParseISP-output-generator.jl"
+line = 140
 family = "technology cost-curve slopes"
 classification = "package_convention"
 owner = "shared-source-existing-generation-storage"
@@ -1328,8 +1372,8 @@ notes = "Package convention used in generated generator cost fields."
 
 [[mapping_family]]
 id = "generator-inertia"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 675
+source_path = "src/parsers/ParseISP-output-generator.jl"
+line = 155
 family = "technology inertia constants"
 classification = "package_convention"
 owner = "shared-source-existing-generation-storage"
@@ -1337,8 +1381,8 @@ notes = "Package convention used in generated generator records."
 
 [[mapping_family]]
 id = "renewable-candidate-development-path-solar"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1228
+source_path = "src/parsers/ParseISP-2024traces.jl"
+line = 247
 family = "scenario to candidate development path for solar"
 classification = "package_convention"
 owner = "shared-source-renewable-energy-zones"
@@ -1346,8 +1390,8 @@ notes = "All current scenario identifiers select CDP14."
 
 [[mapping_family]]
 id = "renewable-candidate-development-path-wind"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1411
+source_path = "src/parsers/ParseISP-2024traces.jl"
+line = 247
 family = "scenario to candidate development path for wind"
 classification = "package_convention"
 owner = "shared-source-renewable-energy-zones"
@@ -1355,8 +1399,8 @@ notes = "All current scenario identifiers select CDP14."
 
 [[mapping_family]]
 id = "dsp-price-bands"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1661
+source_path = "src/parsers/ParseISP-2024demand.jl"
+line = 3
 family = "DSP price-band identifiers"
 classification = "package_convention"
 owner = "shared-source-demand-side-participation"
@@ -1364,8 +1408,8 @@ notes = "Maps source price bands to package values."
 
 [[mapping_family]]
 id = "dsp-source-ranges"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1702
+source_path = "src/source_specs/ParseISP-2024demand.jl"
+line = 2
 family = "scenario/region/season DSP ranges"
 classification = "package_convention"
 owner = "shared-source-demand-side-participation"
@@ -1373,8 +1417,8 @@ notes = "Selects the 30 workbook blocks listed in the source-read ledger."
 
 [[mapping_family]]
 id = "hydro-file-groups"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1849
+source_path = "src/parsers/ParseISP-2024hydroschedule.jl"
+line = 27
 family = "inflow files to generator groups"
 classification = "parsed_representation"
 owner = "shared-source-hydro-inflows"
@@ -1382,8 +1426,8 @@ notes = "Constructed from package hydro file mappings."
 
 [[mapping_family]]
 id = "hydro-scheme-groups"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1850
+source_path = "src/parsers/ParseISP-2024hydroschedule.jl"
+line = 20
 family = "hydro scheme groups"
 classification = "package_convention"
 owner = "shared-source-hydro-inflows"
@@ -1391,8 +1435,8 @@ notes = "Groups hydro units for inflow allocation."
 
 [[mapping_family]]
 id = "ev-value-column-by-sheet"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 16
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 7
 family = "EV number worksheet to output field"
 classification = "package_convention"
 owner = "shared-source-electric-vehicles"
@@ -1400,8 +1444,8 @@ notes = "Maps BEV, PHEV, FCEV, and ICE worksheets to parsed fields."
 
 [[mapping_family]]
 id = "ev-state-name"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 22
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 13
 family = "EV state name to NEM code"
 classification = "package_convention"
 owner = "shared-source-electric-vehicles"
@@ -1409,8 +1453,8 @@ notes = "Reuses package area identifiers."
 
 [[mapping_family]]
 id = "ev-scenario-name"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 23
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 14
 family = "EV scenario name to package ID"
 classification = "package_convention"
 owner = "shared-source-electric-vehicles"
@@ -1418,8 +1462,8 @@ notes = "Reuses package scenario identifiers."
 
 [[mapping_family]]
 id = "ev-vehicle-category"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 24
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 15
 family = "EV vehicle types to demand categories"
 classification = "package_convention"
 owner = "shared-source-electric-vehicles"
@@ -1445,8 +1489,8 @@ notes = "Maps output schema declarations to DataFrame element types."
 
 [[mapping_family]]
 id = "pipeline-buildout-names"
-source_path = "src/main/pipeline-add-buildouts.jl"
-line = 12
+source_path = "src/parsers/ParseISP-2024buildout.jl"
+line = 212
 family = "scenario IDs to optional build-out names"
 classification = "user_input"
 owner = "isp2024-buildout-defaults"
@@ -1454,8 +1498,8 @@ notes = "Selects user-provided build-out tables for each scenario."
 
 [[mapping_family]]
 id = "solar-generator-id-runtime"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1209
+source_path = "src/parsers/ParseISP-2024traces.jl"
+line = 341
 family = "solar source rows to generated IDs"
 classification = "parsed_representation"
 owner = "shared-source-existing-generation-storage"
@@ -1463,8 +1507,8 @@ notes = "Derived during parsing; not a separately maintained constant."
 
 [[mapping_family]]
 id = "solar-trace-name-runtime"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1224
+source_path = "src/parsers/ParseISP-2024traces.jl"
+line = 349
 family = "solar source names to trace names"
 classification = "parsed_representation"
 owner = "shared-source-existing-generation-storage"
@@ -1472,8 +1516,8 @@ notes = "Derived during parsing from source and package trace mappings."
 
 [[mapping_family]]
 id = "wind-generator-id-runtime"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1387
+source_path = "src/parsers/ParseISP-2024traces.jl"
+line = 341
 family = "wind source rows to generated IDs"
 classification = "parsed_representation"
 owner = "shared-source-existing-generation-storage"
@@ -1481,8 +1525,8 @@ notes = "Derived during parsing; not a separately maintained constant."
 
 [[mapping_family]]
 id = "storage-id-runtime"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1568
+source_path = "src/parsers/ParseISP-2024storage.jl"
+line = 24
 family = "storage source rows to generated IDs"
 classification = "parsed_representation"
 owner = "shared-source-existing-generation-storage"
@@ -1490,8 +1534,8 @@ notes = "Derived during storage parsing."
 
 [[mapping_family]]
 id = "hydro-generator-number-runtime"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 1985
+source_path = "src/parsers/ParseISP-2024hydroschedule.jl"
+line = 24
 family = "hydro generator IDs to row numbers"
 classification = "parsed_representation"
 owner = "shared-source-hydro-inflows"
@@ -1499,8 +1543,8 @@ notes = "Derived from the generated hydro table."
 
 [[mapping_family]]
 id = "demand-by-bus-runtime"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 2107
+source_path = "src/parsers/ParseISP-output-der.jl"
+line = 649
 family = "bus IDs to demand records"
 classification = "parsed_representation"
 owner = "shared-source-demand-distributed-resources"
@@ -1508,8 +1552,8 @@ notes = "Derived from the generated demand table."
 
 [[mapping_family]]
 id = "ev-vehicle-number-tables-runtime"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 2170
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 69
 family = "EV worksheet tables by source name"
 classification = "parsed_representation"
 owner = "shared-source-electric-vehicles"
@@ -1517,8 +1561,8 @@ notes = "Ordered collection assembled from the four selected number worksheets."
 
 [[mapping_family]]
 id = "ev-vehicle-number-fields-runtime"
-source_path = "src/parsers/ParseISP-2024parser.jl"
-line = 2174
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 71
 family = "EV output tables by vehicle number field"
 classification = "parsed_representation"
 owner = "shared-source-electric-vehicles"
@@ -1526,8 +1570,8 @@ notes = "Ordered collection keyed by parsed output field."
 
 [[mapping_family]]
 id = "ev-bus-id-runtime"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 413
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 404
 family = "bus names to bus IDs"
 classification = "parsed_representation"
 owner = "shared-source-electric-vehicles"
@@ -1535,8 +1579,8 @@ notes = "Derived from ParseISP bus records."
 
 [[mapping_family]]
 id = "ev-demand-by-bus-runtime"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 462
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 453
 family = "bus IDs to demand records"
 classification = "parsed_representation"
 owner = "shared-source-electric-vehicles"
@@ -1544,8 +1588,8 @@ notes = "Derived from ParseISP demand records."
 
 [[mapping_family]]
 id = "ev-demand-der-runtime"
-source_path = "src/utils/dataframes/ParseISPutils-df-evs-2024.jl"
-line = 498
+source_path = "src/parsers/ParseISP-2024ev.jl"
+line = 489
 family = "demand and DER relationship lookups"
 classification = "parsed_representation"
 owner = "shared-source-electric-vehicles"
@@ -1557,5 +1601,5 @@ source_path = "src/scrappers/ParseISP-scrapper-build.jl"
 line = 322
 family = "trace years to processed trace tables"
 classification = "excluded_trace_material"
-owner = "editions/trace-coverage.md"
+owner = "isp2024-source-data"
 notes = "Bulk trace preprocessing remains outside this documentation family."

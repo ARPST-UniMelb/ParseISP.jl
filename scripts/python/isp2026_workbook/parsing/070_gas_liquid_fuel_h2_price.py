@@ -1,0 +1,124 @@
+# %% [markdown]
+# ## Gas, Liquid fuel, H2 price
+#
+# Fuel price for each gas and liquid fuel generator.
+
+# %% [markdown]
+# ### Gas Price ($/GJ, real Jun 2025 dollars) — Existing gas-powered generation fuel costs
+#
+# Table set ranges: title `Gas, Liquid fuel, H2 price!B7:AG7`; notes `Gas, Liquid fuel, H2 price!B2:AG3`; table `Gas, Liquid fuel, H2 price!B9:AG129`.
+
+# %%
+gas_liquid_fuel_h2_price_existing_gpg_fuel_costs = parse_table_set(
+    "Gas, Liquid fuel, H2 price",
+    "Gas Price ($/GJ, real Jun 2025 dollars) — Existing gas-powered generation fuel costs",
+    title_range="B7:AG7",
+    note_ranges=("B2:AG3",),
+    table_range="B9:AG129",
+)
+show_table(gas_liquid_fuel_h2_price_existing_gpg_fuel_costs)
+
+# %% [markdown]
+# ### Gas Price ($/GJ, real Jun 2025 dollars) — New entrant gas-powered generation fuel costs
+#
+# Table set ranges: title `Gas, Liquid fuel, H2 price!B132:AG132`; notes `Gas, Liquid fuel, H2 price!B2:AG3`; table `Gas, Liquid fuel, H2 price!B134:AG224`.
+
+# %%
+gas_liquid_fuel_h2_price_new_entrant_gpg_fuel_costs = parse_table_set(
+    "Gas, Liquid fuel, H2 price",
+    "Gas Price ($/GJ, real Jun 2025 dollars) — New entrant gas-powered generation fuel costs",
+    title_range="B132:AG132",
+    note_ranges=("B2:AG3",),
+    table_range="B134:AG224",
+)
+show_table(gas_liquid_fuel_h2_price_new_entrant_gpg_fuel_costs)
+
+# %% [markdown]
+# ### Industrial fuel costs
+#
+# Table set ranges: title `Gas, Liquid fuel, H2 price!B228:AG228`; notes `Gas, Liquid fuel, H2 price!B229:AG229`; table `Gas, Liquid fuel, H2 price!B231:AG249`.
+
+# %%
+gas_liquid_fuel_h2_price_industrial_fuel_costs = parse_table_set(
+    "Gas, Liquid fuel, H2 price",
+    "Industrial fuel costs",
+    title_range="B228:AG228",
+    note_ranges=("B229:AG229",),
+    table_range="B231:AG249",
+)
+show_table(gas_liquid_fuel_h2_price_industrial_fuel_costs)
+
+# %% [markdown]
+# ### Residential and commercial fuel costs
+#
+# Table set ranges: title `Gas, Liquid fuel, H2 price!B253:AG253`; notes `Gas, Liquid fuel, H2 price!B254:AG254`; table `Gas, Liquid fuel, H2 price!B256:AG274`.
+
+# %%
+gas_liquid_fuel_h2_price_residential_and_commercial_fuel_costs = parse_table_set(
+    "Gas, Liquid fuel, H2 price",
+    "Residential and commercial fuel costs",
+    title_range="B253:AG253",
+    note_ranges=("B254:AG254",),
+    table_range="B256:AG274",
+)
+show_table(gas_liquid_fuel_h2_price_residential_and_commercial_fuel_costs)
+
+# %% [markdown]
+# ### Liquid fuel prices
+#
+# Table set ranges: title `Gas, Liquid fuel, H2 price!B278:AG278`; notes `Gas, Liquid fuel, H2 price!B279:AG279`; table `Gas, Liquid fuel, H2 price!B281:AG302`.
+
+# %%
+gas_liquid_fuel_h2_price_liquid_fuel_prices = parse_table_set(
+    "Gas, Liquid fuel, H2 price",
+    "Liquid fuel prices",
+    title_range="B278:AG278",
+    note_ranges=("B279:AG279",),
+    table_range="B281:AG302",
+)
+show_table(gas_liquid_fuel_h2_price_liquid_fuel_prices)
+
+# %% [markdown]
+# ### GPG secondary liquid-fuel prices
+#
+# Table set ranges: title `Gas, Liquid fuel, H2 price!B305:AG305`; notes `Gas, Liquid fuel, H2 price!B306:AG307`; table `Gas, Liquid fuel, H2 price!B309:AG429`.
+
+# %%
+gas_liquid_fuel_h2_price_gpg_secondary_liquid_fuel_prices = parse_table_set(
+    "Gas, Liquid fuel, H2 price",
+    "GPG secondary liquid-fuel prices",
+    title_range="B305:AG305",
+    note_ranges=("B306:AG307",),
+    table_range="B309:AG429",
+)
+show_table(gas_liquid_fuel_h2_price_gpg_secondary_liquid_fuel_prices)
+
+# %% [markdown]
+# ### Hydrogen prices
+#
+# Table set ranges: title `Gas, Liquid fuel, H2 price!B433:AG433`; notes `Gas, Liquid fuel, H2 price!B434:AG434`; table `Gas, Liquid fuel, H2 price!B435:AG438`.
+
+# %%
+gas_liquid_fuel_h2_price_hydrogen_prices = parse_table_set(
+    "Gas, Liquid fuel, H2 price",
+    "Hydrogen prices",
+    title_range="B433:AG433",
+    note_ranges=("B434:AG434",),
+    table_range="B435:AG438",
+)
+show_table(gas_liquid_fuel_h2_price_hydrogen_prices)
+
+# %% [markdown]
+# ### Biomethane prices
+#
+# Table set ranges: title `Gas, Liquid fuel, H2 price!B440:AG440`; notes `Gas, Liquid fuel, H2 price!B441:AG441`, `Gas, Liquid fuel, H2 price!B452:AG452`; table `Gas, Liquid fuel, H2 price!B442:AG451`.
+
+# %%
+gas_liquid_fuel_h2_price_biomethane_prices = parse_table_set(
+    "Gas, Liquid fuel, H2 price",
+    "Biomethane prices",
+    title_range="B440:AG440",
+    note_ranges=("B441:AG441", "B452:AG452"),
+    table_range="B442:AG451",
+)
+show_table(gas_liquid_fuel_h2_price_biomethane_prices)

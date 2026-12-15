@@ -1,115 +1,52 @@
-# ============================== #
-# GENERATOR SCHEDULES 
-# ============================== #
-# Generator maximum power schedule
-MOD_GEN_PMAX            = OrderedDict(  
-                                        "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_gen"            => "INTEGER REFERENCES Generator (id_gen)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL"
-                                    )
-# Generator units n schedule
-MOD_GEN_N               = OrderedDict(  
-                                        "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_gen"            => "INTEGER REFERENCES Generator (id_gen)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "INTEGER NOT NULL"
-                                    )
-MOD_GEN_INFLOW            = OrderedDict(  
-                                        "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_gen"            => "INTEGER REFERENCES Generator (id_gen)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL",
-                                    )
-# =============================== #
-# DEMAND SCHEDULES
-# =============================== #
-MOD_DEMAND_LOAD         = OrderedDict(  
-                                        "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_dem"            => "INTEGER REFERENCES Demand (id_dem)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL",
-                                    )
+#! format: off
+function _schedule_schema(id_name::AbstractString, table_name::AbstractString; value_type::AbstractString = "REAL")
+    return OrderedDict(
+        "id"       => "INTEGER PRIMARY KEY",
+        id_name    => "INTEGER REFERENCES $table_name ($id_name)",
+        "scenario" => "INTEGER NOT NULL",
+        "date"     => "DATETIME NOT NULL",
+        "value"    => "$value_type NOT NULL",
+    )
+end
 
-# =============================== #
-# ESS SCHEDULES
-# =============================== #
-MOD_ESS_PMAX            = OrderedDict(  
-                                        "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_ess"            => "INTEGER REFERENCES ESS (id_ess)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL",
-                                    )
+# Generator schedules
+MOD_GEN_PMAX = _schedule_schema("id_gen", "Generator")
+MOD_GEN_CAPACITY = _schedule_schema("id_gen", "Generator")
+MOD_GEN_N = _schedule_schema("id_gen", "Generator"; value_type = "INTEGER")
+MOD_GEN_INFLOW = _schedule_schema("id_gen", "Generator")
 
-MOD_ESS_LMAX            = OrderedDict(  
-                                        "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_ess"            => "INTEGER REFERENCES ESS (id_ess)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL",
-                                    )
+# Demand schedules
+MOD_DEMAND_LOAD = _schedule_schema("id_dem", "Demand")
+MOD_DEMAND_LOAD_MODELLING = _schedule_schema("id_dem", "Demand")
+MOD_DEMAND_ICL = _schedule_schema("id_dem", "Demand")
+MOD_DATA_CENTRE_ENERGY = _schedule_schema("id_area", "Area")
+MOD_DEMAND_FURNACE = _schedule_schema("id_dem", "Demand")
+MOD_GAS_OFFTAKE_LIMIT_SCHED = _schedule_schema("id_goft", "GasOfftake")
 
-MOD_ESS_EMAX            = OrderedDict(  
-                                        "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_ess"            => "INTEGER REFERENCES ESS (id_ess)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL",
-                                    )
+# ESS schedules
+MOD_ESS_PMAX = _schedule_schema("id_ess", "ESS")
+MOD_ESS_CAPACITY = _schedule_schema("id_ess", "ESS")
+MOD_ESS_LMAX = _schedule_schema("id_ess", "ESS")
+MOD_ESS_EMAX = _schedule_schema("id_ess", "ESS")
+MOD_ESS_N = _schedule_schema("id_ess", "ESS"; value_type = "INTEGER")
+MOD_ESS_INFLOW = _schedule_schema("id_ess", "ESS")
 
-MOD_ESS_N               = OrderedDict(  
-                                        "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_ess"            => "INTEGER REFERENCES ESS (id_ess)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "INTEGER NOT NULL",
-                                    )
-MOD_ESS_INFLOW            = OrderedDict(  
-                                        "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_ess"            => "INTEGER REFERENCES ESS (id_ess)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL",
-                                    )
-# ================================ #
-# LINE SCHEDULES
-# ================================ #
-MOD_LINE_FWCAP          = OrderedDict(
-                                        "id"                => "INTEGER PRIMARY KEY",
-                                        "id_lin"            => "INTEGER REFERENCES Line (id_lin)",
-                                        "scenario"          => "INTEGER NOT NULL",
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL",
-                                    )
+# Line schedules
+MOD_LINE_FWCAP = _schedule_schema("id_lin", "Line")
+MOD_LINE_RVCAP = _schedule_schema("id_lin", "Line")
+MOD_LINE_N_TL = _schedule_schema("id_lin", "Line"; value_type = "INTEGER")
+MOD_LINE_N_CIR = _schedule_schema("id_lin", "Line"; value_type = "INTEGER")
 
-MOD_LINE_RVCAP          = OrderedDict(
-                                        "id"                => "INTEGER PRIMARY KEY",
-                                        "id_lin"            => "INTEGER REFERENCES Line (id_lin)",
-                                        "scenario"          => "INTEGER NOT NULL",
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL"
-                                    )
-# ================================ #
-# DER SCHEDULES
-# ================================ #
-MOD_DER_PRED_MAX        = OrderedDict(  "id"                => "INTEGER PRIMARY KEY", 
-                                        "id_der"            => "INTEGER REFERENCES DER (id_der)",
-                                        "scenario"          => "INTEGER NOT NULL", 
-                                        "date"              => "DATETIME NOT NULL",
-                                        "value"             => "REAL NOT NULL")
-TABLES_POWERSYSTEM_SCH = OrderedDict(
-                                        "Generator_pmax_sched"      => MOD_GEN_PMAX,
-                                        "Generator_n_sched"         => MOD_GEN_N,
-                                        "Demand_load_sched"         => MOD_DEMAND_LOAD,
-                                        "ESS_pmax_sched"            => MOD_ESS_PMAX,
-                                        "ESS_lmax_sched"            => MOD_ESS_LMAX,
-                                        "ESS_emax_sched"            => MOD_ESS_EMAX,
-                                        "ESS_n_sched"               => MOD_ESS_N,
-                                        "Line_fwcap_sched"          => MOD_LINE_FWCAP,
-                                        "Line_rvcap_sched"          => MOD_LINE_RVCAP,
-)
+# DER schedules
+MOD_DER_PRED_MAX = _schedule_schema("id_der", "DER")
+
+# EVVPP schedules
+MOD_EVVPP_LOAD = _schedule_schema("id_evvpp", "EVVPP")
+MOD_EVVPP_ENERGY = _schedule_schema("id_evvpp", "EVVPP")
+MOD_EVVPP_LMAX = _schedule_schema("id_evvpp", "EVVPP")
+
+# Electrolyser schedules
+MOD_ELECTROLYSER_LMAX = _schedule_schema("id_ely", "Electrolyser")
+MOD_ELECTROLYSER_LOAD = _schedule_schema("id_ely", "Electrolyser")
+MOD_ELECTROLYSER_ENERGY = _schedule_schema("id_hdem", "Electrolyser")
+#! format: on

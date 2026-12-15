@@ -1,125 +1,110 @@
 # Quickstart
 
-This walkthrough installs ParseISP.jl, creates a small ISP 2024 dataset for one scenario and one week, and checks representative static and schedule outputs.
+Starting from a fresh Julia installation, you can build a small 2026 ISP dataset and load its tables in a few steps.
 
 ## Prerequisites
 
-- Julia `1.11`, as declared by the package's root `Project.toml`.
-- Internet access for repository installation and the first AEMO source download.
-- A writable working directory with enough storage for the downloaded source archives, extracted inputs, and generated CSV files.
-
-The exact download and output size depends on the selected source material and export settings.
-ParseISP prepares data for downstream studies; the resulting tables still require review against the intended model, source vintage, network representation, mappings, and assumptions.
+- Julia 1.11 or newer from [julialang.org/downloads](https://julialang.org/downloads/).
+- An internet connection to install the package and to download AEMO's files on the first run.
+- Enough disk space for the AEMO source files and the tables built from them.
 
 ## Install ParseISP.jl
 
-ParseISP.jl is installed directly from its repository URL:
+Create a folder for your study and install `ParseISP` into it:
 
-```julia
-using Pkg
-Pkg.add(url = "https://github.com/ARPST-UniMelb/ParseISP.jl")
+```sh
+mkdir isp-study
+cd isp-study
+julia --project=. -e 'using Pkg; Pkg.add(url = "https://github.com/ARPST-UniMelb/ParseISP.jl")'
 ```
 
-For a development checkout, contributor tests, and documentation maintenance, see [Contributing](contributing.md).
+If you want to work on ParseISP itself, [Contributing](contributing.md) explains how to set up a development checkout, run the tests, and build the documentation.
 
-## Choose a small build
+## Build a starter dataset
 
-The example below uses:
-
-- Progressive Change (`scenarios = [1]`);
-- reference trace `4006`;
-- 10% probability-of-exceedance demand;
-- 1–7 January 2030;
-- CSV output only.
-
-The first build downloads and extracts the required ISP 2024 material.
-Retaining the same download directory allows later builds to reuse those inputs.
-
-## Build the dataset
-
-Create a Julia script in a writable working directory:
+Start Julia from your study folder with `julia --project=.`, then run the code below.
+It builds the 2030 planning year in the Step Change scenario (`scenarios = [2]`), using the 2017 weather year (`reftrace = [2017]`) and 10% probability of exceedance (POE) demand (`poe = [10]`):
 
 ```julia
 using ParseISP
 
-workspace = joinpath(@__DIR__, "pisp-quickstart")
-download_root = joinpath(workspace, "downloads")
-output_root = joinpath(workspace, "datasets")
+download_root = joinpath("data", "ISP26", "pisp-downloads")
+output_root = joinpath("data", "ISP26", "pisp-datasets")
 
-ParseISP.build_ISP24_datasets(
+build_ISP26_datasets(
     downloadpath = download_root,
-    download_from_AEMO = true,
-    poe = 10,
-    reftrace = 4006,
-    drange = [("01-01-2030", "07-01-2030")],
-    output_root = output_root,
-    write_csv = true,
-    write_arrow = false,
-    scenarios = [1],
+    output_root  = output_root,
+    scenarios    = [2],
+    reftrace     = [2017],
+    poe          = [10],
+    years        = [2030],
 )
 ```
 
-`drange` is mutually exclusive with `years`.
-A range that crosses 1 July is divided into financial-year-aligned problem blocks; this example remains within one block.
+The first run downloads AEMO's 2026 ISP files into `download_root`, and later runs reuse them.
+For a window shorter than a full year, pass `drange` instead of `years`, for example `drange = [("01-01-2030", "07-01-2030")]`.
+A range that crosses 1 July is split into financial-year blocks.
 
-## Verify the result
+!!! note "Arrow outputs and Parquet traces"
+    By default, `build_ISP26_datasets` writes CSV outputs and keeps every downloaded trace file (`.zip`, `.csv`, and `.parquet`).
+    To save disk space and speed up builds, you can write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
+    You can also keep only the Parquet traces by passing `add_trace_formats = [:parquet], remove_trace_formats = [:zip, :csv]`.
 
-The builder forms the output name from `output_name`, `reftrace`, and `poe`.
-With the default `output_name = "out"`, the example writes:
+    Take care with the second option, because `remove_trace_formats = [:zip, :csv]` deletes each downloaded trace `.zip` file and the `.csv` files extracted from it once the Parquet copies are verified.
+    Leave `remove_trace_formats` unset if you want to keep the raw archives, and call `ParseISP.export_trace_csvs` to restore the CSV traces if you need them again.
+
+    `ParseISP.read_table` reads `.arrow`, `.parquet`, and `.csv` files with the same call.
+    To open `.arrow` and `.parquet` files directly in VS Code, install the [DBCode](https://github.com/dbcodeio/public) extension.
+
+## Read the result
+
+Static tables are written directly to `output_root`, and schedules go in `ODP/ref<reftrace>/schedule-<tag>/` below it.
+Demand schedule filenames include the POE level, as this layout shows:
 
 ```text
-pisp-quickstart/
-└── datasets/
-    └── out-ref4006-poe10/
-        └── csv/
-            ├── Bus.csv
-            ├── Demand.csv
-            ├── DER.csv
-            ├── ESS.csv
-            ├── Generator.csv
-            ├── Line.csv
-            └── schedule-01012030-07012030/
-                ├── Demand_load_sched.csv
-                ├── Generator_pmax_sched.csv
-                └── ...
+data/ISP26/pisp-datasets/
+├── Bus.csv
+├── Dataset.toml
+├── Demand.csv
+├── DER.csv
+├── Electrolyser.csv
+├── ESS.csv
+├── EVVPP.csv
+├── GasBasin.csv
+├── GasOfftake.csv
+├── GasPipeline.csv
+├── GasProcessing.csv
+├── GasStorage.csv
+├── Generator.csv
+├── Line.csv
+└── ODP/
+    └── ref2017/
+        └── schedule-2030/
+            ├── Demand_load_poe10_sched.csv
+            ├── Demand_load_modelling_poe10_sched.csv
+            ├── Generator_pmax_sched.csv
+            └── ...
 ```
 
-Check representative files with:
+Use `ParseISP.read_table` to load any of these tables into a `DataFrame`:
 
 ```julia
-build_root = joinpath(output_root, "out-ref4006-poe10", "csv")
-schedule_root = joinpath(build_root, "schedule-01012030-07012030")
+schedule_root = joinpath(output_root, "ODP", "ref2017", "schedule-2030")
 
-required_paths = [
-    joinpath(build_root, "Bus.csv"),
-    joinpath(build_root, "Demand.csv"),
-    joinpath(build_root, "Generator.csv"),
-    joinpath(schedule_root, "Demand_load_sched.csv"),
-    joinpath(schedule_root, "Generator_pmax_sched.csv"),
-]
-
-for path in required_paths
-    isfile(path) || error("Expected ParseISP output is missing: $(path)")
-end
+generators = ParseISP.read_table(output_root, "Generator")
+demand = ParseISP.read_table(schedule_root, "Demand_load_poe10_sched")
+first(generators, 5)
 ```
 
-When `write_traces = false`, or when `check_exist_trace = true` and the trace outputs already exist, the builder can intentionally skip time-varying trace computation and writing.
-CSV and Arrow outputs are independently controlled by `write_csv` and `write_arrow`.
-
-## Understand what was produced
-
-Static tables define assets and comparatively stable attributes.
-Schedule tables overlay scenario- and time-dependent values on those assets through the documented identifiers, `scenario`, and `date` fields.
-
-The [ISP 2024 output tables](generated/isp2024/reference/output-tables.md) page defines the complete file, field, unit, and join contract.
+`build_ISP26_datasets` returns `nothing`, so you read its results from the files it writes, as above.
+Running the same call again skips any window that is already complete, because `overwrite` defaults to `false`.
+[Table selection, reuse and publication](api.md#table-selection-reuse-and-publication) explains `write_traces`, `write_csv`, `write_arrow`, and `overwrite` in more detail.
 
 ## Next steps
 
-- [Working with ParseISP-generated outputs](generated/isp2024/tutorials/working-with-pisp-outputs.md) demonstrates static/schedule joins, aggregation, and plotting.
-- [ISP 2024](editions/isp2024.md) provides the release-specific documentation route.
-- [Source data](generated/isp2024/reference/source-data.md) identifies the files and selections used by the build.
-- [Parameters and mappings](generated/isp2024/reference/parameters-and-mappings.md) records package-defined values and source-label reconciliation.
-- [Domain concepts](concepts.md) explains assets, schedules, scenarios, traces, and the aggregated network model.
-- [Assumptions and scope](assumptions.md) identifies study-relevant caveats and validation responsibilities.
-- [API reference](api.md) documents complete build and acquisition options.
-- [Supported ISP edition](editions/supported-editions.md) summarises the documented ISP 2024 capability boundary.
+- Start with [Tutorials and data setup](editions/isp2026-tutorials.md) to set up your tutorial environment and pick a tutorial or case study.
+- Follow [Reading tables and exporting to CSV](generated/isp2026/tutorials/reading-tables-and-csv-export.md) once your environment is ready to summarise 2030 demand and save CSV copies.
+- Read [2026 ISP](editions/isp2026.md) for scenarios, traces, and the full build workflow.
+- Read [Output data model](editions/output-data-model.md) and [Demand schedules](editions/isp2026-demand-schedules.md) to see how tables join.
+- Review [Assumptions and scope](assumptions.md) before running a study.
+- See [2024 ISP](editions/isp2024.md) if you need the earlier edition, which uses `build_ISP24_datasets` and reference trace `4006`.

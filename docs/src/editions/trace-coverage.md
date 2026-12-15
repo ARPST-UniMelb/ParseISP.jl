@@ -1,21 +1,45 @@
 # Trace coverage
 
-The ISP 2024 model release uses trace files for demand, renewable generation, hydro, distributed resources, and seasonal time slices.
+AEMO's ISP traces are the time series that the PLEXOS models read.
+Each edition publishes them in its model archive and in separate trace archives.
 
-| Trace aspect | ISP 2024 |
-| --- | --- |
-| Trace families | Demand, hydro, load-subtractor, solar, timeslice, and wind folders. |
-| Scenario layout | Demand and model-side traces use the 2024 scenario and source naming conventions. |
-| Renewable traces | Solar and wind files are organised by technology, project, and reference year. |
-| Half-hourly schema | Solar and wind samples use `Year`, `Month`, `Day`, and columns `01` to `48`. Demand uses a separate per-node file family. |
-| Daily schema | Hydro inflow and annual-energy files use release-specific daily structures. |
-| Reference years | The Model Instructions describe 14 historical reference years and the package also uses the composite `4006` convention. |
-| Demand POE | The 2024 demand filenames use `POE10` and `POE50`, selected through the package `poe` argument. |
+## Trace families
 
-Within the ISP 2024 demand folders, `*_OPSO_MODELLING_PVLITE.csv` supplies operational demand net of PV-lite profiles, while `*_PV_TOT.csv` supplies distributed or rooftop-PV schedules.
+The second column gives AEMO's folder and file names.
+Each edition's source data page, such as [2026 ISP: Source data](../generated/isp2026/reference/source-data.md#Model-and-trace-files), gives the archive names and full file patterns.
 
-The [2024 ISP PLEXOS Model Instructions, p. 7](../../../data/2024/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=7) describe demand, hydro, load-subtractor, solar, timeslice, and wind trace folders. The report describes 14 historical reference years on [p. 5](../../../data/2024/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=5).
+| Family | AEMO folder or file name | Content | Time step |
+| --- | --- | --- | --- |
+| Demand | `Traces/demand/` in the model archive; `demand_<subregion>_<scenario>/` in the demand trace archives; files end in `_POE<poe>_<component>.csv` | Operational demand and its components, by region and subregion, in MW | Half-hourly |
+| Rooftop PV | Files ending in `_PV_TOT.csv`, in the demand trace archives | `PV_TOT`, rooftop PV plus small non-scheduled PV (PVNSG), by subregion, and by PV area in the 2026 ISP | Half-hourly |
+| Solar and wind | `solar_<year>/` and `wind_<year>/` folders in the per-reference-year solar and wind trace archives; one `<name>_RefYear<year>.csv` file per project or REZ | Availability of each project, as a fraction of capacity | Half-hourly |
+| Hydro | `Traces/hydro/` in the model archive; files start with `MonthlyNaturalInflow`, `MaxEnergyYear`, and, in the 2026 ISP, `DailyNaturalInflow` and `HalfHourlyNaturalInflow` | Inflows and energy limits of each scheme | Given by the file name prefix |
+| Gas | `Traces/gas/` in the model archive (2026 ISP) | Gas supply values | Daily |
+| DNSP | `Traces/dnsp/` in the model archive (2026 ISP) | Consumer energy resource (CER) generation limits and coefficients for each distribution network | Half-hourly |
+| Load subtractor | `Traces/load_subtractor/` in the model archive | Load subtracter traces that improve the load and renewable approximation | Half-hourly |
+| Timeslice | `timeslice/timeslice_RefYear<year>.csv` in the timeslice trace archive | Dates of each region's Hot Day, Summer, and Winter states | Dated switches |
 
-The [2023 Inputs, Assumptions and Scenarios Report, p. 172](../../../data/2024/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=172) defines POE as probability of exceedance. The [2023 ISP Methodology, p. 39](../../../data/2024/pisp-reports/2023-isp-methodology.pdf#page=39) describes 10%, 50%, and sometimes 90% POE simulations and uses 10% POE demand profiles for capacity-outlook modelling.
+Half-hourly traces have the columns `Year`, `Month`, `Day`, and `01` to `48`, one per half-hour.
+Daily gas traces use a `Value` column, and daily hydro traces use `Inflows`.
+[2026 ISP: Hydro inflow by financial year](../generated/isp2026/analyses/hydro-inflow-by-financial-year.md) compares the 2026 ISP `RefYear5000` hydro traces across financial years.
+Each edition's Source files page, such as [2026 ISP: Source files](../generated/isp2026/validation/source-files.md#Trace-start-dates), gives the first date of each trace archive, and [Seasonal ratings and timeslices](seasonal-ratings-and-timeslices.md) explains the timeslice calendars.
 
-[Domain concepts](../concepts.md) explains the ISP 2024 `reftrace` and `poe` selectors. The [ISP 2024 workbook and trace structure](../generated/isp2024/validation/workbook-and-trace-structure.md) page gives the 2024 workbook selections, model folders, trace patterns, keys, fields, and units.
+## Reference years
+
+A reference year is the historical weather year that a trace repeats.
+Demand, rooftop PV, solar, and wind traces are published for every historical reference year.
+The model archive uses a rolling composite that gives each planning year the weather of one reference year.
+The 2026 ISP traces cover reference years 2011 to 2025, and the rolling `RefYear5000` repeats a sequence of 16 historical weather years ([2026 ISP PLEXOS Model Instructions, p. 5](../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=5)), described in [Creating RefYear5000](isp2026-preprocessing.md#Creating-RefYear5000).
+Each edition's Source files page lists the reference years of every trace family.
+ParseISP selects one with the `reftrace` argument.
+
+## Probability of exceedance
+
+Demand traces come in probability-of-exceedance (POE) variants ([2025 Inputs, Assumptions and Scenarios Report, p. 234](../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=234)).
+AEMO's time-sequential reliability modelling weights 10%, 50%, and sometimes 90% POE simulations, and its capacity outlook uses 10% POE demand ([2025 ISP Methodology, p. 40](../../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=40)).
+ParseISP selects one with the `poe` argument.
+[2026 ISP: Demand schedules](isp2026-demand-schedules.md) lists the POEs of each demand schedule.
+
+## Edition files
+
+The [2026 ISP source data](../generated/isp2026/reference/source-data.md#Model-and-trace-files) and [2024 ISP source data](../generated/isp2024/reference/source-data.md#Model-and-trace-files) pages list each edition's trace folders, file patterns, keys, and fields.

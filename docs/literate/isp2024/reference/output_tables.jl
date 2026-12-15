@@ -1,21 +1,28 @@
-# # ISP 2024: Output tables
+#src # NOTE: Purpose: Identify the static and schedule files, their keys, and the fields emitted by the build.
+# # 2024 ISP: Output tables
 #
-# A ParseISP build writes static asset tables once per build and time-varying schedule tables under one or more schedule directories. The tables below list the current output names, identifiers, relationships, and columns.
+# A build writes static asset tables once to the dataset root, shared by every reference trace and demand probability of exceedance (POE), and schedule tables to `ODP/ref<reftrace>/schedule-<tag>/`, where `<tag>` is a planning year or a date range.
+# CSV and Arrow files sit side by side.
 
 using ParseISP
 using DataFrames
 
-const REPO_ROOT = normpath(get(ENV, "ParseISP_DOCS_REPO_ROOT", joinpath(@__DIR__, "..", "..", "..", "..")))
+working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd())
+download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads")
+dataset_root = joinpath(working_directory, "data", "ISP24", "pisp-datasets")
 
-include(joinpath(REPO_ROOT, "docs", "utils", "ParseISPDocUtils.jl"))
+include(joinpath(working_directory, "docs", "utils", "ParseISPDocUtils.jl"))
 import .ParseISPDocUtils
 
-const ISP2024_PROFILE = ParseISPDocUtils.edition_profile(REPO_ROOT, "2024")
+reftrace_tag = "ref4006"
+schedule_tag = "schedule-2030"
+SCHEDULE_DIR = joinpath(dataset_root, "ODP", reftrace_tag, schedule_tag)
+DEMAND_LOAD_TABLE = "Demand_load_poe10_sched"
 
 
-function container_inventory(container)
+function container_inventory(container, fields)
     rows = NamedTuple[]
-    for field in fieldnames(typeof(container))
+    for field in fields
         table = getfield(container, field)
         table isa DataFrame || continue
         output_name = get(ParseISP.alt_names, field, string(field))
@@ -36,225 +43,367 @@ function container_inventory(container)
     return DataFrame(rows)
 end
 
-_tc, static_container, schedule_container = ParseISP.initialise_time_structures();
+INVENTORY_HEADERS =
+    ["Output table", "Container field", "Primary ID", "Relationship IDs", "Columns"]
+
+static_container = ParseISP.ParseISPtimeStatic()
+schedule_container = ParseISP.ParseISPtimeVarying()
+nothing #hide
 
 # ## Static asset tables
 #
-# Static tables define asset identity and time-invariant attributes. Schedule rows should be joined back to these tables through the relationship identifier shown above.
+# Static tables hold asset identity and time-invariant attributes.
+# Schedules join them through the relationship IDs.
 
-static_tables = container_inventory(static_container)
-ParseISPDocUtils.markdown_table(static_tables)
-
-# The `Bus` table fixes the spatial resolution of the dataset.
+static_tables =
+    container_inventory(static_container, ParseISP._isp_static_fields(Val(2024)))
+ParseISPDocUtils.markdown_code_table(INVENTORY_HEADERS, static_tables)
+#-
 
 ParseISPDocUtils.RawMarkdown(
-    "The static tables represent the NEM as $(length(ParseISP.NEMBUSES)) sub-regional network " *
-    "nodes spanning the $(length(unique(values(ParseISP.BUS2AREA)))) NEM regions - Queensland, " *
-    "New South Wales, Victoria, Tasmania, and South Australia - interconnected by the `Line` records.",
+    "`Bus` holds $(length(ParseISP.COORDINATES_BY_BUS)) sub-regional nodes in the " *
+    "$(length(unique(values(ParseISP.AREA_BY_BUS)))) NEM regions, Queensland, " *
+    "New South Wales, Victoria, Tasmania, and South Australia, linked by `Line` rows.",
 )
 
 # ## Schedule tables
 #
-# Schedule tables carry scenario- and time-dependent values. The output filename is taken from the same `alt_names` mapping used by the CSV and Arrow writers.
+# Schedule tables hold scenario- and time-dependent values.
+# `Demand_load_sched` is the only POE-dependent table; it is written once per requested POE as `Demand_load_poe<poe>_sched`, and this page reads the POE10 table.
 
-schedule_tables = container_inventory(schedule_container)
-ParseISPDocUtils.markdown_table(schedule_tables)
+schedule_tables = container_inventory(
+    schedule_container,
+    ParseISP._isp_request_tables(
+        Val(2024),
+        collect(fieldnames(typeof(schedule_container))),
+        [10],
+    ),
+)
+ParseISPDocUtils.markdown_code_table(INVENTORY_HEADERS, schedule_tables)
+
+# ## Built-output inventory
+#
+# The build used for this page holds these tables, leaving out `Demand_load_poe<poe>_sched` tables of other POEs.
+
+function output_table_names(path)
+    isdir(path) || error("output directory not found: $(path)")
+    return unique!(
+        sort!([
+            splitext(file)[1] for file in readdir(path) if isfile(joinpath(path, file)) &&
+                lowercase(splitext(file)[2]) in (".csv", ".arrow")
+        ]),
+    )
+end
+
+is_other_demand_poe_variant(name) =
+    name != DEMAND_LOAD_TABLE && occursin(r"^Demand_load_poe\d+_sched$", name)
+
+expected_static = sort(static_tables.output_table)
+expected_schedule =
+    sort(replace(schedule_tables.output_table, "Demand_load_sched" => DEMAND_LOAD_TABLE))
+observed_static = output_table_names(dataset_root)
+observed_schedule = filter(!is_other_demand_poe_variant, output_table_names(SCHEDULE_DIR))
+
+static_missing = setdiff(expected_static, observed_static)
+static_unexpected = setdiff(observed_static, expected_static)
+schedule_missing = setdiff(expected_schedule, observed_schedule)
+schedule_unexpected = setdiff(observed_schedule, expected_schedule)
+
+output_inventory = DataFrame(
+    scope = ["Static tables", "Schedule tables"],
+    directory = [".", "ODP/$(reftrace_tag)/$(schedule_tag)/"],
+    expected = [length(expected_static), length(expected_schedule)],
+    observed = [length(observed_static), length(observed_schedule)],
+    missing = [
+        isempty(static_missing) ? "None" : join(static_missing, ", "),
+        isempty(schedule_missing) ? "None" : join(schedule_missing, ", "),
+    ],
+    unexpected = [
+        isempty(static_unexpected) ? "None" : join(static_unexpected, ", "),
+        isempty(schedule_unexpected) ? "None" : join(schedule_unexpected, ", "),
+    ],
+)
+
+isempty(static_missing) &&
+isempty(static_unexpected) &&
+isempty(schedule_missing) &&
+isempty(schedule_unexpected) ||
+    error("the selected 2024 ISP output build does not match the current writer inventory")
+
+output_inventory
 
 # ## Schedule value semantics
 #
-# Each schedule row applies to one asset, scenario, and timestamp. The `value` column overlays the corresponding static quantity when reconstructing the system state for that scenario and time.
+# A schedule row's `value` holds for one asset and scenario from its `date` until the next row for that asset and scenario.
+# "Overlays" means the value replaces that static field.
 
-## Value meaning, unit, and overlay relationship for each current schedule.
-const SCHEDULE_SEMANTICS = Dict(
-    "Demand_load_sched" => ("Demand load at the timestamp.", "MW", "Overlays `Demand.load_` through `id_dem`."),
-    "ESS_emax_sched" => ("Maximum stored-energy capacity at the timestamp.", "MWh", "Overlays `ESS.emax` through `id_ess`."),
-    "ESS_lmax_sched" => ("Maximum charging input at the timestamp.", "MW", "Overlays `ESS.lmax` through `id_ess`."),
-    "ESS_n_sched" => ("Available or online storage-unit count at the timestamp.", "unit count", "Overlays `ESS.n` through `id_ess`."),
-    "ESS_pmax_sched" => ("Maximum discharging output at the timestamp.", "MW", "Overlays `ESS.pmax` through `id_ess`."),
-    "ESS_inflow_sched" => ("Approximate energy inflow assigned to one unit of the storage asset.", "MWh per unit", "Relates to `ESS.n` through `id_ess`."),
-    "Generator_n_sched" => ("Available or online generator-unit count at the timestamp.", "unit count", "Overlays `Generator.n` through `id_gen`."),
-    "Generator_pmax_sched" => ("Maximum generator output at the timestamp.", "MW", "Overlays `Generator.pmax` through `id_gen`."),
-    "Generator_inflow_sched" => ("Approximate energy inflow assigned to one hydro-generator unit.", "MWh per unit", "Relates to `Generator.n` through `id_gen`."),
-    "Line_fwcap_sched" => ("Maximum forward transfer capacity at the timestamp.", "MW", "Overlays `Line.fwcap` through `id_lin`."),
-    "Line_rvcap_sched" => ("Maximum reverse transfer capacity at the timestamp.", "MW", "Overlays `Line.rvcap` through `id_lin`."),
-    "DER_pred_sched" => ("Available demand-reduction quantity at the timestamp.", "MW", "Overlays `DER.pred_max` through `id_der`."),
+## Value meaning, unit, and overlay relationship for each 2024 ISP schedule.
+SCHEDULE_SEMANTICS = Dict(
+    "Demand_load_sched" => ("Demand load.", "MW", "Overlays `Demand.load_`."),
+    "ESS_capacity_sched" =>
+        ("Intrinsic power capability.", "MW", "Overlays `ESS.capacity`."),
+    "ESS_emax_sched" => ("Maximum stored energy.", "MWh", "Overlays `ESS.emax`."),
+    "ESS_lmax_sched" => ("Maximum charging input.", "MW", "Overlays `ESS.lmax`."),
+    "ESS_n_sched" => ("Installed units.", "count", "Overlays `ESS.n`."),
+    "ESS_pmax_sched" => ("Maximum discharging output.", "MW", "Overlays `ESS.pmax`."),
+    "ESS_inflow_sched" =>
+        ("Hydro inflow rate of one unit.", "MW per unit", "Per unit of `ESS.n`."),
+    "Generator_n_sched" => ("Installed units.", "count", "Overlays `Generator.n`."),
+    "Generator_capacity_sched" =>
+        ("Intrinsic power capability.", "MW", "Overlays `Generator.capacity`."),
+    "Generator_pmax_sched" => ("Maximum output.", "MW", "Overlays `Generator.pmax`."),
+    "Generator_inflow_sched" =>
+        ("Hydro inflow rate of one unit.", "MW per unit", "Per unit of `Generator.n`."),
+    "Line_fwcap_sched" => ("Maximum forward transfer.", "MW", "Overlays `Line.fwcap`."),
+    "Line_rvcap_sched" => ("Maximum reverse transfer.", "MW", "Overlays `Line.rvcap`."),
+    "Line_n_tl_sched" => (
+        "Parallel lines crossing the flow-path boundary.",
+        "lines",
+        "Overlays `Line.n_tl` on dates when `Line_fwcap_sched` or `Line_rvcap_sched` changes.",
+    ),
+    "Line_n_cir_sched" => (
+        "Parallel circuits on those lines.",
+        "circuits",
+        "Overlays `Line.n_cir` on dates when `Line_fwcap_sched` or `Line_rvcap_sched` changes.",
+    ),
+    "DER_pred_sched" =>
+        ("Available demand reduction.", "MW", "Overlays `DER.pred_max`."),
 )
 
 let live = schedule_tables.output_table
     stale = setdiff(Set(keys(SCHEDULE_SEMANTICS)), Set(live))
-    isempty(stale) ||
-        error("SCHEDULE_SEMANTICS documents schedules no longer produced: $(join(sort(collect(stale)), ", "))")
-    rows = ["| Schedule | Meaning of `value` | Unit | Static relationship |", "|---|---|---|---|"]
+    isempty(stale) || error(
+        "SCHEDULE_SEMANTICS documents schedules no longer produced: $(join(sort(collect(stale)), ", "))",
+    )
+    rows = Vector{String}[]
     for name in live
-        haskey(SCHEDULE_SEMANTICS, name) ||
-            error("schedule `$name` is produced by the build but has no documented value semantics")
+        haskey(SCHEDULE_SEMANTICS, name) || error(
+            "schedule `$name` is produced by the build but has no documented value semantics",
+        )
         meaning, unit, relationship = SCHEDULE_SEMANTICS[name]
-        push!(rows, "| `$name` | $meaning | $unit | $relationship |")
+        push!(rows, ["`$name`", meaning, unit, relationship])
     end
-    ParseISPDocUtils.RawMarkdown(join(rows, "\n"))
+    (
+        (headers, body) -> DataFrame([
+            header => [row[index] for row in body] for (index, header) in enumerate(headers)
+        ])
+    )(
+        ["Schedule", "`value`", "Unit", "Static link"],
+        rows,
+    )
 end
 #
-# Inflow schedules are approximate energy allocations for one unit of the relevant asset. The applicable unit-count field or schedule determines the aggregate quantity represented by multiple units.
+# Inflow rows follow the source cadence (month or financial year), a gap in a source trace holds the previous value, and each window starts with the value in force at its first timestamp.
+# The energy over an interval is the value times the interval in hours, and the unit count gives the total over units.
+# [Output data model](../../../editions/output-data-model.md#Hydro-inflow-schedules) gives the conversion of each ISP input type to MW.
 
 # ## Derived quantities
 #
-# These quantities are not written as separate columns; they are reconstructed from the static columns when building a system state. Each uses the applicable static or scheduled value for the selected scenario and timestamp: when a corresponding schedule exists, its `value` replaces the static field before the quantity is derived.
+# These quantities have no column.
+# Compute them from the static fields, after replacing each field with its schedule value where one applies.
 
 ## Per-unit static fields used to reconstruct derived capacities.
-const DERIVED_QUANTITIES = [
+DERIVED_QUANTITIES = [
     ("Generator", "Maximum generation output", ["pmax", "n"], "MW"),
     ("Generator", "Minimum generation output", ["pmin", "n"], "MW"),
     ("ESS", "Maximum discharging output", ["pmax", "n"], "MW"),
     ("ESS", "Maximum charging input", ["lmax", "n"], "MW"),
     ("ESS", "Minimum discharging output", ["pmin", "n"], "MW"),
     ("ESS", "Minimum charging input", ["lmin", "n"], "MW"),
-    ("ESS", "Minimum stored energy", ["emin", "emax"], "MWh"),
-    ("ESS", "Initial stored energy at the first time step", ["eini", "emax"], "MWh"),
+    ("ESS", "Minimum stored energy", ["emin", "emax"], "MWh after dividing by 100"),
+    (
+        "ESS",
+        "Initial stored energy at the first time step",
+        ["eini", "emax"],
+        "MWh after dividing by 100",
+    ),
     ("Line", "Maximum forward transfer capacity", ["fwcap", "n"], "MW"),
     ("Line", "Maximum reverse transfer capacity", ["rvcap", "n"], "MW"),
 ]
 
-let asset_columns = Dict(row.output_table => Set(split(row.columns, ", ")) for row in eachrow(static_tables))
-    rows = ["| Asset | Quantity | Expression | Unit |", "|---|---|---|---|"]
+let asset_columns = Dict(
+        row.output_table => Set(split(row.columns, ", ")) for row in eachrow(static_tables)
+    )
+    rows = Vector{String}[]
     for (asset, quantity, factors, unit) in DERIVED_QUANTITIES
         haskey(asset_columns, asset) ||
             error("derived quantity references unknown static table `$asset`")
         for factor in factors
-            factor in asset_columns[asset] ||
-                error("derived quantity `$quantity` references `$asset.$factor`, which is not a current column")
+            factor in asset_columns[asset] || error(
+                "derived quantity `$quantity` references `$asset.$factor`, which is not a current column",
+            )
         end
         expression = "`" * join(factors, " × ") * "`"
-        push!(rows, "| $asset | $quantity | $expression | $unit |")
+        push!(rows, [asset, quantity, expression, unit])
     end
-    ParseISPDocUtils.RawMarkdown(join(rows, "\n"))
+    (
+        (headers, body) -> DataFrame([
+            header => [row[index] for row in body] for (index, header) in enumerate(headers)
+        ])
+    )(
+        ["Asset", "Quantity", "Expression", "Unit"],
+        rows,
+    )
 end
 #
-# `emin` and `eini` are interpreted as fractions of `emax` under the package's stored-value convention.
+# `emin` and `eini` are percentages of `emax`.
+# For example, Snowy 2.0 has `emax = 342720` MWh and `emin = 10`, so its minimum stored energy is 10 × 342,720 / 100 = 34,272 MWh.
 
 # ## Core static field meanings
 #
-# The table above lists every column of the six static asset tables. The tables below define the core fields used to interpret them.
+# The inventory above lists every static column; the tables below define the core fields.
+#
+# Static `capacity` and `pmax` do not depend on the requested simulation years.
+# For a rated existing unit, static `pmax` is its highest IASR rating for FY2024-25 (Summer Peak, Summer Typical, and Winter 2024).
+# The IASR uses nameplate power for operating costs and seasonal ratings for dispatch, so `pmax` can exceed `capacity`.
+#
+# For [named generators and storage](../../../concepts.md#Existing,-committed,-anticipated,-and-New-Entrant-assets), static `n` counts the units the IASR classifies as existing.
+# Committed, anticipated, and additional projects have static `n = 0`, even when the simulation starts after commissioning.
+# On a given scenario and date, use the latest `Generator_n_sched` or `ESS_n_sched` value on or before that date, or static `n` when none applies.
+# The scheduled count falls to 0 when the last unit retires.
+#
+# !!! danger "Resource adequacy studies"
+#     Use `Generator_pmax_sched` and `ESS_pmax_sched` for the availability in each interval; both hold zero before commissioning.
+#     `Generator_capacity_sched` and `ESS_capacity_sched` record changes in installed power, such as partial retirements.
 
-## Core field meanings for each current static table.
-static_columns = Dict(row.output_table => split(row.columns, ", ") for row in eachrow(static_tables))
+## Core field meanings for each 2024 ISP static table.
+static_columns =
+    Dict(row.output_table => split(row.columns, ", ") for row in eachrow(static_tables))
 
-const FIELD_MEANINGS = Dict(
+FIELD_MEANINGS = Dict(
     "Bus" => [
-        "id_bus" => "Unique bus identifier.",
-        "active" => "Inclusion flag: `1` for active and `0` for inactive.",
-        "id_area" => "NEM market-area identifier: `1` QLD, `2` NSW, `3` VIC, `4` TAS, and `5` SA.",
+        "id_bus" => "Bus ID.",
+        "active" => "`true` when active.",
+        "id_area" => "NEM market-area ID: `1` QLD, `2` NSW, `3` VIC, `4` TAS, and `5` SA.",
     ],
     "Demand" => [
-        "id_dem" => "Unique demand identifier.",
-        "load_" => "Static load value in MW; `Demand_load_sched` supplies the time-varying load.",
-        "id_bus" => "Bus to which the demand is connected.",
-        "active" => "Inclusion flag: `1` for active and `0` for inactive.",
-        "controllable" => "Controllability flag: `1` for controllable and `0` for non-controllable demand.",
-        "voll" => "Value of lost load in `\$/MWh`.",
+        "id_dem" => "Demand ID.",
+        "load_" => "Static load in MW; `Demand_load_sched` gives the time-varying load.",
+        "id_bus" => "Connected bus.",
+        "active" => "`true` when active.",
+        "controllable" => "`true` when controllable.",
+        "voll" => "Value of lost load in `\$/MWh` ([convention](../../../editions/output-data-model.md#Demand-VOLL-convention)).",
     ],
     "DER" => [
-        "id_der" => "Unique DER identifier.",
+        "id_der" => "DER ID.",
         "name" => "DER name.",
-        "tech" => "DER technology or service category, including `DSP` for demand-side participation.",
-        "id_dem" => "Demand record to which the DER is attached.",
-        "active" => "Inclusion flag: `1` for active and `0` for inactive.",
-        "capacity" => "DER service capacity in MW.",
-        "reduct" => "Reduction flag: `1` when the service represents load reduction and `0` otherwise.",
-        "pred_max" => "Maximum predicted load-reduction capacity in MW.",
-        "cost_red" => "Cost associated with load reduction in `\$/MWh`.",
+        "tech" => "Technology or service, such as `DSP` (demand-side participation).",
+        "id_dem" => "Attached demand row.",
+        "active" => "`true` when active.",
+        "capacity" => "Service capacity in MW.",
+        "reduct" => "`true` when the service reduces load.",
+        "pred_max" => "Maximum predicted load reduction in MW.",
+        "cost_red" => "Load-reduction cost in `\$/MWh`.",
     ],
     "ESS" => [
-        "id_ess" => "Unique energy-storage identifier.",
-        "tech" => "Storage technology, including `BESS` for battery energy storage and `PS` for pumped storage.",
-        "type" => "Storage-duration category, such as shallow, medium, or deep.",
-        "investment" => "Investment flag: `1` for an investment record and `0` for a non-investment record.",
-        "active" => "Inclusion flag: `1` for active and `0` for inactive.",
-        "id_bus" => "Bus to which the storage asset is connected.",
-        "ch_eff" => "Charging efficiency under the package's stored fraction convention.",
-        "dch_eff" => "Discharging efficiency under the package's stored fraction convention.",
-        "eini" => "Initial stored-energy fraction relative to `emax`.",
-        "emin" => "Minimum stored-energy fraction relative to `emax`.",
-        "emax" => "Maximum stored-energy capacity in MWh.",
+        "id_ess" => "Storage ID.",
+        "tech" => "Technology, such as `BESS` (battery) or `PS` (pumped storage).",
+        "type" => "Duration category, such as shallow, medium, or deep.",
+        "capacity" => "Rated power per unit in MW; pumped hydro uses the larger of its installed generating and pumping capacities.",
+        "investment" => "`true` for a New Entrant whose build the development path decides.",
+        "active" => "`true` when active.",
+        "id_bus" => "Connected bus.",
+        "ch_eff" => "Charging efficiency, as a fraction.",
+        "dch_eff" => "Discharging efficiency, as a fraction.",
+        "eini" => "Initial stored energy, in percent of `emax`.",
+        "emin" => "Minimum stored energy, in percent of `emax`.",
+        "emax" => "Maximum stored energy in MWh.",
+        "emax_nom" => "Nominal stored energy in MWh before the generic BESS lifetime-average derating; 0 for New Entrant BESS, whose energy is in the schedules; empty without that derating.",
+        "emax_derating_ann" => "AEMO annual energy degradation, as a fraction per year; empty without that derating.",
+        "emax_derating_const" => "Constant lifetime-average energy derating, as a fraction, so `emax = emax_nom × (1 - emax_derating_const)`; empty without that derating.",
         "pmin" => "Minimum discharging power per unit in MW.",
-        "pmax" => "Maximum discharging power per unit in MW.",
-        "lmin" => "Minimum charging input per unit in MW.",
-        "lmax" => "Maximum charging input per unit in MW.",
-        "fullout" => "Full forced-outage rate, represented as a fraction of time.",
-        "partialout" => "Partial forced-outage rate, represented as a fraction of time.",
-        "mttrfull" => "Mean time to repair after a full outage, in hours.",
-        "mttrpart" => "Mean time to repair after a partial outage, in hours.",
-        "n" => "Maximum number of storage units available or online.",
-        "ffr" => "Fast-frequency-response provision flag.",
-        "pfr" => "Primary-frequency-response provision flag.",
-        "res2" => "Secondary-reserve provision flag.",
-        "res3" => "Tertiary or regulation-reserve provision flag.",
+        "pmax" => "Available discharging power per unit in MW; rated power for unrated and unbuilt units.",
+        "lmin" => "Minimum charging power per unit in MW.",
+        "lmax" => "Maximum charging power per unit in MW.",
+        "fullout" => "Full forced-outage rate, as a fraction of time.",
+        "partialout" => "Partial forced-outage rate, as a fraction of time.",
+        "mttrfull" => "Mean time to repair a full outage, in hours.",
+        "mttrpart" => "Mean time to repair a partial outage, in hours.",
+        "n" => "Existing units of named storage; New Entrant and aggregate rows have 1, even at 0 MW.",
+        "ffr" => "Fast frequency response flag.",
+        "pfr" => "Primary frequency response flag.",
+        "res2" => "Secondary reserve flag.",
+        "res3" => "Tertiary or regulation reserve flag.",
         "powerfactor" => "Power factor.",
         "contingency" => "Contingency.",
     ],
     "Generator" => [
-        "id_gen" => "Unique generator identifier.",
-        "fuel" => "Generator fuel category.",
-        "tech" => "Generator technology.",
-        "type" => "Generator type or planning classification.",
-        "forate" => "Aggregate forced-outage parameter supplied by the package.",
-        "fullout" => "Full forced-outage rate, represented as a fraction of time.",
-        "partialout" => "Partial forced-outage rate, represented as a fraction of time.",
-        "derate" => "Capacity derating applied during a partial outage.",
-        "mttrfull" => "Mean time to repair after a full outage, in hours.",
-        "mttrpart" => "Mean time to repair after a partial outage, in hours.",
-        "id_bus" => "Bus to which the generator is connected.",
-        "pmin" => "Minimum power output per unit in MW.",
-        "pmax" => "Maximum power output per unit in MW.",
-        "rup" => "Ramp-up capability in MW/min.",
-        "rdw" => "Ramp-down capability in MW/min.",
-        "investment" => "Investment flag: `1` for an investment record and `0` for a non-investment record.",
-        "active" => "Inclusion flag: `1` for active and `0` for inactive.",
-        "cvar" => "Variable generation cost in `\$/MWh`.",
+        "id_gen" => "Generator ID.",
+        "fuel" => "Fuel category.",
+        "fuel_backup" => "List of fuels burnt instead of `fuel`; always empty, because every 2024 ISP model generator has one fuel. CSV writes an empty list as a blank cell.",
+        "tech" => "Technology.",
+        "type" => "Type or planning classification.",
+        "forate" => "Aggregate forced-outage parameter.",
+        "fullout" => "Full forced-outage rate, as a fraction of time.",
+        "partialout" => "Partial forced-outage rate, as a fraction of time.",
+        "derate" => "Capacity lost in a partial outage, as a fraction of rating; `0.2` leaves 80%.",
+        "mttrfull" => "Mean time to repair a full outage, in hours.",
+        "mttrpart" => "Mean time to repair a partial outage, in hours.",
+        "id_bus" => "Connected bus.",
+        "capacity" => "Installed nameplate power per unit in MW (IASR `Maximum capacity` sheet for named generators).",
+        "pmin" => "Minimum output per unit in MW.",
+        "pmax" => "Available output per unit in MW; nameplate power for unrated and unbuilt units.",
+        "rup" => "Ramp-up rate in MW/min.",
+        "rdw" => "Ramp-down rate in MW/min.",
+        "investment" => "`true` for a New Entrant whose build the development path decides.",
+        "active" => "`true` when active.",
+        "cvar" => "Variable cost in `\$/MWh`.",
         "cfuel" => "Fuel cost in `\$/GJ`.",
         "cvom" => "Variable operation and maintenance cost in `\$/MWh`.",
-        "cfom" => "Fixed operation and maintenance cost parameter.",
-        "co2" => "Carbon-dioxide emissions intensity in kgCO2/MWh.",
-        "hrate" => "Generator heat-rate parameter used with fuel-cost information.",
-        "pfrmax" => "Maximum headroom available for frequency response in MW.",
-        "ffr" => "Fast-frequency-response provision flag.",
-        "pfr" => "Primary-frequency-response provision flag.",
-        "res2" => "Secondary-reserve provision flag.",
-        "res3" => "Tertiary or regulation-reserve provision flag.",
-        "n" => "Maximum number of generator units available or online.",
-        "down_time" => "Minimum down time after shutdown, in hours.",
-        "up_time" => "Minimum up time after startup, in hours.",
+        "cfom" => "Fixed operation and maintenance cost in `\$/MW/yr`.",
+        "co2" => "CO2 emissions intensity in kgCO2/MWh.",
+        "hrate" => "Heat rate in GJ/MWh.",
+        "aux" => "[Auxiliary load](../../isp2026/reference/output-tables.md#Generator-auxiliary-load) in percent, from the IASR `Auxiliary` sheet, labelled `% of nameplate capacity`. Existing units take their fuel type's value; candidates and the wind and solar aggregates take their technology's new-entrant value, as the IASR summary sheets look them up. For wind and solar the two values are equal. Rooftop PV has no IASR value and takes 0.",
+        "pfrmax" => "Frequency-response headroom in MW.",
+        "ffr" => "Fast frequency response flag.",
+        "pfr" => "Primary frequency response flag.",
+        "res2" => "Secondary reserve flag.",
+        "res3" => "Tertiary or regulation reserve flag.",
+        "n" => "Existing units of a named generator; thermal New Entrants have 0, and each wind, solar, or rooftop PV aggregate has 1.",
+        "down_time" => "Minimum down time in hours.",
+        "up_time" => "Minimum up time in hours.",
         "start_up_cost" => "Startup cost in dollars.",
         "shut_down_cost" => "Shutdown cost in dollars.",
-        "start_up_time" => "Time required to start a unit, in hours.",
-        "shut_down_time" => "Time required to shut down a unit, in hours.",
+        "start_up_time" => "Startup time in hours.",
+        "shut_down_time" => "Shutdown time in hours.",
+        "emax" => "Stored energy per unit in MWh; 0 in every 2024 row.",
         "powerfactor" => "Power factor.",
         "contingency" => "Contingency.",
     ],
     "Line" => [
-        "id_lin" => "Unique line or transfer-corridor identifier.",
-        "tech" => "Line or transfer technology.",
-        "capacity" => "Maximum line capacity in MW.",
-        "id_bus_from" => "Bus at the forward-direction origin.",
-        "id_bus_to" => "Bus at the forward-direction destination.",
-        "investment" => "Investment flag: `1` for an investment record and `0` for a non-investment record.",
-        "active" => "Inclusion flag: `1` for active and `0` for inactive.",
-        "fwcap" => "Maximum forward transfer capacity per unit in MW.",
-        "rvcap" => "Maximum reverse transfer capacity per unit in MW.",
-        "fullout" => "Unplanned full-outage rate for a single credible contingency, represented as a fraction of time.",
+        "id_lin" => "Line or transfer-corridor ID.",
+        "tech" => "Technology.",
+        "capacity" => "Maximum capacity in MW.",
+        "id_bus_from" => "Forward origin bus.",
+        "id_bus_to" => "Forward destination bus.",
+        "investment" => "`true` for an investment record.",
+        "active" => "`true` when active.",
+        "fwcap" => "Maximum forward transfer per unit in MW.",
+        "rvcap" => "Maximum reverse transfer per unit in MW.",
+        "fullout" => "Unplanned full-outage rate of one credible contingency, as a fraction of time.",
         "mttrfull" => "Mean time to repair after the contingency, in hours.",
-        "n" => "Maximum number of line units or parallel elements available.",
+        "n" => "Maximum line units or parallel elements available.",
+        "n_tl" => "Parallel transmission lines crossing the flow-path boundary ([counting rules](#Line-and-circuit-counts)).",
+        "n_cir" => "Parallel circuits on those lines ([counting rules](#Line-and-circuit-counts)).",
     ],
 )
 
 function field_glossary(table)
     haskey(static_columns, table) || error("unknown static table `$table`")
     live = Set(static_columns[table])
-    rows = ["| Field | Meaning |", "|---|---|"]
+    rows = Vector{String}[]
     for (field, meaning) in FIELD_MEANINGS[table]
         field in live || error("`$table.$field` is documented but is not a current column")
-        push!(rows, "| `$field` | $meaning |")
+        push!(rows, ["`$field`", meaning])
     end
-    ParseISPDocUtils.RawMarkdown(join(rows, "\n"))
+    (
+        (headers, body) -> DataFrame([
+            header => [row[index] for row in body] for (index, header) in enumerate(headers)
+        ])
+    )(
+        ["Field", "Meaning"],
+        rows,
+    )
 end
 nothing #hide
 
@@ -274,6 +423,23 @@ field_glossary("DER")
 
 field_glossary("ESS")
 
+# #### Generic BESS energy derating
+#
+# Generic New Entrant BESS rows have static `emax` and `emax_nom` of 0.
+# `ESS_emax_sched` holds AEMO's lifetime-average effective energy, and nominal energy on a date is `ESS_pmax_sched` × duration.
+# `emax_derating_ann` and `emax_derating_const` hold the factors by duration.
+# The annual degradation comes from the `Annual degradation (utility)` row of the [Storage properties](sources/inputs_and_assumptions/storage-properties.md) worksheet.
+# The effective fraction is `Battery.Capacity` divided by nominal energy in the released 2024 ISP PLEXOS models, and every generic BESS candidate has the same fraction.
+
+inputs_workbook = ParseISP.read_isp2024_inputs_workbook(
+    joinpath(download_root, ParseISP.ISP24_INPUTS_WORKBOOK),
+)
+bess_contracts =
+    ParseISP.read_isp2024_new_entrant_storage_properties(inputs_workbook).energy_contracts
+ParseISPDocUtils.bess_derating_table([
+    (duration_hours = duration, contract...) for (duration, contract) in bess_contracts
+])
+
 # ### `Generator`
 
 field_glossary("Generator")
@@ -282,17 +448,27 @@ field_glossary("Generator")
 
 field_glossary("Line")
 
-# A full outage removes the affected unit from service. A partial outage leaves the unit available at a reduced capability determined by the partial-outage and derating parameters. Mean time to repair is the average restoration duration after the corresponding outage state.
+# #### Line and circuit counts
+#
+# `n_tl` starts from the lines the IASR [Network representation](sources/inputs_and_assumptions/network-representation.md) table `Network representation!B3:C17` lists for the flow path, without the circuit it marks normally open (Singleton-Rothbury 132 kV on CNSW-SNW).
+# An augmentation option adds the crossing lines in its `Augmentation Description` in the [Flow Path Augmentation options](sources/inputs_and_assumptions/flow-path-augmentation-options.md) table `Flow Path Augmentation options!B11:N94`, less those it removes, judged by the side of the boundary each named substation lies on.
+# A route built in sections counts once and an HVDC link as one line; works inside one sub-region, transformers, and reactive plant add none.
+# A corridor's count is its flow-path row plus each option built on it.
+#
+# `n_cir` takes the "(N circuits)" count beside each flow-path line, a bare "(circuit)" counts as one, and an HVDC cable is one line and one circuit.
+# For an option, a double-circuit or DCST line gives two circuits, and a single-circuit or SCST line or an HVDC link one; stringing a circuit on existing towers, or rebuilding a crossing single-circuit line as a double circuit, adds one.
+# Both counts are empty where the description does not settle them.
 
-# ## Output directory pattern
-#
-# Static tables are written directly under a format directory such as `csv/` or `arrow/`. Time-varying tables are written under `schedule-<tag>/`, where the tag is either a planning year or an explicit date range.
-#
-# A schedule is an overlay, not an independent asset inventory. Reconstruct a system state by selecting the required scenario and timestamp, joining the schedule to its static table, and replacing only the quantity represented by the schedule.
+# A full outage removes the unit from service.
+# A partial outage leaves it at a reduced capability set by the partial-outage and derating fields.
+# Mean time to repair is the average restoration time after each outage state.
 
 # ## Using the output tables
 #
-# - Identifier columns define table relationships; row order does not.
-# - `scenario` and `date` are part of the schedule key even when an analysis displays only one scenario or period.
-# - Units follow the represented quantity: power and transfer limits are in MW, storage energy and inflow quantities are in MWh, and unit-count schedules are counts.
-# - Solar and wind schedule values should not be normalised by static `Generator.pmax` without applying the modelling convention described in [Assumptions and scope](@ref).
+# - A schedule overlays its static table. To rebuild a system state, select the scenario and timestamp, join the schedule to its static table, and replace only the scheduled quantity.
+# - ID columns, not row order, link the tables.
+# - `scenario` and `date` are part of every schedule key, even when an analysis shows one scenario or period.
+# - Power, transfer limits, and inflow rates are in MW, storage energy in MWh, and unit-count schedules in counts.
+#
+# !!! danger "Solar and wind availability"
+#     Do not normalise solar and wind schedules by static `Generator.pmax` without the modelling convention in [Assumptions and scope](@ref).

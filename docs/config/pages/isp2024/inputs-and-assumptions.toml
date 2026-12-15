@@ -1,0 +1,1154 @@
+[[page]]
+id = "isp2024-inputs-and-assumptions-overview"
+title = "Overview"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/overview.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/overview.md"
+status = "published"
+nav_order = 1000
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-disclaimer"
+title = "Disclaimer"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/disclaimer.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/disclaimer.md"
+status = "published"
+nav_order = 1001
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "out-of-flow"
+related_reference_pages = ["generated/shared/source-material/coverage-and-ownership.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-change-log"
+title = "Change Log"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/change_log.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/change-log.md"
+status = "published"
+nav_order = 1002
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "out-of-flow"
+related_reference_pages = ["generated/shared/source-material/coverage-and-ownership.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-assumptions-summary"
+title = "Assumptions Summary"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/assumptions_summary.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/assumptions-summary.md"
+status = "published"
+nav_order = 1003
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "out-of-flow"
+related_reference_pages = ["generated/shared/source-material/coverage-and-ownership.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-scenarios"
+title = "Scenarios"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/scenarios.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/scenarios.md"
+status = "published"
+nav_order = 1004
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/scenarios-and-sensitivities.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-renewable-energy-zones"
+title = "Renewable Energy Zones"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/renewable_energy_zones.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/renewable-energy-zones.md"
+status = "published"
+nav_order = 1005
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "schedule"
+related_reference_pages = ["generated/shared/source-material/renewable-energy-zones.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-new-entrant-data-summary"
+title = "New Entrant Data Summary"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/new_entrant_data_summary.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/new-entrant-data-summary.md"
+status = "published"
+nav_order = 1006
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generation-and-storage-outlook.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-existing-gen-data-summary"
+title = "Existing Gen Data Summary"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/existing_gen_data_summary.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/existing-gen-data-summary.md"
+status = "published"
+nav_order = 1007
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static+schedule"
+related_reference_pages = ["generated/shared/source-material/existing-generation-and-storage.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-fuel-price-summary"
+title = "Fuel Price Summary"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/fuel_price_summary.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/fuel-price-summary.md"
+status = "published"
+nav_order = 1008
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-regional-build-costs-summary"
+title = "Regional Build Costs Summary"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/regional_build_costs_summary.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/regional-build-costs-summary.md"
+status = "published"
+nav_order = 1009
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generation-and-storage-outlook.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-energy-policy-targets"
+title = "Energy Policy Targets"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/energy_policy_targets.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/energy-policy-targets.md"
+status = "published"
+nav_order = 1010
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/scenarios-and-sensitivities.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-carbon-budgets"
+title = "Carbon Budgets"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/carbon_budgets.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/carbon-budgets.md"
+status = "published"
+nav_order = 1011
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/scenarios-and-sensitivities.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-demand-and-energy-forecasts"
+title = "Demand and Energy Forecasts"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/demand_and_energy_forecasts.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/demand-and-energy-forecasts.md"
+status = "published"
+nav_order = 1012
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/demand-and-distributed-resources.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-dsp"
+title = "DSP"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/dsp.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/dsp.md"
+status = "published"
+nav_order = 1013
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "schedule"
+related_reference_pages = ["generated/shared/source-material/demand-side-participation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-economic-growth-forecasts"
+title = "Economic Growth Forecasts"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/economic_growth_forecasts.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/economic-growth-forecasts.md"
+status = "published"
+nav_order = 1014
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/scenarios-and-sensitivities.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-energy-efficiency"
+title = "Energy Efficiency"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/energy_efficiency.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/energy-efficiency.md"
+status = "published"
+nav_order = 1015
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-rooftop-pv"
+title = "Rooftop PV"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/rooftop_pv.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/rooftop-pv.md"
+status = "published"
+nav_order = 1016
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/demand-and-distributed-resources.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-pvnsg"
+title = "PVNSG"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/pvnsg.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/pvnsg.md"
+status = "published"
+nav_order = 1017
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/demand-and-distributed-resources.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-battery-plug-in-evs"
+title = "Battery & Plug-in EVs"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/battery_plug_in_evs.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/battery-plug-in-evs.md"
+status = "published"
+nav_order = 1018
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-fuel-cell-evs"
+title = "Fuel cell EVs"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/fuel_cell_evs.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/fuel-cell-evs.md"
+status = "published"
+nav_order = 1019
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-ev-v2g"
+title = "EV V2G"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/ev_v2g.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/ev-v2g.md"
+status = "published"
+nav_order = 1020
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-electrification"
+title = "Electrification"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/electrification.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/electrification.md"
+status = "published"
+nav_order = 1021
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/demand-and-distributed-resources.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-embedded-energy-storages"
+title = "Embedded energy storages"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/embedded_energy_storages.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/embedded-energy-storages.md"
+status = "published"
+nav_order = 1022
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/existing-generation-and-storage.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-aggregated-energy-storages"
+title = "Aggregated energy storages"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/aggregated_energy_storages.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/aggregated-energy-storages.md"
+status = "published"
+nav_order = 1023
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/existing-generation-and-storage.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-sub-regional-demand-allocation"
+title = "Sub-regional demand allocation"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/sub_regional_demand_allocation.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/sub-regional-demand-allocation.md"
+status = "published"
+nav_order = 1024
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "schedule"
+related_reference_pages = ["generated/shared/source-material/demand-and-distributed-resources.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-network-representation"
+title = "Network representation"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/network_representation.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/network-representation.md"
+status = "published"
+nav_order = 1025
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-network-losses"
+title = "Network losses"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/network_losses.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/network-losses.md"
+status = "published"
+nav_order = 1026
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-network-capability"
+title = "Network Capability"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/network_capability.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/network-capability.md"
+status = "published"
+nav_order = 1027
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-flow-path-augmentation-options"
+title = "Flow Path Augmentation options"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/flow_path_augmentation_options.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/flow-path-augmentation-options.md"
+status = "published"
+nav_order = 1028
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-flow-path-costs-forecast"
+title = "Flow Path costs forecast"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/flow_path_costs_forecast.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/flow-path-costs-forecast.md"
+status = "published"
+nav_order = 1029
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-transmission-reliability"
+title = "Transmission Reliability"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/transmission_reliability.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/transmission-reliability.md"
+status = "published"
+nav_order = 1030
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-maximum-capacity"
+title = "Maximum capacity"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/maximum_capacity.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/maximum-capacity.md"
+status = "published"
+nav_order = 1031
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-seasonal-ratings"
+title = "Seasonal ratings"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/seasonal_ratings.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/seasonal-ratings.md"
+status = "published"
+nav_order = 1032
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-reserves"
+title = "Reserves"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/reserves.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/reserves.md"
+status = "published"
+nav_order = 1033
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-generation-limits"
+title = "Generation limits"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/generation_limits.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/generation-limits.md"
+status = "published"
+nav_order = 1034
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-maintenance"
+title = "Maintenance"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/maintenance.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/maintenance.md"
+status = "published"
+nav_order = 1035
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-generator-reliability-settings"
+title = "Generator Reliability Settings"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/generator_reliability_settings.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/generator-reliability-settings.md"
+status = "published"
+nav_order = 1036
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/generator-reliability-and-retirement.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-hydro-climate-factor"
+title = "Hydro Climate Factor"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/hydro_climate_factor.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/hydro-climate-factor.md"
+status = "published"
+nav_order = 1037
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/hydro-inflows-and-energy-constraints.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-hydro-scheme-inflows"
+title = "Hydro Scheme Inflows"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/hydro_scheme_inflows.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md"
+status = "published"
+nav_order = 1038
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "schedule"
+related_reference_pages = ["generated/shared/source-material/hydro-inflows-and-energy-constraints.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-build-costs"
+title = "Build costs"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/build_costs.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/build-costs.md"
+status = "published"
+nav_order = 1039
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generation-and-storage-outlook.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-locational-cost-factors"
+title = "Locational Cost Factors"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/locational_cost_factors.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/locational-cost-factors.md"
+status = "published"
+nav_order = 1040
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-lead-time-and-project-life"
+title = "Lead time and project life"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/lead_time_and_project_life.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/lead-time-and-project-life.md"
+status = "published"
+nav_order = 1041
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-financial-parameters"
+title = "Financial parameters"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/financial_parameters.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/financial-parameters.md"
+status = "published"
+nav_order = 1042
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-capacity-factors"
+title = "Capacity Factors"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/capacity_factors.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/capacity-factors.md"
+status = "published"
+nav_order = 1043
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-connection-cost"
+title = "Connection cost"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/connection_cost.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/connection-cost.md"
+status = "published"
+nav_order = 1044
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-connection-costs-forecast"
+title = "Connection Costs forecast"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/connection_costs_forecast.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/connection-costs-forecast.md"
+status = "published"
+nav_order = 1045
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-rez-augmentations-options"
+title = "REZ Augmentations Options"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/rez_augmentations_options.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/rez-augmentations-options.md"
+status = "published"
+nav_order = 1046
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/renewable-energy-zones.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-rez-costs-forecast"
+title = "REZ Costs forecast"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/rez_costs_forecast.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/rez-costs-forecast.md"
+status = "published"
+nav_order = 1047
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/renewable-energy-zones.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-non-rez-assumptions"
+title = "Non-REZ Assumptions"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/non_rez_assumptions.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/non-rez-assumptions.md"
+status = "published"
+nav_order = 1048
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/renewable-energy-zones.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-build-limits-phes"
+title = "Build limits - PHES"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/build_limits_phes.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/build-limits-phes.md"
+status = "published"
+nav_order = 1049
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generation-and-storage-outlook.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-build-limits"
+title = "Build limits"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/build_limits.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/build-limits.md"
+status = "published"
+nav_order = 1050
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generation-and-storage-outlook.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-power-system-constraints"
+title = "Power System Constraints"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/power_system_constraints.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/power-system-constraints.md"
+status = "published"
+nav_order = 1051
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-storage-properties"
+title = "Storage properties"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/storage_properties.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/storage-properties.md"
+status = "published"
+nav_order = 1052
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/existing-generation-and-storage.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-coal-and-biomass-price"
+title = "Coal and Biomass price"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/coal_and_biomass_price.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/coal-and-biomass-price.md"
+status = "published"
+nav_order = 1053
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-gas-liquid-fuel-h2-price"
+title = "Gas, Liquid fuel, H2 price"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/gas_liquid_fuel_h2_price.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/gas-liquid-fuel-h2-price.md"
+status = "published"
+nav_order = 1054
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-retirement"
+title = "Retirement"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/retirement.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/retirement.md"
+status = "published"
+nav_order = 1055
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/generator-reliability-and-retirement.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-heat-rates"
+title = "Heat rates"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/heat_rates.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/heat-rates.md"
+status = "published"
+nav_order = 1056
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-auxiliary"
+title = "Auxiliary"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/auxiliary.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/auxiliary.md"
+status = "published"
+nav_order = 1057
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/coverage-and-ownership.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-fixed-opex"
+title = "Fixed OPEX"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/fixed_opex.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/fixed-opex.md"
+status = "published"
+nav_order = 1058
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-variable-opex"
+title = "Variable OPEX"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/variable_opex.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/variable-opex.md"
+status = "published"
+nav_order = 1059
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-emissions-intensity"
+title = "Emissions intensity"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/emissions_intensity.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/emissions-intensity.md"
+status = "published"
+nav_order = 1060
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-h2-gpg-emissions-reduction"
+title = "H2 GPG_emissions reduction"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/h2_gpg_emissions_reduction.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/h2-gpg-emissions-reduction.md"
+status = "published"
+nav_order = 1061
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-gpg-emissions-reduction-biom"
+title = "GPG emissions reduction - BioM"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/gpg_emissions_reduction_biom.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom.md"
+status = "published"
+nav_order = 1062
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-marginal-loss-factors"
+title = "Marginal Loss Factors"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/marginal_loss_factors.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/marginal-loss-factors.md"
+status = "published"
+nav_order = 1063
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/network-and-transmission.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-affine-heat-rates"
+title = "Affine Heat rates"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/affine_heat_rates.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/affine-heat-rates.md"
+status = "published"
+nav_order = 1064
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-max-ramp-rates"
+title = "Max Ramp Rates"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/max_ramp_rates.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/max-ramp-rates.md"
+status = "published"
+nav_order = 1065
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-ccgt-unit-max-capacity"
+title = "CCGT Unit Max Capacity"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/ccgt_unit_max_capacity.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/ccgt-unit-max-capacity.md"
+status = "published"
+nav_order = 1066
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-gpg-min-stable-level"
+title = "GPG Min Stable Level"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/gpg_min_stable_level.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/gpg-min-stable-level.md"
+status = "published"
+nav_order = 1067
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-min-up-down-times"
+title = "Min Up&Down Times"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/min_up_down_times.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/min-up-down-times.md"
+status = "published"
+nav_order = 1068
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/generator-operation.md"]
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-costs-summary-pem"
+title = "Costs Summary - PEM"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/costs_summary_pem.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/costs-summary-pem.md"
+status = "published"
+nav_order = 1069
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-build-costs-pem"
+title = "Build Costs - PEM"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/build_costs_pem.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/build-costs-pem.md"
+status = "published"
+nav_order = 1070
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-hydrogen-demand-domestic"
+title = "Hydrogen demand - Domestic"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/hydrogen_demand_domestic.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/hydrogen-demand-domestic.md"
+status = "published"
+nav_order = 1071
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-hydrogen-demand-export-steel"
+title = "Hydrogen demand_Export&Steel"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/hydrogen_demand_export_steel.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/hydrogen-demand-export-steel.md"
+status = "published"
+nav_order = 1072
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-hydrogen-monthly-profiles"
+title = "Hydrogen monthly profiles"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/hydrogen_monthly_profiles.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles.md"
+status = "published"
+nav_order = 1073
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-hydrogen-export-ports"
+title = "Hydrogen export ports"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/hydrogen_export_ports.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/hydrogen-export-ports.md"
+status = "published"
+nav_order = 1074
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-other-hydrogen-assumptions"
+title = "Other hydrogen assumptions"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/other_hydrogen_assumptions.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/other-hydrogen-assumptions.md"
+status = "published"
+nav_order = 1075
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+
+[[page]]
+id = "isp2024-inputs-and-assumptions-summary-mapping"
+title = "Summary Mapping"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/sources/inputs_and_assumptions/summary_mapping.jl"
+output = "generated/isp2024/reference/sources/inputs_and_assumptions/summary-mapping.md"
+status = "published"
+nav_order = 1076
+snapshot = false
+workbook_id = "inputs_and_assumptions"
+consumption = "static"
+related_reference_pages = ["generated/shared/source-material/coverage-and-ownership.md"]

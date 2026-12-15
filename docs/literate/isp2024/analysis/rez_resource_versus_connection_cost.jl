@@ -1,4 +1,5 @@
-# # ISP 2024: REZ resource potential versus connection cost
+#src # NOTE: Purpose: Compare REZ resource limits with augmentation costs without assuming one determines the other.
+# # 2024 ISP: REZ resource potential versus connection cost
 #
 # Workbook-derived REZ resource limits are compared with first-listed augmentation costs to test whether the two source dimensions move together.
 #
@@ -13,32 +14,31 @@
 # | Screening ratio | Expected cost in million dollars divided by resource limit in MW |
 # | Exclusion | Genuine zero-resource rows remain in evidence but are excluded from finite ratios and correlation |
 #
-# Source basis: the `Build limits` and `REZ Augmentations Options` sheets in the 2024 ISP Inputs and Assumptions workbook.
-# `Renewable Energy Zones` and `REZ Costs forecast` do not contain the two numeric fields required for this comparison.
+# Both sheets are in the 2024 ISP Inputs and Assumptions workbook; `Renewable Energy Zones` and `REZ Costs forecast` have no resource limit or option cost.
 
-using CSV
 using DataFrames
 using XLSX
 using Printf
 using Statistics
 
-const REPO_ROOT = normpath(get(ENV, "ParseISP_DOCS_REPO_ROOT", joinpath(@__DIR__, "..", "..", "..", "..")))
+working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd())
+download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads")
 
-include(joinpath(REPO_ROOT, "docs", "utils", "ParseISPDocUtils.jl"))
-import .ParseISPDocUtils
+IASR_WORKBOOK = joinpath(download_root, "2024-isp-inputs-and-assumptions-workbook.xlsx")
 
-
-const SCRIPT_STEM = "isp2024_11_rez_resource_vs_cost"
-const ISP2024_PROFILE = ParseISPDocUtils.edition_profile(REPO_ROOT, "2024")
-const DOWNLOADS = relpath(ISP2024_PROFILE.download_root, REPO_ROOT)  # kept relative: this is the path form recorded below
-const IASR_WORKBOOK = joinpath(DOWNLOADS, "2024-isp-inputs-and-assumptions-workbook.xlsx")
-abs_path(relative_path) = joinpath(REPO_ROOT, relative_path)  # resolves a DOWNLOADS-relative path to an absolute location for reading
+function trim_sheet(matrix)
+    rows = findall(r -> any(!ismissing, view(matrix, r, :)), axes(matrix, 1))
+    cols = findall(c -> any(!ismissing, view(matrix, :, c)), axes(matrix, 2))
+    (isempty(rows) || isempty(cols)) && return Matrix{Any}(undef, 0, 0)
+    return matrix[1:last(rows), 1:last(cols)]
+end
 
 as_float(x::Missing) = missing
 as_float(x::Real) = Float64(x)
 nothing #hide
 
-# A handful of "Build limits" cells hold text rather than a bare number: "-" (no value; confirmed against the sheet's own dash convention elsewhere) and "5696 (Note 14)" (N11's offshore-floating limit, with the sheet's own inline footnote reference kept in the cell). The footnote itself (row 65: "Values shown are as per modelled. If updated to the recently declared area ... values would change to 0 MW fixed capacity, and 4,452 MW floating capacity.") is a caveat about a boundary redeclaration, not a reason to distrust the modelled number -- so this uses the modelled 5696 MW figure and keeps the footnote text out of the parsed value.
+# Some `Build limits` cells contain text: `-` means no value, consistent with the sheet's dash convention elsewhere; `5696 (Note 14)` gives N11's offshore-floating modelled limit plus an inline footnote reference.
+# Note 14 (row 65) says the values are as modelled, and that the recently declared area would give 0 MW fixed and 4,452 MW floating capacity. This page keeps the modelled `5696 MW`.
 function as_float(x::AbstractString)
     stripped = strip(x)
     stripped == "-" && return missing
@@ -48,11 +48,12 @@ function as_float(x::AbstractString)
 end
 nothing #hide
 
-# "Build limits" sheet: two-row merged header (row 6 group labels, row 7 wind sub-labels), one row per REZ from row 8 to the last REZ row (before the "Notes" section). REZs with onshore wind data have High/Medium (MW) populated and Offshore columns missing, and vice versa for the two offshore-only REZs (S10, T4) -- confirmed by direct inspection.
+# `Build limits` uses a two-row merged header: row 6 has group labels and row 7 has wind sub-labels.
+# REZ data run from row 8 to the row before `Notes`. Onshore-wind REZs fill High and Medium MW and leave Offshore blank, and the offshore-only S10 and T4 do the reverse.
 function load_rez_resource_limits(matrix)
     rows = NamedTuple[]
     nrows = size(matrix, 1)
-    for r in 8:nrows
+    for r = 8:nrows
         rez_id = matrix[r, 2]
         rez_id === missing && break  # "Notes" section starts once REZ ID runs out
         rez_id == "Notes" && break
@@ -77,18 +78,20 @@ function load_rez_resource_limits(matrix)
         coalesce(row.wind_offshore_fixed_mw, 0.0) +
         coalesce(row.wind_offshore_floating_mw, 0.0) for row in eachrow(df)
     ]
-    df.total_resource_limit_mw = df.wind_resource_mw .+ [coalesce(v, 0.0) for v in df.solar_mw]
+    df.total_resource_limit_mw =
+        df.wind_resource_mw .+ [coalesce(v, 0.0) for v in df.solar_mw]
     return df
 end
 nothing #hide
 
-# "REZ Augmentations Options" sheet: repeated region sub-header rows (bare region name, e.g. "QLD", with every other column missing) interleaved with REZ blocks. A genuine data row is any row where the Option column (6) is not missing; REZ ID/Name are only populated on an option's first row and must be forward-filled for that REZ's later options (e.g. Q1's "Option 2" row carries no REZ ID/Name of its own).
+# `REZ Augmentations Options` interleaves bare region subheaders, such as `QLD`, with REZ blocks.
+# A data row has a non-missing Option column (6). REZ ID and name appear only on the first option row and must be forward-filled to later options; for example, Q1 `Option 2` has no ID or name of its own.
 function load_rez_augmentation_options(matrix)
     rows = NamedTuple[]
     nrows = size(matrix, 1)
     current_id = missing
     current_name = missing
-    for r in 12:nrows
+    for r = 12:nrows
         option = matrix[r, 4]
         option === missing && continue  # region sub-header or blank row
         option == "Option" && continue  # the header row repeats before every region block
@@ -113,14 +116,23 @@ function load_rez_augmentation_options(matrix)
 end
 nothing #hide
 
-# One representative option per REZ: the first-listed option in sheet order (typically labelled "Option 1"), the foundational augmentation that later options build on. Excludes any REZ whose first-listed option has no numeric capacity or cost of its own -- most such exclusions are a bare cross-reference to a shared subregional/group-constraint augmentation (e.g. "See NQ-CQ subregional augmentations"), but a few are a literal "Option 1" whose capacity/cost cells are themselves blank or non-numeric in the sheet.
+# The first-listed option in sheet order, usually `Option 1`, is used as the representative augmentation for each REZ.
+# A REZ is excluded when that option has no numeric capacity or cost. Most exclusions are cross-references such as `See NQ-CQ subregional augmentations`; some `Option 1` rows also have blank or non-numeric capacity/cost cells.
 function primary_option_per_rez(augmentation_options)
     rows = NamedTuple[]
     excluded = NamedTuple[]
     for key_df in groupby(augmentation_options, :rez_id)
         first_row = first(key_df)
-        if first_row.additional_capacity_mw === missing || first_row.expected_cost_million === missing
-            push!(excluded, (rez_id = first_row.rez_id, rez_name = first_row.rez_name, option = first_row.option))
+        if first_row.additional_capacity_mw === missing ||
+           first_row.expected_cost_million === missing
+            push!(
+                excluded,
+                (
+                    rez_id = first_row.rez_id,
+                    rez_name = first_row.rez_name,
+                    option = first_row.option,
+                ),
+            )
             continue
         end
         push!(
@@ -157,18 +169,17 @@ nothing #hide
 
 # ## Source tables
 
-println("Workbook exists: ", isfile(abs_path(IASR_WORKBOOK)))
-isfile(abs_path(IASR_WORKBOOK)) || error("IASR workbook not found at $IASR_WORKBOOK")
+println("Workbook exists: ", isfile(IASR_WORKBOOK))
+isfile(IASR_WORKBOOK) || error("IASR workbook not found at $IASR_WORKBOOK")
 
-resource_matrix, augmentation_matrix = XLSX.openxlsx(abs_path(IASR_WORKBOOK)) do xf
-    ParseISPDocUtils.trim_sheet(xf["Build limits"][:]), ParseISPDocUtils.trim_sheet(xf["REZ Augmentations Options"][:])
+resource_matrix, augmentation_matrix = XLSX.openxlsx(IASR_WORKBOOK) do xf
+    trim_sheet(xf["Build limits"][:]), trim_sheet(xf["REZ Augmentations Options"][:])
 end
 nothing #hide
 
 # ## Resource potential and augmentation options
 
 resource_limits = load_rez_resource_limits(resource_matrix)
-ParseISPDocUtils.write_table(resource_limits, SCRIPT_STEM, "rez_resource_limits")
 println("REZ resource-limit rows (Build limits sheet): ", nrow(resource_limits))
 resource_display = select(
     first(resource_limits, 8),
@@ -179,13 +190,15 @@ resource_display = select(
     :solar_mw => Symbol("Solar resource limit (MW)"),
     :total_resource_limit_mw => Symbol("Total resource limit (MW)"),
 )
-ParseISPDocUtils.markdown_table(resource_display)
+resource_display
 
 #-
 
 augmentation_options = load_rez_augmentation_options(augmentation_matrix)
-ParseISPDocUtils.write_table(augmentation_options, SCRIPT_STEM, "rez_augmentation_options")
-println("REZ augmentation-option rows (REZ Augmentations Options sheet): ", nrow(augmentation_options))
+println(
+    "REZ augmentation-option rows (REZ Augmentations Options sheet): ",
+    nrow(augmentation_options),
+)
 augmentation_display = select(
     first(augmentation_options, 8),
     :rez_id => Symbol("REZ ID"),
@@ -195,21 +208,22 @@ augmentation_display = select(
     :expected_cost_million => Symbol("Expected cost (\$ million)"),
     :dollar_million_per_mw => Symbol("Source cost ratio (\$ million/MW)"),
 )
-ParseISPDocUtils.markdown_table(augmentation_display)
+augmentation_display
 
 # ## Join definition
 
 primary_options, excluded = primary_option_per_rez(augmentation_options)
-ParseISPDocUtils.write_table(excluded, SCRIPT_STEM, "rez_augmentation_excluded")
 println("REZs with a usable primary (first-listed) option: ", nrow(primary_options))
-println("REZs excluded (first-listed option has no standalone numeric capacity/cost -- a cross-reference to a shared augmentation, or a named option with blank/non-numeric figures): ", nrow(excluded))
-ParseISPDocUtils.markdown_table(excluded; column_labels = ["REZ ID", "REZ name", "First-listed option"])
+println(
+    "REZs excluded (first-listed option has no standalone numeric capacity/cost -- a cross-reference to a shared augmentation, or a named option with blank/non-numeric figures): ",
+    nrow(excluded),
+)
+rename(excluded, ["REZ ID", "REZ name", "First-listed option"])
 
 #-
 
 joined = innerjoin(resource_limits, primary_options, on = [:rez_id, :rez_name])
 joined_row_count = nrow(joined)
-ParseISPDocUtils.write_table(joined, SCRIPT_STEM, "rez_resource_vs_cost")
 println("Joined REZs (resource limit + primary augmentation option): ", joined_row_count)
 joined_display = select(
     first(joined, 8),
@@ -220,21 +234,22 @@ joined_display = select(
     :additional_capacity_mw => Symbol("Additional capacity (MW)"),
     :expected_cost_million => Symbol("Expected cost (\$ million)"),
 )
-ParseISPDocUtils.markdown_table(joined_display)
+joined_display
 
 # ## Derived comparison
 #
-# One REZ (N12, Illawarra) carries a genuine 0 MW total resource limit in this workbook (both wind and solar limits are 0) -- a real modelled value, not a parsing artifact, confirmed by direct inspection of the sheet. It is excluded from the correlation and cost-per-MW ranking (undefined/infinite ratio) and reported separately rather than dropped silently.
+# N12 (Illawarra) has a `0 MW` total resource limit, because its wind and solar limits are both 0.
+# It stays in the join, shown separately, and is left out of the correlation and the cost-per-MW ranking, where its ratio is undefined.
 
 zero_resource_rez = filter(:total_resource_limit_mw => iszero, joined)
 zero_resource_exclusion_count = nrow(zero_resource_rez)
-zero_resource_exclusion_count > 0 && ParseISPDocUtils.write_table(zero_resource_rez, SCRIPT_STEM, "rez_zero_resource_limit_excluded")
 joined = filter(:total_resource_limit_mw => (v -> v > 0), joined)
-ParseISPDocUtils.markdown_table(zero_resource_rez[:, [:rez_id, :rez_name, :total_resource_limit_mw, :expected_cost_million]])
+zero_resource_rez[:, [:rez_id, :rez_name, :total_resource_limit_mw, :expected_cost_million]]
 
 #-
 
-correlation = pearson_correlation(joined.total_resource_limit_mw, joined.expected_cost_million)
+correlation =
+    pearson_correlation(joined.total_resource_limit_mw, joined.expected_cost_million)
 correlation_summary = DataFrame(
     method = ["Pearson correlation"],
     coefficient = [correlation],
@@ -244,29 +259,40 @@ correlation_summary = DataFrame(
     source_column_x = ["total_resource_limit_mw"],
     source_column_y = ["expected_cost_million"],
 )
-ParseISPDocUtils.write_table(correlation_summary, SCRIPT_STEM, "rez_resource_cost_correlation_summary")
-ParseISPDocUtils.metric_value_table([
-    "Pearson correlation" => correlation,
-    "Usable joined rows" => nrow(joined),
-    "Zero-resource exclusions" => zero_resource_exclusion_count,
-    "All joined rows" => joined_row_count,
-])
+DataFrame(
+    Metric = [
+        "Pearson correlation",
+        "Usable joined rows",
+        "Zero-resource exclusions",
+        "All joined rows",
+    ],
+    Value = Any[correlation, nrow(joined), zero_resource_exclusion_count, joined_row_count],
+)
 
 #-
 
 joined.cost_per_resource_mw = joined.expected_cost_million ./ joined.total_resource_limit_mw
 ranking = sort(joined, :cost_per_resource_mw)
-ranking = select(ranking, [:rez_id, :rez_name, :total_resource_limit_mw, :expected_cost_million, :dollar_million_per_mw, :cost_per_resource_mw])
-ParseISPDocUtils.write_table(ranking, SCRIPT_STEM, "rez_cost_efficiency_ranking")
+ranking = select(
+    ranking,
+    [
+        :rez_id,
+        :rez_name,
+        :total_resource_limit_mw,
+        :expected_cost_million,
+        :dollar_million_per_mw,
+        :cost_per_resource_mw,
+    ],
+)
 nrow(ranking)
 
 # Lowest cost per MW of workbook-derived resource potential:
 
-ParseISPDocUtils.markdown_table(first(rounded_columns(ranking, [:cost_per_resource_mw]; digits = 4), 6))
+first(rounded_columns(ranking, [:cost_per_resource_mw]; digits = 4), 6)
 
 # Highest cost per MW of workbook-derived resource potential:
 
-ParseISPDocUtils.markdown_table(last(rounded_columns(ranking, [:cost_per_resource_mw]; digits = 4), 6))
+last(rounded_columns(ranking, [:cost_per_resource_mw]; digits = 4), 6)
 
 # ## Comparison findings
 
@@ -304,24 +330,14 @@ largest_expected_cost = ranking[argmax(ranking.expected_cost_million), :]
     least_cost_efficient.cost_per_resource_mw,
 )
 
-# - The Pearson coefficient is `0.016` across 22 positive-resource joined rows, indicating almost no linear relationship in this constructed comparison.
-# - The join contains 23 rows before ratio and correlation filtering; N12 (Illawarra) remains visible as the single genuine `0 MW` resource row and is excluded only where a finite ratio is required.
-# - N4 (Broken Hill) has the largest first-listed expected cost at `\$5,098M`.
-# - T4 (North Tasmania Coast) has the lowest screening ratio at about `\$0.0051M/MW`, while N8 (Cooma-Monaro) has the highest at `\$1.0100M/MW`.
+# - The Pearson coefficient is `0.016` across the 22 of the 23 joined rows with a positive resource limit, so resource limit and augmentation cost have almost no linear relationship.
+# - N4 (Broken Hill) has the largest first-listed expected cost at `$5,098M`.
+# - T4 (North Tasmania Coast) has the lowest cost per MW at about `$0.0051M/MW`, and N8 (Cooma-Monaro) the highest at `$1.0100M/MW`.
 #
-# ## Interpretation
-#
-# Within this workbook-derived join, resource limit and first-listed augmentation cost behave as largely separate dimensions.
-# The cost-per-MW ratio is a screening measure: it identifies how the selected source fields relate, not the economic value of developing a REZ.
+# Cost per MW is a screening measure of these two fields, not the economic value of developing a REZ, so a study keeps resource potential and augmentation cost as separate inputs unless an economic model combines them.
 #
 # ## Limitations
 #
-# - The cost field is the first-listed standalone augmentation option, not a complete least-cost development pathway.
-# - The ratio omits energy yield, technology mix, sequencing, network interactions, financing, operating costs, and system benefits.
-# - Pearson correlation tests only linear association and is sensitive to the selected source construction.
-# - The result is not a direct join of `Renewable Energy Zones` with `REZ Costs forecast` because those sheets lack the required paired numeric fields.
-#
-# ## Model-input separation
-#
-# Keep resource potential and augmentation cost as separate modelling inputs unless an explicit economic model combines them.
-# Preserve zero-resource and unmatched rows in evidence so that filtering decisions remain auditable.
+# - The cost is the first-listed standalone option, not a least-cost development path.
+# - The ratio leaves out energy yield, technology mix, sequencing, network interactions, financing, operating costs, and system benefits.
+# - Pearson correlation measures only linear association.

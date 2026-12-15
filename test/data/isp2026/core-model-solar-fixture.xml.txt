@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic test data for the effective-dated capacity reader. -->
+<model>
+  <t_object>
+    <class_id>2</class_id>
+    <object_id>42</object_id>
+    <name>MEL SAT - Distributed Resources Area1</name>
+  </t_object>
+  <t_property>
+    <property_id>10</property_id>
+    <name>Units</name>
+  </t_property>
+  <t_property>
+    <property_id>11</property_id>
+    <name>Max Capacity</name>
+  </t_property>
+  <t_property>
+    <property_id>12</property_id>
+    <name>Max Units Built</name>
+  </t_property>
+  <t_membership>
+    <parent_class_id>1</parent_class_id>
+    <parent_object_id>1</parent_object_id>
+    <child_class_id>2</child_class_id>
+    <child_object_id>42</child_object_id>
+    <membership_id>4201</membership_id>
+  </t_membership>
+  <t_data>
+    <data_id>1001</data_id>
+    <membership_id>4201</membership_id>
+    <property_id>10</property_id>
+    <value>0</value>
+  </t_data>
+  <t_data>
+    <data_id>1002</data_id>
+    <membership_id>4201</membership_id>
+    <property_id>10</property_id>
+    <value>320</value>
+  </t_data>
+  <t_data>
+    <data_id>1101</data_id>
+    <membership_id>4201</membership_id>
+    <property_id>11</property_id>
+    <value>1</value>
+  </t_data>
+  <t_data>
+    <data_id>1201</data_id>
+    <membership_id>4201</membership_id>
+    <property_id>12</property_id>
+    <value>0</value>
+  </t_data>
+  <t_data>
+    <data_id>1202</data_id>
+    <membership_id>4201</membership_id>
+    <property_id>12</property_id>
+    <value>400</value>
+  </t_data>
+  <t_date_from>
+    <data_id>1001</data_id>
+    <date>2024-07-01</date>
+  </t_date_from>
+  <t_date_to>
+    <data_id>1001</data_id>
+    <date>2034-06-30</date>
+  </t_date_to>
+  <t_date_from>
+    <data_id>1002</data_id>
+    <date>2034-07-01</date>
+  </t_date_from>
+  <t_date_from>
+    <data_id>1201</data_id>
+    <date>2024-07-01</date>
+  </t_date_from>
+  <t_date_to>
+    <data_id>1201</data_id>
+    <date>2034-06-30</date>
+  </t_date_to>
+  <t_date_from>
+    <data_id>1202</data_id>
+    <date>2034-07-01</date>
+  </t_date_from>
+</model>

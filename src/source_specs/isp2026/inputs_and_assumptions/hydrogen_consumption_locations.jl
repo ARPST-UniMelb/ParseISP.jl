@@ -1,0 +1,38 @@
+register_source_specs!(
+    _isp2026_xlsx_source(
+        id = :hydrogen_consumption_locations_regional_allocation_rule,
+        worksheet = "Hydrogen consumption locations",
+        cell_range = "B7:D9",
+        title_range = "B6:D6",
+        note_ranges = ["B2:B3", "B10:D12"],
+        description = "Hydrogen consumption locations, Regional hydrogen consumption allocation rule",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :hydrogen_consumption_locations_subregional_allocation_rule,
+        worksheet = "Hydrogen consumption locations",
+        cell_range = "B15:D18",
+        title_range = "B14:D14",
+        note_ranges = ["B2:B3", "B19:D21"],
+        description = "Hydrogen consumption locations, Subregional hydrogen consumption allocation rule",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :hydrogen_consumption_locations_hydrogen_consumption_allocation,
+        worksheet = "Hydrogen consumption locations",
+        cell_range = "B24:F40",
+        title_range = "B23:F23",
+        note_ranges = ["B2:B3", "B19:D21"],
+        description = "Hydrogen consumption locations, Hydrogen consumption allocation",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :hydrogen_consumption_locations_hydrogen_and_commodity_export_ports,
+        worksheet = "Hydrogen consumption locations",
+        cell_range = "B50:D57",
+        title_range = "B46:D46",
+        note_ranges = ["B2:B3", "B47:D49"],
+        description = "Hydrogen consumption locations, Hydrogen and commodity export ports",
+        source_family = :inputs_and_assumptions,
+    ),
+)
