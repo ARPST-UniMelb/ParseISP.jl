@@ -1,0 +1,329 @@
+#src # NOTE: Purpose: show with plots that operational demand in the 2026 ISP falls below zero in more regions and more hours each year, while AEMO's planning assumptions still keep coal and gas units online in the early years. Raw AEMO traces and the workbook only; counts are not MW floors and say nothing about secure operation.
+# # 2026 ISP: Minimum demand and synchronous units
+#
+# Rooftop PV keeps growing, so on sunny, mild days the demand left for large generators falls, and in some regions it falls below zero.
+# At the same time, AEMO's planning assumptions keep a minimum number of coal or gas units online in each mainland region for power system security.
+#
+# The page reads AEMO's raw 2026 ISP regional demand traces, one archive per region named `ISP-Demand-Traces-<region>-Step-Change-POE50` (for example [SA](https://www.aemo.com.au/2026-06-ISP-Demand-Traces/ISP-Demand-Traces-SA-Step-Change-POE50)), and the `Power System Security` sheet of the 2026 ISP inputs and assumptions workbook.
+# The case is Step Change, POE50, and weather reference year 2017.
+# `OPSO` is operational demand after rooftop PV and other small PV, `PV_TOT` is that PV's output, and `OPSO_PVLITE = OPSO + PV_TOT` is demand before it.
+
+using DataFrames
+using Dates
+using ParseISP
+using Plots
+
+working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd())
+download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads")
+
+TRACES = joinpath(download_root, "Traces")
+WORKBOOK = joinpath(download_root, "2026-isp-inputs-and-assumptions-workbook.xlsm")
+REGIONS = ["QLD", "NSW", "VIC", "SA", "TAS"]
+REGION_COLOURS = Dict(
+    "QLD" => "#eb6834",
+    "NSW" => "#2a78d6",
+    "VIC" => "#1baf7a",
+    "SA" => "#eda100",
+    "TAS" => "#e87ba4",
+)
+FINANCIAL_YEARS = 2026:2050
+HALF_HOURS = [lpad(string(index), 2, '0') for index = 1:48]
+
+fy_label(fy) = "$(fy - 1)-$(lpad(string(fy % 100), 2, '0'))"
+
+function read_component(region, component)
+    path = joinpath(TRACES, "$(region)_RefYear_2017_STEP_CHANGE_POE50_$(component).csv")
+    ParseISP._source_trace_present(path) || error(
+        "Missing $(basename(path)); prepare the regional Step Change POE50 demand archives.",
+    )
+    table = sort(ParseISP._read_source_trace(path), [:Year, :Month, :Day])
+    return Date.(table.Year, table.Month, table.Day), Matrix{Float64}(table[:, HALF_HOURS])
+end
+
+dates = Dict{String,Vector{Date}}()
+opso = Dict{String,Matrix{Float64}}()
+for region in REGIONS
+    dates[region], opso[region] = read_component(region, "OPSO")
+end
+nothing #hide
+
+# ## Minimum demand falls below zero
+#
+# A financial year runs from 1 July to 30 June and is labelled by both calendar years, so `2029-30` ends on 30 June 2030.
+# Each line is the lowest half-hour of `OPSO` in that year.
+
+financial_year(date) = year(date) + (month(date) >= 7)
+
+minimum_demand = DataFrame(
+    region = String[],
+    fy = Int[],
+    minimum_mw = Float64[],
+    negative_hours = Float64[],
+)
+for region in REGIONS
+    years = financial_year.(dates[region])
+    for fy in FINANCIAL_YEARS
+        rows = opso[region][years .== fy, :]
+        push!(minimum_demand, (region, fy, minimum(rows), count(<(0), rows) / 2))
+    end
+end
+@assert all(r -> issubset(FINANCIAL_YEARS, financial_year.(dates[r])), REGIONS) #hide
+
+minimum_plot = plot(
+    ylabel = "GW",
+    title = "Lowest operational demand in the year",
+    legend = :bottomleft,
+)
+negative_plot = plot(
+    ylabel = "Hours",
+    title = "Hours with operational demand below zero",
+    legend = false,
+)
+for region in REGIONS
+    rows = minimum_demand[minimum_demand.region .== region, :]
+    plot!(
+        minimum_plot,
+        rows.fy,
+        rows.minimum_mw ./ 1000;
+        label = region,
+        color = REGION_COLOURS[region],
+        linewidth = 2,
+    )
+    plot!(
+        negative_plot,
+        rows.fy,
+        rows.negative_hours;
+        color = REGION_COLOURS[region],
+        linewidth = 2,
+    )
+end
+hline!(minimum_plot, [0]; color = :black, linestyle = :dash, label = false)
+tick_years = 2026:4:2050
+for panel in (minimum_plot, negative_plot)
+    plot!(panel; xticks = (tick_years, fy_label.(tick_years)), xlabel = "Financial year")
+end
+plot(
+    minimum_plot,
+    negative_plot;
+    layout = (1, 2),
+    size = (1100, 430),
+    left_margin = 5Plots.mm,
+    bottom_margin = 6Plots.mm,
+)
+
+# Operational demand below zero means rooftop PV and other small PV produce more than the region consumes.
+# The surplus must then be exported to another region, stored, or curtailed.
+# South Australia's hours below zero fall from 488 in 2028-29 to 100 in 2029-30 and rise again from 2030-31.
+
+first_negative = combine(
+    groupby(minimum_demand, :region),
+    [:fy, :minimum_mw] =>
+        (
+            (fy, mw) -> any(<(0), mw) ? fy_label(fy[findfirst(<(0), mw)]) : "–"
+        ) => "First year below zero",
+    [:fy, :minimum_mw] =>
+        ((fy, mw) -> round(Int, mw[fy .== 2030][1])) => "Lowest in 2029-30 (MW)",
+    [:fy, :minimum_mw] =>
+        ((fy, mw) -> round(Int, mw[fy .== 2040][1])) => "Lowest in 2039-40 (MW)",
+    [:fy, :minimum_mw] =>
+        ((fy, mw) -> round(Int, mw[fy .== 2050][1])) => "Lowest in 2049-50 (MW)",
+)
+rename(first_negative, :region => "Region")
+
+# ## Units AEMO keeps online
+#
+# The [`Power System Security`](../reference/sources/inputs_and_assumptions/power-system-security.md) sheet gives the number of synchronous units that AEMO's market modelling keeps online in each region and financial year.
+# One table covers Step Change and Slower Growth, and a second covers Accelerated Transition.
+# The QLD, NSW, and VIC columns count coal units and the SA column counts gas units.
+
+workbook = ParseISP.read_isp2026_inputs_workbook(WORKBOOK; tables = :all)
+commitment_tables = (
+    "Step Change and Slower Growth" =>
+        :power_system_security_synchronous_unit_commitment_all_scenarios_except_accelerated_transition,
+    "Accelerated Transition" =>
+        :power_system_security_synchronous_unit_commitment_accelerated_transition,
+)
+commitment = DataFrame(
+    scenarios = String[],
+    region = String[],
+    fy = Int[],
+    units = Union{Missing,Int}[],
+)
+for (scenarios, id) in commitment_tables
+    cells = workbook[id].cells
+    header = replace.(string.(cells[1, :]), r"\d+$" => "")
+    for row in eachrow(cells[2:end, :])
+        fy = parse(Int, first(string(row[1]), 4)) + 1
+        for (region, value) in zip(header[2:end], row[2:end])
+            push!(commitment, (scenarios, region, fy, value == "-" ? missing : Int(value)))
+        end
+    end
+end
+@assert sort(unique(commitment.region)) == sort(REGIONS) #hide
+@assert all(ismissing, commitment.units[commitment.region .== "TAS"]) #hide
+@assert all(!ismissing, commitment.units[commitment.region .!= "TAS"]) #hide
+qld = groupby(commitment[commitment.region .== "QLD", :], :scenarios) #hide
+@assert length(qld) == 2 && all(sort(g.fy) == 2026:2037 for g in qld) #hide
+notes = split(join(workbook[last(first(commitment_tables))].notes, "\n"), "\n")
+foreach(println, filter(line -> occursin(r"^\d", line), notes))
+
+# A count is a number of units, not a minimum output in MW.
+
+panels = []
+for region in ["QLD", "NSW", "VIC", "SA"]
+    panel = plot(
+        title = region == "SA" ? "SA (gas units)" : "$(region) (coal units)",
+        ylabel = "Units online",
+        legend = false,
+        yticks = 0:(region=="QLD" ? 2 : 1):11,
+        xticks = (2026:2:2037, fy_label.(2026:2:2037)),
+        xrotation = 30,
+    )
+    for ((scenarios, _), style) in zip(commitment_tables, (:solid, :dash))
+        rows = sort(
+            commitment[
+                (commitment.scenarios .== scenarios) .& (commitment.region .== region),
+                :,
+            ],
+            :fy,
+        )
+        plot!(
+            panel,
+            rows.fy,
+            rows.units;
+            seriestype = :steppost,
+            label = scenarios,
+            color = REGION_COLOURS[region],
+            linestyle = style,
+            linewidth = 2,
+        )
+    end
+    push!(panels, panel)
+end
+plot(
+    panels...;
+    layout = (1, 4),
+    size = (1100, 400),
+    left_margin = 5Plots.mm,
+    bottom_margin = 8Plots.mm,
+    plot_title = "Solid: Step Change and Slower Growth.  Dashed: Accelerated Transition.",
+    plot_titlefontsize = 11,
+)
+
+# South Australia's counts are the same in both tables.
+# Every count is zero from 2033-34 in Step Change and Slower Growth, and from 2030-31 in Accelerated Transition.
+# The same sheet prices system-strength remediation as a mix of synchronous condensers and grid-forming batteries.
+
+# ## Where the two meet
+#
+# Each cell shows the lowest operational demand of a region and year in colour and the Step Change unit count as a number.
+# A red cell with a non-zero count is a year in which demand falls below zero while AEMO still keeps units online.
+
+overlap_years = 2026:2037
+step_change = commitment[commitment.scenarios .== "Step Change and Slower Growth", :]
+cell_mw = [
+    only(
+        minimum_demand.minimum_mw[(minimum_demand.region .== region) .& (minimum_demand.fy .== fy)],
+    ) / 1000 for region in REGIONS, fy in overlap_years
+]
+limit = maximum(abs, cell_mw)
+overlap_plot = heatmap(
+    fy_label.(overlap_years),
+    REGIONS,
+    cell_mw;
+    color = cgrad(["#c0392b", "#f4f4f2", "#2a78d6"]),
+    clims = (-limit, limit),
+    colorbar_title = "Lowest operational demand (GW)",
+    xrotation = 30,
+    yflip = true,
+    size = (1100, 360),
+    left_margin = 5Plots.mm,
+    bottom_margin = 8Plots.mm,
+    title = "Lowest operational demand and units kept online, Step Change",
+)
+for (row, region) in enumerate(REGIONS), (column, fy) in enumerate(overlap_years)
+    units =
+        only(step_change.units[(step_change.region .== region) .& (step_change.fy .== fy)])
+    annotate!(
+        overlap_plot,
+        column - 0.5,
+        row - 0.5,
+        text(ismissing(units) ? "–" : string(units), 9, :black),
+    )
+end
+overlap_plot
+
+# South Australia's demand is already below zero in 2025-26, while two gas units must stay online.
+# Victoria follows in 2029-30, while two coal units are still required there.
+# Units that must stay online produce at least their minimum stable output, which adds to the surplus the region must export, store, or curtail.
+
+# ## The lowest day with units still online
+#
+# Among the regions and years with a non-zero Step Change unit count, the selected day holds the lowest half-hour of `OPSO`.
+
+candidates = innerjoin(
+    minimum_demand,
+    step_change[coalesce.(step_change.units, 0) .> 0, [:region, :fy, :units]];
+    on = [:region, :fy],
+)
+event = candidates[argmin(candidates.minimum_mw), :]
+region_dates = dates[event.region]
+in_year = findall(==(event.fy), financial_year.(region_dates))
+event_day =
+    region_dates[in_year[argmin(vec(minimum(opso[event.region][in_year, :]; dims = 2)))]]
+DataFrame(
+    "Region" => event.region,
+    "Day" => Dates.format(event_day, "d u yyyy"),
+    "Financial year" => fy_label(event.fy),
+    "Lowest OPSO (MW)" => round(Int, event.minimum_mw),
+    "Units required" => event.units,
+)
+
+#-
+
+_, pv = read_component(event.region, "PV_TOT")
+_, pvlite = read_component(event.region, "OPSO_PVLITE")
+@assert all(isapprox.(pvlite, opso[event.region] .+ pv; rtol = 2e-14)) #hide
+shown = findall(day -> abs(day - event_day) <= Day(1), region_dates)
+times = [
+    DateTime(day) + Minute(30 * (index - 1)) for day in region_dates[shown] for index = 1:48
+]
+series(matrix) = vec(permutedims(matrix[shown, :])) ./ 1000
+day_plot = plot(
+    times,
+    series(pvlite);
+    fillrange = series(opso[event.region]),
+    fillcolor = "#eda100",
+    fillalpha = 0.6,
+    linewidth = 0,
+    label = "Rooftop and other small PV",
+    ylabel = "GW",
+    title = "$(event.region) demand around $(Dates.format(event_day, "d u yyyy"))",
+    legend = :outerright,
+    size = (1100, 430),
+    left_margin = 5Plots.mm,
+    bottom_margin = 4Plots.mm,
+)
+plot!(
+    day_plot,
+    times,
+    series(pvlite);
+    label = "Demand before PV",
+    color = :grey40,
+    linewidth = 2,
+)
+plot!(
+    day_plot,
+    times,
+    series(opso[event.region]);
+    label = "Operational demand",
+    color = :black,
+    linewidth = 2,
+)
+hline!(day_plot, [0]; color = :black, linestyle = :dash, label = false)
+day_plot
+
+# Without PV, demand would peak around midday.
+# PV output turns that peak into the day's trough.
+# ParseISP's demand schedules hold demand before rooftop PV and model rooftop PV as `RTPV_*` generators, so a model built from them sees this trough as rooftop PV meeting demand.
+# [Demand schedules](../../../editions/isp2026-demand-schedules.md) relates each schedule to AEMO's trace components.

@@ -1,48 +1,55 @@
 # ParseISP.jl
 
-AEMO publishes the Integrated System Plan as workbooks, model archives, outlook files, and time-series traces.
-Using those materials in a power-system study requires scenario reconciliation, common asset identifiers, financial-year handling, and explicit links between static assets and time-varying schedules.
+AEMO publishes the Integrated System Plan (ISP) as reports, workbooks, model archives, outlooks, and time-series traces.
+ParseISP.jl reads that material and builds connected power-system tables for downstream optimisation, simulation, reliability, and data-analysis workflows.
+It reconciles scenarios, gives every asset one identifier, aligns schedules with Australian financial years, and links each time-varying schedule to its static asset.
 
-ParseISP.jl implements this data-preparation workflow for the 2024 Integrated System Plan.
-It converts supported ISP 2024 material and package-defined mappings into connected power-system tables for downstream optimisation, simulation, reliability, and data-analysis workflows.
+ParseISP supports the 2026 ISP and the 2024 ISP.
 
 ## Choose an entry point
 
-- [Quickstart](quickstart.md) installs ParseISP.jl, builds a small ISP 2024 dataset, and checks representative outputs.
-- [AEMO ISP source material](editions/source-material.md) explains the source collections used by the ISP 2024 workflow.
-- [ISP 2024](editions/isp2024.md) leads to the implemented source, output, tutorial, validation, and analysis documentation.
-- [Supported ISP edition](editions/supported-editions.md) summarises the documented public workflow.
+| Reader intent | Start here |
+| --- | --- |
+| Build a first dataset | [Quickstart](quickstart.md) |
+| Run a tutorial or study | [Tutorials and data setup](editions/isp2026-tutorials.md) |
+| Work with the 2026 ISP | [2026 ISP](editions/isp2026.md) |
+| See what the 2026 ISP changes from the 2024 ISP | [New in 2026 ISP](editions/isp2026-new.md) |
+| Understand what AEMO publishes | [AEMO ISP source material](editions/source-material.md) |
+| Understand the output tables | [Output data model](editions/output-data-model.md) and [Domain concepts](concepts.md) |
+| Work with the 2024 ISP | [2024 ISP](editions/isp2024.md), under Older editions |
 
-## ISP 2024 output model
+## Output model
 
-An ISP 2024 ParseISP build produces three connected forms of information:
+A ParseISP build produces three connected forms of information:
 
 | Dataset layer | What it provides | Typical use |
 | --- | --- | --- |
-| Static asset tables | Buses, demand nodes, generators, storage, transmission corridors, and demand-side resources. | Define the assets and their time-invariant parameters. |
-| Schedule tables | Scenario- and time-dependent demand, capacity, unit-count, transfer-limit, inflow, and DER values. | Reconstruct how the static system changes across a study period. |
-| Scenario and time metadata | Scenario identifiers, requested planning years or date ranges, trace selection, and financial-year blocks. | Keep schedules comparable and reproducible. |
+| Static asset tables | Buses, demand nodes, generators, storage, transmission corridors, and demand-side resources | Define the assets and their fixed parameters |
+| Schedule tables | Scenario- and time-dependent demand, capacity, unit count, transfer limit, inflow, and DER values | Show how the system changes across a study period |
+| Scenario and time metadata | Scenario identifiers, planning years or date ranges, reference trace, and financial-year blocks | Keep schedules comparable and reproducible |
 
-The static tables and schedules form one dataset model.
-A schedule should be joined to its corresponding static table rather than interpreted as an independent asset inventory.
-See [Domain concepts](concepts.md) for the relationships and [ISP 2024 output tables](generated/isp2024/reference/output-tables.md) for the exported files.
+A schedule is read together with its static table through the asset identifier, `scenario`, and `date`, not as an asset inventory of its own.
 
-## Build entry point
+## Workflow
 
-The high-level entry point is `ParseISP.build_ISP24_datasets(; kwargs...)`.
-It accepts whole planning years through `years` or explicit time windows through `drange`.
-Where the underlying ISP inputs use Australian financial years, ParseISP splits the requested period at 1 July so each problem block remains aligned with the source convention.
+1. Select the scenarios, planning years or date ranges, reference trace, and demand probability of exceedance (POE).
+2. Download and extract the source material, or point the build at an existing download.
+3. Build the static and schedule tables with `build_ISP26_datasets`.
+4. Review the [assumptions and scope](assumptions.md) and the mappings that affect the study.
+5. Join schedules to static assets by identifier, `scenario`, and `date`.
 
-New users should begin with the [Quickstart](quickstart.md).
+`build_ISP26_datasets` and `build_ISP24_datasets` accept whole planning years through `years` or full-day windows through `drange`.
+ParseISP splits a requested period at 1 July, so each block matches the financial years of the ISP inputs.
+The [API reference](api.md) documents both builders, the static-only builders, the problem-table helpers, and the download helpers.
 
-## Understand ISP 2024 data before using it
+## Who the package is for
 
-- [Source data](generated/isp2024/reference/source-data.md) identifies the files, selections, keys, fields, and units.
-- [Domain concepts](concepts.md) explains the asset relationships, scenario model, trace selection, and static-versus-schedule design.
-- [Output tables](generated/isp2024/reference/output-tables.md) documents the exported files, join keys, units, and reconstruction rules.
-- [Parameters and mappings](generated/isp2024/reference/parameters-and-mappings.md) records package-defined values that materially affect the dataset.
-- [Assumptions and scope](assumptions.md) defines the modelling boundaries and validation responsibilities that remain with the user.
+ParseISP is for researchers and model developers who need a structured ISP NEM planning dataset before running a downstream model.
+It keeps the ISP scenario, planning period, reference trace, POE, and asset identity distinct.
+Users still review the aggregated network, the package mappings, the source vintage, the reliability assumptions, and technology caveats before treating the data as study-ready.
 
-## API reference
+## Source material
 
-See the [API reference](api.md) for the public ISP 2024 build entry point, problem-table helpers, and source-acquisition helpers.
+AEMO publishes the ISP material on its [2026 Integrated System Plan page](https://www.aemo.com.au/energy-systems/major-publications/integrated-system-plan-isp/2026-integrated-system-plan-isp), which ParseISP's downloader targets.
+The PLEXOS model instructions describe the scenario models and traces ([2026 ISP PLEXOS Model Instructions, p. 5](../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=5)).
+The [source-material guide](editions/source-material.md) organises the workbooks by subject and keeps reports, source workbooks, package mappings, and generated datasets distinct.

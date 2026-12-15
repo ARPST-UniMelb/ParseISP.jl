@@ -1,0 +1,37 @@
+register_source_specs!(
+    _isp2024_xlsx_source(
+        id = :fuel_cell_evs_mapping,
+        worksheet = "Fuel cell EVs",
+        cell_range = "B6:E7",
+        title_range = "B5:B5",
+        description = "Fuel cell EVs, consultant forecast mapping",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2024_xlsx_source(
+        id = :fuel_cell_evs_progressive_change,
+        worksheet = "Fuel cell EVs",
+        cell_range = "B12:AH17",
+        title_range = "B11:B11",
+        note_ranges = ["B3:B3", "B8:B9"],
+        description = "Fuel cell EVs, FCEV (Uptake, Number of vehicles) — Progressive Change",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2024_xlsx_source(
+        id = :fuel_cell_evs_step_change,
+        worksheet = "Fuel cell EVs",
+        cell_range = "B20:AH25",
+        title_range = "B19:B19",
+        note_ranges = ["B3:B3", "B8:B9"],
+        description = "Fuel cell EVs, FCEV (Uptake, Number of vehicles) — Step Change",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2024_xlsx_source(
+        id = :fuel_cell_evs_green_energy_exports,
+        worksheet = "Fuel cell EVs",
+        cell_range = "B28:AH33",
+        title_range = "B27:B27",
+        note_ranges = ["B3:B3", "B8:B9"],
+        description = "Fuel cell EVs, FCEV (Uptake, Number of vehicles) — Green Energy Exports",
+        source_family = :inputs_and_assumptions,
+    ),
+)

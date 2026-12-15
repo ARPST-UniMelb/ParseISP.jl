@@ -1,4 +1,5 @@
-# # ISP 2024: Build-out defaults
+#src # NOTE: Purpose: Explain how a user build-out workbook combines with generation and storage templates.
+# # 2024 ISP: Build-out defaults
 #
 # Optional build-out rows combine a user-supplied workbook with the generator and storage defaults used by ParseISP.
 # The workbook supplies the technology, subregion, capacity, build year, and unit count.
@@ -7,41 +8,43 @@
 using ParseISP
 using DataFrames
 
-const REPO_ROOT = normpath(get(ENV, "ParseISP_DOCS_REPO_ROOT", joinpath(@__DIR__, "..", "..", "..", "..")))
+working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd())
 
-include(joinpath(REPO_ROOT, "docs", "utils", "ParseISPDocUtils.jl"))
+include(joinpath(working_directory, "docs", "utils", "ParseISPDocUtils.jl"))
 import .ParseISPDocUtils
 
-const BUILDOUT_PARSER = joinpath(REPO_ROOT, "src", "parsers", "ParseISP-2024buildout.jl")
-ParseISPDocUtils.validate_buildout_defaults_contract(BUILDOUT_PARSER)
 nothing #hide
 
 # ## Parameter sources
 #
 # The build-out workbook is user-supplied and is separate from AEMO's ISP workbooks.
 # Stored template values are classified as `ISP workbook`, `Published report`, or `ParseISP default`.
-# `ParseISP default` denotes a value currently maintained in ParseISP whose upstream workbook or report source has not yet been identified.
+# `ParseISP default` denotes a package assumption without an identified AEMO workbook or report source.
 #
-# Field meanings and units are defined in the [output tables](output-tables.md).
+# The templates retain the 2024 build-out convention. The inputs workbook's `Storage properties` sheet supplies the battery and pumped-hydro efficiency assumptions in `B4:H13` and `B22:K26`. [Max Ramp Rates](sources/inputs_and_assumptions/max-ramp-rates.md) gives the new-entrant gas ramp rates in `H8:J14`. The [output tables](output-tables.md) define the fields and units.
+#
+# The gas templates use the Northern Queensland costs, heat rates, emissions, and auxiliary loads from [New Entrant Data Summary](sources/inputs_and_assumptions/new-entrant-data-summary.md), rows 12, 24, and 36. The fixed operating cost is converted from dollars per kW per year to dollars per MW per year.
+
 
 # ## Supported build-out technology labels
 #
 # A workbook label selects one ParseISP template. Storage labels also select the duration used to calculate `ESS.emax`.
 
 reference_tables = ParseISPDocUtils.buildout_reference_tables()
-ParseISPDocUtils.markdown_table(reference_tables.technology; allow_markdown_in_cells = true)
+@assert ParseISPDocUtils.validate_buildout_defaults_contract() #hide
+reference_tables.technology
 
 # ## How a build-out row is assembled
 #
-# ParseISP does not copy a complete static row from the workbook. Each output field is supplied by the build-out workbook, generated or looked up, calculated explicitly, or read from the selected stored defaults.
+# Each output field comes from the build-out workbook, a generated or looked-up value, an explicit calculation, or the selected stored defaults.
 
-ParseISPDocUtils.markdown_table(reference_tables.origins; allow_markdown_in_cells = true)
+reference_tables.origins
 
 # ## Template placeholders and applied rules
 #
 # `nothing` values in the raw template dictionaries are placeholders. The parser replaces them using workbook values, generated identifiers, bus lookup, capacity calculations, or explicit coordinates.
 
-ParseISPDocUtils.markdown_table(reference_tables.placeholders; allow_markdown_in_cells = true)
+reference_tables.placeholders
 
 # ## Storage defaults
 #
@@ -50,17 +53,17 @@ ParseISPDocUtils.markdown_table(reference_tables.placeholders; allow_markdown_in
 
 # ### Defaults shared by every storage template
 
-ParseISPDocUtils.markdown_table(reference_tables.ess_common; allow_markdown_in_cells = true)
+reference_tables.ess_common
 
 # ### Defaults that vary by storage technology
 #
 # Source of each varying field:
 
-ParseISPDocUtils.markdown_table(reference_tables.ess_varying_fields; allow_markdown_in_cells = true)
+reference_tables.ess_varying_fields
 
 # Value of each varying field by storage technology:
 
-ParseISPDocUtils.markdown_table(reference_tables.ess_varying_values; allow_markdown_in_cells = true)
+reference_tables.ess_varying_values
 
 # ## Generator defaults
 #
@@ -69,11 +72,11 @@ ParseISPDocUtils.markdown_table(reference_tables.ess_varying_values; allow_markd
 
 # ### Defaults shared by every generator template
 
-ParseISPDocUtils.markdown_table(reference_tables.gen_common; allow_markdown_in_cells = true)
+reference_tables.gen_common
 
 # ### Defaults that vary by generator technology
 
-ParseISPDocUtils.markdown_table(reference_tables.gen_varying; allow_markdown_in_cells = true)
+reference_tables.gen_varying
 
 # ## Override and derivation rules
 #

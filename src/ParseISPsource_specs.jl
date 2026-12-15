@@ -29,13 +29,21 @@ function ColumnSpec(;
     )
 end
 
-"""Excel workbook source location and expected table schema."""
+"""Excel workbook source location and expected table schema.
+
+`title_range` is the table's title cell range. `note_ranges` holds associated workbook text: notes, footnotes, sources, qualifications and contextual headings such as scenario, section or group labels, including sub-table titles when `cell_range` spans several tables.
+Notes may reuse cells from their own table, such as year headers needed to interpret an annotation. The description states that column relationship; flattened note strings do not preserve empty-cell positions.
+`consumer` names the ParseISP reader that uses the source, or `nothing` when the
+spec only documents the table.
+"""
 struct XlsxSourceSpec <: SourceSpec
     id::Symbol
     edition::Int
     workbook::String
     worksheet::String
     cell_range::Union{Nothing,String}
+    title_range::Union{Nothing,String}
+    note_ranges::Vector{String}
     description::String
     columns::Vector{ColumnSpec}
     source_family::Symbol
@@ -48,6 +56,8 @@ function XlsxSourceSpec(;
     workbook,
     worksheet,
     cell_range = nothing,
+    title_range = nothing,
+    note_ranges = String[],
     description,
     columns = ColumnSpec[],
     source_family = :unspecified,
@@ -57,8 +67,10 @@ function XlsxSourceSpec(;
         Symbol(id),
         Int(edition),
         strip(string(workbook)),
-        strip(string(worksheet)),
+        string(worksheet),
         cell_range === nothing ? nothing : strip(string(cell_range)),
+        title_range === nothing ? nothing : strip(string(title_range)),
+        String[strip(string(range)) for range in note_ranges],
         strip(string(description)),
         ColumnSpec[columns...],
         Symbol(source_family),
@@ -102,44 +114,7 @@ function CsvSourceSpec(;
     return validate_source_spec(spec)
 end
 
-"""Validated collection of source definitions for one ISP edition."""
-struct SourceSpecRegistry
-    edition::Int
-    specs::Vector{SourceSpec}
-
-    function SourceSpecRegistry(edition::Integer, specs::AbstractVector{<:SourceSpec})
-        registry_edition = Int(edition)
-        registered = SourceSpec[specs...]
-        all(spec -> spec.edition == registry_edition, registered) ||
-            throw(ArgumentError("Every source specification must match registry edition $(registry_edition)."))
-
-        ids = getfield.(registered, :id)
-        length(ids) == length(unique(ids)) ||
-            throw(ArgumentError("Source specification identifiers must be unique within edition $(registry_edition)."))
-
-        foreach(validate_source_spec, registered)
-        sort!(registered; by = spec -> string(spec.id))
-        new(registry_edition, registered)
-    end
-end
-
-"""Structural comparison of one semantic source between two ISP editions."""
-struct SourceSpecDiff
-    id::Symbol
-    source_family::Symbol
-    status::Symbol
-    previous::Union{Nothing,SourceSpec}
-    current::Union{Nothing,SourceSpec}
-    columns_added::Vector{String}
-    columns_removed::Vector{String}
-    units_changed::Vector{String}
-    types_changed::Vector{String}
-end
-
 const SOURCE_SPECS = SourceSpec[]
-
-source_format(::XlsxSourceSpec) = :xlsx
-source_format(::CsvSourceSpec) = :csv
 
 function resolve_source_pattern(pattern::AbstractString; replacements...)
     resolved = String(pattern)
@@ -148,9 +123,11 @@ function resolve_source_pattern(pattern::AbstractString; replacements...)
     end
 
     unresolved = match(r"\{[^{}]+\}", resolved)
-    unresolved === nothing || throw(ArgumentError(
-        "Unresolved source-pattern token $(unresolved.match) in `$(pattern)`.",
-    ))
+    unresolved === nothing || throw(
+        ArgumentError(
+            "Unresolved source-pattern token $(unresolved.match) in `$(pattern)`.",
+        ),
+    )
     return resolved
 end
 
@@ -169,43 +146,64 @@ end
 
 function _validate_columns(columns::Vector{ColumnSpec}, source_id::Symbol)
     names = getfield.(columns, :name)
-    length(names) == length(unique(names)) ||
-        throw(ArgumentError("Column names must be unique within source specification $(source_id)."))
+    allunique(names) || throw(
+        ArgumentError(
+            "Column names must be unique within source specification $(source_id).",
+        ),
+    )
     return nothing
 end
 
 function validate_source_spec(spec::XlsxSourceSpec)
-    spec.edition > 0 || throw(ArgumentError("Source specification edition must be positive."))
+    spec.edition > 0 ||
+        throw(ArgumentError("Source specification edition must be positive."))
     isempty(string(spec.id)) && throw(ArgumentError("XlsxSourceSpec.id must not be empty."))
-    isempty(spec.workbook) && throw(ArgumentError("XlsxSourceSpec.workbook must not be empty."))
-    isempty(spec.worksheet) && throw(ArgumentError("XlsxSourceSpec.worksheet must not be empty."))
-    isempty(spec.description) && throw(ArgumentError("XlsxSourceSpec.description must not be empty."))
-    spec.source_family == :unspecified &&
-        throw(ArgumentError("XlsxSourceSpec.source_family must be specified for source $(spec.id)."))
-    spec.cell_range === nothing || is_valid_excel_range(spec.cell_range) ||
-        throw(ArgumentError("Invalid Excel range `$(spec.cell_range)` for source $(spec.id)."))
+    isempty(spec.workbook) &&
+        throw(ArgumentError("XlsxSourceSpec.workbook must not be empty."))
+    isempty(spec.worksheet) &&
+        throw(ArgumentError("XlsxSourceSpec.worksheet must not be empty."))
+    isempty(spec.description) &&
+        throw(ArgumentError("XlsxSourceSpec.description must not be empty."))
+    spec.source_family == :unspecified && throw(
+        ArgumentError(
+            "XlsxSourceSpec.source_family must be specified for source $(spec.id).",
+        ),
+    )
+    for range in (spec.cell_range, spec.title_range, spec.note_ranges...)
+        range === nothing ||
+            is_valid_excel_range(range) ||
+            throw(ArgumentError("Invalid Excel range `$(range)` for source $(spec.id)."))
+    end
     _validate_columns(spec.columns, spec.id)
     return spec
 end
 
 function validate_source_spec(spec::CsvSourceSpec)
-    spec.edition > 0 || throw(ArgumentError("Source specification edition must be positive."))
+    spec.edition > 0 ||
+        throw(ArgumentError("Source specification edition must be positive."))
     isempty(string(spec.id)) && throw(ArgumentError("CsvSourceSpec.id must not be empty."))
     isempty(spec.filename_pattern) &&
         throw(ArgumentError("CsvSourceSpec.filename_pattern must not be empty."))
-    isempty(spec.description) && throw(ArgumentError("CsvSourceSpec.description must not be empty."))
-    spec.source_family == :unspecified &&
-        throw(ArgumentError("CsvSourceSpec.source_family must be specified for source $(spec.id)."))
-    length(spec.keys) == length(unique(spec.keys)) ||
-        throw(ArgumentError("CSV keys must be unique within source specification $(spec.id)."))
+    isempty(spec.description) &&
+        throw(ArgumentError("CsvSourceSpec.description must not be empty."))
+    spec.source_family == :unspecified && throw(
+        ArgumentError(
+            "CsvSourceSpec.source_family must be specified for source $(spec.id).",
+        ),
+    )
+    allunique(spec.keys) || throw(
+        ArgumentError("CSV keys must be unique within source specification $(spec.id)."),
+    )
     _validate_columns(spec.columns, spec.id)
     if !isempty(spec.columns)
         column_names = Set(getfield.(spec.columns, :name))
         unknown_keys = setdiff(Set(spec.keys), column_names)
-        isempty(unknown_keys) || throw(ArgumentError(
-            "CSV keys must be declared as columns for source $(spec.id): " *
-            join(sort!(collect(unknown_keys)), ", "),
-        ))
+        isempty(unknown_keys) || throw(
+            ArgumentError(
+                "CSV keys must be declared as columns for source $(spec.id): " *
+                join(sort!(collect(unknown_keys)), ", "),
+            ),
+        )
     end
     return spec
 end
@@ -215,23 +213,21 @@ function register_source_specs!(specs::SourceSpec...)
     for spec in specs
         validate_source_spec(spec)
         key = (spec.edition, spec.id)
-        key in seen && throw(ArgumentError(
-            "Source specification $(spec.id) is already registered for edition $(spec.edition).",
-        ))
+        key in seen && throw(
+            ArgumentError(
+                "Source specification $(spec.id) is already registered for edition $(spec.edition).",
+            ),
+        )
         push!(seen, key)
     end
     append!(SOURCE_SPECS, specs)
     return nothing
 end
 
-source_specs(edition::Integer) = source_specs(Val(Int(edition)))
-function source_specs(::Val{E}) where {E}
-    specs = SourceSpec[spec for spec in SOURCE_SPECS if spec.edition == Int(E)]
+function source_specs(edition::Integer)
+    specs = SourceSpec[spec for spec in SOURCE_SPECS if spec.edition == Int(edition)]
     return sort!(specs; by = spec -> string(spec.id))
 end
-
-source_spec_registry(edition::Integer) = source_spec_registry(Val(Int(edition)))
-source_spec_registry(::Val{E}) where {E} = SourceSpecRegistry(Int(E), source_specs(Val(E)))
 
 function source_spec(id, edition::Integer)
     source_id = Symbol(id)
@@ -240,252 +236,9 @@ function source_spec(id, edition::Integer)
     return only(matches)
 end
 
-function _source_location(spec::XlsxSourceSpec)
-    return (spec.workbook, spec.worksheet, spec.cell_range)
-end
+# AEMO half-hour trace CSV header, shared by every edition's trace sources and Parquet files.
+const _TRACE_PARQUET_COLUMNS = vcat(["Year", "Month", "Day"], lpad.(string.(1:48), 2, '0'))
 
-_source_location(spec::CsvSourceSpec) = (spec.filename_pattern,)
-
-_column_signature(column::ColumnSpec) = (
-    column.name,
-    column.required,
-    column.data_type,
-    column.unit,
-    column.description,
-)
-
-_source_schema(spec::XlsxSourceSpec) = (_column_signature.(spec.columns),)
-_source_schema(spec::CsvSourceSpec) = (_column_signature.(spec.columns), spec.keys)
-
-function _column_changes(previous::SourceSpec, current::SourceSpec)
-    previous_columns = Dict(column.name => column for column in previous.columns)
-    current_columns = Dict(column.name => column for column in current.columns)
-    previous_names = Set(keys(previous_columns))
-    current_names = Set(keys(current_columns))
-
-    columns_added = sort!(collect(setdiff(current_names, previous_names)))
-    columns_removed = sort!(collect(setdiff(previous_names, current_names)))
-    common_names = sort!(collect(intersect(previous_names, current_names)))
-
-    units_changed = String[]
-    types_changed = String[]
-    for name in common_names
-        old_column = previous_columns[name]
-        new_column = current_columns[name]
-        old_column.unit == new_column.unit || push!(
-            units_changed,
-            "$(name): $(something(old_column.unit, "nothing")) -> $(something(new_column.unit, "nothing"))",
-        )
-        old_column.data_type == new_column.data_type || push!(
-            types_changed,
-            "$(name): $(something(old_column.data_type, :nothing)) -> $(something(new_column.data_type, :nothing))",
-        )
-    end
-
-    return columns_added, columns_removed, units_changed, types_changed
-end
-
-function compare_source_specs(
-    previous::SourceSpecRegistry,
-    current::SourceSpecRegistry,
-)
-    previous_by_id = Dict(spec.id => spec for spec in previous.specs)
-    current_by_id = Dict(spec.id => spec for spec in current.specs)
-    source_ids = sort!(
-        unique(vcat(collect(keys(previous_by_id)), collect(keys(current_by_id))));
-        by = string,
-    )
-    diffs = SourceSpecDiff[]
-
-    for source_id in source_ids
-        previous_spec = get(previous_by_id, source_id, nothing)
-        current_spec = get(current_by_id, source_id, nothing)
-
-        if previous_spec === nothing
-            push!(diffs, SourceSpecDiff(
-                source_id,
-                current_spec.source_family,
-                :added,
-                nothing,
-                current_spec,
-                sort!(getfield.(current_spec.columns, :name)),
-                String[],
-                String[],
-                String[],
-            ))
-            continue
-        elseif current_spec === nothing
-            push!(diffs, SourceSpecDiff(
-                source_id,
-                previous_spec.source_family,
-                :removed,
-                previous_spec,
-                nothing,
-                String[],
-                sort!(getfield.(previous_spec.columns, :name)),
-                String[],
-                String[],
-            ))
-            continue
-        end
-
-        columns_added, columns_removed, units_changed, types_changed =
-            _column_changes(previous_spec, current_spec)
-        location_changed = source_format(previous_spec) != source_format(current_spec) ||
-            _source_location(previous_spec) != _source_location(current_spec)
-        schema_changed = _source_schema(previous_spec) != _source_schema(current_spec)
-        status = if !location_changed && !schema_changed
-            :unchanged
-        elseif location_changed && !schema_changed
-            :location_changed
-        elseif !location_changed && schema_changed
-            :schema_changed
-        else
-            :manual_review_required
-        end
-
-        push!(diffs, SourceSpecDiff(
-            source_id,
-            current_spec.source_family,
-            status,
-            previous_spec,
-            current_spec,
-            columns_added,
-            columns_removed,
-            units_changed,
-            types_changed,
-        ))
-    end
-
-    return diffs
-end
-
-compare_source_specs(previous::Integer, current::Integer) = compare_source_specs(
-    source_spec_registry(previous),
-    source_spec_registry(current),
-)
-
-_column_record(column::ColumnSpec) = (
-    name = column.name,
-    required = column.required,
-    data_type = column.data_type === nothing ? nothing : string(column.data_type),
-    unit = column.unit,
-    description = column.description,
-)
-
-function source_spec_record(spec::XlsxSourceSpec)
-    return (
-        id = string(spec.id),
-        edition = spec.edition,
-        source_format = "xlsx",
-        workbook = spec.workbook,
-        worksheet = spec.worksheet,
-        cell_range = spec.cell_range,
-        filename_pattern = nothing,
-        description = spec.description,
-        columns = _column_record.(spec.columns),
-        keys = String[],
-        source_family = string(spec.source_family),
-        consumer = spec.consumer === nothing ? nothing : string(spec.consumer),
-    )
-end
-
-function source_spec_record(spec::CsvSourceSpec)
-    return (
-        id = string(spec.id),
-        edition = spec.edition,
-        source_format = "csv",
-        workbook = nothing,
-        worksheet = nothing,
-        cell_range = nothing,
-        filename_pattern = spec.filename_pattern,
-        description = spec.description,
-        columns = _column_record.(spec.columns),
-        keys = copy(spec.keys),
-        source_family = string(spec.source_family),
-        consumer = spec.consumer === nothing ? nothing : string(spec.consumer),
-    )
-end
-
-source_spec_records(registry::SourceSpecRegistry) = source_spec_record.(registry.specs)
-source_spec_records(edition::Integer) = source_spec_records(source_spec_registry(edition))
-
-function _column_summary(columns::Vector{ColumnSpec})
-    return join((column.required ? column.name : "$(column.name)?" for column in columns), "; ")
-end
-
-function _unit_summary(columns::Vector{ColumnSpec})
-    return join(("$(column.name)=$(column.unit)" for column in columns if column.unit !== nothing), "; ")
-end
-
-function source_spec_row(spec::XlsxSourceSpec)
-    return (
-        id = string(spec.id),
-        edition = spec.edition,
-        source_format = "xlsx",
-        workbook_or_pattern = spec.workbook,
-        worksheet = spec.worksheet,
-        cell_range = something(spec.cell_range, ""),
-        columns = _column_summary(spec.columns),
-        units = _unit_summary(spec.columns),
-        keys = "",
-        source_family = string(spec.source_family),
-        consumer = spec.consumer === nothing ? "" : string(spec.consumer),
-        description = spec.description,
-    )
-end
-
-function source_spec_row(spec::CsvSourceSpec)
-    return (
-        id = string(spec.id),
-        edition = spec.edition,
-        source_format = "csv",
-        workbook_or_pattern = spec.filename_pattern,
-        worksheet = "",
-        cell_range = "",
-        columns = _column_summary(spec.columns),
-        units = _unit_summary(spec.columns),
-        keys = join(spec.keys, "; "),
-        source_family = string(spec.source_family),
-        consumer = spec.consumer === nothing ? "" : string(spec.consumer),
-        description = spec.description,
-    )
-end
-
-source_spec_rows(registry::SourceSpecRegistry) = source_spec_row.(registry.specs)
-source_spec_rows(edition::Integer) = source_spec_rows(source_spec_registry(edition))
-
-_optional_location(spec::Nothing, field::Symbol) = ""
-function _optional_location(spec::XlsxSourceSpec, field::Symbol)
-    value = getfield(spec, field)
-    return value === nothing ? "" : string(value)
-end
-_optional_location(spec::CsvSourceSpec, field::Symbol) = field == :workbook ? spec.filename_pattern : ""
-
-function source_spec_diff_row(diff::SourceSpecDiff)
-    return (
-        source_id = string(diff.id),
-        source_family = string(diff.source_family),
-        status = string(diff.status),
-        workbook_previous = _optional_location(diff.previous, :workbook),
-        workbook_current = _optional_location(diff.current, :workbook),
-        worksheet_previous = _optional_location(diff.previous, :worksheet),
-        worksheet_current = _optional_location(diff.current, :worksheet),
-        range_previous = _optional_location(diff.previous, :cell_range),
-        range_current = _optional_location(diff.current, :cell_range),
-        columns_added = join(diff.columns_added, "; "),
-        columns_removed = join(diff.columns_removed, "; "),
-        units_changed = join(diff.units_changed, "; "),
-        types_changed = join(diff.types_changed, "; "),
-        description = something(
-            diff.current === nothing ? nothing : diff.current.description,
-            diff.previous === nothing ? "" : diff.previous.description,
-        ),
-    )
-end
-
-source_spec_diff_rows(diffs::AbstractVector{SourceSpecDiff}) = source_spec_diff_row.(diffs)
-
+include("source_specs/ParseISP-2019specs.jl")
+include("source_specs/ParseISP-2024specs.jl")
 include("source_specs/ParseISP-2026specs.jl")
-include("source_specs/ParseISP-2026generation.jl")
-include("source_specs/ParseISP-2026reliability.jl")

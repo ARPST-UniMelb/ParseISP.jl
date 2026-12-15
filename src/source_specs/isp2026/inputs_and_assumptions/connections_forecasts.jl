@@ -1,0 +1,38 @@
+register_source_specs!(
+    _isp2026_xlsx_source(
+        id = :connections_forecasts_consultant_forecast_mapping,
+        worksheet = "Connections Forecasts",
+        cell_range = "B9:E10",
+        title_range = "B8:E8",
+        note_ranges = ["E9:E9", "B11:E11"],
+        description = "Connections Forecasts, Consultant forecast mapping; column E's Accelerated Transition* entry links to the WEM note",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :connections_forecasts_residential_connections_slower_growth,
+        worksheet = "Connections Forecasts",
+        cell_range = "B16:AH22",
+        title_range = "B15:AH15",
+        note_ranges = ["B3:B4", "B6:B6"],
+        description = "Connections Forecasts, Residential connections — Slower Growth",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :connections_forecasts_residential_connections_step_change,
+        worksheet = "Connections Forecasts",
+        cell_range = "B25:AH31",
+        title_range = "B24:AH24",
+        note_ranges = ["B3:B4", "B6:B6"],
+        description = "Connections Forecasts, Residential connections — Step Change",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :connections_forecasts_residential_connections_accelerated_transition,
+        worksheet = "Connections Forecasts",
+        cell_range = "B34:AH40",
+        title_range = "B33:AH33",
+        note_ranges = ["B3:B4", "B6:B6", "B11:E11"],
+        description = "Connections Forecasts, Residential connections — Accelerated Transition",
+        source_family = :inputs_and_assumptions,
+    ),
+)

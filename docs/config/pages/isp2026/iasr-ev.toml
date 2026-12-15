@@ -1,0 +1,163 @@
+[[page]]
+id = "isp2026-iasr-ev-overview"
+title = "Overview"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/overview.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/overview.md"
+status = "published"
+nav_order = 2000
+snapshot = false
+workbook_id = "iasr_ev"
+data_requirements = []
+
+[[page]]
+id = "isp2026-iasr-ev-bev-numbers"
+title = "BEV_Numbers"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/bev_numbers.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/bev-numbers.md"
+status = "published"
+nav_order = 2001
+snapshot = false
+workbook_id = "iasr_ev"
+consumption = "schedule"
+data_requirements = []
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2026-iasr-ev-phev-numbers"
+title = "PHEV_Numbers"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/phev_numbers.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/phev-numbers.md"
+status = "published"
+nav_order = 2002
+snapshot = false
+workbook_id = "iasr_ev"
+consumption = "schedule"
+data_requirements = []
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2026-iasr-ev-fcev-numbers"
+title = "FCEV_Numbers"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/fcev_numbers.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/fcev-numbers.md"
+status = "published"
+nav_order = 2003
+snapshot = false
+workbook_id = "iasr_ev"
+data_requirements = []
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2026-iasr-ev-hybrid-numbers"
+title = "Hybrid_Numbers"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/hybrid_numbers.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/hybrid-numbers.md"
+status = "published"
+nav_order = 2004
+snapshot = false
+workbook_id = "iasr_ev"
+data_requirements = []
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2026-iasr-ev-ice-numbers"
+title = "ICE_Numbers"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/ice_numbers.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/ice-numbers.md"
+status = "published"
+nav_order = 2005
+snapshot = false
+workbook_id = "iasr_ev"
+data_requirements = []
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2026-iasr-ev-bev-phev-consumption"
+title = "BEV_PHEV_Consumption (GWh)"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/bev_phev_consumption.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/bev-phev-consumption.md"
+status = "published"
+nav_order = 2006
+snapshot = false
+workbook_id = "iasr_ev"
+data_requirements = []
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2026-iasr-ev-bev-phev-charge-type"
+title = "BEV_PHEV_Charge_Type (%)"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/bev_phev_charge_type.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/bev-phev-charge-type.md"
+status = "published"
+nav_order = 2007
+snapshot = false
+workbook_id = "iasr_ev"
+consumption = "schedule"
+data_requirements = []
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2026-iasr-ev-bev-phev-profile-weekday"
+title = "BEV_PHEV_Profile_kW (Weekday)"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/bev_phev_profile_weekday.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/bev-phev-profile-weekday.md"
+status = "published"
+nav_order = 2008
+snapshot = false
+workbook_id = "iasr_ev"
+consumption = "schedule"
+data_requirements = []
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]
+
+[[page]]
+id = "isp2026-iasr-ev-bev-phev-profile-weekend"
+title = "BEV_PHEV_Profile_kW (Weekend)"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/sources/iasr_ev/bev_phev_profile_weekend.jl"
+output = "generated/isp2026/reference/sources/iasr_ev/bev-phev-profile-weekend.md"
+status = "published"
+nav_order = 2009
+snapshot = false
+workbook_id = "iasr_ev"
+consumption = "schedule"
+data_requirements = []
+related_reference_pages = ["generated/shared/source-material/electric-vehicles.md"]

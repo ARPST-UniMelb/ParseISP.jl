@@ -1,0 +1,25 @@
+repos:
+  - repo: local
+    hooks:
+      - id: juliaformatter
+        name: JuliaFormatter
+        entry: julia -e 'using JuliaFormatter; JuliaFormatter.format(ARGS; verbose=true, throw_on_error=true)'
+        language: system
+        types: [julia]
+
+  # autofix using ruff
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Ruff version.
+    rev: v0.16.7
+    hooks:
+      # Run the linter.
+      - id: ruff
+        types_or: [ python, pyi, jupyter ]
+        # Workbook fragments are concatenated by assemble.py, so names come from _setup.py.
+        args:
+          - --fix
+          - --config
+          - 'lint.per-file-ignores = { "scripts/python/isp20*_workbook/discovery/*.py" = ["F821"], "scripts/python/isp20*_workbook/parsing/*.py" = ["F821"] }'
+      # Run the formatter.
+      - id: ruff-format
+        types_or: [ python, pyi, jupyter ]

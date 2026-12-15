@@ -1,0 +1,38 @@
+register_source_specs!(
+    _isp2024_xlsx_source(
+        id = :hydrogen_monthly_profiles_consultant_forecast_mapping,
+        worksheet = "Hydrogen monthly profiles",
+        cell_range = "B8:E9",
+        title_range = "B7:B7",
+        note_ranges = ["B2:B5"],
+        description = "Hydrogen monthly profiles, NEM monthly hydrogen consumption profiles — Consultant forecast mapping",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2024_xlsx_source(
+        id = :hydrogen_monthly_profiles_progressive_change,
+        worksheet = "Hydrogen monthly profiles",
+        cell_range = "B12:AH24",
+        title_range = "B11:B11",
+        note_ranges = ["B2:B5"],
+        description = "Hydrogen monthly profiles, NEM monthly hydrogen consumption profiles — Progressive Change",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2024_xlsx_source(
+        id = :hydrogen_monthly_profiles_step_change,
+        worksheet = "Hydrogen monthly profiles",
+        cell_range = "B28:AH40",
+        title_range = "B27:B27",
+        note_ranges = ["B2:B5"],
+        description = "Hydrogen monthly profiles, NEM monthly hydrogen consumption profiles — Step Change",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2024_xlsx_source(
+        id = :hydrogen_monthly_profiles_green_energy_exports,
+        worksheet = "Hydrogen monthly profiles",
+        cell_range = "B44:AH56",
+        title_range = "B43:B43",
+        note_ranges = ["B2:B5"],
+        description = "Hydrogen monthly profiles, NEM monthly hydrogen consumption profiles — Green Energy Exports",
+        source_family = :inputs_and_assumptions,
+    ),
+)

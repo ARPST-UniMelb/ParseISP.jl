@@ -1,4 +1,5 @@
-# # ISP 2024: IASR build-cost trajectories by technology
+#src # NOTE: Purpose: Compare the workbook’s capital-cost trajectories for selected renewable and storage technologies.
+# # 2024 ISP: IASR build-cost trajectories by technology
 #
 # The IASR `Build costs` sheet supplies capital-cost trajectories for utility-scale solar, onshore and offshore wind, and battery storage.
 #
@@ -13,50 +14,54 @@
 # | Cost unit | Workbook build cost in `$/kW` |
 # | Comparison metrics | Total percentage change and CAGR-style annualised decline rate |
 #
-# Pumped hydro and BOTN rows are outside this page's technology scope.
-# Source basis: the 2024 ISP Inputs and Assumptions workbook and the named sheets listed above.
+# Pumped hydro and BOTN rows are on [PHES and battery storage characteristics](storage-characteristics.md).
 
-using CSV
 using DataFrames
 using XLSX
 using Printf
 using Statistics
 
-const REPO_ROOT = normpath(get(ENV, "ParseISP_DOCS_REPO_ROOT", joinpath(@__DIR__, "..", "..", "..", "..")))
+working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd())
+download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads")
 
-include(joinpath(REPO_ROOT, "docs", "utils", "ParseISPDocUtils.jl"))
-import .ParseISPDocUtils
+IASR_WORKBOOK = joinpath(download_root, "2024-isp-inputs-and-assumptions-workbook.xlsx")
+SHEET_NAME = "Build costs"
 
-const SCRIPT_STEM = "isp2024_10_build_cost_trajectories"
-const ISP2024_PROFILE = ParseISPDocUtils.edition_profile(REPO_ROOT, "2024")
-const DOWNLOADS = relpath(ISP2024_PROFILE.download_root, REPO_ROOT)  # kept relative: this is the path form recorded below
-const IASR_WORKBOOK = joinpath(DOWNLOADS, "2024-isp-inputs-and-assumptions-workbook.xlsx")
-const SHEET_NAME = "Build costs"
-abs_path(relative_path) = joinpath(REPO_ROOT, relative_path)  # resolves a DOWNLOADS-relative path to an absolute location for reading
+function trim_sheet(matrix)
+    rows = findall(r -> any(!ismissing, view(matrix, r, :)), axes(matrix, 1))
+    cols = findall(c -> any(!ismissing, view(matrix, :, c)), axes(matrix, 2))
+    (isempty(rows) || isempty(cols)) && return Matrix{Any}(undef, 0, 0)
+    return matrix[1:last(rows), 1:last(cols)]
+end
 nothing #hide
 
-# The sheet keyword-matches "utility-scale solar" to Large scale Solar PV only (not Solar Thermal, a distinct CSP technology), "onshore/offshore wind" to all 3 Wind rows, and "battery storage" to all 4 duration variants. Pumped hydro/BOTN rows are excluded here: they are pumped-hydro storage, the subject of the separate PHES-versus-battery storage characteristics page.
-const TARGET_KEYWORDS = ["solar pv", "wind", "battery storage"]
+# The keyword match selects Large scale Solar PV for "utility-scale solar", all 3 Wind rows for "onshore/offshore wind", and all 4 battery-duration variants.
+# It excludes Solar Thermal (a distinct CSP technology) and pumped-hydro/BOTN rows; the latter belong to the PHES-versus-battery storage page.
+TARGET_KEYWORDS = ["solar pv", "wind", "battery storage"]
 
 is_target_technology(tech) = any(kw -> occursin(kw, lowercase(tech)), TARGET_KEYWORDS)
 nothing #hide
 
-# The sheet lays out one "Build cost by technology (\$/kW)" master table: a header row ("Technology", "Scenario", then one column per financial year), followed by 19 technologies x 6 scenarios in 6-row blocks, each block preceded by a repeated copy of the same header row and followed by a blank separator row. This locates that header by literal content rather than a hardcoded row number, since earlier rows on the sheet hold unrelated GenCost-scenario-mapping tables with their own, differently-shaped blocks.
+# The sheet contains one "Build cost by technology (\$/kW)" master table with `Technology`, `Scenario`, and one column per financial year.
+# Each of the 19 technologies occupies a 6-row block, one row per scenario; each block repeats the header and ends with a blank separator row.
+# The code finds the header by its text, because the GenCost scenario-mapping tables above it have other shapes.
 function find_master_header_row(matrix)
     nrows = size(matrix, 1)
-    for r in 1:nrows
+    for r = 1:nrows
         if isequal(matrix[r, 2], "Technology") && isequal(matrix[r, 3], "Scenario")
             return r
         end
     end
-    error("Could not locate the \"Build cost by technology\" master header row in sheet \"$SHEET_NAME\"")
+    error(
+        "Could not locate the \"Build cost by technology\" master header row in sheet \"$SHEET_NAME\"",
+    )
 end
 
 function year_columns(matrix, header_row)
     ncols = size(matrix, 2)
     years = String[]
     col_indices = Int[]
-    for c in 4:ncols
+    for c = 4:ncols
         label = matrix[header_row, c]
         label === missing && continue
         push!(years, string(label))
@@ -68,7 +73,7 @@ end
 function build_cost_long_table(matrix, header_row, years, col_indices)
     rows = NamedTuple[]
     nrows = size(matrix, 1)
-    for r in (header_row + 1):nrows
+    for r = (header_row+1):nrows
         tech = matrix[r, 2]
         scenario = matrix[r, 3]
         (tech === missing || scenario === missing) && continue
@@ -102,8 +107,10 @@ function decline_summary(long_table)
         n_years = nrow(complete) - 1
         first_cost = first_row.cost_dollar_per_kw
         last_cost = last_row.cost_dollar_per_kw
-        cagr_pct = first_cost > 0 ? ((last_cost / first_cost)^(1 / n_years) - 1) * 100 : missing
-        total_pct_change = first_cost > 0 ? (last_cost - first_cost) / first_cost * 100 : missing
+        cagr_pct =
+            first_cost > 0 ? ((last_cost / first_cost)^(1 / n_years) - 1) * 100 : missing
+        total_pct_change =
+            first_cost > 0 ? (last_cost - first_cost) / first_cost * 100 : missing
         push!(
             rows,
             (
@@ -124,11 +131,11 @@ nothing #hide
 
 # ## Build-cost source table
 
-println("Workbook exists: ", isfile(abs_path(IASR_WORKBOOK)))
-isfile(abs_path(IASR_WORKBOOK)) || error("IASR workbook not found at $IASR_WORKBOOK")
+println("Workbook exists: ", isfile(IASR_WORKBOOK))
+isfile(IASR_WORKBOOK) || error("IASR workbook not found at $IASR_WORKBOOK")
 
-matrix = XLSX.openxlsx(abs_path(IASR_WORKBOOK)) do xf
-    ParseISPDocUtils.trim_sheet(xf[SHEET_NAME][:])
+matrix = XLSX.openxlsx(IASR_WORKBOOK) do xf
+    trim_sheet(xf[SHEET_NAME][:])
 end
 println("Trimmed \"$SHEET_NAME\" sheet shape: ", size(matrix))
 nothing #hide
@@ -137,61 +144,66 @@ nothing #hide
 
 header_row = find_master_header_row(matrix)
 years, col_indices = year_columns(matrix, header_row)
-println("Master table header at row $header_row, ", length(years), " projection years: ", first(years), " .. ", last(years))
+println(
+    "Master table header at row $header_row, ",
+    length(years),
+    " projection years: ",
+    first(years),
+    " .. ",
+    last(years),
+)
 nothing #hide
 
 # ## Technology comparison
 #
-# All 19 technologies on the sheet are listed in `technology_match` for transparency; the analysis itself only follows the utility-scale solar, onshore/offshore wind, and battery-storage rows matched by `is_target_technology`. The full long-format target table (technology x scenario x year) is saved as supporting data; the table below previews only its first rows.
+# `technology_match` lists the 19 technologies on the sheet, and `is_target_technology` marks the solar, wind, and battery rows this page compares.
+# The second table shows the first rows of their costs by scenario and year.
 
 long_table = build_cost_long_table(matrix, header_row, years, col_indices)
 all_technologies = unique(long_table.technology)
-println("Technologies found (", length(all_technologies), "): ", join(all_technologies, ", "))
+println(
+    "Technologies found (",
+    length(all_technologies),
+    "): ",
+    join(all_technologies, ", "),
+)
 
 matched_technologies = filter(is_target_technology, all_technologies)
-println("Target (solar/wind/battery) technologies matched (", length(matched_technologies), "): ", join(matched_technologies, ", "))
+println(
+    "Target (solar/wind/battery) technologies matched (",
+    length(matched_technologies),
+    "): ",
+    join(matched_technologies, ", "),
+)
 
 technology_match = DataFrame(
     technology = all_technologies,
     is_target_technology = [is_target_technology(t) ? 1 : 0 for t in all_technologies],
 )
-ParseISPDocUtils.write_table(technology_match, SCRIPT_STEM, "technology_match")
-ParseISPDocUtils.markdown_table(technology_match)
+technology_match
 
 #-
 
 target_long = filter(:technology => is_target_technology, long_table)
-ParseISPDocUtils.write_table(target_long, SCRIPT_STEM, "build_cost_trajectory")
-println("Target-technology long-format rows saved as supporting data: ", nrow(target_long))
-ParseISPDocUtils.markdown_table(first(target_long, 8))
+println("Target-technology long-format rows: ", nrow(target_long))
+first(target_long, 8)
 
 # ## Cost trajectories
 
 decline = decline_summary(target_long)
 decline = sort(decline, :annualized_decline_rate_pct)
-ParseISPDocUtils.write_table(decline, SCRIPT_STEM, "build_cost_decline_summary")
-ParseISPDocUtils.markdown_table(decline)
+decline
 
-# ## Cost-trajectory findings
+# ## Findings
 #
-# - Every matched technology declines between its first and last available projection year in every scenario.
-# - The annualised decline rate ranges from about `-0.78%/yr` for fixed offshore wind under Current Policies/Progressive Change to about `-4.30%/yr` for eight-hour battery storage under Global NZE by 2050/Green Energy Exports.
-# - The annualised decline-rate magnitude spans approximately 5.5-fold, so one technology-wide decline assumption would erase the observed scenario and technology differences.
+# - Every matched technology gets cheaper between its first and last projection year in every scenario.
+# - The annualised decline ranges from about `-0.78%/yr` for fixed offshore wind under Current Policies/Progressive Change to about `-4.30%/yr` for eight-hour batteries under Global NZE by 2050/Green Energy Exports, a 5.5-fold range.
+# - Large-scale solar declines fastest in the two lower-decarbonisation scenarios, and longer-duration batteries decline fastest in the four higher-decarbonisation scenarios, so the ranking depends on the scenario.
 #
-# ## Interpretation
-#
-# The fastest-declining technology depends on the scenario.
-# Large-scale solar declines fastest in the two lower-decarbonisation scenario rows, while longer-duration batteries decline fastest in the four higher-decarbonisation rows.
-# The workbook therefore supplies scenario-conditioned cost assumptions rather than one fixed technology ranking.
+# Select build costs with their workbook scenario, and do not apply one decline rate to every technology.
 #
 # ## Limitations
 #
-# - These are input assumptions from the workbook, not realised project costs or forecasts guaranteed to occur.
-# - The comparison does not add financing, operating costs, project-specific connection costs, or construction constraints.
-# - The CAGR-style measure summarises the first-to-last change and does not describe every intermediate-year step.
-# - Pumped hydro and BOTN assumptions are intentionally excluded.
-#
-# ## Cost-input use
-#
-# Preserve the workbook scenario when selecting build costs and avoid applying one decline rate across technologies.
-# Studies comparing technology economics should retain the original `$/kW` basis and add other cost components explicitly rather than attributing them to this table.
+# - The values are workbook input assumptions, not realised project costs.
+# - They exclude financing, operating costs, connection costs, and construction constraints, which a study adds as separate components.
+# - The annualised rate summarises the first-to-last change, not each year's step.

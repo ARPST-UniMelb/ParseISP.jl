@@ -1,4 +1,5 @@
 # Map SQL-like schema types to Julia types
+#! format: off
 const SQL2JL = Dict(
                     r"INTEGER"  => Int,
                     r"REAL"     => Float64,
@@ -6,3 +7,4 @@ const SQL2JL = Dict(
                     r"VARCHAR"  => String,
                     r"DATETIME" => DateTime,
 )
+#! format: on

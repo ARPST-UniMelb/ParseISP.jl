@@ -1,0 +1,325 @@
+[[page]]
+id = "shared-source-coverage-ledger"
+title = "AEMO ISP source coverage and ownership"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/coverage_and_ownership.jl"
+output = "generated/shared/source-material/coverage-and-ownership.md"
+status = "published"
+nav_order = 10
+snapshot = false
+data_requirements = [{ root = "repo", path = "docs/config/source-material-coverage.toml", type = "file" }]
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/disclaimer.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/change-log.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/assumptions-summary.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/auxiliary.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/summary-mapping.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/disclaimer.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/change-log.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/assumptions-summary.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/auxiliary.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/summary-mapping.md",
+]
+
+[[page]]
+id = "shared-source-scenarios-sensitivities"
+title = "Scenarios and sensitivities"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/scenarios_and_sensitivities.jl"
+output = "generated/shared/source-material/scenarios-and-sensitivities.md"
+status = "published"
+nav_order = 20
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/scenarios.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/energy-policy-targets.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/carbon-budgets.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/economic-growth-forecasts.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/scenarios.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/energy-policy-targets.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/carbon-budgets.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/economic-growth-forecasts.md",
+]
+
+[[page]]
+id = "shared-source-existing-generation-storage"
+title = "Existing generation and storage"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/existing_generation_and_storage.jl"
+output = "generated/shared/source-material/existing-generation-and-storage.md"
+status = "published"
+nav_order = 30
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/existing-gen-data-summary.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/embedded-energy-storages.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/aggregated-energy-storages.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/storage-properties.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/existing-gen-data-summary.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/embedded-energy-storages.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/aggregated-energy-storages.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/storage-properties.md",
+]
+
+[[page]]
+id = "shared-source-generator-operation"
+title = "Generator operating assumptions"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/generator_operation.jl"
+output = "generated/shared/source-material/generator-operation.md"
+status = "published"
+nav_order = 40
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/seasonal-ratings.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/maintenance.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/heat-rates.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/fixed-opex.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/variable-opex.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/affine-heat-rates.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/max-ramp-rates.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/gpg-min-stable-level.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/min-up-down-times.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/seasonal-ratings.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/maintenance.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/heat-rates.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/fixed-opex.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/variable-opex.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/affine-heat-rates.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/max-ramp-rates.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/coal-min-stable-level.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/gpg-min-stable-level.md",
+]
+
+[[page]]
+id = "shared-source-generator-reliability-retirement"
+title = "Generator reliability and retirement"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/generator_reliability_and_retirement.jl"
+output = "generated/shared/source-material/generator-reliability-and-retirement.md"
+status = "published"
+nav_order = 50
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/generator-reliability-settings.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/retirement.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/generator-reliability-settings.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/retirement.md",
+]
+
+[[page]]
+id = "shared-source-generation-storage-outlook"
+title = "Generation and storage outlook"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/generation_and_storage_outlook.jl"
+output = "generated/shared/source-material/generation-and-storage-outlook.md"
+status = "published"
+nav_order = 60
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/new-entrant-data-summary.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/regional-build-costs-summary.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/build-costs.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/build-limits-phes.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/build-limits.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/new-entrant-data-summary.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/regional-build-costs-summary.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/build-costs.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/build-limits-rezs.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/build-limits-phes.md",
+]
+
+[[page]]
+id = "shared-source-network-transmission"
+title = "Network and transmission assumptions"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/network_and_transmission.jl"
+output = "generated/shared/source-material/network-and-transmission.md"
+status = "published"
+nav_order = 70
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/network-representation.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/network-losses.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/network-capability.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/flow-path-augmentation-options.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/flow-path-costs-forecast.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/transmission-reliability.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/locational-cost-factors.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/connection-cost.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/connection-costs-forecast.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/marginal-loss-factors.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/connections-forecasts.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/network-representation.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/network-capability.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/network-losses.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/transmission-reliability.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/distribution-network.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/connection-cost.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/connection-cost-forecasts.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/flow-path-augmentation-options.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/flow-path-cost-forecasts.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/distribution-cost-forecasts.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/marginal-loss-factors.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/locational-cost-factors.md",
+]
+
+[[page]]
+id = "shared-source-renewable-energy-zones"
+title = "Renewable energy zones"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/renewable_energy_zones.jl"
+output = "generated/shared/source-material/renewable-energy-zones.md"
+status = "published"
+nav_order = 80
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/renewable-energy-zones.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/rez-augmentations-options.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/rez-costs-forecast.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/non-rez-assumptions.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/renewable-energy-zones.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/rez-augmentations-options.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/rez-cost-forecasts.md",
+]
+
+[[page]]
+id = "shared-source-demand-distributed-resources"
+title = "Demand and distributed resources"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/demand_and_distributed_resources.jl"
+output = "generated/shared/source-material/demand-and-distributed-resources.md"
+status = "published"
+nav_order = 90
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/demand-and-energy-forecasts.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/rooftop-pv.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/pvnsg.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/electrification.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/sub-regional-demand-allocation.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/rooftop-pv.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/demand-and-energy-forecasts.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/appliance-uptake-forecasts.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/pvnsg.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/onsg.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/data-centre-forecasts.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/electrification.md",
+]
+
+[[page]]
+id = "shared-source-demand-side-participation"
+title = "Demand-side participation"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/demand_side_participation.jl"
+output = "generated/shared/source-material/demand-side-participation.md"
+status = "published"
+nav_order = 100
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/dsp.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/dsp.md",
+]
+
+[[page]]
+id = "shared-source-electric-vehicles"
+title = "Electric vehicles"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/electric_vehicles.jl"
+output = "generated/shared/source-material/electric-vehicles.md"
+status = "published"
+nav_order = 110
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/battery-plug-in-evs.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/fuel-cell-evs.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/ev-v2g.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/battery-plug-in-evs.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/fuel-cell-evs.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/ev-v2g.md",
+    "generated/isp2026/reference/sources/iasr_ev/bev-numbers.md",
+    "generated/isp2026/reference/sources/iasr_ev/phev-numbers.md",
+    "generated/isp2026/reference/sources/iasr_ev/fcev-numbers.md",
+    "generated/isp2026/reference/sources/iasr_ev/hybrid-numbers.md",
+    "generated/isp2026/reference/sources/iasr_ev/ice-numbers.md",
+    "generated/isp2026/reference/sources/iasr_ev/bev-phev-consumption.md",
+    "generated/isp2026/reference/sources/iasr_ev/bev-phev-charge-type.md",
+    "generated/isp2026/reference/sources/iasr_ev/bev-phev-profile-weekday.md",
+    "generated/isp2026/reference/sources/iasr_ev/bev-phev-profile-weekend.md",
+]
+
+[[page]]
+id = "shared-source-hydro-inflows"
+title = "Hydro inflows and energy constraints"
+kind = "reference"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "source-data"
+source = "literate/shared/source_material/hydro_inflows_and_energy_constraints.jl"
+output = "generated/shared/source-material/hydro-inflows-and-energy-constraints.md"
+status = "published"
+nav_order = 120
+snapshot = false
+data_requirements = []
+related_reference_pages = [
+    "editions/source-material.md",
+    "generated/isp2024/reference/hydro-parameters-and-constants.md",
+    "generated/isp2026/reference/hydro-parameters-and-constants.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/hydro-climate-factor.md",
+    "generated/isp2024/reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md",
+]

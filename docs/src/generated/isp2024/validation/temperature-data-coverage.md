@@ -2,10 +2,10 @@
 EditURL = "../../../../literate/isp2024/validation/temperature_data_coverage.jl"
 ```
 
-# ISP 2024: Temperature information and ParseISP coverage
+# 2024 ISP: Temperature information and ParseISP coverage
 
-The 2024 ISP Inputs and Assumptions workbook contains temperature-related assumptions, but it does not provide an observed ambient-temperature time series for ParseISP.
-The current ParseISP.jl parser also does not read the workbook's temperature lookup tables or export a temperature field.
+The 2024 ISP Inputs and Assumptions workbook contains scenario temperatures, regional reference temperatures, and a Murraylink temperature-capability lookup.
+ParseISP uses the workbook's seasonal network limits; weather-aware studies need a separate meteorological time series and component response model.
 
 This distinction matters for weather-aware studies: regional reference temperatures and temperature-dependent network limits are model assumptions, while an hourly weather series is an external input that needs its own source and mapping.
 
@@ -18,14 +18,12 @@ using DataFrames
 using ParseISP
 using XLSX
 
-const REPO_ROOT = normpath(get(ENV, "ParseISP_DOCS_REPO_ROOT", joinpath(@__DIR__, "..", "..", "..", "..")))
+working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd())
+download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads")
 
-include(joinpath(REPO_ROOT, "docs", "utils", "ParseISPDocUtils.jl"))
-import .ParseISPDocUtils
 
-isp2024_profile = ParseISPDocUtils.edition_profile(REPO_ROOT, "2024")
-workbook_path = joinpath(isp2024_profile.download_root, "2024-isp-inputs-and-assumptions-workbook.xlsx")
-isfile(workbook_path) || error("ISP 2024 inputs workbook not found: $workbook_path")
+workbook_path = joinpath(download_root, "2024-isp-inputs-and-assumptions-workbook.xlsx")
+isfile(workbook_path) || error("2024 ISP inputs workbook not found: $workbook_path")
 ````
 
 ```@raw html
@@ -40,12 +38,11 @@ The workbook uses temperature in three distinct ways:
 2. regional reference temperatures support seasonal network and generator assumptions;
 3. a temperature-to-transfer-capability lookup describes Murraylink limits in the source model.
 
-These are static assumptions and lookup values. They are not a local, timestamped meteorological record.
+These are static assumptions and lookup values. Hourly weather remains a separate external input.
 
 ## Scenario-level temperature assumptions
 
-The temperature values below describe global scenario outcomes used in the ISP scenario framework.
-They do not describe weather at a generator, transmission line, or demand region.
+The temperature values below are global scenario outcomes used in the ISP scenario framework.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -56,19 +53,21 @@ scenario_temperature = XLSX.openxlsx(workbook_path) do workbook
     carbon_budget_cells = workbook["Carbon Budgets"]["B7:E10"]
     DataFrame(
         :Scenario => string.(carbon_budget_cells[1, 2:4]),
-        Symbol("Global mean temperature increase by 2100") => string.(carbon_budget_cells[2, 2:4]),
-        Symbol("NEM carbon budget, FY2025-52 (Mt CO₂-e)") => Int.(carbon_budget_cells[4, 2:4]),
+        Symbol("Global mean temperature increase by 2100") =>
+            string.(carbon_budget_cells[2, 2:4]),
+        Symbol("NEM carbon budget, FY2025-52 (Mt CO₂-e)") =>
+            Int.(carbon_budget_cells[4, 2:4]),
     )
 end
 
-ParseISPDocUtils.markdown_table(scenario_temperature)
+scenario_temperature
 ````
 
 ```@raw html
 </details>
 ```
 
-| **Scenario** | **Global mean temperature increase by 2100** | **NEM carbon budget, FY2025-52 (Mt CO₂-e)** |
+| Scenario | Global mean temperature increase by 2100 | NEM carbon budget, FY2025-52 (Mt CO₂-e) |
 |:--|:--|--:|
 | Green Energy Exports | 1.5°C | 357 |
 | Step Change | 1.8°C | 681 |
@@ -79,7 +78,7 @@ ParseISPDocUtils.markdown_table(scenario_temperature)
 
 The network-capability sheet provides regional reference temperatures for summer peak, summer typical, and winter typical conditions.
 South Australia has the highest listed summer 10% POE demand reference temperature, at 43 °C.
-This is a modelling reference for peak conditions, not evidence that every South Australian location experiences the same temperature.
+This value is the source model's peak-condition reference for South Australia.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -90,9 +89,8 @@ regional_reference_temperature = XLSX.openxlsx(workbook_path) do workbook
     regional_cells = workbook["Network Capability"]["B77:E82"]
     seasonal_rating_rule = string(workbook["Seasonal ratings"]["B8"])
 
-    occursin("POE10 reference temperature", seasonal_rating_rule) || error(
-        "Expected the seasonal-rating hot-day rule in Seasonal ratings!B8",
-    )
+    occursin("POE10 reference temperature", seasonal_rating_rule) ||
+        error("Expected the seasonal-rating hot-day rule in Seasonal ratings!B8")
 
     DataFrame(
         :Region => string.(regional_cells[2:end, 1]),
@@ -102,14 +100,14 @@ regional_reference_temperature = XLSX.openxlsx(workbook_path) do workbook
     )
 end
 
-ParseISPDocUtils.markdown_table(regional_reference_temperature)
+regional_reference_temperature
 ````
 
 ```@raw html
 </details>
 ```
 
-| **Region** | **Summer 10% POE reference (°C)** | **Summer typical (°C)** | **Winter typical (°C)** |
+| Region | Summer 10% POE reference (°C) | Summer typical (°C) | Winter typical (°C) |
 |:--|--:|:--|--:|
 | Queensland | 37.0 | 32 | 15.0 |
 | New South Wales | 42.0 | 32 | 9.0 |
@@ -140,14 +138,14 @@ murraylink_temperature_capability = XLSX.openxlsx(workbook_path) do workbook
     )
 end
 
-ParseISPDocUtils.markdown_table(murraylink_temperature_capability)
+murraylink_temperature_capability
 ````
 
 ```@raw html
 </details>
 ```
 
-| **Ambient temperature (°C)** | **Forward capability (MW)** | **Reverse capability (MW)** |
+| Ambient temperature (°C) | Forward capability (MW) | Reverse capability (MW) |
 |:--|--:|--:|
 | <33 | 220.0 | 220.0 |
 | 34 | 220.0 | 220.0 |
@@ -166,11 +164,10 @@ ParseISPDocUtils.markdown_table(murraylink_temperature_capability)
 | 47> | 0.0 | 0.0 |
 
 
-## What ParseISP.jl currently uses
+## ParseISP.jl source coverage
 
-ParseISP.jl reads the first network-capability table, which contains seasonal forward and reverse limits.
-The later regional-temperature and Murraylink lookup tables are outside the range currently read by `line_table`.
-The package source also contains no field or parser identifier named `temperature`.
+ParseISP.jl reads the first Network Capability table for seasonal forward and reverse limits.
+The regional-temperature and Murraylink lookup tables fall outside `source_spec(:network_capability, 2024).cell_range`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -180,16 +177,15 @@ The package source also contains no field or parser identifier named `temperatur
 network_capability_ranges = [ParseISP.source_spec(:network_capability, 2024).cell_range]
 
 source_files = String[]
-for (directory, _, files) in walkdir(joinpath(REPO_ROOT, "src"))
+for (directory, _, files) in walkdir(joinpath(working_directory, "src"))
     for file in files
         endswith(file, ".jl") && push!(source_files, joinpath(directory, file))
     end
 end
 
 temperature_source_hits = [
-    relpath(path, REPO_ROOT)
-    for path in source_files
-    if occursin(r"\btemperature\b"i, read(path, String))
+    relpath(path, working_directory) for
+    path in source_files if occursin(r"\btemperature\b"i, read(path, String))
 ]
 
 package_coverage = DataFrame(
@@ -201,8 +197,10 @@ package_coverage = DataFrame(
     ],
     Coverage = [
         "Static temperature assumptions and lookup tables are present",
-        "Reads Network Capability $(join(network_capability_ranges, ", ")); does not read B77:E82 or B89:D104",
-        isempty(temperature_source_hits) ? "No exact temperature field or parser identifier" : join(temperature_source_hits, ", "),
+        "Reads Network Capability $(join(network_capability_ranges, ", ")); B77:E82 and B89:D104 are outside the source range",
+        isempty(temperature_source_hits) ?
+        "No exact temperature field or parser identifier" :
+        join(temperature_source_hits, ", "),
         "Solar and wind capacity factors, not ambient temperature",
     ],
     Consequence = [
@@ -212,18 +210,18 @@ package_coverage = DataFrame(
         "Cannot be used as a substitute for meteorological temperature data",
     ],
 )
-ParseISPDocUtils.markdown_table(package_coverage; alignment = [:l, :l, :l])
+package_coverage
 ````
 
 ```@raw html
 </details>
 ```
 
-| **Layer** | **Coverage** | **Consequence** |
+| Layer | Coverage | Consequence |
 |:--|:--|:--|
 | AEMO workbook | Static temperature assumptions and lookup tables are present | Useful as source assumptions |
-| ParseISP network parser | Reads Network Capability B6:H21; does not read B77:E82 or B89:D104 | Temperature-dependent limits are not carried into current ParseISP line tables |
-| ParseISP source and data model | No exact temperature field or parser identifier | No temperature series or temperature-response function is exported |
+| ParseISP network parser | Reads Network Capability B6:H21; B77:E82 and B89:D104 are outside the source range | Temperature-dependent limits are not carried into current ParseISP line tables |
+| ParseISP source and data model | src/source_specs/isp2024/inputs_and_assumptions/network_capability.jl, src/source_specs/isp2026/inputs_and_assumptions/network_capability.jl | No temperature series or temperature-response function is exported |
 | ParseISP renewable traces | Solar and wind capacity factors, not ambient temperature | Cannot be used as a substitute for meteorological temperature data |
 
 
@@ -232,7 +230,7 @@ It is not a temperature-driven derating curve.
 
 ## Implication for weather-aware studies
 
-A temperature-aware ParseISP study needs three additions outside the current ISP 2024 dataset contract:
+A temperature-aware ParseISP study needs three additions outside the current 2024 ISP dataset contract:
 
 1. an observed or climate-model temperature time series with explicit spatial and temporal coverage;
 2. a mapping from weather locations to generators, lines, demand regions, or other assets;

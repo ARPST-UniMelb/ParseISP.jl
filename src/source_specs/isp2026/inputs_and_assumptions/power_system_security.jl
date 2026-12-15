@@ -1,0 +1,37 @@
+register_source_specs!(
+    _isp2026_xlsx_source(
+        id = :power_system_security_coal_retirement_minimum_fault_level_costs,
+        worksheet = "Power System Security",
+        cell_range = "B5:D49",
+        title_range = "B4:D4",
+        description = "Power System Security, Coal-retirement minimum-fault-level costs",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :power_system_security_efficient_system_strength_costs,
+        worksheet = "Power System Security",
+        cell_range = "B53:AE54",
+        title_range = "B52:AE52",
+        note_ranges = ["B55:AE56"],
+        description = "Power System Security, Efficient system-strength costs",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :power_system_security_synchronous_unit_commitment_all_scenarios_except_accelerated_transition,
+        worksheet = "Power System Security",
+        cell_range = "B60:G72",
+        title_range = "B58:G58",
+        note_ranges = ["B59:G59", "F60:F60", "B90:G94"],
+        description = "Power System Security, Synchronous unit commitment — all scenarios except for the Accelerated Transition scenario; TAS2 (column F) has no constraints per note 2",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :power_system_security_synchronous_unit_commitment_accelerated_transition,
+        worksheet = "Power System Security",
+        cell_range = "B76:G88",
+        title_range = "B74:G74",
+        note_ranges = ["B75:G75", "F76:F76", "B90:G94"],
+        description = "Power System Security, Synchronous unit commitment — Accelerated Transition; TAS2 (column F) has no constraints per note 2",
+        source_family = :inputs_and_assumptions,
+    ),
+)

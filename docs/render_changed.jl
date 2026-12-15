@@ -1,19 +1,15 @@
 # Incremental convenience wrapper around render_literate.jl.
 #
-# Re-renders ONLY the published/draft Literate pages whose source .jl changed
-# versus HEAD (staged, unstaged, or untracked), by resolving those sources to
-# page IDs and delegating to render_literate.jl through ParseISP_LITERATE_PAGES.
+# Re-render only published/draft Literate pages whose source .jl differs from HEAD (staged, unstaged, or untracked).
+# Resolve those sources to page IDs, then delegate to render_literate.jl through ParseISP_LITERATE_PAGES.
 #
 # Usage:
 #   julia --project=docs docs/render_changed.jl
 #
-# SCOPE / CAVEAT: this tracks only changed docs/literate/**/*.jl page sources.
-# It does NOT detect changes to shared helpers under docs/utils/,
-# package src/, or local data -- any of which can change many rendered pages.
-# It also skips the full-set completeness/atomic-swap validation that
-# render_literate.jl performs for the whole published set.
-# Always run docs/render_literate.jl with the same active project before you
-# commit regenerated Markdown.
+# Scope: this tracks only changed docs/literate/**/*.jl page sources.
+# It does not detect changes to docs/utils/, package src/, or local data, any of which can change many rendered pages.
+# It also skips render_literate.jl's full-set completeness and atomic-swap validation.
+# Before committing regenerated Markdown, run docs/render_literate.jl with the same active project.
 
 include(joinpath(@__DIR__, "utils", "page_registry.jl"))
 
@@ -71,19 +67,29 @@ function main()
             println("  - $(path)")
         end
     end
-    isempty(skipped_archived) || println("Skipping archived page(s): ", join(skipped_archived, ", "))
+    isempty(skipped_archived) ||
+        println("Skipping archived page(s): ", join(skipped_archived, ", "))
 
     if isempty(changed_pages)
         println("No changed renderable Literate page sources vs HEAD; nothing to render.")
-        println("(Run docs/render_literate.jl with the same active project for a full render.)")
+        println(
+            "(Run docs/render_literate.jl with the same active project for a full render.)",
+        )
         return
     end
 
     println("Changed pages to re-render: ", join(changed_pages, ", "))
     ENV["ParseISP_LITERATE_PAGES"] = join(changed_pages, ",")
     project_directory = active_project_directory()
-    run(Cmd(`$(Base.julia_cmd()) --project=$(project_directory) $(RENDER_SCRIPT)`; dir = REPO_ROOT))
-    println("\nIncremental render complete. Run a full render before committing regenerated Markdown.")
+    run(
+        Cmd(
+            `$(Base.julia_cmd()) --project=$(project_directory) $(RENDER_SCRIPT)`;
+            dir = REPO_ROOT,
+        ),
+    )
+    println(
+        "\nIncremental render complete. Run a full render before committing regenerated Markdown.",
+    )
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__

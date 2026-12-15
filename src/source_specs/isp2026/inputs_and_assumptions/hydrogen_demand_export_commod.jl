@@ -1,0 +1,31 @@
+register_source_specs!(
+    _isp2026_xlsx_source(
+        id = :hydrogen_demand_export_and_commod_hydrogen_export_demand,
+        worksheet = "Hydrogen demand-Export&Commod",
+        cell_range = "B7:AH52",
+        title_range = "B2:AH2",
+        note_ranges = ["B3:AH5"],
+        description = "Hydrogen demand-Export&Commod, Total REZ-based hydrogen export from NEM electrolysers (Mt of H2/annum)",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :hydrogen_demand_export_and_commod_hydrogen_demand_for_green_commodities,
+        consumer = :read_isp2026_hydrogen_inputs,
+        worksheet = "Hydrogen demand-Export&Commod",
+        cell_range = "B60:AH105",
+        title_range = "B54:AH54",
+        note_ranges = ["B55:AH58"],
+        description = "Hydrogen demand-Export&Commod, Additional REZ-based hydrogen demand for green commodities (Mt of H2/annum)",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :hydrogen_demand_export_and_commod_electricity_demand_for_green_steel,
+        consumer = :read_isp2026_hydrogen_inputs,
+        worksheet = "Hydrogen demand-Export&Commod",
+        cell_range = "B111:AH156",
+        title_range = "B107:AH107",
+        note_ranges = ["B108:AH109"],
+        description = "Hydrogen demand-Export&Commod, REZ-based Electricity demand for green steel production (TWh/annum)",
+        source_family = :inputs_and_assumptions,
+    ),
+)

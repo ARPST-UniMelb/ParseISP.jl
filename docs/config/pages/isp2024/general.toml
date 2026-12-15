@@ -1,0 +1,362 @@
+[[page]]
+id = "isp2024-source-data"
+title = "2024 ISP: Source data"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/reference/source_data.jl"
+output = "generated/isp2024/reference/source-data.md"
+status = "published"
+nav_order = 10
+snapshot = false
+related_reference_pages = ["concepts.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-output-tables"
+title = "2024 ISP: Output tables"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "pisp-dataset"
+source = "literate/isp2024/reference/output_tables.jl"
+output = "generated/isp2024/reference/output-tables.md"
+status = "published"
+nav_order = 20
+snapshot = false
+related_reference_pages = ["concepts.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-parameters-and-mappings"
+title = "2024 ISP: Parameters and mappings"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "package-workflow"
+source = "literate/isp2024/reference/parameters_and_mappings.jl"
+output = "generated/isp2024/reference/parameters-and-mappings.md"
+status = "published"
+nav_order = 30
+snapshot = false
+data_requirements = [{ root = "download", edition = "2024", path = "2024-isp-inputs-and-assumptions-workbook.xlsx", type = "file" }]
+related_reference_pages = ["concepts.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-buildout-defaults"
+title = "2024 ISP: Build-out defaults"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "package-workflow"
+source = "literate/isp2024/reference/buildout_defaults.jl"
+output = "generated/isp2024/reference/buildout-defaults.md"
+status = "published"
+nav_order = 40
+snapshot = false
+related_reference_pages = [
+    "editions/isp2024-preprocessing.md",
+    "generated/isp2024/reference/output-tables.md",
+    "assumptions.md",
+]
+
+[[page]]
+id = "isp2024-hydro-parameters-and-constants"
+title = "2024 ISP: Hydro parameters and constants"
+kind = "reference"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "package-workflow"
+source = "literate/isp2024/reference/hydro_parameters_and_constants.jl"
+output = "generated/isp2024/reference/hydro-parameters-and-constants.md"
+status = "published"
+nav_order = 50
+snapshot = false
+related_reference_pages = [
+    "generated/isp2024/reference/output-tables.md",
+    "assumptions.md",
+]
+
+[[page]]
+id = "isp2024-reading-workbook-tables"
+title = "2024 ISP: Reading inputs workbook tables"
+kind = "tutorial"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/tutorials/reading_workbook_tables.jl"
+output = "generated/isp2024/tutorials/reading-workbook-tables.md"
+status = "published"
+nav_order = 10
+snapshot = false
+data_requirements = [
+    { root = "download", edition = "2024", path = "2024-isp-inputs-and-assumptions-workbook.xlsx", type = "file" },
+]
+related_reference_pages = ["api.md"]
+
+[[page]]
+id = "isp2024-rooftop-pv-generators"
+title = "2024 ISP: Rooftop PV in the Generator tables"
+kind = "tutorial"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "cross-layer"
+source = "literate/isp2024/tutorials/rooftop_pv_generators.jl"
+output = "generated/isp2024/tutorials/rooftop-pv-generators.md"
+status = "published"
+nav_order = 40
+snapshot = true
+data_requirements = [
+    { root = "download", edition = "2024", path = "Core", type = "directory" },
+    { root = "download", edition = "2024", path = "Traces", type = "directory" },
+]
+related_reference_pages = ["generated/isp2024/reference/source-data.md", "editions/trace-coverage.md"]
+
+[[page]]
+id = "isp2024-problem-table"
+title = "2024 ISP: Building a problem table"
+kind = "tutorial"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "package-workflow"
+source = "literate/isp2024/tutorials/problem_table.jl"
+output = "generated/isp2024/tutorials/building-problem-table.md"
+status = "published"
+nav_order = 50
+snapshot = false
+related_reference_pages = ["concepts.md", "generated/isp2024/reference/output-tables.md"]
+
+[[page]]
+id = "isp2024-reading-schedules"
+title = "2024 ISP: Reading schedules"
+kind = "tutorial"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "pisp-dataset"
+source = "literate/isp2024/tutorials/reading_schedules.jl"
+output = "generated/isp2024/tutorials/reading-schedules.md"
+status = "published"
+nav_order = 20
+snapshot = true
+related_reference_pages = ["concepts.md", "generated/isp2024/reference/output-tables.md"]
+
+[[page]]
+id = "isp2024-joining-schedules-to-static-tables"
+title = "2024 ISP: Joining schedules to static tables"
+kind = "tutorial"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "pisp-dataset"
+source = "literate/isp2024/tutorials/joining_schedules_to_static_tables.jl"
+output = "generated/isp2024/tutorials/joining-schedules-to-static-tables.md"
+status = "published"
+nav_order = 25
+snapshot = true
+related_reference_pages = ["concepts.md", "generated/isp2024/reference/output-tables.md"]
+
+[[page]]
+id = "isp2024-capacity-unit-count-and-seasonal-pmax"
+title = "2024 ISP: Capacity, unit count, and seasonal pmax"
+kind = "tutorial"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "cross-layer"
+source = "literate/isp2024/tutorials/capacity_unit_count_and_seasonal_pmax.jl"
+output = "generated/isp2024/tutorials/capacity-unit-count-and-seasonal-pmax.md"
+status = "published"
+nav_order = 30
+snapshot = true
+data_requirements = [
+    { root = "download", edition = "2024", path = "Core/2024 ISP - Step Change - Core.xlsx", type = "file" },
+]
+related_reference_pages = ["concepts.md", "generated/isp2024/reference/sources/inputs_and_assumptions/seasonal-ratings.md"]
+
+[[page]]
+id = "isp2024-source-files"
+title = "2024 ISP: Source files"
+kind = "validation"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/validation/source_files.jl"
+output = "generated/isp2024/validation/source-files.md"
+status = "published"
+nav_order = 10
+snapshot = false
+data_requirements = [
+    { root = "repo", path = "src/source_manifests/ParseISP-2024-source-manifest.jl", type = "file" },
+    { root = "download", edition = "2024", path = "2024-isp-inputs-and-assumptions-workbook.xlsx", type = "file" },
+    { root = "download", edition = "2024", path = "2023-iasr-ev-workbook.xlsx", type = "file" },
+    { root = "download", edition = "2024", path = "Core", type = "directory" },
+    { root = "download", edition = "2024", path = "Sensitivities", type = "directory" },
+    { root = "download", edition = "2024", path = "2024 ISP Model", type = "directory" },
+    { root = "download", edition = "2024", path = "Traces/demand_CNSW_Step Change.parquet", type = "file" },
+    { root = "download", edition = "2024", path = "Traces/solar_2017.parquet", type = "file" },
+    { root = "download", edition = "2024", path = "Traces/wind_2017.parquet", type = "file" },
+]
+related_reference_pages = ["generated/isp2024/reference/source-data.md", "editions/trace-coverage.md"]
+
+[[page]]
+id = "isp2024-temperature-data-coverage"
+title = "2024 ISP: Temperature information and ParseISP coverage"
+kind = "validation"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "cross-layer"
+source = "literate/isp2024/validation/temperature_data_coverage.jl"
+output = "generated/isp2024/validation/temperature-data-coverage.md"
+status = "published"
+nav_order = 30
+snapshot = true
+data_requirements = [{ root = "download", edition = "2024", path = "2024-isp-inputs-and-assumptions-workbook.xlsx", type = "file" }]
+related_reference_pages = ["generated/isp2024/reference/source-data.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-generated-output-consistency"
+title = "2024 ISP: Generated-output consistency"
+kind = "validation"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "cross-layer"
+source = "literate/isp2024/validation/generated_output_consistency.jl"
+output = "generated/isp2024/validation/generated-output-consistency.md"
+status = "published"
+nav_order = 40
+snapshot = true
+data_requirements = [
+    { root = "download", edition = "2024", path = "Core", type = "directory" },
+]
+related_reference_pages = ["generated/isp2024/reference/output-tables.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-timeslice-reference-years"
+title = "2024 ISP: Timeslice calendars in the built schedules"
+kind = "validation"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "cross-layer"
+source = "literate/isp2024/validation/timeslice_reference_years.jl"
+output = "generated/isp2024/validation/timeslice-reference-years.md"
+status = "published"
+nav_order = 45
+snapshot = true
+data_requirements = [
+    { root = "download", edition = "2024", path = "Traces", type = "directory" },
+]
+related_reference_pages = [
+    "editions/seasonal-ratings-and-timeslices.md",
+    "generated/isp2024/tutorials/capacity-unit-count-and-seasonal-pmax.md",
+]
+
+[[page]]
+id = "isp2024-annual-schedule-slice-coverage"
+title = "2024 ISP: Annual schedule slice, coverage across asset classes"
+kind = "validation"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "pisp-dataset"
+source = "literate/isp2024/validation/annual_schedule_slice_coverage.jl"
+output = "generated/isp2024/validation/annual-schedule-slice-coverage.md"
+status = "published"
+nav_order = 50
+snapshot = true
+
+[[page]]
+id = "isp2024-reference-trace-4006"
+title = "2024 ISP: Reference trace 4006"
+kind = "analysis"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "cross-layer"
+source = "literate/isp2024/analysis/reference_trace_4006.jl"
+output = "generated/isp2024/analyses/reference-trace-4006.md"
+status = "published"
+nav_order = 10
+snapshot = true
+related_reference_pages = ["generated/isp2024/reference/source-data.md", "generated/isp2024/reference/parameters-and-mappings.md", "concepts.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-historical-trace-years"
+title = "2024 ISP: Historical trace-year comparison"
+kind = "analysis"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/analysis/historical_trace_years.jl"
+output = "generated/isp2024/analyses/historical-trace-year-comparison.md"
+status = "published"
+nav_order = 20
+snapshot = true
+related_reference_pages = ["generated/isp2024/reference/source-data.md", "concepts.md"]
+
+[[page]]
+id = "isp2024-seasonal-renewable-extremes"
+title = "2024 ISP: Seasonal renewable extremes"
+kind = "analysis"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/analysis/seasonal_renewable_extremes.jl"
+output = "generated/isp2024/analyses/seasonal-renewable-extremes.md"
+status = "published"
+nav_order = 30
+snapshot = true
+related_reference_pages = ["generated/isp2024/reference/source-data.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-demand-stress-low-solar"
+title = "2024 ISP: Demand stress and low-solar coincidence"
+kind = "analysis"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "cross-layer"
+source = "literate/isp2024/analysis/demand_stress_low_solar.jl"
+output = "generated/isp2024/analyses/demand-stress-low-solar.md"
+status = "published"
+nav_order = 40
+snapshot = true
+related_reference_pages = ["generated/isp2024/reference/output-tables.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-iasr-build-cost-trajectories"
+title = "2024 ISP: IASR build-cost trajectories by technology"
+kind = "analysis"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/analysis/iasr_build_cost_trajectories.jl"
+output = "generated/isp2024/analyses/iasr-build-cost-trajectories.md"
+status = "published"
+nav_order = 60
+snapshot = true
+data_requirements = [{ root = "download", edition = "2024", path = "2024-isp-inputs-and-assumptions-workbook.xlsx", type = "file" }]
+related_reference_pages = ["generated/isp2024/reference/source-data.md", "generated/isp2024/reference/parameters-and-mappings.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-rez-resource-versus-connection-cost"
+title = "2024 ISP: REZ resource potential versus connection cost"
+kind = "analysis"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/analysis/rez_resource_versus_connection_cost.jl"
+output = "generated/isp2024/analyses/rez-resource-versus-connection-cost.md"
+status = "published"
+nav_order = 70
+snapshot = true
+data_requirements = [{ root = "download", edition = "2024", path = "2024-isp-inputs-and-assumptions-workbook.xlsx", type = "file" }]
+related_reference_pages = ["generated/isp2024/reference/source-data.md", "generated/isp2024/reference/parameters-and-mappings.md", "assumptions.md"]
+
+[[page]]
+id = "isp2024-storage-characteristics"
+title = "2024 ISP: PHES and battery storage characteristics"
+kind = "analysis"
+track = "isp2024"
+editions = ["2024"]
+data_layer = "source-data"
+source = "literate/isp2024/analysis/storage_characteristics.jl"
+output = "generated/isp2024/analyses/storage-characteristics.md"
+status = "published"
+nav_order = 80
+snapshot = true
+data_requirements = [{ root = "download", edition = "2024", path = "2024-isp-inputs-and-assumptions-workbook.xlsx", type = "file" }]
+related_reference_pages = ["generated/isp2024/reference/source-data.md", "generated/isp2024/reference/parameters-and-mappings.md", "assumptions.md"]

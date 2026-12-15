@@ -6,10 +6,13 @@ Run them manually from the repo root.
 
 | Script | Purpose |
 | --- | --- |
-| [`build_pipeline_regression_data_2024.jl`](#build_pipeline_regression_data_2024jl) | Build (or verify) the small, committed regression fixture under `test/data/isp2024/` from a full local ISP 2024 data collection. |
-| [`capture_pipeline_regression_baseline.jl`](#capture_pipeline_regression_baselinejl) | Capture the 19-table regression matrix from a package checkout (current or a pinned trusted worktree) into Arrow files plus a `baseline.toml`. |
-| [`audit_pipeline_regression.jl`](#audit_pipeline_regressionjl) | Prove the fixture is value-preserving by running the pipeline against both the full data and the fixture, and diffing the resulting tables exactly. |
+| [`generate_isp_source_manifest.jl`](#generate_isp_source_manifestjl) | Regenerate one edition's shipped source manifest from a complete, freshly downloaded and verified AEMO source set. |
+| [`generate_vre_rating_traces.jl`](#generate_vre_rating_tracesjl) | Regenerate one edition's committed wind and solar station trace table from its PLEXOS models. |
+| [`audit_pipeline_regression_2024.jl`](#audit_pipeline_regression_2024jl) | Compare 2024 ISP builds of fixed cases on sliced AEMO sources against the committed baseline. |
+| [`audit_pipeline_regression_2026.jl`](#audit_pipeline_regression_2026jl) | Run the released-source 2026 ISP builder regression against an already-populated local source tree. |
 | [`audit_source_spec_equivalence.jl`](#audit_source_spec_equivalencejl) | Prove that `ParseISP`'s declarative `source_spec`-based reads return the same data as literal, hardcoded workbook/sheet/range reads. |
+| [`audit_isp2026_distributed_solar.jl`](#audit_isp2026_distributed_solarjl) | Audit the full local 2026 ISP Core Distributed Resources solar census across every shared financial year and subregion. |
+| [`audit_isp2026_rooftop_reftrace5000.jl`](#audit_isp2026_rooftop_reftrace5000jl) | Compare all generated 2026 ISP RTPV `RefYear5000` caches with the official model-side RTPV `RefYear5000` files and fingerprint historical source candidates. |
 | [`test_coverage.sh`](#test_coveragesh) | Run the test suite with coverage instrumentation and print/write a coverage report. |
 | [`clean_cov.sh`](#clean_covsh) | Delete stray `*.cov` files left behind by coverage runs. |
 
@@ -19,138 +22,125 @@ All Julia scripts expect to be run with the package environment active:
 julia --project=. scripts/<script>.jl ...
 ```
 
+## `audit_isp2026_distributed_solar.jl`
+
+Reads an already-populated local 2026 ISP source tree and checks the three
+released Core scenarios across every shared financial year and all 15
+subregions. It verifies the positive ODR consumer set, representative
+FY-specific project reconciliations, and fallback-average flags. The script
+does not invoke a builder or downloader; a missing local source tree fails
+immediately.
+
+```sh
+julia --project=. scripts/audit_isp2026_distributed_solar.jl \
+  --data-root data/ISP26/pisp-downloads
+```
+
+## `audit_isp2026_rooftop_reftrace5000.jl`
+
+Compares the generated RTPV `RefYear5000` cache with AEMO's official model-side
+RTPV `RefYear5000` files for calendar years 2026–2050, all three Core
+scenarios, and POE10. It also compares each official half-year against every
+available historical RTPV candidate from `RefYear2011` through `RefYear2025`
+for every half-year whose maximum difference exceeds 1.0 trace unit. All
+smaller differences remain in the all-year comparison table; the threshold
+only limits the expensive source-fingerprint sweep.
+The script writes comparison, candidate-fingerprint, and 1 July boundary-jump
+tables to the requested output directory. It requires the complete generated
+RTPV cache first and fails before reading data if any expected cache file is
+missing.
+The comparison output labels January–June and July–December blocks with their
+financial-year window; the official model-side product begins on 1 July 2026,
+so the 2026 January–June block has no official rows to compare.
+
+```sh
+julia --project=. scripts/audit_isp2026_rooftop_reftrace5000.jl \
+  data/ISP26/pisp-downloads \
+  /path/to/rtpv-reftrace5000-study
+```
+
+The generated cache is Parquet, partitioned by scenario, POE, and calendar
+year under `Traces/refyear5000/`; the official AEMO files remain separate.
+
+## `python/`
+
+Maintainer-facing Python tooling — same "not the package API, run manually" rule as the Julia scripts above. Python gives a shorter iteration loop than Julia for interactive spreadsheet forensics. See [`python/README.md`](python/README.md) for setup and [`python/isp2026_workbook/README.md`](python/isp2026_workbook/README.md) for what the 2026 ISP workbook-discovery/parsing toolkit does.
+
 ## `test/`
 
-Tests for this directory's own tooling (the comparator, baseline loader, and Git LFS pointer detection in `audit_pipeline_regression.jl`), not for `src/` — so they live here rather than under the package's `test/`, mirroring how `docs/test/` holds tests for documentation tooling rather than `src/`. Not run by `Pkg.test()`; run directly:
+Tests for this directory's own tooling (the 2026 ISP builder regression and the source-manifest generator), not for `src/`, live here rather than under the package's `test/`. They are not run by `Pkg.test()`; run them directly:
 
 ```sh
 julia --project=. scripts/test/runtests.jl
 ```
 
-## `build_pipeline_regression_data_2024.jl`
+## `generate_isp_source_manifest.jl`
 
-Builds the reduced, `pisp-downloads`-shaped fixture tree that lives at `test/data/isp2024/pisp-downloads/` (committed via Git LFS), so routine tests never need the maintainer's full ~66GB local ISP 2024 collection. It only builds/checks the fixture files themselves — it does not touch Git LFS wiring, `.gitattributes`/`.gitignore`, or run the pipeline comparison (see `audit_pipeline_regression.jl` for that).
-
-What it keeps, per file group:
-
-- **3 root workbooks** (`2019-input-and-assumptions-workbook-v1-3-dec-19.xlsx`, `2023-iasr-ev-workbook.xlsx`, `2024-isp-inputs-and-assumptions-workbook.xlsx`) and **6 `Auxiliary/*.xlsx` workbooks** — copied byte-for-byte.
-- **Solar/wind trace CSVs** and **demand trace CSVs** — cropped to 5 fixed dates (`REQUIRED_DATES`) that exercise the financial-year/weather-year splice, a seasonal boundary, and a date-branch condition.
-- **Hydro `MonthlyNaturalInflow_*` CSVs** — cropped the same way, by date.
-- **Hydro `MaxEnergyYear_*` CSVs** — cropped to 2 fixed years (`REQUIRED_YEARS`).
-
-Demand subregions and scenario filename codes are *derived* from the source tree at build time (never hardcoded), so the script fails loudly if the source layout doesn't match expectations rather than silently building a wrong fixture.
+Regenerates the source contract used to recognize already-extracted ISP source archives and direct files. Run it for one edition at a time:
 
 ```sh
-# Build a fresh fixture from a full local pisp-downloads collection into an
-# empty output directory (refuses to overwrite a non-empty one):
-julia --project=. scripts/build_pipeline_regression_data_2024.jl build \
-  --source-root /path/to/full/pisp-downloads \
-  --output-root /path/to/empty/output-dir
-
-# Read-only check: rebuilds into a fresh temp dir from --source-root and
-# diffs every file (including the manifest) byte-for-byte against an
-# existing fixture directory. Never writes into --fixture-root.
-julia --project=. scripts/build_pipeline_regression_data_2024.jl check \
-  --source-root /path/to/full/pisp-downloads \
-  --fixture-root test/data/isp2024/pisp-downloads
+julia --project=. scripts/generate_isp_source_manifest.jl --edition 2024 --data-root data/ISP24/pisp-downloads
+julia --project=. scripts/generate_isp_source_manifest.jl --edition 2026 --data-root data/ISP26/pisp-downloads
 ```
 
-Both modes write/expect a `fixture-manifest.toml` (schema version, plus one record per file: path, mode `copy`/`crop`, source/fixture SHA-256, size, and row counts for cropped files) at the root of the fixture tree.
+This script is the only supported way to update `src/source_manifests/ParseISP-<edition>-source-manifest.jl`; do not edit those generated files by hand. By default (`--refresh false`), it verifies each source directly against what's already on disk: a direct file must exist, and an archive must exist and be listable (`unzip -Z1`) — no network transfer of the sources themselves, no `unzip -o` write, and **no requirement that the archive has already been extracted**. An archive that's only been downloaded, never extracted, still generates a manifest entry from its own listing; whether it counts as "present" for a future download guard is decided at runtime (`manifest_entry_present`), not at generation time. The resulting manifest reflects whatever bytes happen to already be on disk, not necessarily a freshly-reacquired-from-AEMO copy, so it cannot detect that AEMO has since replaced a same-named archive's contents upstream. If a source is known to have changed upstream since the local copy was downloaded, a manifest built this way pins the old contents.
 
-Example:
+Pass `--refresh true` to force a full refresh instead: this downloads every known source for the selected edition with `overwrite = true` (even ones already on disk), extracts without deleting archives, verifies every archive member or direct file, checks duplicate identities and cross-archive path collisions, then round-trip-validates the generated Julia source before replacing the existing manifest. This is a real re-download and re-extraction of everything, every time, so it requires network access and enough free disk space for a fresh copy of every source — a deliberate "force" switch, not the default. Any incomplete source leaves the existing manifest untouched.
+
+Review the complete `git diff` of the regenerated manifest before committing it. A manifest update changes ParseISP's declared source contract, including the source URLs and the exact extracted file set that can satisfy a future download guard.
+
+## `generate_vre_rating_traces.jl`
+
+Reads the three scenario PLEXOS models of one edition and writes `src/parameters/vre<edition>ISP.jl`, which maps each named wind and solar generator to the trace file its `Rating` names. AEMO has retracted the 2026 ISP PLEXOS models from its ISP publication, so ParseISP keeps this table in the package instead of reading the models when it builds ([PLEXOS model reads](../docs/src/maintainers/isp2026-pipeline.md#plexos-model-reads)). The script fails if the three scenario models name different files.
 
 ```sh
-julia --project=. scripts/build_pipeline_regression_data_2024.jl build \
-  --source-root data/2024/pisp-downloads \
-  --output-root test/data/isp2024/pisp-downloads
+julia --project=. scripts/generate_vre_rating_traces.jl 2026 data/ISP26/pisp-downloads
 ```
 
-The committed fixture keeps `fixture-manifest.toml` one level up, alongside `NOTICE.md` — not inside `pisp-downloads/`. If you're replacing the live fixture, move it up after building:
+## `audit_pipeline_regression_2024.jl`
+
+Builds seven fixed 2024 ISP cases with `build_ISP24_datasets` from the sliced AEMO sources in `test/data/isp2024/pisp-downloads` and compares every output table with the Arrow baseline in `test/data/isp2024/pisp-baselines/<case>/tables/`. The cases cover all three scenarios, the financial-year boundary, a September to October window, a window starting on 2024-07-01, POE 50, reference years 4006, 2011, 2012, 2013, and 2014, a build without traces, and the Kurri Kurri commissioning date. Rows are matched by asset name, so renumbered ids alone are not a difference. Any added, removed, or changed row, or changed column type, is printed and the script exits 1. Run it from a checkout with Git LFS files present, or from the manual **Regression audit** workflow:
 
 ```sh
-mv test/data/isp2024/pisp-downloads/fixture-manifest.toml test/data/isp2024/
+julia --project=. scripts/audit_pipeline_regression_2024.jl check
 ```
 
-Example:
+When a difference is intended, review every reported row, then rewrite the baseline and commit it with the change:
 
 ```sh
-julia --project=. scripts/build_pipeline_regression_data_2024.jl check \
-  --source-root data/2024/pisp-downloads \
-  --fixture-root test/data/isp2024/pisp-downloads
+julia --project=. scripts/audit_pipeline_regression_2024.jl capture
 ```
 
-> [!NOTE]
-> `--source-root` must be the maintainer's complete, uncropped local ISP 2024
-> collection. That collection is not part of this repository, so `build`
-> cannot be run without access to it — `check` is the mode most contributors
-> can realistically use, and only if they have that source tree locally.
+`compare <a> <b>` prints the same report between two baseline folders, for example an older baseline and a new capture.
 
-## `capture_pipeline_regression_baseline.jl`
-
-Runs the fixed `PIPELINE_REGRESSION_CASES` matrix (defined in `test/support/pipeline_regression.jl`) against a `pisp-downloads`-shaped fixture directory, using whichever package the caller's `--project=` flag has active, and writes each case's 19 tables to `--output-root/<case-id>/tables/*.arrow` plus a `baseline.toml` recording that package's git commit/tag and per-table row/column counts, column names, and SHA-256.
-
-To capture from the current checkout:
+`slice` rebuilds the fixture from a complete local 2024 source tree. It keeps every file a 2024 build prepares, with AEMO's names and layout, trimmed to what the build reads: the read workbook sheets, the PLEXOS records of the read properties with their Node memberships, and the trace dates of each reference year's cases. Trace caches need each file's dates to be daily and contiguous, so each reference year is used by cases on one window only. The fixture also carries the composed RefYear4006 traces, which the build reuses instead of reading every reference year across the whole horizon:
 
 ```sh
-julia --project=. scripts/capture_pipeline_regression_baseline.jl capture \
-  --fixture-root test/data/isp2024/pisp-downloads \
-  --output-root /tmp/baseline-staging
+julia --project=. scripts/audit_pipeline_regression_2024.jl slice data/ISP24/pisp-downloads
 ```
 
-To capture from a specific trusted commit instead, point `--project=` at a separate worktree pinned to that commit:
+## `audit_pipeline_regression_2026.jl`
+
+Runs the released-source 2026 ISP builder checks against an already-populated local source tree. It covers the positional wrapper, Core utility and rooftop schedule populations, static validation, CSV inventories, repeat-build idempotence, and failure cleanup for unavailable years. Every builder call passes `download_from_AEMO = false`; a missing local source tree fails before the builder is called.
 
 ```sh
-git worktree add /tmp/trusted-worktree <tag-or-commit>
-julia --project=/tmp/trusted-worktree -e 'using Pkg; Pkg.instantiate()'
-julia --project=/tmp/trusted-worktree scripts/capture_pipeline_regression_baseline.jl capture \
-  --fixture-root test/data/isp2024/pisp-downloads \
-  --output-root /tmp/baseline-staging
+julia --project=. scripts/audit_pipeline_regression_2026.jl \
+  --data-root data/ISP26/pisp-downloads
 ```
 
-`--output-root` is created if missing; existing files under it for the same case id are overwritten. Promotion of a reviewed staging tree into the committed `test/data/isp2024/pisp-baselines/` path is a separate, explicit file operation — this script never writes there directly.
-
-> [!NOTE]
-> `check` (candidate-vs-baseline comparison) is not implemented.
-
-## `audit_pipeline_regression.jl`
-
-Proves that the fixture built above is *value-preserving*: for each case in the fixed `PIPELINE_REGRESSION_CASES` matrix (defined in `test/support/pipeline_regression.jl`), it runs the pipeline once against a complete local data root and once against the fixture root, then compares the resulting 19 in-memory tables cell-by-cell with `isequal` (so `missing`, `NaN`, and signed-zero distinctions all count as mismatches). Both roots are treated as read-only.
+`--trace-formats` controls which trace formats the builder is asked to ensure exist (`add_trace_formats`), and defaults to `parquet` only. A checkout that has already converted its raw zip/csv trace archives to the Parquet cache and deleted the raw formats to save disk space needs nothing more; requesting `csv` or `zip` on such a checkout regenerates the deleted raw data from Parquet for every trace archive in the source manifest, which can add up to tens of gigabytes. Pass a comma-separated list to request more, for example on a machine with disk space to spare:
 
 ```sh
-# Verify every case:
-julia --project=. scripts/audit_pipeline_regression.jl verify-fixture \
-  --full-data-root /path/to/full/pisp-downloads \
-  --fixture-root test/data/isp2024/pisp-downloads
-
-# Verify a single case:
-julia --project=. scripts/audit_pipeline_regression.jl verify-fixture \
-  --full-data-root /path/to/full/pisp-downloads \
-  --fixture-root test/data/isp2024/pisp-downloads \
-  --case <case-id>
+julia --project=. scripts/audit_pipeline_regression_2026.jl \
+  --data-root data/ISP26/pisp-downloads \
+  --trace-formats zip,csv,parquet
 ```
 
-Run with `--help` to print the current list of known `--case` ids. On mismatch, it prints the failing table name, row, column, and both values.
+The audit validates the five `Gas` static tables and decodes their CSV list columns against the runtime schema. It also checks the Demand-owned data-centre annual energy budget without averaging it as an hourly rate. Cold and repeat builds must give identical static tables.
 
-Example:
+`--reference-root` compares Arrow schemas, types and values with an earlier build. A pre-gas reference may omit exactly the five `Gas` tables and `GasOfftake_limit_sched`; every existing electricity table must remain identical, and all other inventory differences fail.
 
-```sh
-julia --project=. scripts/audit_pipeline_regression.jl verify-fixture \
-  --full-data-root data/2024/pisp-downloads \
-  --fixture-root test/data/isp2024/pisp-downloads
-```
-
-Example:
-
-```sh
-julia --project=. scripts/audit_pipeline_regression.jl verify-fixture \
-  --full-data-root data/2024/pisp-downloads \
-  --fixture-root test/data/isp2024/pisp-downloads \
-  --case default_fy_splice
-```
-
-> [!NOTE]
-> Only the `verify-fixture` subcommand is implemented. `capture` and `check`
-> (trusted-baseline capture/promotion) are not implemented.
+This is a manual high-risk regression check and is not part of `Pkg.test()`.
 
 ## `audit_source_spec_equivalence.jl`
 
@@ -182,11 +172,11 @@ Example:
 
 ```sh
 julia --project=. scripts/audit_source_spec_equivalence.jl legacy \
-  --data-root data/2024/pisp-downloads \
+  --data-root data/ISP24/pisp-downloads \
   --output /tmp/legacy-manifest.toml
 
 julia --project=. scripts/audit_source_spec_equivalence.jl specs \
-  --data-root data/2024/pisp-downloads \
+  --data-root data/ISP24/pisp-downloads \
   --output /tmp/specs-manifest.toml
 
 julia --project=. scripts/audit_source_spec_equivalence.jl compare \

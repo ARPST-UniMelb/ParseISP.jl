@@ -1,0 +1,38 @@
+register_source_specs!(
+    _isp2026_xlsx_source(
+        id = :financial_parameters_discount_rate,
+        worksheet = "Financial parameters",
+        cell_range = "B6:F7",
+        title_range = "B2:F2",
+        note_ranges = ["B3:F4"],
+        description = "Financial parameters, Discount rate (%)",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :financial_parameters_weighted_average_cost_of_capital,
+        worksheet = "Financial parameters",
+        cell_range = "B13:F38",
+        title_range = "B10:F10",
+        note_ranges = ["B11:F11", "C13:C13", "B39:F41"],
+        description = "Financial parameters, Weighted Average Cost of Capital (WACC); column C contains note markers and lettered assumptions appear in B40:B41",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :financial_parameters_value_of_customer_reliability,
+        worksheet = "Financial parameters",
+        cell_range = "B47:G48",
+        title_range = "B43:G43",
+        note_ranges = ["B44:G45", "B49:G51"],
+        description = "Financial parameters, Value of Customer Reliability (\$/MWh, real 2025)",
+        source_family = :inputs_and_assumptions,
+    ),
+    _isp2026_xlsx_source(
+        id = :financial_parameters_value_of_emissions_reduction,
+        worksheet = "Financial parameters",
+        cell_range = "B57:C88",
+        title_range = "B54:C54",
+        note_ranges = ["B55:C55", "B89:C90"],
+        description = "Financial parameters, Value of emissions reduction (\$/tonne CO2-e)",
+        source_family = :inputs_and_assumptions,
+    ),
+)

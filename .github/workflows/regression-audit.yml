@@ -1,0 +1,31 @@
+name: Regression audit
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: regression-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  audit:
+    name: 2024 ISP regression check on sliced sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1.11'
+      - uses: julia-actions/cache@v3
+      - uses: julia-actions/julia-buildpkg@v1
+      - name: Compare every 2024 ISP case with the baseline
+        run: julia --color=yes --project=. scripts/audit_pipeline_regression_2024.jl check

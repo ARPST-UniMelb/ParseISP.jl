@@ -1,0 +1,102 @@
+```@meta
+EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assumptions/maximum_capacity.jl"
+```
+
+# 2026 ISP: Maximum capacity
+
+## What this is
+
+`Maximum capacity`. Installed capacity of existing, committed and anticipated generators.
+
+
+## How it is read
+
+### Existing, committed, anticipated, and additional generator capacity
+
+Table set ranges: title `Maximum capacity!B9:J9`; notes `Maximum capacity!B737:J750`; table `Maximum capacity!B10:J736`.
+
+```@raw html
+<details class="source-code"><summary>Show source code</summary>
+```
+
+````julia
+maximum_capacity_existing_committed_anticipated_and_additional_generator_capacity =
+    parse_table_set(
+        "Maximum capacity",
+        "Existing, committed, anticipated, and additional generator capacity";
+        title_range = "B9:J9",
+        note_ranges = ["B737:J750"],
+        table_range = "B10:J736",
+    )
+show_table(
+    maximum_capacity_existing_committed_anticipated_and_additional_generator_capacity,
+)
+````
+
+```@raw html
+</details>
+```
+
+Existing, committed, anticipated, and additional generator capacity: 726 rows × 9 columns [Maximum capacity!B10:J736] (showing first 10 of 726 rows)
+
+| IASR ID | Power Station | Status5 | Technology | Region | Installed capacity (MW) | Storage Capacity (MWh) | Commissioning date | Policy |
+|:--|:--|:--|:--|:--|--:|:--|:--|:--|
+| BW01 | Bayswater | Existing | Steam Sub Critical | NSW | 660 | missing | missing | missing |
+| BW02 | Bayswater | Existing | Steam Sub Critical | NSW | 685 | missing | missing | missing |
+| BW03 | Bayswater | Existing | Steam Sub Critical | NSW | 685 | missing | missing | missing |
+| BW04 | Bayswater | Existing | Steam Sub Critical | NSW | 685 | missing | missing | missing |
+| CALL_B_1 | Callide B | Existing | Steam Sub Critical | QLD | 350 | missing | missing | missing |
+| CALL_B_2 | Callide B | Existing | Steam Sub Critical | QLD | 350 | missing | missing | missing |
+| CPP_3 | Callide C | Existing | Steam Super Critical | QLD | 424 | missing | missing | missing |
+| CPP_4 | Callide C | Existing | Steam Super Critical | QLD | 420 | missing | missing | missing |
+| ER01 | Eraring | Existing | Steam Sub Critical | NSW | 720 | missing | missing | missing |
+| ER02 | Eraring | Existing | Steam Sub Critical | NSW | 720 | missing | missing | missing |
+
+
+### New generation technology capacity
+
+Table set ranges: title `Maximum capacity!L9:O9`; notes none; table `Maximum capacity!L10:O31`.
+
+```@raw html
+<details class="source-code"><summary>Show source code</summary>
+```
+
+````julia
+maximum_capacity_new_generation_technology_capacity = parse_table_set(
+    "Maximum capacity",
+    "New generation technology capacity";
+    title_range = "L9:O9",
+    note_ranges = String[],
+    table_range = "L10:O31",
+)
+show_table(maximum_capacity_new_generation_technology_capacity)
+````
+
+```@raw html
+</details>
+```
+
+New generation technology capacity: 21 rows × 4 columns [Maximum capacity!L10:O31] (showing first 10 of 21 rows)
+
+| Technology Type | Unit size (MW) | Number of units | Total plant size (MW) |
+|:--|--:|--:|--:|
+| OCGT (small GT) | 33.7 | 6 | 202.2 |
+| OCGT (large GT) | 265 | 1 | 265 |
+| CCGT | 409 | 1 | 409 |
+| CCGT with CCS | 409 | 1 | 409 |
+| Biomass | 30 | 1 | 30 |
+| Large scale Solar PV | 1 | 1 | 1 |
+| Solar Thermal (16hrs storage) | 1 | 1 | 1 |
+| Battery storage (1hr storage) | 1 | 1 | 1 |
+| Battery storage (2hrs storage) | 1 | 1 | 1 |
+| Battery storage (4hrs storage) | 1 | 1 | 1 |
+
+
+## How ParseISP uses it
+
+`static`. Read by `read_isp2026_generator_maximum_capacity`.
+
+## Where to go next
+
+- [Inputs and assumptions workbook overview](overview.md)
+- [2026 ISP source data index](../../source-data.md)
