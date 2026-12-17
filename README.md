@@ -42,13 +42,9 @@ Expect a long download on the first run, as `ParseISP` downloads AEMO's 2026 ISP
 Static asset tables are written to `output_root`, and schedules go in `output_root/ODP/ref<reftrace>/schedule-<year>/`.
 
 > [!WARNING]
-> The call above sets `remove_trace_formats = [:zip, :csv]`, which deletes the downloaded trace `.zip` files and the `.csv` files extracted from them.
-> `ParseISP` always converts the traces to Parquet and reads only the Parquet copies during builds.
-> To keep the `.zip` or `.csv` files, remove `:zip` or `:csv` from `remove_trace_formats`, or leave the keyword out to keep both.
-> Keeping everything for the full 2026 ISP data takes around 230 GB of disk space.
-
-By default, `build_ISP26_datasets` writes CSV outputs; pass `write_csv = false, write_arrow = true` for smaller, faster compressed Arrow outputs.
-`ParseISP.read_table` reads `.arrow`, `.parquet`, and `.csv` files with the same call, and the [DBCode](https://github.com/dbcodeio/public) extension opens `.arrow` and `.parquet` files directly in VS Code.
+> `remove_trace_formats = [:zip, :csv]` deletes AEMO's original trace files.
+> `ParseISP` saves compact copies of the traces in Parquet and only uses the Parquet files during builds.
+> Remove the `remove_trace_formats` line to keep the originals too, which takes around 230 GB for the full 2026 ISP.
 
 Once the build finishes, load any output table into a `DataFrame` with `ParseISP.read_table`:
 

@@ -64,15 +64,14 @@ build_ISP26_datasets(
 ```
 
 !!! warning "Trace cleanup and disk space"
-    The calls on this page set `remove_trace_formats = [:zip, :csv]`, which deletes the downloaded trace `.zip` files and the `.csv` files extracted from them.
-    `ParseISP` always converts the traces to Parquet and reads only the Parquet copies during builds.
-    To keep the `.zip` or `.csv` files, remove `:zip` or `:csv` from `remove_trace_formats`, or leave the keyword out to keep both.
-    Keeping everything for the full 2026 ISP data takes around 230 GB of disk space.
+    The calls on this page set `remove_trace_formats = [:zip, :csv]`, which deletes AEMO's original trace files.
+    `ParseISP` saves compact copies of the traces in Parquet and only uses the Parquet files during builds.
+    Remove the `remove_trace_formats` line to keep the originals too, which takes around 230 GB for the full 2026 ISP.
     If you keep only Parquet traces, you can restore the CSV traces later with `ParseISP.export_trace_csvs`.
 
 !!! note "Arrow outputs and reading tables"
     By default, `build_ISP26_datasets` writes CSV output tables.
-    To save disk space and speed up builds, write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
+    To further save disk space and speed up builds, you can write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
     `ParseISP.read_table` reads `.arrow`, `.parquet`, and `.csv` files with the same call.
     To open `.arrow` and `.parquet` files directly in VS Code, install the [DBCode](https://github.com/dbcodeio/public) extension.
 

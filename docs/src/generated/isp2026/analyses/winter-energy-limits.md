@@ -35,10 +35,9 @@ It is not what a model dispatches, and the storage and gas figures show capabili
     )
     ```
 
-    The call above sets `remove_trace_formats = [:zip, :csv]`, which deletes the downloaded trace `.zip` files and the `.csv` files extracted from them.
-    `ParseISP` always converts the traces to Parquet and reads only the Parquet copies during builds.
-    To keep the `.zip` or `.csv` files, remove `:zip` or `:csv` from `remove_trace_formats`, or leave the keyword out to keep both.
-    Keeping everything for the full 2026 ISP data takes around 230 GB of disk space.
+    `remove_trace_formats = [:zip, :csv]` deletes AEMO's original trace files.
+    `ParseISP` saves compact copies of the traces in Parquet and only uses the Parquet files during builds.
+    Remove the `remove_trace_formats` line to keep the originals too, which takes around 230 GB for the full 2026 ISP.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
