@@ -558,22 +558,12 @@ function _write_source_trace_parquet(table::AbstractDataFrame, path::AbstractStr
     return output
 end
 
-function _validate_trace_formats(
-    add_trace_formats,
-    remove_trace_formats;
-    build::Bool = false,
-)
-    supported = (:zip, :csv, :parquet)
-    all(format -> format in supported, add_trace_formats) ||
-        throw(ArgumentError("Trace formats must be :zip, :csv, or :parquet."))
+function _validate_trace_formats(remove_trace_formats; add_trace_formats = nothing)
+    add_trace_formats === nothing || @warn(
+        "`add_trace_formats` is deprecated and ignored; Parquet traces are always created and reused, and `remove_trace_formats` controls `:zip` and `:csv` cleanup."
+    )
     all(format -> format in (:zip, :csv), remove_trace_formats) ||
         throw(ArgumentError("remove_trace_formats may contain only :zip or :csv."))
-    isempty(intersect(add_trace_formats, remove_trace_formats)) ||
-        throw(ArgumentError("A trace format cannot be both added and removed."))
-    if build
-        :parquet in add_trace_formats ||
-            throw(ArgumentError("Builds require :parquet in add_trace_formats."))
-    end
     return nothing
 end
 
@@ -591,32 +581,14 @@ _trace_archive_parquet_present(kind::Symbol, paths) =
     kind == :table ? all(_source_trace_parquet_present, paths) :
     _trace_parquet_sources_present(paths)
 
-"""Plan archive extraction from the requested formats and already-validated Parquet state."""
-function _trace_archive_cache_plan(
-    kind::Symbol,
-    selected,
-    paths,
-    archive::AbstractString,
-    needs_parquet::Bool,
-    needs_csv::Bool,
-    remove_trace_formats,
-)
+"""Plan archive extraction from already-validated Parquet state and existing CSVs."""
+function _trace_archive_cache_plan(kind::Symbol, selected, paths)
     directories = unique(dirname.(paths))
     source_cached = Dict(path => false for path in paths)
     source_groups =
         kind == :table ? [[path] for path in paths] :
         [filter(p -> dirname(p) == directory, paths) for directory in directories]
     for selected_paths in source_groups
-        needs_cache =
-            needs_parquet ||
-            :csv in remove_trace_formats ||
-            (
-                !all(isfile, selected_paths) && (
-                    (needs_csv && !isfile(archive)) ||
-                    (:zip in remove_trace_formats && isfile(archive) && !needs_csv)
-                )
-            )
-        needs_cache || continue
         _trace_archive_parquet_present(kind, selected_paths) || continue
         for path in selected_paths
             source_cached[path] = true
@@ -627,15 +599,10 @@ function _trace_archive_cache_plan(
             all(p -> source_cached[p], filter(p -> dirname(p) == directory, paths)) for
         directory in directories
     )
-    extraction = String[]
-    for (file, path) in zip(selected, paths)
-        file_cached = source_cached[path]
-        convert = needs_parquet && !file_cached
-        ((convert || needs_csv) && !isfile(path)) || continue
-        # Existing Parquet can supply an inspection CSV without reopening a ZIP.
-        !convert && file_cached && continue
-        push!(extraction, file)
-    end
+    extraction = [
+        file for
+        (file, path) in zip(selected, paths) if !source_cached[path] && !isfile(path)
+    ]
     return (
         directories = directories,
         source_cached = source_cached,
@@ -652,13 +619,11 @@ function _prepare_trace_directory!(
     sources,
     source_cached,
     cached,
-    needs_parquet::Bool,
-    needs_csv::Bool,
     remove_trace_formats,
 )
     selected_paths = filter(p -> dirname(p) == directory, paths)
     selected_sources = sources[findall(p -> dirname(p) == directory, paths)]
-    if needs_parquet && !cached[directory]
+    if !cached[directory]
         if kind == :table
             println(
                 "  Creating per-file Parquet under $(basename(directory)): $(length(selected_paths)) trace file(s)",
@@ -684,27 +649,11 @@ function _prepare_trace_directory!(
         end
         cached[directory] = _trace_archive_parquet_present(kind, selected_paths)
         cached[directory] || error("Prepared Parquet is incomplete: $(directory).")
-    elseif cached[directory]
+    else
         println("  Reusing validated Parquet: $(basename(_trace_parquet_path(directory)))")
     end
 
-    if needs_csv
-        if kind == :table
-            for path in selected_paths
-                isfile(path) && continue
-                mkpath(dirname(path))
-                CSV.write(path, _read_source_trace(path))
-            end
-        elseif cached[directory]
-            _restore_trace_csvs(directory, selected_paths; overwrite = false)
-        end
-    end
     if :csv in remove_trace_formats
-        cached[directory] || throw(
-            ArgumentError(
-                "Cannot remove CSV before validated Parquet exists: $(directory).",
-            ),
-        )
         existing = filter(isfile, selected_paths)
         if !isempty(existing)
             println(
@@ -719,7 +668,6 @@ end
 function _prepare_trace_archive(
     archive::AbstractString,
     destination::AbstractString;
-    add_trace_formats::AbstractVector{Symbol} = [:zip, :csv, :parquet],
     remove_trace_formats::AbstractVector{Symbol} = Symbol[],
     overwrite::Bool = false,
     reference_years = nothing,
@@ -729,9 +677,8 @@ function _prepare_trace_archive(
     download_from_AEMO::Bool = false,
     download_function::Function = ParseISPScrapperUtils.download_file,
 )
-    _validate_trace_formats(add_trace_formats, remove_trace_formats)
-    needs_parquet = :parquet in add_trace_formats
-    needs_csv = :csv in add_trace_formats
+    _validate_trace_formats(remove_trace_formats)
+    keep_csv = !(:csv in remove_trace_formats)
     files === nothing && !isfile(archive) && error("Archive not found: $(archive).")
     entries = files === nothing ? ParseISPScrapperUtils.list_zip_entries(archive) : files
     selected = filter(_trace_archive_member, entries)
@@ -745,20 +692,14 @@ function _prepare_trace_archive(
         throw(ArgumentError("Malformed ISP demand archive: $(archive)."))
     end
     if reference_years !== nothing && kind in (:availability, :demand)
-        filter!(selected) do file
+        # Building the consolidated Parquet always converts every reference year in a
+        # matched archive (synthetic reftrace 5000/4006 need every real year as a source),
+        # so a `reference_years`-narrowed Parquet would never be reusable.
+        any(selected) do file
             token = match(r"_RefYear_?(\d+)", basename(file))
             token !== nothing && parse(Int, token.captures[1]) in reference_years
-        end
-        isempty(selected) && return destination
-        # Building the consolidated Parquet always converts every reference year in the
-        # archive (synthetic reftrace 5000/4006 need every real year as a source), so a
-        # `reference_years`-narrowed Parquet would never be reusable. Extraction that never
-        # builds a Parquet (needs_parquet == false) keeps the narrower, requested set.
-        if needs_parquet || :zip in remove_trace_formats
-            selected = filter(_trace_archive_member, entries)
-        end
+        end || return destination
     end
-    partial = length(selected) != count(_trace_archive_member, entries)
     paths = joinpath.(destination, selected)
     isempty(paths) && throw(ArgumentError("No source files recorded for $(archive)."))
 
@@ -778,7 +719,6 @@ function _prepare_trace_archive(
         )
     end
 
-    :zip in add_trace_formats && ensure_archive()
     if kind == :other
         trace_members = filter(
             f -> "traces" in lowercase.(splitpath(f)) && endswith(lowercase(f), ".csv"),
@@ -802,7 +742,6 @@ function _prepare_trace_archive(
             _prepare_trace_archive(
                 archive,
                 destination;
-                add_trace_formats,
                 remove_trace_formats,
                 overwrite,
                 quiet,
@@ -816,22 +755,14 @@ function _prepare_trace_archive(
     end
 
     demand = kind == :demand
-    cache_plan = _trace_archive_cache_plan(
-        kind,
-        selected,
-        paths,
-        archive,
-        needs_parquet,
-        needs_csv,
-        remove_trace_formats,
-    )
+    cache_plan = _trace_archive_cache_plan(kind, selected, paths)
 
     staging = nothing
     sources = copy(paths)
     try
         if !isempty(cache_plan.extraction)
             ensure_archive()
-            if needs_csv
+            if keep_csv
                 extract_root = destination
             else
                 mkpath(destination)
@@ -856,10 +787,8 @@ function _prepare_trace_archive(
                 (file, path) in zip(selected, paths)
             ]
         end
-        # A partial multi-year extraction cannot replace the unselected archive members.
         if :zip in remove_trace_formats &&
            isfile(archive) &&
-           !partial &&
            all(
                i -> isfile(sources[i]) || cache_plan.source_cached[paths[i]],
                eachindex(paths),
@@ -876,8 +805,6 @@ function _prepare_trace_archive(
                 sources,
                 cache_plan.source_cached,
                 cache_plan.cached,
-                needs_parquet,
-                needs_csv,
                 remove_trace_formats,
             )
         end
@@ -893,36 +820,14 @@ function _prepare_trace_archive(
     return destination
 end
 
-function _restore_trace_csvs(directory, paths; overwrite::Bool = false)
-    missing_paths = filter(path -> overwrite || !isfile(path), paths)
-    isempty(missing_paths) && return
-    parquet = _trace_parquet_path(directory)
-    ds = _trace_parquet_dataset(parquet)
-    demand = get(ds.metadata, "parseisp_trace_family", nothing) == "demand"
-    table =
-        demand ? _read_demand_trace_parquet(ds) : _read_trace_parquet(parquet; dataset = ds)
-    mkpath(directory)
-    for path in missing_paths
-        raw = if demand
-            rows = table[table.source_file .== basename(path), :]
-            sort!(rows, [:Year, :Month, :Day])
-            select(rows, _TRACE_PARQUET_COLUMNS)
-        else
-            _trace_parquet_site(table, basename(path))
-        end
-        CSV.write(path, raw)
-    end
-end
-
 function _extract_trace_archives(
     source::AbstractString,
     destination::AbstractString;
-    add_trace_formats::AbstractVector{Symbol} = [:zip, :csv, :parquet],
     remove_trace_formats::AbstractVector{Symbol} = Symbol[],
     overwrite::Bool = false,
     quiet::Bool = true,
 )
-    _validate_trace_formats(add_trace_formats, remove_trace_formats)
+    _validate_trace_formats(remove_trace_formats)
     isdir(source) || return String[]
     archives = filter(
         path -> endswith(lowercase(path), ".zip") && !startswith(basename(path), "._"),
@@ -931,14 +836,7 @@ function _extract_trace_archives(
     outputs = String[]
     for (i, archive) in enumerate(archives)
         println("[$(i)/$(length(archives))] Preparing trace archive: $(basename(archive))")
-        _prepare_trace_archive(
-            archive,
-            destination;
-            add_trace_formats,
-            remove_trace_formats,
-            overwrite,
-            quiet,
-        )
+        _prepare_trace_archive(archive, destination; remove_trace_formats, overwrite, quiet)
         push!(outputs, String(destination))
     end
     return outputs

@@ -5,14 +5,16 @@
 # This tutorial reads a few of them, works out the 2030 peak demand in each NEM subregion, and saves the results as CSV files.
 # It needs only the 2030 Step Change starter dataset, which both [Quickstart](../../../quickstart.md) and [Tutorials and data setup](../../../editions/isp2026-tutorials.md) show you how to build.
 #
-# !!! note "Arrow outputs, Parquet traces, and VS Code"
-#     By default, `build_ISP26_datasets` writes CSV outputs and keeps every downloaded trace file (`.zip`, `.csv`, and `.parquet`).
-#     To save disk space and speed up builds, you can write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
-#     You can also keep only the Parquet traces by passing `add_trace_formats = [:parquet], remove_trace_formats = [:zip, :csv]`.
+# !!! warning "Trace cleanup and disk space"
+#     The starter builds in [Quickstart](../../../quickstart.md) and [Tutorials and data setup](../../../editions/isp2026-tutorials.md) set `remove_trace_formats = [:zip, :csv]`, which deletes the downloaded trace `.zip` files and the `.csv` files extracted from them.
+#     `ParseISP` always converts the traces to Parquet and reads only the Parquet copies during builds.
+#     To keep the `.zip` or `.csv` files, remove `:zip` or `:csv` from `remove_trace_formats`, or leave the keyword out to keep both.
+#     Keeping everything for the full 2026 ISP data takes around 230 GB of disk space.
+#     If you keep only Parquet traces, you can restore the CSV traces later with `ParseISP.export_trace_csvs`.
 #
-#     Take care with the second option, because `remove_trace_formats = [:zip, :csv]` deletes each downloaded trace `.zip` file and the `.csv` files extracted from it once the Parquet copies are verified.
-#     Leave `remove_trace_formats` unset if you want to keep the raw archives, and call `ParseISP.export_trace_csvs` to restore the CSV traces if you need them again.
-#
+# !!! note "Arrow outputs and VS Code"
+#     By default, `build_ISP26_datasets` writes CSV output tables.
+#     To save disk space and speed up builds, write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
 #     `ParseISP.read_table` reads `.arrow`, `.parquet`, and `.csv` files with the same call, so the code below works whichever format you chose.
 #     To open `.arrow` and `.parquet` files directly in VS Code, install the [DBCode](https://github.com/dbcodeio/public) extension.
 #

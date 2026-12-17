@@ -37,7 +37,6 @@ end
                 write_csv = false,
                 write_arrow = false,
                 download_from_AEMO = false,
-                add_trace_formats = [:parquet],
                 remove_trace_formats = Symbol[],
                 overwrite = false,
                 save_auxiliary_csv = false,
@@ -45,7 +44,6 @@ end
                 development_path = ParseISP._ISP26_ODP,
                 assets,
                 tstep = 30,
-                write_traces = true,
             ),
         )
     end

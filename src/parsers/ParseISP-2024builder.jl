@@ -4,7 +4,6 @@ Range endpoints (`Date`, `DateTime`, `dd-mm-yyyy`) select full days; blocks spli
 Return `nothing`; build and write schedules one window at a time.
 Schedule folders use years or `ddmmyyyy-ddmmyyyy` tags.
 Demand uses all requested POEs; other selections use the first POE. `assets` selects schedules, not static rows.
-`write_traces=false` omits demand, Generator-pmax, Generator/ESS-inflow and DER-prediction tables.
 Selected sources must cover each window; counts, capacities and other selected schedules remain independent.
 Optional `buildout_filepath` uses 2024 manual defaults; VRE reconstruction is unchanged.
 Manual counts take effect on 1 January of `year`; use `buildout_1` or a complete `sc_buildouts` mapping.
@@ -16,7 +15,7 @@ CSV defaults on, Arrow off; disable both to compute without writing dataset file
 Use prepared inputs and `download_from_AEMO=false` to avoid downloads.
 Every build replaces the Core outlook caches in `<downloadpath>/Auxiliary` and warns when one changes, since outputs built earlier from `downloadpath` may then be stale.
 `output_root=nothing` means relative paths, not no-write. Explicit source and output roots must be separate.
-`add_trace_formats`/`remove_trace_formats` control source formats; builds require Parquet.
+`remove_trace_formats` deletes `:zip` once extracted (or cached as Parquet) and `:csv` once its Parquet copy is verified (`:parquet` is always created and retained). Deprecated `add_trace_formats` and `write_traces` are ignored with a warning (use `build_isp2024_static_datasets` for static tables only).
 Schedules are written under `ODP/ref<reference_year>/schedule-<tag>`; `overwrite=false` skips windows whose files exist.
 `overwrite=true` first deletes `output_root`.
 Static tables cover every scenario; `scenarios` selects the schedule rows.
@@ -51,15 +50,16 @@ function build_ISP24_datasets(;
         "pisp-datasets",
     ),
     assets::AbstractVector{Symbol} = collect(_ISP_BUILD_ASSETS),
-    write_traces::Bool = true,
+    write_traces = nothing,  # deprecated: ignored with a warning
     write_csv::Bool = true,
     write_arrow::Bool = false,
     download_from_AEMO::Bool = true,
-    add_trace_formats::AbstractVector{Symbol} = [:zip, :csv, :parquet],
+    add_trace_formats = nothing,  # deprecated: ignored with a warning
     remove_trace_formats::AbstractVector{Symbol} = Symbol[],
     overwrite::Bool = false,
     save_auxiliary_csv::Bool = false,
 )
+    _warn_deprecated_write_traces(write_traces, "build_isp2024_static_datasets")
     request, windows = _isp_build_request(
         2024,
         (;
@@ -82,7 +82,6 @@ function build_ISP24_datasets(;
             development_path,
             assets,
             tstep,
-            write_traces,
             static_id_registry = StaticIDRegistry(2024),
             buildout_filepath,
             sc_buildouts,

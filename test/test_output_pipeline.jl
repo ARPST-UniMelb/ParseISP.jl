@@ -483,13 +483,7 @@ end
     @test restored.gen.id_gen == [2]
 end
 
-function _dataset_writer_fixture(
-    root;
-    csv = true,
-    arrow = false,
-    traces = true,
-    overwrite = false,
-)
+function _dataset_writer_fixture(root; csv = true, arrow = false, overwrite = false)
     registry = ParseISP.StaticIDRegistry(2024)
     for namespace in ParseISP._static_id_tables(2024)
         ParseISP.static_ids!(registry, namespace, String[])
@@ -514,14 +508,13 @@ function _dataset_writer_fixture(
     push!(tv.gen_n, (2, 1, 1, DateTime(2028, 7, 1), 0))
     push!(tv.gen_capacity, (1, 1, 1, DateTime(2028, 1, 1), 100.0))
     push!(tv.gen_pmax, (1, 1, 1, DateTime(2028, 1, 1), 100.0))
-    tables = ParseISP.resolve_output_selection([:Generator]; write_traces = traces)
+    tables = ParseISP.resolve_output_selection([:Generator])
     request = (
         output_root = root,
         write_csv = csv,
         write_arrow = arrow,
         overwrite = overwrite,
         assets = [:Generator],
-        write_traces = traces,
         effective_tables = tables,
         effective_poes = [10],
         reftrace = [2000],
@@ -576,24 +569,11 @@ end
     end
 end
 @testset "Source and table selection excludes sources the build does not read" begin
-    complete = ParseISP.resolve_output_selection(
-        collect(ParseISP._isp_build_assets(Val(2026)));
-        write_traces = true,
-    )
+    complete =
+        ParseISP.resolve_output_selection(collect(ParseISP._isp_build_assets(Val(2026))))
     @test Set(complete) == Set(fieldnames(ParseISP.ParseISPtimeVarying))
-    partial = ParseISP.resolve_output_selection(
-        [:Generator, :ESS, :Line, :Demand];
-        write_traces = false,
-    )
-    @test :gen_capacity in partial && :ess_capacity in partial
-    @test :line_fwcap in partial && :line_rvcap in partial
-    @test isempty(
-        intersect(partial, [:dem_load, :gen_pmax, :gen_inflow, :ess_inflow, :der_pred]),
-    )
-    request = (
-        assets = [:Line],
-        effective_tables = ParseISP.resolve_output_selection([:Line]; write_traces = true),
-    )
+    request =
+        (assets = [:Line], effective_tables = ParseISP.resolve_output_selection([:Line]))
     manifest = [
         ParseISP.ArchiveSourceManifestEntry(
             "synthetic",
@@ -626,10 +606,7 @@ end
     @test isempty(ParseISP._isp_selected_source_manifest(cached_demand, request))
     demand_request = (
         assets = [:Demand],
-        effective_tables = ParseISP.resolve_output_selection(
-            [:Demand];
-            write_traces = true,
-        ),
+        effective_tables = ParseISP.resolve_output_selection([:Demand]),
     )
     @test length(ParseISP._isp_selected_source_manifest(cached_demand, demand_request)) == 1
     regional_demand = [
@@ -765,7 +742,7 @@ function ParseISP.prepare_isp_weather(
             ),
         ),
     ])
-    return (enabled = true, capacity_enabled = false, demand_profile = profiles)
+    return (capacity_enabled = false, demand_profile = profiles)
 end
 
 @testset "Window writes survive interruption and resume across reference years" begin

@@ -6,7 +6,7 @@ Starting from a fresh Julia installation, you can build a small 2026 ISP dataset
 
 - Julia 1.11 or newer from [julialang.org/downloads](https://julialang.org/downloads/).
 - An internet connection to install the package and to download AEMO's files on the first run.
-- Enough disk space for the AEMO source files and the tables built from them.
+- Enough disk space for the AEMO source files and built tables (prepare around 230 GB if you keep the full raw `.zip` and `.csv` traces).
 
 ## Install ParseISP.jl
 
@@ -32,12 +32,13 @@ download_root = joinpath("data", "ISP26", "pisp-downloads")
 output_root = joinpath("data", "ISP26", "pisp-datasets")
 
 build_ISP26_datasets(
-    downloadpath = download_root,
-    output_root  = output_root,
-    scenarios    = [2],
-    reftrace     = [2017],
-    poe          = [10],
-    years        = [2030],
+    downloadpath         = download_root,
+    output_root          = output_root,
+    scenarios            = [2],
+    reftrace             = [2017],
+    poe                  = [10],
+    years                = [2030],
+    remove_trace_formats = [:zip, :csv],
 )
 ```
 
@@ -45,14 +46,16 @@ The first run downloads AEMO's 2026 ISP files into `download_root`, and later ru
 For a window shorter than a full year, pass `drange` instead of `years`, for example `drange = [("01-01-2030", "07-01-2030")]`.
 A range that crosses 1 July is split into financial-year blocks.
 
-!!! note "Arrow outputs and Parquet traces"
-    By default, `build_ISP26_datasets` writes CSV outputs and keeps every downloaded trace file (`.zip`, `.csv`, and `.parquet`).
-    To save disk space and speed up builds, you can write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
-    You can also keep only the Parquet traces by passing `add_trace_formats = [:parquet], remove_trace_formats = [:zip, :csv]`.
+!!! warning "Trace cleanup and disk space"
+    The call above sets `remove_trace_formats = [:zip, :csv]`, which deletes the downloaded trace `.zip` files and the `.csv` files extracted from them.
+    `ParseISP` always converts the traces to Parquet and reads only the Parquet copies during builds.
+    To keep the `.zip` or `.csv` files, remove `:zip` or `:csv` from `remove_trace_formats`, or leave the keyword out to keep both.
+    Keeping everything for the full 2026 ISP data takes around 230 GB of disk space.
+    If you keep only Parquet traces, you can restore the CSV traces later with `ParseISP.export_trace_csvs`.
 
-    Take care with the second option, because `remove_trace_formats = [:zip, :csv]` deletes each downloaded trace `.zip` file and the `.csv` files extracted from it once the Parquet copies are verified.
-    Leave `remove_trace_formats` unset if you want to keep the raw archives, and call `ParseISP.export_trace_csvs` to restore the CSV traces if you need them again.
-
+!!! note "Arrow outputs and reading tables"
+    By default, `build_ISP26_datasets` writes CSV output tables.
+    To save disk space and speed up builds, write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
     `ParseISP.read_table` reads `.arrow`, `.parquet`, and `.csv` files with the same call.
     To open `.arrow` and `.parquet` files directly in VS Code, install the [DBCode](https://github.com/dbcodeio/public) extension.
 
@@ -98,7 +101,7 @@ first(generators, 5)
 
 `build_ISP26_datasets` returns `nothing`, so you read its results from the files it writes, as above.
 Running the same call again skips any window that is already complete, because `overwrite` defaults to `false`.
-[Table selection, reuse and publication](api.md#table-selection-reuse-and-publication) explains `write_traces`, `write_csv`, `write_arrow`, and `overwrite` in more detail.
+[Table selection, reuse and publication](api.md#table-selection-reuse-and-publication) explains `assets`, `write_csv`, `write_arrow`, and `overwrite` in more detail.
 
 ## Next steps
 

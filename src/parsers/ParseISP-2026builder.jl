@@ -190,13 +190,12 @@ Demand uses all requested POEs; other selections use the first POE. `assets` sel
 Demand selection also writes area-keyed annual data-centre TWh budgets, with no static DataCentre table or operational-demand adjustment.
 Electrolyser selection (included by default) writes electrolyser power limits, baseload, and monthly hydrogen-demand energy; Demand selection also writes arc-furnace load.
 Gas selection (included by default) writes shared daily GJ fuel budgets using fixed source memberships and the supplied 5000/POE10 gas path for every requested weather year/POE.
-`write_traces=false` omits demand, Generator-pmax, Generator/ESS-inflow, gas-offtake and DER-prediction tables.
 Selected sources must cover each window; counts, capacities and other selected schedules remain independent.
 Thermal and utility-storage buildouts use automatic Core-based reconstruction.
 Named lifecycles, VRE, rooftop PV, CER, EV and network developments retain their source rules.
 `generator_grouping=:identical` (default) merges identical finite thermal units at one site, with equal per-unit parameters and seasonal pmax histories.
 `:none` preserves rows. Grouped counts sum member states, capacities stay per unit, and static-only builds return member lineage.
-`spatial_resolution=:subregion` (default) writes one utility solar and one wind row per subregion; `:rez` splits each into existing stations, REZ rows and a subregion remainder that sum to it, adds `Generator.id_rez`, and writes to `pisp-datasets-rez` by default. `:rez` needs `write_traces=true` and the Generator asset.
+`spatial_resolution=:subregion` (default) writes one utility solar and one wind row per subregion; `:rez` splits each into existing stations, REZ rows and a subregion remainder that sum to it, adds `Generator.id_rez`, and writes to `pisp-datasets-rez` by default. `:rez` needs the Generator asset.
 Hydro inflow follows `reftrace`: `5000` reads AEMO's rolling sequence; another year reads the hydrological year Table 1 pairs with it in every target year.
 The regional Timeslice also follows `reftrace`. `5000` uses AEMO's published calendar. A reference year from `2011` to `2025` repeats the selected regional calendar template in every model financial year.
 `timeslice` replaces AEMO's regional Timeslice trace for every selected `reftrace` with a CSV in the same format, without changing weather sources.
@@ -208,7 +207,7 @@ CSV defaults on, Arrow off; disable both to compute without writing dataset file
 Use prepared inputs and `download_from_AEMO=false` to avoid downloads.
 Every build replaces the Core outlook caches in `<downloadpath>/Auxiliary` and warns when one changes, since outputs built earlier from `downloadpath` may then be stale.
 `output_root=nothing` means relative paths, not no-write. Explicit source and output roots must be separate.
-`add_trace_formats`/`remove_trace_formats` control source formats; builds require Parquet.
+`remove_trace_formats` deletes `:zip` once extracted (or cached as Parquet) and `:csv` once its Parquet copy is verified (`:parquet` is always created and retained). Deprecated `add_trace_formats` and `write_traces` are ignored with a warning (use `build_isp2026_static_datasets` for static tables only).
 Schedules are written under `ODP/ref<reference_year>/schedule-<tag>`; `overwrite=false` skips windows whose files exist.
 `overwrite=true` first deletes `output_root`.
 Static tables cover every scenario; `scenarios` selects the schedule rows.
@@ -241,22 +240,23 @@ function build_ISP26_datasets(;
         spatial_resolution == :rez ? "pisp-datasets-rez" : "pisp-datasets",
     ),
     assets::AbstractVector{Symbol} = collect(_isp_build_assets(Val(2026))),
-    write_traces::Bool = true,
+    write_traces = nothing,  # deprecated: ignored with a warning
     write_csv::Bool = true,
     write_arrow::Bool = false,
     download_from_AEMO::Bool = true,
-    add_trace_formats::AbstractVector{Symbol} = [:zip, :csv, :parquet],
+    add_trace_formats = nothing,  # deprecated: ignored with a warning
     remove_trace_formats::AbstractVector{Symbol} = Symbol[],
     overwrite::Bool = false,
     save_auxiliary_csv::Bool = false,
 )
+    _warn_deprecated_write_traces(write_traces, "build_isp2026_static_datasets")
     spatial_resolution = _spatial_resolution_mode(spatial_resolution)
     spatial_resolution == :rez &&
-        !(write_traces && :Generator in assets) &&
+        !(:Generator in assets) &&
         throw(
             ArgumentError(
                 "spatial_resolution=:rez splits utility VRE by its traces, so it needs " *
-                "write_traces=true and the Generator asset.",
+                "the Generator asset.",
             ),
         )
     request, windows = _isp_build_request(
@@ -285,7 +285,6 @@ function build_ISP26_datasets(;
             development_path,
             assets,
             tstep,
-            write_traces,
             static_id_registry = StaticIDRegistry(2026),
         ),
     )

@@ -198,7 +198,6 @@ function _isp2024_normalize_utility_vre(
     existing_trace_source::CsvSourceSpec,
     rez_trace_source::CsvSourceSpec,
     refyear::Int,
-    read_profiles::Bool = true,
     stations::AbstractDataFrame,
 )
     rez_bus =
@@ -224,7 +223,7 @@ function _isp2024_normalize_utility_vre(
             ),
         ),
     )
-    if read_profiles && synthetic
+    if synthetic
         composed = _read_isp2024_availability_traces(
             profilespath,
             technology;
@@ -235,33 +234,29 @@ function _isp2024_normalize_utility_vre(
         files = sort!(unique("$(site)_RefYear$(refyear).csv" for site in composed.site_id))
         parquet_metadata = nothing
     else
-        files = read_profiles ? _trace_source_files(folder) : String[]
-        stored =
-            read_profiles && isfile(parquet) ? _read_trace_parquet(parquet; target_years) :
-            nothing
+        files = _trace_source_files(folder)
+        stored = isfile(parquet) ? _read_trace_parquet(parquet; target_years) : nothing
         parquet_metadata =
             stored === nothing ? nothing : _trace_parquet_dataset(parquet).metadata
     end
     for row in eachrow(stations)
         row.technology == technology || continue
-        if read_profiles
-            trace_path = ParseISP.source_path(
-                profilespath,
-                existing_trace_source;
-                reference_year = refyear,
-                generator_file = "$(row.trace_key)_RefYear$(refyear).csv",
-            )
-            _isp2024_append_vre_profile!(
-                profiles,
-                loaded,
-                trace_path,
-                row.trace_key,
-                technology,
-                existing_trace_source;
-                stored,
-                parquet_metadata,
-            )
-        end
+        trace_path = ParseISP.source_path(
+            profilespath,
+            existing_trace_source;
+            reference_year = refyear,
+            generator_file = "$(row.trace_key)_RefYear$(refyear).csv",
+        )
+        _isp2024_append_vre_profile!(
+            profiles,
+            loaded,
+            trace_path,
+            row.trace_key,
+            technology,
+            existing_trace_source;
+            stored,
+            parquet_metadata,
+        )
         push!(
             existing_assets,
             (

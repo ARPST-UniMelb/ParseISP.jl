@@ -53,23 +53,26 @@ This small dataset is all you need for [Reading tables and exporting to CSV](../
 using ParseISP
 
 build_ISP26_datasets(
-    downloadpath = joinpath("data", "ISP26", "pisp-downloads"),
-    output_root  = joinpath("data", "ISP26", "pisp-datasets"),
-    scenarios    = [2],
-    reftrace     = [2017],
-    poe          = [10],
-    years        = [2030],
+    downloadpath         = joinpath("data", "ISP26", "pisp-downloads"),
+    output_root          = joinpath("data", "ISP26", "pisp-datasets"),
+    scenarios            = [2],
+    reftrace             = [2017],
+    poe                  = [10],
+    years                = [2030],
+    remove_trace_formats = [:zip, :csv],
 )
 ```
 
-!!! note "Arrow outputs and Parquet traces"
-    By default, `build_ISP26_datasets` writes CSV outputs and keeps every downloaded trace file (`.zip`, `.csv`, and `.parquet`).
-    To save disk space and speed up builds, you can write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
-    You can also keep only the Parquet traces by passing `add_trace_formats = [:parquet], remove_trace_formats = [:zip, :csv]`.
+!!! warning "Trace cleanup and disk space"
+    The calls on this page set `remove_trace_formats = [:zip, :csv]`, which deletes the downloaded trace `.zip` files and the `.csv` files extracted from them.
+    `ParseISP` always converts the traces to Parquet and reads only the Parquet copies during builds.
+    To keep the `.zip` or `.csv` files, remove `:zip` or `:csv` from `remove_trace_formats`, or leave the keyword out to keep both.
+    Keeping everything for the full 2026 ISP data takes around 230 GB of disk space.
+    If you keep only Parquet traces, you can restore the CSV traces later with `ParseISP.export_trace_csvs`.
 
-    Take care with the second option, because `remove_trace_formats = [:zip, :csv]` deletes each downloaded trace `.zip` file and the `.csv` files extracted from it once the Parquet copies are verified.
-    Leave `remove_trace_formats` unset if you want to keep the raw archives, and call `ParseISP.export_trace_csvs` to restore the CSV traces if you need them again.
-
+!!! note "Arrow outputs and reading tables"
+    By default, `build_ISP26_datasets` writes CSV output tables.
+    To save disk space and speed up builds, write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
     `ParseISP.read_table` reads `.arrow`, `.parquet`, and `.csv` files with the same call.
     To open `.arrow` and `.parquet` files directly in VS Code, install the [DBCode](https://github.com/dbcodeio/public) extension.
 
@@ -92,12 +95,13 @@ To run every 2026 tutorial from one output folder, build this larger dataset ins
 using ParseISP
 
 build_ISP26_datasets(
-    downloadpath = joinpath("data", "ISP26", "pisp-downloads"),
-    output_root  = joinpath("data", "ISP26", "pisp-datasets"),
-    scenarios    = [1, 2, 3],
-    reftrace     = [2017, 5000],
-    poe          = [10, 50],
-    years        = [2030, 2035, 2040, 2041, 2042, 2045],
+    downloadpath         = joinpath("data", "ISP26", "pisp-downloads"),
+    output_root          = joinpath("data", "ISP26", "pisp-datasets"),
+    scenarios            = [1, 2, 3],
+    reftrace             = [2017, 5000],
+    poe                  = [10, 50],
+    years                = [2030, 2035, 2040, 2041, 2042, 2045],
+    remove_trace_formats = [:zip, :csv],
 )
 ```
 

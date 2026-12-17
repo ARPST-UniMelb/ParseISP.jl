@@ -73,7 +73,7 @@ Before using ParseISP output in a downstream study, check these questions:
 |---|---|
 | Which `reftrace`, `poe`, scenario IDs, and schedule tags were used? | They define the time-varying demand and VRE inputs. |
 | Were the input files freshly downloaded or reused from an existing `downloadpath`? | Reused inputs may not match the intended source vintage. |
-| Are `write_traces`, CSV, and Arrow settings consistent with the files being consumed? | Some schedules may be skipped intentionally. |
+| Are `assets`, CSV, and Arrow settings consistent with the files being consumed? | Some schedule families may be omitted intentionally. |
 | Does the study require more network detail than the aggregated ParseISP representation? | ParseISP does not encode detailed nodal topology. |
 | Are forced-outage, cost, efficiency, hydro, and build-out constants acceptable for the study? | These values can materially affect downstream optimisation or reliability results. |
 | Are schedule values joined to the correct static table and scenario? | Schedule tables are overlays, not standalone assets. |

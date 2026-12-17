@@ -45,38 +45,58 @@ function extract_downloads(;
     quiet::Bool = true,
     manifest::Union{Nothing,AbstractVector{<:ParseISP.ISPSourceManifestEntry}} = nothing,
     extract_traces::Bool = true,
-    add_trace_formats::AbstractVector{Symbol} = [:zip, :csv, :parquet],
+    add_trace_formats = nothing,  # deprecated: ignored with a warning
     remove_trace_formats::AbstractVector{Symbol} = Symbol[],
     download_from_AEMO::Bool = false,
     reference_years = nothing,
 )
-    ParseISP._validate_trace_formats(add_trace_formats, remove_trace_formats)
+    ParseISP._validate_trace_formats(remove_trace_formats; add_trace_formats)
     dirs = data_dirs(data_root)
-    is_trace_archive =
-        archive ->
-            manifest !== nothing && any(
-                entry ->
-                    entry isa ParseISP.ArchiveSourceManifestEntry &&
-                    normpath(dirs.root, entry.archive) == archive &&
-                    any(f -> "traces" in lowercase.(splitpath(f)), entry.files),
-                manifest,
-            )
-    file_dirs =
+    file_dirs = if manifest === nothing
         isdir(dirs.zip_root) ?
         ParseISPScrapperUtils.extract_all_zips(
             dirs.zip_root,
             dirs.files_dest;
             overwrite,
             quiet,
-            exclude = is_trace_archive,
         ) : String[]
+    else
+        extracted = String[]
+        for entry in manifest
+            entry isa ParseISP.ArchiveSourceManifestEntry || continue
+            startswith(entry.archive, "zip/Traces/") && continue
+            any(f -> "traces" in lowercase.(splitpath(f)), entry.files) && continue
+            dest =
+                isempty(entry.extract_root) ? dirs.root :
+                normpath(dirs.root, entry.extract_root)
+            members =
+                overwrite ? entry.files :
+                filter(f -> !isfile(joinpath(dest, f)), entry.files)
+            if !isempty(members)
+                archive = normpath(dirs.root, entry.archive)
+                isfile(archive) || throw(
+                    ArgumentError(
+                        "Required source archive is missing: $(joinpath(dirs.root, entry.archive)).",
+                    ),
+                )
+                ParseISPScrapperUtils.extract_zip_members(
+                    archive,
+                    dest,
+                    members;
+                    overwrite,
+                    quiet,
+                )
+            end
+            push!(extracted, dest)
+        end
+        extracted
+    end
     trace_dirs = if !extract_traces
         String[]
     elseif manifest === nothing
         ParseISP._extract_trace_archives(
             dirs.trace_zip_root,
             dirs.traces_dest;
-            add_trace_formats,
             remove_trace_formats,
             overwrite,
             quiet,
@@ -85,7 +105,6 @@ function extract_downloads(;
         ParseISP._prepare_trace_sources(
             dirs.root,
             manifest;
-            add_trace_formats,
             remove_trace_formats,
             overwrite,
             quiet,
@@ -214,10 +233,10 @@ function build_pipeline(;
     save_auxiliary_csv::Bool = false,
     quiet_extracts::Bool = true,
     download_files::Bool = true,
-    add_trace_formats::AbstractVector{Symbol} = [:zip, :csv, :parquet],
+    add_trace_formats = nothing,  # deprecated: ignored with a warning
     remove_trace_formats::AbstractVector{Symbol} = Symbol[],
 )
-    ParseISP._validate_trace_formats(add_trace_formats, remove_trace_formats; build = true)
+    ParseISP._validate_trace_formats(remove_trace_formats; add_trace_formats)
     manifest = filter(
         entry ->
             !(entry isa ParseISP.ArchiveSourceManifestEntry) ||
@@ -236,7 +255,6 @@ function build_pipeline(;
         data_root = data_root,
         overwrite = overwrite_extracts,
         quiet = quiet_extracts,
-        add_trace_formats,
         remove_trace_formats,
         download_from_AEMO = download_files,
         manifest,

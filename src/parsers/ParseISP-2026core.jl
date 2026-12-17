@@ -1350,6 +1350,24 @@ function validate_isp2026_static(ts::ParseISPtimeStatic)::Nothing
 end
 _validate_isp_static(::Val{2026}, ts::ParseISPtimeStatic) = validate_isp2026_static(ts)
 
+function _prepare_isp2026_published_wind(
+    root::AbstractString,
+    archive::ArchiveSourceManifestEntry,
+    request::NamedTuple,
+    years::AbstractVector{<:Integer},
+)
+    _isp2026_published_wind_needed(root, years, request) || return nothing
+    _prepare_trace_sources(
+        root,
+        [archive];
+        remove_trace_formats = request.remove_trace_formats,
+        reference_years = [5000],
+        overwrite = false,
+        download_from_AEMO = request.download_from_AEMO,
+    )
+    return nothing
+end
+
 function prepare_isp_build(::Val{2026}, request::NamedTuple, windows::AbstractVector)
     root = abspath(normpath(request.downloadpath))
     full = !isempty(windows)
@@ -1357,17 +1375,12 @@ function prepare_isp_build(::Val{2026}, request::NamedTuple, windows::AbstractVe
     financial_years =
         full ? sort!(unique(vcat([w.financial_year_starts for w in windows]...))) : Int[]
     if full
-        mkpath(root)
-        manifest = _isp_selected_source_manifest(ISP26_SOURCE_MANIFEST, request)
-        request.download_from_AEMO && _download_isp_build_sources(Val(2026), root, manifest)
-        prepare_isp2026_inputs(
-            root;
-            manifest,
-            add_trace_formats = request.add_trace_formats,
-            remove_trace_formats = request.remove_trace_formats,
-            download_from_AEMO = request.download_from_AEMO,
-            reference_years = _isp_reftrace_extraction_years(2026, root, years, request),
-            include_published_wind = _isp2026_published_wind_needed(root, years, request),
+        _prepare_isp_build_inputs(Val(2026), root, request, years)
+        _prepare_isp2026_published_wind(
+            root,
+            ISP26_SOURCE_MANIFEST_BY_KEY["isp26_model_wind_traces"],
+            request,
+            years,
         )
     end
     _validate_isp2026_static_request(root, request.scenarios, request.development_path)
@@ -1819,7 +1832,7 @@ function prepare_isp_weather(
     generator_selected =
         poe == first(request.effective_poes) && :Generator in request.assets
     demand_selected = any(in((:dem_load, :dem_load_modelling)), request.effective_tables)
-    rooftop_selected = generator_selected && :gen_pmax in request.effective_tables
+    rooftop_selected = generator_selected
     if demand_selected || rooftop_selected
         (; demand, rooftop) = _isp2026_demand_profiles(
             edition_inputs.root,
@@ -1896,7 +1909,6 @@ function prepare_isp_weather(
         # Reference year 5000 selects trace files by target year; other reference years
         # list the same files for every window, so they are prepared once per build.
         vre_sources =
-            !(:gen_pmax in request.effective_tables) ? edition_inputs.static_sources :
             reference_year == 5000 ?
             prepare_vre_sources(window.calendar_years, window.financial_year_starts) :
             get!(
@@ -1907,22 +1919,18 @@ function prepare_isp_weather(
                 edition_inputs.vre_sources_by_reference_year,
                 reference_year,
             )
-        utility =
-            :gen_pmax in request.effective_tables ?
-            load_isp2026_utility_vre_schedule_inputs(
-                edition_inputs.root,
-                prepared.ts,
-                request.scenarios;
-                reference_year,
-                target_years = window.calendar_years,
-                vre_sources = vre_sources,
-                financial_year_starts = window.financial_year_starts,
-                offshore_limits = edition_inputs.offshore_limits,
-            ) :
-            _isp2026_capacity_only_vre_inputs(vre_sources, prepared.ts, request.scenarios)
+        utility = load_isp2026_utility_vre_schedule_inputs(
+            edition_inputs.root,
+            prepared.ts,
+            request.scenarios;
+            reference_year,
+            target_years = window.calendar_years,
+            vre_sources = vre_sources,
+            financial_year_starts = window.financial_year_starts,
+            offshore_limits = edition_inputs.offshore_limits,
+        )
     end
     return (
-        enabled = request.write_traces,
         capacity_enabled = generator_selected,
         demand_profile = components.demand,
         demand_modelling_profile = demand,
@@ -1940,42 +1948,4 @@ function prepare_isp_weather(
                 _isp2026_weather_hydro(edition_inputs, request, reference_year, window) :
                 nothing,
     )
-end
-
-function _isp2026_capacity_only_vre_inputs(vre_sources, ts, scenarios)
-    aggregate_ids = _isp2026_utility_vre_aggregate_ids(ts)
-    core_capacity = Dict(
-        scenario =>
-            _isp2026_select_utility_vre_odp(vre_sources.core_capacity[scenario]) for
-        scenario in scenarios
-    )
-    _, subregion_targets, buckets = _utility_vre_subregion_targets(
-        core_capacity,
-        _utility_vre_aggregate_keys(aggregate_ids),
-    )
-    inventory = _isp2026_vre_inventory_context(
-        _isp2026_static_canonical_inventory(vre_sources.inventory),
-        _isp2026_vre_rez_identity(
-            vre_sources.rez_identity;
-            aliases = _ISP26_REZ_SPLIT_PARENTS,
-            alias_subregions = _ISP26_REZ_SPLIT_SUBREGIONS,
-        ),
-        buckets,
-    )
-    existing_assets = _empty_utility_vre_existing_assets()
-    for row in inventory.inventory_rows
-        push!(
-            existing_assets,
-            (
-                row.asset_key,
-                row.subregion,
-                row.rez,
-                row.technology,
-                coalesce(row.capacity_mw, 0.0),
-                row.asset_key,
-                row.source_row,
-            ),
-        )
-    end
-    return (; aggregate_ids, existing_assets, subregion_targets)
 end

@@ -6,7 +6,6 @@ include(joinpath(@__DIR__, "..", "audit_pipeline_regression_2026.jl"))
     options = parse_cli_args(["--format", "arrow", "--features", "true"])
     @test options.format == :arrow
     @test options.features
-    @test options.trace_formats == [:parquet]
     @test_throws ErrorException parse_cli_args(["--format", "invalid"])
 
     ts = ParseISP.ParseISPtimeStatic()
@@ -82,6 +81,33 @@ include(joinpath(@__DIR__, "..", "audit_pipeline_regression_2026.jl"))
         id_area_from = [6],
         id_area_to = [1],
     )
+    ts.line = DataFrame(
+        id_lin = [1, 2],
+        fwcap = [100.0, 200.0],
+        rvcap = [100.0, 200.0],
+        n_tl = Union{Missing,Int}[2, missing],
+        n_cir = Union{Missing,Int}[1, missing],
+    )
+    ts.electrolyser = DataFrame(id_ely = [1])
+    for varying in (halfhour, hourly)
+        varying.line_n_tl =
+            DataFrame(id = [1], id_lin = [1], scenario = [1], date = [start], value = [3])
+        varying.line_n_cir =
+            DataFrame(id = [1], id_lin = [1], scenario = [1], date = [start], value = [2])
+        varying.dem_furnace =
+            DataFrame(id = [1], id_dem = [1], scenario = [1], date = [start], value = [4.0])
+        varying.electrolyser_lmax =
+            DataFrame(id = [1], id_ely = [1], scenario = [1], date = [start], value = [5.0])
+        varying.electrolyser_load =
+            DataFrame(id = [1], id_ely = [1], scenario = [1], date = [start], value = [1.5])
+        varying.electrolyser_energy = DataFrame(
+            id = [1],
+            id_hdem = [1],
+            scenario = [1],
+            date = [start],
+            value = [6.0],
+        )
+    end
     annual = (ts = ts, tv = halfhour)
     ranged = (ts = ts, tv = hourly)
     @test compare_hourly_range(annual, ranged) === nothing
@@ -126,7 +152,16 @@ include(joinpath(@__DIR__, "..", "audit_pipeline_regression_2026.jl"))
                         varying_path = "ODP/ref2017/schedule-fixture",
                         output_root = reference,
                         poe = 10,
-                        static_fields = [:bus, :dem, :der, :ess, :evvpp, :gen, :line],
+                        static_fields = [
+                            :bus,
+                            :dem,
+                            :der,
+                            :ess,
+                            :evvpp,
+                            :gen,
+                            :line,
+                            :electrolyser,
+                        ],
                         write_csv = false,
                         write_arrow = true,
                     )

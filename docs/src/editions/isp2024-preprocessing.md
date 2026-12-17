@@ -73,11 +73,6 @@ Static tables are built once for each call to `ParseISP.build_ISP24_datasets`.
 Schedules are built for each requested planning year or date range, split at 1 July as [Building a problem table](../generated/isp2024/tutorials/building-problem-table.md) shows, and refer to static assets by identifier.
 [2024 ISP: Reading schedules](../generated/isp2024/tutorials/reading-schedules.md) shows how to read them.
 
-| Control | Stage | Behaviour |
-| --- | --- | --- |
-| `download_from_AEMO` | Source acquisition | Downloads configured sources when enabled; extraction and preprocessing continue in either mode. |
-| `write_traces` | Dataset construction | Controls heavy schedule calculation and writing, not source preparation. `false` omits whole trace-dependent tables and retains selected independent schedules; `request.effective_tables` lists the tables written. |
-
 The [Quickstart](../quickstart.md) shows the public controls in a small build, and the [API reference](../api.md) defines their call signatures.
 
 ## Creating RefYear4006

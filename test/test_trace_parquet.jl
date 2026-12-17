@@ -83,7 +83,6 @@ end
             effective_tables = [:dem_load_modelling],
             effective_poes = [10, 50],
             scenarios = [2],
-            write_traces = true,
         )
         prepared = (edition_inputs = (root = root, subregions = ["CNSW"]),)
         weather = ParseISP.prepare_isp_weather(
@@ -123,7 +122,6 @@ end
                     effective_tables = [:dem_load_modelling],
                     effective_poes = [50],
                     scenarios = [2],
-                    write_traces = true,
                 ),
                 options,
             ),
@@ -273,21 +271,14 @@ end
         destination = joinpath(root, "Traces")
         output_directory = joinpath(destination, basename(directory))
         output = output_directory * ".parquet"
-        ParseISP._prepare_trace_archive(
-            archive,
-            destination;
-            add_trace_formats = [:parquet],
-        )
+        ParseISP._prepare_trace_archive(archive, destination; remove_trace_formats = [:csv])
         @test isfile(archive)
         @test isfile(output)
         @test all(filename -> !isfile(joinpath(output_directory, filename)), filenames)
         before = read(output)
-        ParseISP._prepare_trace_archive(
-            archive,
-            destination;
-            add_trace_formats = [:parquet],
-        )
+        ParseISP._prepare_trace_archive(archive, destination)
         @test read(output) == before
+        @test all(filename -> !isfile(joinpath(output_directory, filename)), filenames)
         entry = ParseISP.ArchiveSourceManifestEntry(
             "demand",
             "https://example.test/demand.zip",
@@ -296,7 +287,7 @@ end
             joinpath.(basename(directory), filenames),
         )
         @test ParseISP._trace_archive_parquet_present(entry, root)
-        ParseISP._prepare_trace_archive(archive, destination; add_trace_formats = [:csv])
+        ParseISP.export_trace_csvs(output)
         @test isfile(output)
         @test all(filename -> isfile(joinpath(output_directory, filename)), filenames)
         ParseISP._consolidate_demand_trace_csvs(output_directory)
@@ -314,7 +305,6 @@ end
         ParseISP._prepare_trace_archive(
             broken_archive,
             destination;
-            add_trace_formats = [:parquet],
             overwrite = true,
             remove_trace_formats = [:zip, :csv],
         )
@@ -337,7 +327,6 @@ end
         ParseISP._prepare_trace_archive(
             archive,
             destination;
-            add_trace_formats = [:parquet],
             remove_trace_formats = [:zip, :csv],
         )
         @test !isfile(archive)
@@ -474,30 +463,18 @@ end
         end
         destination = joinpath(root, "Traces")
         output = joinpath(destination, "solar_2011.parquet")
-        ParseISP._prepare_trace_archive(
-            archive,
-            destination;
-            add_trace_formats = [:parquet],
-        )
+        ParseISP._prepare_trace_archive(archive, destination; remove_trace_formats = [:csv])
         @test isfile(archive)
         @test isfile(output)
         @test !isfile(joinpath(destination, "solar_2011", filename))
         before = read(output)
-        ParseISP._prepare_trace_archive(
-            archive,
-            destination;
-            add_trace_formats = [:parquet],
-        )
+        ParseISP._prepare_trace_archive(archive, destination)
         @test read(output) == before
         @test !isfile(joinpath(destination, "solar_2011", filename))
-        ParseISP._prepare_trace_archive(archive, destination; add_trace_formats = [:csv])
+        ParseISP.export_trace_csvs(output)
         @test isfile(joinpath(destination, "solar_2011", filename))
         @test isfile(output)
-        ParseISP._prepare_trace_archive(
-            archive,
-            destination;
-            add_trace_formats = [:parquet],
-        )
+        ParseISP._prepare_trace_archive(archive, destination)
         @test isfile(output)
         @test isfile(joinpath(destination, "solar_2011", filename))
         before = read(output)
@@ -512,7 +489,6 @@ end
         ParseISP._prepare_trace_archive(
             archive,
             destination;
-            add_trace_formats = [:parquet],
             remove_trace_formats = [:zip, :csv],
         )
         @test !isfile(archive)
@@ -542,7 +518,6 @@ end
         @test_throws ArgumentError ParseISP._prepare_trace_archive(
             archive,
             joinpath(root, "dest");
-            add_trace_formats = [:parquet],
             remove_trace_formats = [:zip, :csv],
         )
         @test !isfile(archive)
@@ -667,17 +642,56 @@ end
 end
 
 @testset "Trace storage policy states and incremental acquisition" begin
-    for (zip_exists, csv_exists, parquet_exists, add_csv, remove) in (
-        (true, false, false, false, false),
-        (true, false, false, true, false),
-        (true, true, false, false, false),
-        (false, true, false, false, false),
-        (false, false, true, false, false),
-        (true, true, true, false, false),
-        (true, false, false, false, true),
-        (true, true, false, false, true),
-        (false, false, true, true, false),
+    @test_throws ArgumentError ParseISP._validate_trace_formats([:arrow])
+    @test_logs (:warn, r"add_trace_formats.*deprecated") @test_throws ArgumentError ParseISP.build_ISP24_datasets(;
+        years = [2030],
+        add_trace_formats = [:parquet],
+        remove_trace_formats = [:parquet],
     )
+    @test_logs (:warn, r"add_trace_formats.*deprecated") @test_throws ArgumentError ParseISP.build_ISP26_datasets(;
+        years = [2030],
+        add_trace_formats = [:parquet],
+        remove_trace_formats = [:parquet],
+    )
+    for deprecated_value in (true, false)
+        @test_logs (
+            :warn,
+            r"write_traces.*deprecated.*always built.*build_isp2024_static_datasets",
+        ) @test_throws ArgumentError ParseISP.build_ISP24_datasets(;
+            years = [2030],
+            write_traces = deprecated_value,
+            remove_trace_formats = [:parquet],
+        )
+        @test_logs (
+            :warn,
+            r"write_traces.*deprecated.*always built.*build_isp2026_static_datasets",
+        ) @test_throws ArgumentError ParseISP.build_ISP26_datasets(;
+            years = [2030],
+            write_traces = deprecated_value,
+            remove_trace_formats = [:parquet],
+        )
+    end
+    @test_logs @test_throws ArgumentError ParseISP.build_ISP24_datasets(;
+        years = [2030],
+        remove_trace_formats = [:parquet],
+    )
+    @test_logs @test_throws ArgumentError ParseISP.build_ISP26_datasets(;
+        years = [2030],
+        remove_trace_formats = [:parquet],
+    )
+    mktempdir() do root
+        @test_logs (:warn, r"add_trace_formats.*deprecated") ParseISP.extract_downloads(;
+            data_root = root,
+            extract_traces = false,
+            add_trace_formats = [:parquet],
+        )
+    end
+    for zip_exists in (false, true),
+        csv_exists in (false, true),
+        parquet_exists in (false, true),
+        remove in (Symbol[], [:csv], [:zip], [:zip, :csv])
+
+        (zip_exists || csv_exists || parquet_exists) || continue
         mktempdir() do root
             source = joinpath(root, "source", "solar_2011")
             filename = "Alpha_SAT_RefYear2011.csv"
@@ -703,13 +717,13 @@ end
                 archive,
                 destination;
                 files = ["solar_2011/" * filename],
-                add_trace_formats = add_csv ? [:csv, :parquet] : [:parquet],
-                remove_trace_formats = remove ? [:zip, :csv] : Symbol[],
+                remove_trace_formats = remove,
             )
             @test isfile(parquet)
-            @test isfile(archive) == (zip_exists && !remove)
-            @test isfile(path) == ((csv_exists || add_csv) && !remove)
-            csv_exists && !remove && @test read(path) == before_csv
+            @test isfile(archive) == (zip_exists && !(:zip in remove))
+            @test isfile(path) ==
+                  ((csv_exists || (!parquet_exists && zip_exists)) && !(:csv in remove))
+            csv_exists && !(:csv in remove) && @test read(path) == before_csv
             parquet_exists && @test read(parquet) == before_parquet
             @test !any(startswith(".trace-staging-"), readdir(destination))
         end
@@ -755,7 +769,6 @@ end
                 ParseISP._prepare_trace_sources(
                     data,
                     manifest;
-                    add_trace_formats = [:parquet],
                     remove_trace_formats = [:zip, :csv],
                     download_from_AEMO = true,
                     download_function = download,
@@ -772,33 +785,31 @@ end
     end
 end
 
-@testset "Trace storage policy trusts an existing Parquet over reading its sibling CSV" begin
+@testset "Parquet-only folder reuses cache under default options offline and online" begin
     mktempdir() do root
         source = joinpath(root, "source", "solar_2011")
         filename = "Alpha_SAT_RefYear2011.csv"
         write_parquet_fixture(source, filename; last_date = Date(2022, 7, 2))
-        archive = joinpath(root, "solar.zip")
-        cd(dirname(source)) do
-            run(`zip -q -r $archive solar_2011`)
-        end
         destination = joinpath(root, "Traces")
         directory = joinpath(destination, "solar_2011")
         path = joinpath(directory, filename)
-        parquet = directory * ".parquet"
         mkpath(directory)
         cp(joinpath(source, filename), path)
-        ParseISP.consolidate_trace_csvs(directory)
-        rm(path)
-        write(parquet, "not a parquet file")
-        # Requesting only CSV must not read the unrelated, unrequested Parquet sibling.
-        ParseISP._prepare_trace_archive(
-            archive,
-            destination;
-            files = ["solar_2011/" * filename],
-            add_trace_formats = [:csv],
-        )
-        @test isfile(path)
-        @test read(parquet, String) == "not a parquet file"
+        parquet = ParseISP.consolidate_trace_csvs(directory)
+        rm(directory; recursive = true)
+        before = read(parquet)
+        for download_from_AEMO in (false, true)
+            ParseISP._prepare_trace_archive(
+                joinpath(root, "zip", "Traces", "missing.zip"),
+                destination;
+                files = ["solar_2011/" * filename],
+                url = "https://example.test/missing.zip",
+                download_from_AEMO,
+                download_function = (args...; kwargs...) -> error("unexpected download"),
+            )
+            @test read(parquet) == before
+            @test !isdir(directory)
+        end
     end
 end
 
@@ -821,7 +832,6 @@ end
             archive,
             dirname(directory);
             reference_years = [2011],
-            add_trace_formats = [:parquet],
             remove_trace_formats = [:zip, :csv],
         )
         @test !isfile(archive)
@@ -925,7 +935,6 @@ end
             effective_tables = [:dem_load],
             effective_poes = [10, 50],
             scenarios = [scenario],
-            write_traces = true,
         )
         prepared = (edition_inputs = (paths = (traces_dir = root,),),)
         weather = ParseISP.prepare_isp_weather(
@@ -952,7 +961,6 @@ end
             joinpath(root, "missing.zip"),
             root;
             files = [relpath(path, root)],
-            add_trace_formats = [:parquet],
             remove_trace_formats = [:csv],
         )
         parquet = ParseISP._source_trace_parquet_path(path)

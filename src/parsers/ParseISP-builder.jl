@@ -188,7 +188,6 @@ const _ISP_DATASET_OPTIONS = (
     :scenarios,
     :tstep,
     :timeslice,
-    :write_traces,
     :generator_grouping,
     :spatial_resolution,
     :net_negative_hydro_inflow,
@@ -320,6 +319,12 @@ const _ISP_BUILD_TABLE_FAMILIES = (
     electrolyser_energy = :Electrolyser,
 )
 
+function _warn_deprecated_write_traces(write_traces, static_builder::AbstractString)
+    write_traces === nothing && return nothing
+    @warn "`write_traces` is deprecated and ignored; traces are now always built. Use `$(static_builder)` for static tables only."
+    return nothing
+end
+
 function _isp_build_request(edition::Integer, options::NamedTuple)
     isempty(options.assets) && throw(ArgumentError("assets must not be empty."))
     unknown = setdiff(options.assets, _isp_build_assets(Val(edition)))
@@ -335,18 +340,13 @@ function _isp_build_request(edition::Integer, options::NamedTuple)
     )
     tstep = _validate_problem_tstep(options.tstep)
     _validate_trace_formats(
-        options.add_trace_formats,
         options.remove_trace_formats;
-        build = true,
+        add_trace_formats = get(options, :add_trace_formats, nothing),
     )
     poes = _isp_builder_target_values(options.poe, "poe")
     refs = _isp_builder_target_values(options.reftrace, "reftrace")
     assets = unique(Symbol.(options.assets))
-    tables = _isp_request_tables(
-        Val(edition),
-        resolve_output_selection(assets; write_traces = options.write_traces),
-        poes,
-    )
+    tables = _isp_request_tables(Val(edition), resolve_output_selection(assets), poes)
     request = merge(
         options,
         (
@@ -421,7 +421,6 @@ _isp_timeslice_tables(::Union{Val{2024},Val{2026}}) =
 _isp_demand_directories(::Val, prepared, request) = String[]
 
 function _isp_demand_directories(edition::Union{Val{2024},Val{2026}}, prepared, request)
-    request.write_traces || return String[]
     any(in((:dem_load, :dem_load_modelling, :gen_pmax)), request.effective_tables) ||
         return String[]
     traces_root =
@@ -871,73 +870,69 @@ function populate_isp_weather_window!(
 )
     tables = _isp_poe_tables(Val(prepared.context.edition), poe, request.effective_tables)
     edition_inputs = prepared.edition_inputs
-    if weather.enabled
-        for (field, profile) in
-            ((:dem_load, :demand_profile), (:dem_load_modelling, :demand_modelling_profile))
-            field in tables && populate_demand_load_schedule!(
-                getfield(tv, field),
-                window.problem,
-                edition_inputs.demand_ids,
-                getproperty(weather, profile);
-                reference_year,
-                poe,
-                tstep = request.tstep,
-            )
-        end
-        :dem_icl in tables && populate_demand_load_schedule!(
-            tv.dem_icl,
+    for (field, profile) in
+        ((:dem_load, :demand_profile), (:dem_load_modelling, :demand_modelling_profile))
+        field in tables && populate_demand_load_schedule!(
+            getfield(tv, field),
             window.problem,
-            edition_inputs.icl_ids,
-            weather.icl_profile;
+            edition_inputs.demand_ids,
+            getproperty(weather, profile);
             reference_year,
             poe,
             tstep = request.tstep,
         )
-        :evvpp_load in tables && populate_evvpp_load_schedule!(
-            tv.evvpp_load,
+    end
+    :dem_icl in tables && populate_demand_load_schedule!(
+        tv.dem_icl,
+        window.problem,
+        edition_inputs.icl_ids,
+        weather.icl_profile;
+        reference_year,
+        poe,
+        tstep = request.tstep,
+    )
+    :evvpp_load in tables && populate_evvpp_load_schedule!(
+        tv.evvpp_load,
+        window.problem,
+        edition_inputs.evvpp_ids,
+        weather.evvpp_profile;
+        reference_year,
+        poe,
+        tstep = request.tstep,
+    )
+    poe == first(request.effective_poes) &&
+        :evvpp_lmax in tables &&
+        populate_financial_year_schedule!(
+            tv.evvpp_lmax,
             window.problem,
             edition_inputs.evvpp_ids,
-            weather.evvpp_profile;
+            :id_evvpp,
+            weather.evvpp_lmax,
+        )
+    if poe == first(request.effective_poes) && :Generator in request.assets
+        utility = weather.utility_vre
+        populate_rooftop_pv_schedule!(
+            tv.gen_pmax,
+            window.problem,
+            prepared.edition_inputs.rooftop_ids,
+            weather.rooftop_profiles;
             reference_year,
             poe,
             tstep = request.tstep,
         )
-        poe == first(request.effective_poes) &&
-            :evvpp_lmax in tables &&
-            populate_financial_year_schedule!(
-                tv.evvpp_lmax,
-                window.problem,
-                edition_inputs.evvpp_ids,
-                :id_evvpp,
-                weather.evvpp_lmax,
-            )
-    end
-    if poe == first(request.effective_poes) && :Generator in request.assets
-        utility = weather.utility_vre
-        if weather.enabled
-            populate_rooftop_pv_schedule!(
-                tv.gen_pmax,
-                window.problem,
-                prepared.edition_inputs.rooftop_ids,
-                weather.rooftop_profiles;
-                reference_year,
-                poe,
-                tstep = request.tstep,
-            )
-            populate_utility_vre_pmax_schedule!(
-                tv.gen_pmax,
-                window.problem,
-                utility.aggregate_ids,
-                utility.existing_assets,
-                utility.subregion_targets,
-                utility.rez_targets,
-                utility.profiles;
-                existing_retirements = prepared.edition_inputs.vre_retirements,
-                existing_capacity_by_fy = utility.existing_capacity_by_fy,
-                tstep = request.tstep,
-                pieces = get(edition_inputs, :vre_pieces, nothing),
-            )
-        end
+        populate_utility_vre_pmax_schedule!(
+            tv.gen_pmax,
+            window.problem,
+            utility.aggregate_ids,
+            utility.existing_assets,
+            utility.subregion_targets,
+            utility.rez_targets,
+            utility.profiles;
+            existing_retirements = prepared.edition_inputs.vre_retirements,
+            existing_capacity_by_fy = utility.existing_capacity_by_fy,
+            tstep = request.tstep,
+            pieces = get(edition_inputs, :vre_pieces, nothing),
+        )
         if shared && weather.capacity_enabled
             populate_rooftop_pv_capacity_schedule!(
                 tv.gen_capacity,
@@ -995,29 +990,13 @@ function populate_isp_weather_window!(
     return nothing
 end
 
-"""Return selected schedule fields; `write_traces=false` omits complete trace tables."""
-function resolve_output_selection(
-    assets::AbstractVector{Symbol};
-    write_traces::Bool,
-)::Vector{Symbol}
+"""Return selected schedule fields for `assets`."""
+function resolve_output_selection(assets::AbstractVector{Symbol})::Vector{Symbol}
     unknown = setdiff(assets, (_ISP_BUILD_ASSETS..., :Gas, :Electrolyser))
     isempty(unknown) || throw(ArgumentError("Unknown assets $unknown."))
-    trace_fields = (
-        :dem_load,
-        :dem_load_modelling,
-        :dem_icl,
-        :evvpp_load,
-        :evvpp_lmax,
-        :gen_pmax,
-        :gen_inflow,
-        :ess_inflow,
-        :der_pred,
-        :gas_offtake_limit,
-    )
     fields = [
         field for field in fieldnames(ParseISPtimeVarying) if
-        getproperty(_ISP_BUILD_TABLE_FAMILIES, field) in assets &&
-            (write_traces || !(field in trace_fields))
+        getproperty(_ISP_BUILD_TABLE_FAMILIES, field) in assets
     ]
     # Preserve the request's common, weather, demand order without three parallel lists.
     demand = (:dem_load, :dem_load_modelling, :dem_icl, :evvpp_load, :evvpp_lmax)
@@ -1115,6 +1094,7 @@ _isp_download_config(::Val{2024}) = (
     downloader = ISPFileDownloader,
     model_keys = ISPFileDownloader.ISP24_MODEL_KEYS,
     build_model_keys = ISPFileDownloader.ISP24_BUILD_MODEL_KEYS,
+    manifest = ISP24_SOURCE_MANIFEST,
     manifest_by_key = ISP24_SOURCE_MANIFEST_BY_KEY,
 )
 
@@ -1122,6 +1102,7 @@ _isp_download_config(::Val{2026}) = (
     downloader = ISP2026FileDownloader,
     model_keys = ISP2026FileDownloader.ISP26_MODEL_KEYS,
     build_model_keys = ISP2026FileDownloader.ISP26_BUILD_MODEL_KEYS,
+    manifest = ISP26_SOURCE_MANIFEST,
     manifest_by_key = ISP26_SOURCE_MANIFEST_BY_KEY,
 )
 
@@ -1155,4 +1136,26 @@ function _download_isp_build_sources(
         throttle_seconds,
         download_function,
     )
+end
+
+"""Download and prepare selected build inputs for one ISP edition."""
+function _prepare_isp_build_inputs(
+    edition::Val{E},
+    root::AbstractString,
+    request::NamedTuple,
+    years::AbstractVector{<:Integer},
+) where {E}
+    mkpath(root)
+    manifest =
+        _isp_selected_source_manifest(_isp_download_config(edition).manifest, request)
+    request.download_from_AEMO && _download_isp_build_sources(edition, root, manifest)
+    extract_downloads(;
+        data_root = root,
+        overwrite = false,
+        manifest,
+        remove_trace_formats = request.remove_trace_formats,
+        download_from_AEMO = request.download_from_AEMO,
+        reference_years = _isp_reftrace_extraction_years(E, root, years, request),
+    )
+    return nothing
 end

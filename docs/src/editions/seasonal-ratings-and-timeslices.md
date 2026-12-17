@@ -130,10 +130,11 @@ Build rolling and historical calendars in one run for either edition.
 ```julia
 using ParseISP
 
-build_ISP24_datasets(; years = [2035], reftrace = [4006, 2017])
-build_ISP26_datasets(; years = [2035], reftrace = [5000, 2017])
+build_ISP24_datasets(; years = [2035], reftrace = [4006, 2017], remove_trace_formats = [:zip, :csv])
+build_ISP26_datasets(; years = [2035], reftrace = [5000, 2017], remove_trace_formats = [:zip, :csv])
 ```
 
+Both calls delete the downloaded trace `.zip` files and the `.csv` files extracted from them. [Quickstart](../quickstart.md) explains how to keep them and how much disk space that takes.
 Pass `overwrite = true` to delete the output root and build it again. Request every reference year the root should hold in that call.
 
 [2024 ISP: Timeslice calendars in the built schedules](../generated/isp2024/validation/timeslice-reference-years.md) and [2026 ISP: Timeslice calendars in the built schedules](../generated/isp2026/validation/timeslice-reference-years.md) compare the 2035 schedules of a rolling and a `2017` build.

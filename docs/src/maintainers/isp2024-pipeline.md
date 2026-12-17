@@ -131,9 +131,9 @@ The public builder prepares and populates each window in two steps, `prepare_isp
 - Line forward and reverse capacity events from the static network inputs and that reference year's Timeslice calendar when Line is selected;
 - ESS unit counts, the power, charge, and energy trajectories from the VPP outlooks, and that reference year's seasonal storage `pmax` when ESS is selected.
 
-When `write_traces = true`, `prepare_isp_build` also loads the hydro, DSP, and EV sources. The window bundle then includes DSP availability, allocation, identity, and date inputs and EV charging inputs. Hydro inflow follows the reference year, so `prepare_isp_weather` builds it.
+`prepare_isp_build` also loads the hydro, DSP, and EV sources. The window bundle then includes DSP availability, allocation, identity, and date inputs and EV charging inputs. Hydro inflow follows the reference year, so `prepare_isp_weather` builds it.
 
-`prepare_isp_weather` separately prepares the operational-demand profiles for the current POE and, for the first POE, the rooftop-PV profiles and capacity targets plus the utility solar and wind assets, subregion targets, REZ targets, and profiles. With `write_traces = false`, it reads no trace profiles, while the rooftop and utility-VRE capacity targets are still prepared.
+`prepare_isp_weather` separately prepares the operational-demand profiles for the current POE and, for the first POE, the rooftop-PV profiles and capacity targets plus the utility solar and wind assets, subregion targets, REZ targets, and profiles.
 
 ### 2. Populate common and weather outputs
 
@@ -158,7 +158,7 @@ Demand load schedule
 -> manual build-out window rows                   [later reference years, Timeslice tables only]
 ```
 
-The public shared builder resolves complete output tables through `resolve_output_selection`; `write_traces=false` retains selected count, capacity, storage-capability and Line schedules, not just unit counts.
+The public shared builder resolves complete output tables for the selected `assets` through `resolve_output_selection`.
 
 ### 3. Utility wind and solar
 

@@ -35,39 +35,6 @@
     end
 end
 
-@testset "extract_all_zips exclude keyword" begin
-    zip_cmd = Sys.which("zip")
-    unzip_cmd = Sys.which("unzip")
-
-    if zip_cmd === nothing || unzip_cmd === nothing
-        @test_skip "zip/unzip not available in test environment"
-    else
-        mktempdir() do tmpdir
-            src_dir = joinpath(tmpdir, "src")
-            dest_dir = joinpath(tmpdir, "dest")
-            mkpath(src_dir)
-            for name in ("keep", "skip")
-                write(joinpath(src_dir, "$(name).txt"), name)
-                cd(src_dir) do
-                    run(`$(zip_cmd) -q $(name).zip $(name).txt`)
-                end
-                rm(joinpath(src_dir, "$(name).txt"))
-            end
-
-            extracted_paths = ParseISP.ParseISPScrapperUtils.extract_all_zips(
-                src_dir,
-                dest_dir;
-                skip_existing = false,
-                exclude = archive -> basename(archive) == "skip.zip",
-            )
-
-            @test extracted_paths == [normpath(dest_dir)]
-            @test isfile(joinpath(dest_dir, "keep.txt"))
-            @test !isfile(joinpath(dest_dir, "skip.txt"))
-        end
-    end
-end
-
 @testset "extract_zip_members partial extraction" begin
     zip_cmd = Sys.which("zip")
     unzip_cmd = Sys.which("unzip")
@@ -201,7 +168,6 @@ end
             )
             ParseISP.extract_downloads(
                 data_root = root,
-                add_trace_formats = [:parquet],
                 remove_trace_formats = [:zip, :csv],
                 manifest = ParseISP.ISPSourceManifestEntry[entry],
             )
@@ -219,20 +185,13 @@ end
             end
             rm(joinpath(zip_root, "payload.txt"))
             archive = joinpath(zip_root, "unknown.zip")
-            unrelated = ParseISP.ArchiveSourceManifestEntry(
-                "other",
-                "https://example.test/other.zip",
-                "zip/other.zip",
-                "",
-                ["payload.txt"],
-            )
             ParseISP.extract_downloads(
                 data_root = root,
-                add_trace_formats = [:parquet],
                 remove_trace_formats = [:zip, :csv],
-                manifest = ParseISP.ISPSourceManifestEntry[unrelated],
+                manifest = ParseISP.ISPSourceManifestEntry[],
             )
             @test isfile(archive)
+            @test !isfile(joinpath(root, "payload.txt"))
         end
 
         mktempdir() do root
