@@ -1,34 +1,39 @@
 #! format: off
 # NOTE: the released 2026 ISP PLEXOS model states which stations a storage feeds.
 # Each entry below is one `Generator -[Head Storage]-> Storage` membership set
-# taken from `2026 ISP <scenario> Model.xml`, and the three scenario files carry
-# identical memberships. The key is the storage name as the trace filename spells
-# it, and the XML spelling follows in a comment wherever the two differ. The
-# values are static generator aliases, which the release uses as its own
-# generator names.
+# taken from `2026 ISP <scenario> Model.xml`; the three scenario files carry
+# identical memberships for all built units (`Hydro Tas NS flexibility` appears
+# in Step Change and Accelerated Transition only, listed in
+# `HYDRO2026_UNBUILT_HEAD_GENERATORS`). The key is the storage name as the trace
+# filename spells it, and the XML spelling follows in a comment wherever the two
+# differ. The values are static generator aliases, which the release uses as its
+# own generator names.
+# NOTE: Tasmania is one released storage, `Hydro TAS` (model XMLs dated 11/09/2026). Its head
+# generators are the 45 Tasmanian units below, Lake Echo included, at one `Efficiency Incr` of
+# 3.6 MW/m³/s, plus `Hydro Tas NS flexibility` in Step Change and Accelerated Transition. It
+# reads `MonthlyNaturalInflow_Tasmania_RefYear5000_Flat.csv`, whose monthly values times 3.6
+# give the 2026 ISP workbook `Hydro Scheme Inflows` "Hydro Tasmania Scheme" GWh of the paired
+# hydrological year within about 1% a year (r 0.993 to 0.9999 by month).
 HYDRO2026_TRACE_GENERATORS = Dict(
-    "AnthonyPieman"    => ["BASTYAN", "MACKNTSH", "REECE1", "REECE2", "TRIBUTE"],  # Anthony Pieman
     "Blowering"        => ["BLOWERNG"],
     "Dartmouth"        => ["DARTM1"],
     "Eildon"           => ["EILDON1", "EILDON2"],
     "Geehi"            => ["MURRAY01", "MURRAY02", "MURRAY03", "MURRAY04", "MURRAY05",
                            "MURRAY06", "MURRAY07", "MURRAY08", "MURRAY09", "MURRAY10"],
-    "Gordon"           => ["GO181-1", "GO182-2", "GO183-3"],
     "Guthega"          => ["GUTHEGA1", "GUTHEGA2"],
     "Hume Dam"         => ["HUMENSW", "HUMEV"],
-    "JohnButters"      => ["JBUTTERS"],                                            # John Butters
     "Koombaloomba Dam" => ["KAREEYA1", "KAREEYA2", "KAREEYA3", "KAREEYA4"],         # Koombooloomba Dam
     "Kuranda Weir"     => ["BARRON-1", "BARRON-2"],
-    "LowerDerwent"     => ["CA111-1", "CA112-2", "LI111-1", "LI112-2", "LI113-3",
-                           "MEADOWBK", "WY111-1", "WY111-2", "WY111-3"],            # Lower Derwent
-    "MerseyForthLower" => ["CETHANA", "DEVILS_G", "WI111-1"],                       # MF Low
-    "MerseyForthUpper" => ["FISHER", "LM111-1"],                                    # MF Top
-    "Poatina"          => ["PO161-1", "PO162-2", "PO163-3", "PO164-4", "PO165-5", "PO166-6"],
-    "Tarraleah"        => ["TA111-1", "TA111-2", "TA111-3", "TA112-4", "TA112-5", "TA112-6"],
-    "Trevallyn"        => ["TR111-1", "TR111-2", "TR112-3", "TR112-4"],
+    "Tasmania"         => ["BASTYAN", "CA111-1", "CA112-2", "CETHANA", "DEVILS_G", "FISHER",
+                           "GO181-1", "GO182-2", "GO183-3", "JBUTTERS", "LI111-1", "LI112-2",
+                           "LI113-3", "LK_ECHO", "LM111-1", "MACKNTSH", "MEADOWBK", "PO161-1",
+                           "PO162-2", "PO163-3", "PO164-4", "PO165-5", "PO166-6", "REECE1",
+                           "REECE2", "TA111-1", "TA111-2", "TA111-3", "TA112-4", "TA112-5",
+                           "TA112-6", "TR111-1", "TR111-2", "TR112-3", "TR112-4", "TRIBUTE",
+                           "TU111-1", "TU112-2", "TU113-3", "TU114-4", "TU115-5", "WI111-1",
+                           "WY111-1", "WY111-2", "WY111-3"],                        # Hydro TAS
     "Tumut"            => ["TUMUT1_01", "TUMUT1_02", "TUMUT1_03", "TUMUT1_04"],
     "Tumut 2"          => ["TUMUT2_01", "TUMUT2_02", "TUMUT2_03", "TUMUT2_04"],
-    "Tungatinah"       => ["TU111-1", "TU112-2", "TU113-3", "TU114-4", "TU115-5"],
 )
 
 # NOTE: an inflow trace value carries the unit `m³/s`, which the released model
@@ -39,26 +44,17 @@ HYDRO2026_TRACE_GENERATORS = Dict(
 # bands, the three scenario files agree exactly, and every generator under a
 # storage carries the same value, so it is recorded once per storage.
 HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S = Dict(
-    "AnthonyPieman"    => 3.6,
     "Blowering"        => 0.651,
     "Dartmouth"        => 1.441,
     "Eildon"           => 0.79,
     "Geehi"            => 4.258,
-    "Gordon"           => 3.6,
     "Guthega"          => 2.378,
     "Hume Dam"         => 0.24,
-    "JohnButters"      => 3.6,
     "Koombaloomba Dam" => 3.419,
     "Kuranda Weir"     => 2.32,
-    "LowerDerwent"     => 3.6,
-    "MerseyForthLower" => 3.6,
-    "MerseyForthUpper" => 15.973,
-    "Poatina"          => 25.904,
-    "Tarraleah"        => 4.183,
-    "Trevallyn"        => 3.6,
+    "Tasmania"         => 3.6,
     "Tumut"            => 2.81,
     "Tumut 2"          => 2.433,
-    "Tungatinah"       => 5.364,
 )
 
 # NOTE: `Tantangara` is the one released inflow trace whose storage feeds an ESS rather
@@ -88,8 +84,6 @@ HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S = Dict("Tantangara" => 5.713, "Talbing
 # - Tantangara => Talbingo: Snowy 2.0 tailrace. The model also offers the unlimited
 #   `Indirect - Tantangara to Tumut` waterway; the 2025 IASR (p. 218) expects little transfer
 #   to Tumut once Snowy 2.0 runs, so the Snowy 2.0 route is taken for every date.
-# - Poatina => Trevallyn, Tarraleah and Tungatinah => LowerDerwent, MerseyForthUpper =>
-#   MerseyForthLower: tailraces and one waterway each.
 # The other memberships carry water out of the modelled system or close a pumped loop
 # (Shoalhaven, Kidston, Wivenhoe, Talbingo => Jounama Pondage).
 HYDRO2026_CASCADE_DOWNSTREAM = Dict(
@@ -97,10 +91,6 @@ HYDRO2026_CASCADE_DOWNSTREAM = Dict(
     "Tumut"            => "Tumut 2",
     "Tumut 2"          => "Talbingo",
     "Tantangara"       => "Talbingo",
-    "Poatina"          => "Trevallyn",
-    "Tarraleah"        => "LowerDerwent",
-    "Tungatinah"       => "LowerDerwent",
-    "MerseyForthUpper" => "MerseyForthLower",
 )
 
 # NOTE: `Murray 2 Pondage` is the head storage of `MURRAY11` to `MURRAY14` and has no
@@ -110,6 +100,12 @@ HYDRO2026_CASCADE_ONLY_GENERATORS = Dict(
     "Murray 2 Pondage" => ["MURRAY11", "MURRAY12", "MURRAY13", "MURRAY14"],
 )
 HYDRO2026_CASCADE_ONLY_EFFICIENCY_MW_PER_M3S = Dict("Murray 2 Pondage" => 2.493)
+
+# NOTE: `Hydro Tas NS flexibility` is a released PLEXOS-only generator (50 MW from
+# 2030-12-01, `Mark-up` 1000) that the workbook does not list, so ParseISP builds no row for
+# it. It is a head generator of `Hydro TAS`, and `Hydro TAS`'s water and storage stay with the
+# built Tasmanian units.
+HYDRO2026_UNBUILT_HEAD_GENERATORS = ["Hydro Tas NS flexibility"]
 
 # NOTE: `MaxEnergyYear_RefYear5000_Flat.csv` names its columns with the same
 # aliases the static generator table carries, so annual limits resolve by an

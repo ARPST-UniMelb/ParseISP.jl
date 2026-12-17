@@ -157,7 +157,7 @@ Booleans are `true` and `false` in CSV and Arrow.
 
 `Generator_inflow_sched` and `ESS_inflow_sched` are step schedules.
 Each row gives a value and the date it takes effect, and that value holds until the next row for the same asset and scenario.
-A source row is written at its own timestamp, every half-hour or hour for a half-hourly trace, every day for a daily trace, the 1st of each month for a monthly trace, and 1 July for an annual energy limit.
+A source row is written at its own timestamp, every half-hour or hour for a half-hourly trace, the 1st of each month for a monthly trace, and 1 July for an annual energy limit.
 A gap in a source trace holds the previous value.
 Each problem window, such as 1 January to 30 June or 1 July to 31 December, starts with a row carrying the value in force at its first timestamp, so one schedule file can be read without earlier files.
 
@@ -168,7 +168,7 @@ Several ISP input types are converted into this one MW-equivalent rate:
 
 | ISP input | Source unit | Conversion to `value` (MW) |
 |---|---|---|
-| Natural inflow trace (half-hourly, daily, or monthly) | m³/s | flow × released `Efficiency Incr` (MW per m³/s), split across the storage's units by capacity (ESS: by `emax`) |
+| Natural inflow trace (half-hourly or monthly) | m³/s | flow × released `Efficiency Incr` (MW per m³/s), split across the storage's units by capacity (ESS: by `emax`) |
 | Annual energy limit (`MaxEnergyYear`) | GWh per financial year | GWh × 1000 ÷ hours in that financial year: the average power that uses exactly the limit |
 
 The second row is an average power standing in for an energy budget, not a physical inflow.

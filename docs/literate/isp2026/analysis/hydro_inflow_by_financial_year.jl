@@ -8,31 +8,30 @@
 #
 # [2026 ISP PLEXOS Model Instructions, p. 6, Table 1](../../../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=6) gives each planning year one hydrological reference year.
 # Planning year 2025–26 takes the 2006–07 dry year, 2026–27 takes 2010–11, and the 16-year sequence then repeats.
-# The Tasmanian and half-hourly traces start on 1 July 2026, so they do not cover 2025–26. Within them, the dry year appears once, as its repeat in **2041–42**.
+# The half-hourly traces start on 1 July 2026, so they do not cover 2025–26. Within them, the dry year appears once, as its repeat in **2041–42**.
 # The model XML defines a `Run Mode` attribute with `Normal` and `Dry` values, but no object in the model sets it, so it does not change the inflows.
 # [Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000) shows the hydrological year of every planning year.
 #
 # ## Data
 #
-# The inflows come from the 22 natural inflow traces in `2026 ISP Model/2026 ISP Step Change/Traces/hydro/`.
+# The inflows come from the 13 natural inflow traces in `Traces/hydro/`, from the 2026 ISP Hydro traces archive, which the three scenarios share.
 #
 # | Trace family | Storages | Interval |
 # |---|---|---|
-# | `DailyNaturalInflow_*` | 10 Tasmanian storages | Daily |
 # | `HalfHourlyNaturalInflow_*` | Blowering, Dartmouth, Eildon, Hume Dam, Koombaloomba Dam, Kuranda Weir | Half-hourly |
-# | `MonthlyNaturalInflow_*` | 6 Snowy storages | Daily rows holding one value per month |
+# | `MonthlyNaturalInflow_*` | 6 Snowy storages and the Hydro Tasmania scheme | Daily rows holding one value per month |
 #
 # Every value is a rate in m³/s.
-# All three scenarios use the same inflows. The figures use Step Change.
+# The Tasmania trace is the workbook's Hydro Tasmania scheme energy expressed as a flow at its 3.6 MW per m³/s, so its volume in GL equals its energy equivalent in GWh.
 # `MaxEnergyYear_RefYear5000_Flat.csv` holds annual energy limits rather than inflows, and [Annual energy limits](#Annual-energy-limits) compares it separately.
 #
 # Every trace covers the 25 financial years from 2026–27 to 2050–51.
 # The 16-year sequence repeats inside them: 2042–43 to 2050–51 repeat 2026–27 to 2034–35, and 2040–41 repeats 2035–36, both using 2019–20.
 # The comparison counts each hydrological year once, at the first financial year that uses it, which leaves 15 financial years from 2026–27 to 2041–42.
 # Every mean and rank below is over these 15 years.
-# Two gaps fall inside the dry year. Every Tasmanian trace skips 28 June 2042, and Kuranda Weir skips 1 July to 3 August 2041.
+# One gap falls inside the dry year: Kuranda Weir skips 1 July to 3 August 2041.
 # Each missing day holds the previous value, as in ParseISP's hydro schedule.
-# The Snowy net inflows include negative values, which are kept as published.
+# The Tumut and Tasmania net inflows include negative values, which are kept as published.
 #
 # Each financial year is summed in two units:
 #
@@ -40,8 +39,8 @@
 # - **Energy equivalent (GWh)**: the same rate × the storage's released `Efficiency Incr` (MW per m³/s) × 24 h, summed over the year. `ParseISP.HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S` and `ParseISP.HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S` hold the coefficients.
 #
 # The two units rank the years differently.
-# A cubic metre at Poatina (25.9 MW per m³/s) is worth about 100 times one at Hume Dam (0.24 MW per m³/s), so volume is dominated by the large low-head Murray storages, and energy by high-head Tasmania and Snowy.
-# The energy equivalent uses only the head storage's coefficient, so it understates the energy a cascade can generate. The Tasmanian comparison quantifies the difference.
+# A cubic metre at Geehi (4.26 MW per m³/s) is worth about 18 times one at Hume Dam (0.24 MW per m³/s), so volume is dominated by the large low-head Murray storages, and energy by high-head Tasmania and Snowy.
+# The energy equivalent uses only the head storage's coefficient, so it understates the energy a Snowy cascade can generate.
 
 using DataFrames
 using Dates
@@ -82,7 +81,6 @@ nothing #hide
 function read_daily_rates(path, scenario)
     family = ParseISP._isp2026_hydro_trace_family(basename(path))
     table =
-        family === :daily ? ParseISP.read_isp2026_hydro_daily_trace(path, scenario) :
         family === :half_hourly ?
         ParseISP.read_isp2026_hydro_halfhourly_trace(path, scenario) :
         ParseISP.read_isp2026_hydro_daily_value_trace(path, scenario)
@@ -91,7 +89,7 @@ function read_daily_rates(path, scenario)
         rates = Matrix{Float64}(table[!, HALF_HOURS])
         mean_rate, last_rate = vec(mean(rates; dims = 2)), rates[:, end]
     else
-        mean_rate = Float64.(table[!, family === :daily ? :Inflows : :value])
+        mean_rate = Float64.(table.value)
         last_rate = mean_rate
     end
     return (
@@ -121,24 +119,17 @@ function filled_daily_rates(rates, first_day, last_day)
     return days, values, filled
 end
 
-trace_paths(scenario) = filter(
+trace_paths = filter(
     path -> !startswith(basename(path), "MaxEnergyYear"),
-    ParseISP.discover_isp2026_hydro_trace_files(download_root, scenario),
+    ParseISP.discover_isp2026_hydro_trace_files(download_root),
 )
-
-traces =
-    Dict(scenario => read_daily_rates.(trace_paths(scenario), scenario) for scenario = 1:3)
-scenarios_identical = all(
-    [trace.rates for trace in traces[scenario]] == [trace.rates for trace in traces[SCENARIO]]
-    for scenario = 1:3
-)
-scenarios_identical || error("2026 ISP hydro inflow traces differ between scenarios")
+traces = read_daily_rates.(trace_paths, SCENARIO)
 
 window_start, window_end = Date(FIRST_FY, 7, 1), Date(LAST_FY + 1, 6, 30)
 daily = DataFrame(storage = String[], family = Symbol[], date = Date[], rate = Float64[])
 filled_days =
     DataFrame(storage = String[], first_day = Date[], last_day = Date[], days = Int[])
-for trace in traces[SCENARIO]
+for trace in traces
     days, values, filled = filled_daily_rates(trace.rates, window_start, window_end)
     append!(
         daily,
@@ -262,11 +253,11 @@ rounded(summary, 1)
 # The rank counts from the driest year, so rank 1 is the driest of the 15.
 #
 # - In energy, 2041–42 is the driest year, about a fifth below the mean.
-# - In volume, it ranks only third driest, about a tenth below the mean. 2036–37 (2020–21 hydrology) carries the least water.
+# - In volume, it ranks only second driest, about 13% below the mean. 2036–37 (2020–21 hydrology) carries the least water.
 # - 2026–27, the first year of the traces, takes the 2010–11 hydrology. It is the wettest year in energy, about a quarter above the mean.
 
 
-summary_ok = dry_total.energy_rank == 1 && dry_total.volume_rank == 3 #hide
+summary_ok = dry_total.energy_rank == 1 && dry_total.volume_rank == 2 #hide
 summary_ok &= totals.fy[argmin(totals.volume_gl)] == 2036 #hide
 summary_ok &= first_year.energy_rank == N_YEARS && 120 < first_year.energy_pct < 130 #hide
 summary_ok || error("summary prose is stale") #hide
@@ -277,9 +268,10 @@ nothing #hide
 # The Snowy monthly traces start on 1 July 2020, so they also cover 2025–26, the planning year Table 1 gives the dry year.
 # The table compares the six Snowy storages in 2025–26 with 2041–42, and 2041–42 with the closest other year in the window.
 
+# The monthly traces other than Tasmania are the six Snowy storages.
 snowy = DataFrame(storage = String[], fy = Int[], gl = Float64[])
-for trace in traces[SCENARIO]
-    trace.family === :daily_value || continue
+for trace in traces
+    (trace.family === :daily_value && trace.storage != "Tasmania") || continue
     for (day, (rate, _)) in trace.rates
         FIRST_FY - 1 <= financial_year(day) <= LAST_FY &&
             push!(snowy, (trace.storage, financial_year(day), rate * 86_400 / 1e6))
@@ -367,16 +359,11 @@ kuranda_dry = only(scheme_check.difference_pct[held .& (scheme_check.fy .== DRY_
 nothing #hide
 #
 # The workbook also gives the Hydro Tasmania scheme inflow in GWh.
-# The last table compares it with the energy equivalent of the 10 Tasmanian traces in each of the 15 years.
+# The last table compares it with the energy equivalent of the Tasmania trace in each of the 15 years.
 
-tasmania_storages =
-    Set(trace.storage for trace in traces[SCENARIO] if trace.family === :daily)
 tasmania = combine(
     groupby(
-        filter(
-            row -> row.storage in tasmania_storages && row.fy in first_cycle,
-            storage_years,
-        ),
+        filter(row -> row.storage == "Tasmania" && row.fy in first_cycle, storage_years),
         :fy,
     ),
     :gwh => sum => :trace_gwh,
@@ -396,15 +383,17 @@ rounded(
     3,
 )
 
-# The energy equivalent is about 85% of the workbook's scheme inflow in every year, so it ranks the years the same way but understates the energy the cascade generates.
+# The energy equivalent is within 1.5% of the workbook's scheme inflow in every year, and both give 2041–42 as the driest year.
 
-all(0.83 .< tasmania.ratio .< 0.87) || error("Tasmania prose is stale") #hide
+@assert all(0.985 .< tasmania.ratio .< 1.015) #hide
+@assert tasmania.fy[argmin(tasmania.trace_gwh)] == DRY_FY #hide
+@assert tasmania.fy[argmin(tasmania.workbook_gwh)] == DRY_FY #hide
 nothing #hide
 
 # ## Annual energy limits
 #
 # `MaxEnergyYear_RefYear5000_Flat.csv` gives an annual energy limit in GWh for 41 hydro units, with one row per financial year.
-# ParseISP applies it only to the units without an inflow trace, such as the Kiewa stations and Lake Echo.
+# ParseISP applies it only to the units without an inflow trace, such as the Kiewa stations.
 # Its `Year` column names the year the financial year ends, so row 2027 is 2026–27.
 # Rows 2020 and 2025 are identical, and read as ending years both are the 2019–20 hydrological year, which the 16-year cycle holds twice.
 # Read as starting years, they would be 2020–21 and the 2006–07 dry year.
@@ -413,7 +402,7 @@ nothing #hide
 max_energy_path = only(
     filter(
         path -> startswith(basename(path), "MaxEnergyYear"),
-        ParseISP.discover_isp2026_hydro_trace_files(download_root, SCENARIO),
+        ParseISP.discover_isp2026_hydro_trace_files(download_root),
     ),
 )
 max_energy = ParseISP.read_isp2026_hydro_max_energy_year(max_energy_path, SCENARIO)
@@ -722,7 +711,7 @@ all_regions = transform(regional, :region => ByRow(_ -> "All") => :region)
 region_halves =
     vcat(half_year_shares(all_regions, :region), half_year_shares(regional, :region))
 snowy = transform(
-    daily[daily.family .== :daily_value, :],
+    daily[(daily.family .== :daily_value) .& (daily.storage .!= "Tasmania"), :],
     :storage => ByRow(_ -> "Snowy") => :region,
 )
 append!(region_halves, half_year_shares(snowy, :region))
@@ -740,7 +729,7 @@ rounded(half_table, 0)
 # TAS and NSW already have their lowest or second-lowest July to December of the 15 years.
 # The Murray storages behave differently. Geehi, Hume Dam, and Eildon stay above 80% of their mean before January, then have their second-lowest January to June.
 # The VIC total is above its mean in the first half because Dartmouth's dry-year inflow is the largest of the 15 years in both halves.
-# Across all sources, April and June are the lowest months of the 15 years.
+# Across all sources, April, June, and August are the lowest months of the 15 years.
 #
 # The Snowy row sums the six Snowy storages, which feed stations in both NSW and VIC. Snowy inflow is low in both halves.
 # The NSW January to June total is near its mean only because Tumut's January inflow is the largest of the 15 years.
@@ -764,7 +753,7 @@ all(pick(storage_halves, :storage, s, "Jan–Jun", :rank) == 2 for s in murray) 
 pick(region_halves, :region, "VIC", "Jul–Dec", :pct) > 100 || error("stale") #hide
 pick(storage_halves, :storage, "Dartmouth", "Jul–Dec", :rank) == N_YEARS || error("") #hide
 pick(storage_halves, :storage, "Dartmouth", "Jan–Jun", :rank) == N_YEARS || error("") #hide
-lowest_months == [4, 6] || error("stale lowest months $(lowest_months)") #hide
+lowest_months == [4, 6, 8] || error("stale lowest months $(lowest_months)") #hide
 snowy_rank(h) = pick(region_halves, :region, "Snowy", h, :rank) #hide
 snowy_rank("Jul–Dec") <= 3 && snowy_rank("Jan–Jun") <= 3 || error("stale") #hide
 pick(storage_halves, :storage, "Talbingo", "Jan–Jun", :rank) == 1 || error("stale") #hide

@@ -17,7 +17,7 @@ nothing #hide
 
 # ## Subregional boundaries and flow paths
 #
-# `download_isp2026_assets(; outdir = download_root, include_traces = false)` includes the subregional KMZ alongside the other 2026 reference assets.
+# `download_isp2026_assets(; outdir = download_root)` includes the subregional KMZ alongside the other 2026 reference assets.
 
 archive = ZipReader(
     read(joinpath(download_root, "indicative-subregional-boundaries-2026-gis-data.kmz")),

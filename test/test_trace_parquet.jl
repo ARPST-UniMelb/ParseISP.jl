@@ -942,12 +942,12 @@ end
 
 @testset "Model-support trace Parquet preserves source tables" begin
     mktempdir() do root
-        filename = "DailyNaturalInflow_Test_RefYear5000_Flat.csv"
+        filename = "MonthlyNaturalInflow_Test_RefYear5000_Flat.csv"
         directory = joinpath(root, "model", "Traces", "hydro")
         mkpath(directory)
         path = joinpath(directory, filename)
         write(path, "Year,Month,Day,Inflows\n2026,7,1,1.25\n2026,7,2,2.5\n")
-        expected = ParseISP.read_isp2026_hydro_daily_trace(path, 2)
+        expected = ParseISP.read_isp2026_hydro_daily_value_trace(path, 2)
         ParseISP._prepare_trace_archive(
             joinpath(root, "missing.zip"),
             root;
@@ -958,7 +958,7 @@ end
         parquet = ParseISP._source_trace_parquet_path(path)
         @test !isfile(path)
         @test isfile(parquet)
-        @test isequal(ParseISP.read_isp2026_hydro_daily_trace(path, 2), expected)
+        @test isequal(ParseISP.read_isp2026_hydro_daily_value_trace(path, 2), expected)
         @test ParseISP._isp2026_csv_files(directory, :hydro_traces) == [path]
         @test ParseISP.export_trace_csvs(parquet) == [path]
         @test isequal(
@@ -998,5 +998,25 @@ end
         exported = ParseISP.export_trace_csvs(parquet)
         @test exported == [source]
         @test isequal(CSV.read(source, DataFrame), table)
+    end
+end
+
+@testset "A model archive is present with its XML extracted and its traces in Parquet" begin
+    mktempdir() do root
+        model = joinpath(root, "2026 ISP Model", "2026 ISP Step Change")
+        trace = joinpath(model, "Traces", "demand", "CNSW_RefYear_5000_POE10.csv")
+        mkpath(dirname(trace))
+        table = DataFrame(Year = [2026], Month = [7], Day = [1], Value = [1.0])
+        ParseISP._write_source_trace_parquet(table, trace)
+        entry = ParseISP.ArchiveSourceManifestEntry(
+            "isp26_model",
+            "https://example.test/model.zip",
+            "zip/model.zip",
+            "",
+            [relpath(joinpath(model, "Model.xml"), root), relpath(trace, root)],
+        )
+        @test !ParseISP._trace_archive_parquet_present(entry, root)
+        write(joinpath(model, "Model.xml"), "<MasterDataSet/>")
+        @test ParseISP._trace_archive_parquet_present(entry, root)
     end
 end

@@ -24,7 +24,7 @@
     @test downloader.is_isp26_trace_link(subregional_demand)
     @test downloader.is_isp26_trace_link(solar_reference)
     @test downloader.is_isp26_trace_link(wind_reference)
-    @test downloader.is_isp26_trace_link(timeslice)
+    @test !downloader.is_isp26_trace_link(timeslice)
     @test !downloader.is_isp26_trace_link(model_solar)
     @test !downloader.is_isp26_trace_link(model_wind)
     @test !downloader.is_isp26_trace_link(unrelated)

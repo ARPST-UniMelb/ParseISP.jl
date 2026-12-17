@@ -1,6 +1,6 @@
 # AEMO ISP source material
 
-AEMO publishes each ISP as report PDFs, the inputs and assumptions workbook, the IASR electric-vehicle workbook, the generation and storage outlook workbooks, the PLEXOS model archive, and the solar, wind, demand, and timeslice trace archives.
+AEMO publishes each ISP as report PDFs, the inputs and assumptions workbook, the IASR electric-vehicle workbook, the generation and storage outlook workbooks, the PLEXOS model archive, and the solar, wind, demand, hydro, and timeslice trace archives.
 The pages below explain each subject once, say where AEMO publishes it, and say how ParseISP uses it.
 Each edition's Source data page lists its files, worksheets, and reports: [2026 ISP](../generated/isp2026/reference/source-data.md) and [2024 ISP](../generated/isp2024/reference/source-data.md).
 [New in 2026 ISP](isp2026-new.md) lists the worksheets and files that the 2026 ISP adds, removes, or renames.

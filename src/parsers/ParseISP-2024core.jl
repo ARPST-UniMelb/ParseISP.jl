@@ -554,12 +554,12 @@ function prepare_isp_build(::Val{2024}, request::NamedTuple, windows::AbstractVe
     root = abspath(normpath(request.downloadpath))
     full = !isempty(windows)
     if full
-        request.download_from_AEMO &&
-            ISPdatabuilder.download_isp_assets(; data_root = root, include_traces = false)
+        manifest = _isp_selected_source_manifest(ISP24_SOURCE_MANIFEST, request)
+        request.download_from_AEMO && _download_isp_build_sources(Val(2024), root, manifest)
         extract_downloads(;
             data_root = root,
             overwrite = false,
-            manifest = _isp_selected_source_manifest(ISP24_SOURCE_MANIFEST, request),
+            manifest,
             add_trace_formats = request.add_trace_formats,
             remove_trace_formats = request.remove_trace_formats,
             download_from_AEMO = request.download_from_AEMO,

@@ -18,7 +18,8 @@ nothing #hide
 # ## Hydro trace assignments
 #
 # `ParseISP.HYDRO2026_TRACE_GENERATORS` assigns each released inflow trace, named by its storage, to the generators that storage feeds.
-# Each entry is one `Generator -[Head Storage]-> Storage` membership set from the released `2026 ISP <scenario> Model.xml`, and the scenario files carry identical memberships.
+# Each entry is one `Generator -[Head Storage]-> Storage` membership set from the released `2026 ISP <scenario> Model.xml`, and the scenario files carry identical memberships for all built units.
+# `ParseISP.HYDRO2026_UNBUILT_HEAD_GENERATORS` lists PLEXOS-only head generators with no IASR row (`Hydro Tas NS flexibility`, attached to `Hydro TAS` in Step Change and Accelerated Transition), which ParseISP skips when checking head-storage memberships and reading storage energy.
 # The generators are listed by their static `Generator.alias`.
 #
 # `ParseISP.HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S` holds the released `Efficiency Incr` of each storage's generators in MW per m³/s.
@@ -191,7 +192,7 @@ DataFrame([
 # ## Where the values are used
 #
 # `ParseISP.read_isp2026_hydro_inflow_sources` reads the released traces and annual limits with `HYDRO2026_TRACE_GENERATORS`, `HYDRO2026_ESS_TRACE_GENERATORS`, both efficiency tables, and `HYDRO2026_MAX_ENERGY_SEASONAL_SUFFIXES`, and applies the cascade tables when `cascade_hydro_inflow = true`.
-# `ParseISP._isp2026_hydro_storage_emax!` uses the cascade tables for `Generator.emax`.
+# `ParseISP._isp2026_hydro_storage_emax!` uses `HYDRO2026_UNBUILT_HEAD_GENERATORS` and the cascade tables for `Generator.emax`.
 # `ParseISP.build_isp2026_generator_hydro_inflow` writes `Generator_inflow_sched` from the generator groups, and `ParseISP.build_isp2026_ess_hydro_inflow` writes `ESS_inflow_sched` from the `ESS` groups.
 # The station-name and turbine tables set the hydro `Generator` rows, and the Tumut 3 and pumped-hydro constants set the pumped-hydro `ESS` rows.
 #

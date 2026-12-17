@@ -74,13 +74,13 @@ end
 
 @testset "2026 ISP hydro inflow conversion" begin
     inflows = _isp2026_hydro_inflow_sink()
-    table = _isp2026_hydro_trace_stub("Gordon", [Date(2030, 1, 1)], [10.0])
+    table = _isp2026_hydro_trace_stub("Tasmania", [Date(2030, 1, 1)], [10.0])
     ParseISP._hydro_inflow_rows!(
         inflows,
         table,
         "stub.csv",
         1,
-        "Gordon",
+        "Tasmania",
         value -> value * 3.6,
     )
     @test inflows.equivalent_mw == [36.0]
@@ -93,6 +93,7 @@ end
         native,
         half_hourly,
         "stub.csv",
+        1,
         "B",
         0.651,
         30,
@@ -105,6 +106,7 @@ end
         hourly,
         half_hourly,
         "stub.csv",
+        1,
         "B",
         0.651,
         60,
@@ -115,27 +117,19 @@ end
 
 @testset "a hydro storage that feeds an ESS is read onto its own table, not the generator one" begin
     mktempdir() do directory
-        hydro_dir = mkpath(
-            joinpath(
-                directory,
-                "2026 ISP Model",
-                "2026 ISP Slower Growth",
-                "Traces",
-                "hydro",
-            ),
-        )
+        hydro_dir = mkpath(joinpath(directory, "Traces", "hydro"))
         write(
-            joinpath(hydro_dir, "DailyNaturalInflow_Gordon_RefYear5000_Flat.csv"),
-            "Year,Month,Day,Inflows\n2030,1,1,10.0\n2030,1,2,20.0\n",
+            joinpath(hydro_dir, "MonthlyNaturalInflow_Tasmania_RefYear5000_Flat.csv"),
+            "Year,Month,Day,Inflows\n2030,1,1,10.0\n2030,2,1,20.0\n",
         )
         write(
             joinpath(hydro_dir, "MonthlyNaturalInflow_Tantangara_RefYear5000_Flat.csv"),
             "Year,Month,Day,1\n2030,1,1,5.0\n2030,1,2,5.0\n",
         )
         loaded = ParseISP._isp2026_hydro_inflows(directory, [1])
-        @test unique(loaded.gen.inflow_group) == ["Gordon"]
-        gordon = ParseISP._isp2026_hydro_efficiency("Gordon")
-        @test loaded.gen.equivalent_mw == [10.0 * gordon, 20.0 * gordon]
+        @test unique(loaded.gen.inflow_group) == ["Tasmania"]
+        tasmania = ParseISP._isp2026_hydro_efficiency("Tasmania")
+        @test loaded.gen.equivalent_mw == [10.0 * tasmania, 20.0 * tasmania]
         @test unique(loaded.ess.inflow_group) == ["Tantangara"]
         tantangara = ParseISP._isp2026_hydro_efficiency("Tantangara")
         # A monthly trace keeps one row per month.
@@ -144,8 +138,8 @@ end
         # A trace for a storage that maps to no generator and no ESS must fail rather than
         # drop its inflow.
         write(
-            joinpath(hydro_dir, "DailyNaturalInflow_NotAStorage_RefYear5000_Flat.csv"),
-            "Year,Month,Day,Inflows\n2030,1,1,10.0\n",
+            joinpath(hydro_dir, "MonthlyNaturalInflow_NotAStorage_RefYear5000_Flat.csv"),
+            "Year,Month,Day,1\n2030,1,1,10.0\n",
         )
         @test_throws ArgumentError ParseISP._isp2026_hydro_inflows(directory, [1])
     end
@@ -153,28 +147,22 @@ end
 
 @testset "2026 ISP negative inflow is netted by default and kept on request" begin
     mktempdir() do directory
-        hydro_dir = mkpath(
-            joinpath(
-                directory,
-                "2026 ISP Model",
-                "2026 ISP Slower Growth",
-                "Traces",
-                "hydro",
-            ),
-        )
+        hydro_dir = mkpath(joinpath(directory, "Traces", "hydro"))
+        # The first two gaps are 31 days (July and August) and the final row repeats the
+        # preceding gap, so all three rows weigh the same.
         write(
-            joinpath(hydro_dir, "DailyNaturalInflow_Poatina_RefYear5000_Flat.csv"),
-            "Year,Month,Day,Inflows\n2030,1,1,10.0\n2030,1,2,-4.0\n2030,1,3,6.0\n",
+            joinpath(hydro_dir, "MonthlyNaturalInflow_Tasmania_RefYear5000_Flat.csv"),
+            "Year,Month,Day,Inflows\n2030,7,1,10.0\n2030,8,1,-4.0\n2030,9,1,6.0\n",
         )
-        poatina = ParseISP._isp2026_hydro_efficiency("Poatina")
+        tasmania = ParseISP._isp2026_hydro_efficiency("Tasmania")
         netted = ParseISP.read_isp2026_hydro_inflow_sources(directory, [1])
-        @test netted.gen.equivalent_mw ≈ [7.5, 0.0, 4.5] .* poatina
+        @test netted.gen.equivalent_mw ≈ [7.5, 0.0, 4.5] .* tasmania
         kept = ParseISP.read_isp2026_hydro_inflow_sources(
             directory,
             [1];
             net_negative_hydro_inflow = false,
         )
-        @test kept.gen.equivalent_mw == [10.0, -4.0, 6.0] .* poatina
+        @test kept.gen.equivalent_mw == [10.0, -4.0, 6.0] .* tasmania
     end
 end
 
@@ -211,7 +199,7 @@ end
             source_file = ["stub.csv", "stub.csv"],
             source_row = [2, 3],
             scenario = [1, 1],
-            inflow_group = ["Gordon", "Gordon"],
+            inflow_group = ["Tasmania", "Tasmania"],
             date = [DateTime(2030, 1, 1), DateTime(2030, 1, 2)],
             equivalent_mw = [48.0, 96.0],
         ),
@@ -274,7 +262,7 @@ end
                 source_file = "stub.csv",
                 source_row = 2,
                 scenario = 1,
-                inflow_group = "Gordon",
+                inflow_group = "Tasmania",
                 date = DateTime(2030, 6, 27),
                 equivalent_mw = 10.0,
             ),
@@ -343,13 +331,13 @@ end
     ParseISP._hydro_inflow_rows!(
         inflows,
         _isp2026_hydro_trace_stub(
-            "Gordon",
+            "Tasmania",
             [Date(2030, 1, 1), Date(2030, 1, 2)],
             [40.0, 8.0],
         ),
         "stub.csv",
         1,
-        "Gordon",
+        "Tasmania",
         value -> value * 2.5,
     )
     inputs = (
@@ -383,11 +371,7 @@ end
 _isp2026_hydro_window(dstart, dend; tstep = 30) =
     DataFrame(scenario = [1], dstart = [dstart], dend = [dend], tstep = [tstep])
 
-function _isp2026_hydro_trace_dir(directory)
-    return mkpath(
-        joinpath(directory, "2026 ISP Model", "2026 ISP Slower Growth", "Traces", "hydro"),
-    )
-end
+_isp2026_hydro_trace_dir(directory) = mkpath(joinpath(directory, "Traces", "hydro"))
 
 @testset "2026 ISP MaxEnergyYear rows name the financial year they end" begin
     mktempdir() do directory
@@ -409,11 +393,11 @@ end
         write(
             joinpath(
                 _isp2026_hydro_trace_dir(directory),
-                "DailyNaturalInflow_Poatina_RefYear5000_Flat.csv",
+                "MonthlyNaturalInflow_Tasmania_RefYear5000_Flat.csv",
             ),
-            "Year,Month,Day,Inflows\n2030,1,1,10.0\n2030,1,2,-4.0\n2030,1,3,6.0\n",
+            "Year,Month,Day,Inflows\n2030,7,1,10.0\n2030,8,1,-4.0\n2030,9,1,6.0\n",
         )
-        poatina = ParseISP._isp2026_hydro_efficiency("Poatina")
+        tasmania = ParseISP._isp2026_hydro_efficiency("Tasmania")
         @test ParseISP.read_isp2026_hydro_inflow_sources(directory, [1]).library === nothing
         both = ParseISP.read_isp2026_hydro_inflow_sources(
             directory,
@@ -421,16 +405,16 @@ end
             reference_years = [5000, 2017],
         )
         # Reference year 5000 nets the whole trace; the library keeps the source rates.
-        @test both.gen.equivalent_mw ≈ [7.5, 0.0, 4.5] .* poatina
-        @test both.library.gen.equivalent_mw == [10.0, -4.0, 6.0] .* poatina
-        @test both.library.gen.financial_year_start == [2029, 2029, 2029]
+        @test both.gen.equivalent_mw ≈ [7.5, 0.0, 4.5] .* tasmania
+        @test both.library.gen.equivalent_mw == [10.0, -4.0, 6.0] .* tasmania
+        @test both.library.gen.financial_year_start == [2030, 2030, 2030]
         # Without reference year 5000 the released series is never netted.
         other = ParseISP.read_isp2026_hydro_inflow_sources(
             directory,
             [1];
             reference_years = [2017],
         )
-        @test other.library.gen.equivalent_mw == [10.0, -4.0, 6.0] .* poatina
+        @test other.library.gen.equivalent_mw == [10.0, -4.0, 6.0] .* tasmania
     end
 end
 
@@ -451,9 +435,9 @@ end
     @testset "29 February is dropped for a target year without one" begin
         # FY2027-28 holds 29 February 2028; FY2028-29 has no 29 February.
         rows = _isp2026_hydro_library_stub([
-            ("Gordon", DateTime(2028, 2, 28), 1.0),
-            ("Gordon", DateTime(2028, 2, 29), 2.0),
-            ("Gordon", DateTime(2028, 3, 1), 3.0),
+            ("Tasmania", DateTime(2028, 2, 28), 1.0),
+            ("Tasmania", DateTime(2028, 2, 29), 2.0),
+            ("Tasmania", DateTime(2028, 3, 1), 3.0),
         ])
         series = ParseISP._shift_hydro_year!(_isp2026_hydro_inflow_sink(), rows, 2027, 2028)
         @test series.date == [DateTime(2029, 2, 28), DateTime(2029, 3, 1)]
@@ -463,9 +447,9 @@ end
     @testset "a target year with 29 February repeats 28 February's rows" begin
         # FY2026-27 has no 29 February; FY2027-28 holds 29 February 2028.
         rows = _isp2026_hydro_library_stub([
-            ("Gordon", DateTime(2027, 2, 28, 0, 0), 1.0),
-            ("Gordon", DateTime(2027, 2, 28, 0, 30), 2.0),
-            ("Gordon", DateTime(2027, 3, 1), 3.0),
+            ("Tasmania", DateTime(2027, 2, 28, 0, 0), 1.0),
+            ("Tasmania", DateTime(2027, 2, 28, 0, 30), 2.0),
+            ("Tasmania", DateTime(2027, 3, 1), 3.0),
         ])
         series = sort!(
             ParseISP._shift_hydro_year!(_isp2026_hydro_inflow_sink(), rows, 2026, 2027),
@@ -486,9 +470,9 @@ end
     # FY2026-27 and FY2042-43 both hold the 2010-11 hydrological year, with different values
     # here so the chosen copy shows. FY2027-28 holds 2011-12.
     library = _isp2026_hydro_library_stub([
-        ("Gordon", DateTime(2026, 7, 1), 10.0),
-        ("Gordon", DateTime(2027, 7, 1), 99.0),
-        ("Gordon", DateTime(2042, 7, 1), 20.0),
+        ("Tasmania", DateTime(2026, 7, 1), 10.0),
+        ("Tasmania", DateTime(2027, 7, 1), 99.0),
+        ("Tasmania", DateTime(2042, 7, 1), 20.0),
     ])
     window(year) = _isp2026_hydro_window(DateTime(year, 7, 1), DateTime(year, 7, 1, 23, 30))
     # FY2034-35 lies eight years from both copies, so the earlier one is read.
@@ -507,8 +491,8 @@ end
     @testset "a window opening inside a source gap holds the year before's last row" begin
         # The copy starts on 4 August, so 1 July to 3 August hold the prior year's last row.
         gap = _isp2026_hydro_library_stub([
-            ("Gordon", DateTime(2026, 8, 4), 5.0),
-            ("Gordon", DateTime(2027, 6, 30), 7.0),
+            ("Tasmania", DateTime(2026, 8, 4), 5.0),
+            ("Tasmania", DateTime(2027, 6, 30), 7.0),
         ])
         rows = ParseISP._reference_hydro_inflows(
             gap,
@@ -563,8 +547,8 @@ end
         ess_rows = [(id_ess = 1, alias = "SNO2PH01", emax = 1.0, n = 1)],
     )
     library = _isp2026_hydro_library_stub([
-        ("Gordon", DateTime(2026, 7, 1), 10.0),
-        ("Gordon", DateTime(2030, 7, 1), 30.0),
+        ("Tasmania", DateTime(2026, 7, 1), 10.0),
+        ("Tasmania", DateTime(2030, 7, 1), 30.0),
     ])
     ess_library = _isp2026_hydro_library_stub([
         ("Tantangara", DateTime(2026, 7, 1), 1.0),
@@ -819,24 +803,20 @@ end
         cascade("Tumut", [1.0, 2.0]),
         cascade("Tumut 2", [10.0, 20.0]),
         cascade("Geehi", [3.0, 4.0]),
-        cascade("Tarraleah", [5.0, 6.0]),
-        cascade("Tungatinah", [7.0, 8.0]),
-        cascade("LowerDerwent", [100.0, 200.0]),
-        cascade("Gordon", [9.0, 9.0]),
+        cascade("Tasmania", [9.0, 9.0]),
     )
     ess = vcat(cascade("Talbingo", [1000.0, 2000.0]), cascade("Tantangara", [0.5, 0.5]))
     result = ParseISP._isp2026_hydro_cascade_inflows(gen, ess)
     mw(table, group) = table[table.inflow_group .== group, :equivalent_mw]
 
     # Storages above others, and storages outside any cascade, keep their own water.
-    for group in ("Tumut", "Geehi", "Tarraleah", "Tungatinah", "Gordon")
+    for group in ("Tumut", "Geehi", "Tasmania")
         @test mw(result.gen, group) == mw(gen, group)
     end
     @test mw(result.ess, "Tantangara") == mw(ess, "Tantangara")
     @test mw(result.gen, "Tumut 2") ≈ [11.0, 22.0] .* efficiency("Tumut 2")
     # Three levels, crossing into the ESS table: Tumut counts once, not again through Tumut 2.
     @test mw(result.ess, "Talbingo") ≈ [1011.5, 2022.5] .* efficiency("Talbingo")
-    @test mw(result.gen, "LowerDerwent") ≈ [112.0, 214.0] .* efficiency("LowerDerwent")
     # Murray 2 Pondage has no trace and receives only Geehi's water.
     @test mw(result.gen, "Murray 2 Pondage") ≈ [3.0, 4.0] .* 2.493
     @test !("Murray 2 Pondage" in result.ess.inflow_group)
@@ -846,13 +826,13 @@ end
     @testset "a cascade with absent storages" begin
         # Only the top present: it keeps its rows and nothing is created below it.
         alone = ParseISP._isp2026_hydro_cascade_inflows(
-            cascade("Poatina", [1.0, 2.0]),
+            cascade("Tumut", [1.0, 2.0]),
             _isp2026_hydro_inflow_sink(),
         )
-        @test unique(alone.gen.inflow_group) == ["Poatina"]
+        @test unique(alone.gen.inflow_group) == ["Tumut"]
         # The bottom present without a storage above it would lose that water.
         @test_throws ArgumentError ParseISP._isp2026_hydro_cascade_inflows(
-            cascade("Trevallyn", [1.0, 2.0]),
+            cascade("Tumut 2", [1.0, 2.0]),
             _isp2026_hydro_inflow_sink(),
         )
         @test_throws ArgumentError ParseISP._isp2026_hydro_cascade_inflows(
@@ -864,8 +844,8 @@ end
     @testset "series with different timestamps are rejected" begin
         @test_throws ArgumentError ParseISP._isp2026_hydro_cascade_inflows(
             vcat(
-                cascade("Poatina", [1.0, 2.0]),
-                _isp2026_hydro_cascade_rows("Trevallyn", [Date(2030, 1, 2)], [1.0]),
+                cascade("Tumut", [1.0, 2.0]),
+                _isp2026_hydro_cascade_rows("Tumut 2", [Date(2030, 1, 2)], [1.0]),
             ),
             _isp2026_hydro_inflow_sink(),
         )
@@ -875,37 +855,39 @@ end
 @testset "2026 ISP hydro cascades are applied before netting, and only on request" begin
     mktempdir() do directory
         trace_dir = _isp2026_hydro_trace_dir(directory)
+        # The first two gaps are 31 days (July and August) and the final row repeats the
+        # preceding gap, so all three rows weigh the same.
         write(
-            joinpath(trace_dir, "DailyNaturalInflow_Poatina_RefYear5000_Flat.csv"),
-            "Year,Month,Day,Inflows\n2030,1,1,10.0\n2030,1,2,-4.0\n2030,1,3,6.0\n",
+            joinpath(trace_dir, "MonthlyNaturalInflow_Tumut_RefYear5000_Flat.csv"),
+            "Year,Month,Day,1\n2030,7,1,10.0\n2030,8,1,-4.0\n2030,9,1,6.0\n",
         )
         write(
-            joinpath(trace_dir, "DailyNaturalInflow_Trevallyn_RefYear5000_Flat.csv"),
-            "Year,Month,Day,Inflows\n2030,1,1,1.0\n2030,1,2,-1.0\n2030,1,3,1.0\n",
+            joinpath(trace_dir, "MonthlyNaturalInflow_Tumut 2_RefYear5000_Flat.csv"),
+            "Year,Month,Day,1\n2030,7,1,1.0\n2030,8,1,-1.0\n2030,9,1,1.0\n",
         )
         group(inputs, name) = inputs.gen[inputs.gen.inflow_group .== name, :equivalent_mw]
         on = ParseISP.read_isp2026_hydro_inflow_sources(directory, [1])
         @test on.cascade_hydro_inflow
-        # Trevallyn receives 11, -5, 7 m³/s and nets them as one series: 13 m³/s·day over
+        # Tumut 2 receives 11, -5, 7 m³/s and nets them as one series: 13 m³/s·month over
         # its 18 positive.
-        @test group(on, "Trevallyn") ≈ [11.0, 0.0, 7.0] .* (13 / 18) .* 3.6
-        @test group(on, "Poatina") ≈ [7.5, 0.0, 4.5] .* 25.904
+        @test group(on, "Tumut 2") ≈ [11.0, 0.0, 7.0] .* (13 / 18) .* 2.433
+        @test group(on, "Tumut") ≈ [7.5, 0.0, 4.5] .* 2.81
         off = ParseISP.read_isp2026_hydro_inflow_sources(
             directory,
             [1];
             cascade_hydro_inflow = false,
         )
         @test !off.cascade_hydro_inflow
-        @test group(off, "Trevallyn") ≈ [0.5, 0.0, 0.5] .* 3.6
-        @test group(off, "Poatina") == group(on, "Poatina")
+        @test group(off, "Tumut 2") ≈ [0.5, 0.0, 0.5] .* 2.433
+        @test group(off, "Tumut") == group(on, "Tumut")
         # Other reference years read the combined source rates.
         library = ParseISP.read_isp2026_hydro_inflow_sources(
             directory,
             [1];
             reference_years = [2017],
         ).library.gen
-        @test library[library.inflow_group .== "Trevallyn", :equivalent_mw] ≈
-              [11.0, -5.0, 7.0] .* 3.6
+        @test library[library.inflow_group .== "Tumut 2", :equivalent_mw] ≈
+              [11.0, -5.0, 7.0] .* 2.433
     end
 end
 
@@ -952,12 +934,12 @@ end
 end
 
 @testset "2026 ISP hydro Generator emax holds the volume of the storages above" begin
-    # Poatina (six units, 3,600 ML at 25.904) sits above Trevallyn (four units, 360 ML at 3.6).
+    # Tumut (four units, 3,600 ML at 2.81) sits above Tumut 2 (four units, 360 ML at 2.433).
     # Properties: 1 = Max Volume, 2 = Min Volume, 3 = Efficiency Incr. Collection 7 is
     # Generator -[Head Storage]-> Storage.
     units = [
-        ("Poatina", ParseISP.HYDRO2026_TRACE_GENERATORS["Poatina"], 3600.0, 25.904),
-        ("Trevallyn", ParseISP.HYDRO2026_TRACE_GENERATORS["Trevallyn"], 360.0, 3.6),
+        ("Tumut", ParseISP.HYDRO2026_TRACE_GENERATORS["Tumut"], 3600.0, 2.81),
+        ("Tumut 2", ParseISP.HYDRO2026_TRACE_GENERATORS["Tumut 2"], 360.0, 2.433),
     ]
     parts = String[
         "<model>",
@@ -1005,6 +987,16 @@ end
             )
         end
     end
+    # A head generator ParseISP does not build carries no `Efficiency Incr` and takes no water.
+    unbuilt_id = (object_id += 1)
+    add_object!(unbuilt_id, 2, only(ParseISP.HYDRO2026_UNBUILT_HEAD_GENERATORS))
+    push!(
+        parts,
+        "<t_membership>\n<membership_id>$(1000 + unbuilt_id)</membership_id>\n" *
+        "<collection_id>7</collection_id>\n<parent_class_id>2</parent_class_id>\n" *
+        "<parent_object_id>$(unbuilt_id)</parent_object_id>\n<child_class_id>9</child_class_id>\n" *
+        "<child_object_id>1</child_object_id>\n</t_membership>",
+    )
     push!(parts, "</model>")
 
     mktempdir() do dir
@@ -1012,18 +1004,18 @@ end
         write(path, join(parts, "\n") * "\n")
         aliases = vcat(units[1][2], units[2][2])
         rows = DataFrame(alias = aliases, fuel = "Water", capacity = 10.0, n = 1)
-        trevallyn = in(units[2][2]).(rows.alias)
+        lower = in(units[2][2]).(rows.alias)
         ParseISP._isp2026_hydro_storage_emax!(rows, path)
-        # Trevallyn: (360 + 3,600) ML × 1000 × 3.6 / 3600 = 3,960 MWh over four units.
-        @test rows.emax[trevallyn] ≈ fill(990.0, 4)
-        # Poatina: 3,600 ML × 1000 × 25.904 / 3600 = 25,904 MWh over six units, unchanged.
-        @test rows.emax[.!trevallyn] ≈ fill(25904.0 / 6, 6)
+        # Tumut 2: (360 + 3,600) ML × 1000 × 2.433 / 3600 = 2,676.3 MWh over four units.
+        @test rows.emax[lower] ≈ fill(2676.3 / 4, 4)
+        # Tumut: 3,600 ML × 1000 × 2.81 / 3600 = 2,810 MWh over four units, unchanged.
+        @test rows.emax[.!lower] ≈ fill(2810.0 / 4, 4)
         ParseISP._isp2026_hydro_storage_emax!(rows, path; cascade_hydro_inflow = false)
-        @test rows.emax[trevallyn] ≈ fill(90.0, 4)
-        @test rows.emax[.!trevallyn] ≈ fill(25904.0 / 6, 6)
-        # Trevallyn without Poatina's rows: the volume above it was not read.
+        @test rows.emax[lower] ≈ fill(243.3 / 4, 4)
+        @test rows.emax[.!lower] ≈ fill(2810.0 / 4, 4)
+        # Tumut 2 without Tumut's rows: the volume above it was not read.
         @test_throws ArgumentError ParseISP._isp2026_hydro_storage_emax!(
-            rows[trevallyn, :],
+            rows[lower, :],
             path,
         )
     end

@@ -1262,7 +1262,8 @@ function _trace_archive_parquet_present(
     paths = joinpath.(root, entry.extract_root, files)
     isempty(_trace_archive_directories(entry, root)) ||
         return _trace_parquet_sources_present(paths)
-    return all(_source_trace_parquet_present, paths)
+    # A model archive also holds ordinary members, such as its PLEXOS XMLs, kept as extracted.
+    return all(path -> isfile(path) || _source_trace_parquet_present(path), paths)
 end
 
 _trace_archive_parquet_present(::FileSourceManifestEntry, ::AbstractString) = false

@@ -90,8 +90,10 @@ function prepare_isp2026_inputs(
         download_from_AEMO,
     )
     prepare(trace_manifest, reference_years)
-    include_published_wind &&
-        prepare(filter(entry -> entry.key == "isp26_wind_traces", trace_manifest), [5000])
+    include_published_wind && prepare(
+        filter(entry -> entry.key == "isp26_model_wind_traces", trace_manifest),
+        [5000],
+    )
     return normalized_root
 end
 

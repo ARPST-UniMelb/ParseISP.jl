@@ -36,7 +36,7 @@ The table below says what each source contributes, step by step.
 | Demand response and EVs | Demand response by price band; EV energy and each subregion's EV energy share | – | Fixed Summer/Not Summer timeslice tags for DSP | EV workbook: charging profiles, vehicle numbers and the TOU Dynamic charging share | Demand response, EV charging available for reduction, and financial-year `EVVPP` energy |
 | Demand | Regional reference nodes | – | – | ISP traces: subregional demand, and regional `EVVPP` and `ICL` | Two half-hourly demand schedules for each subregion, the `ICL` schedule on each region's reference-node bus, and the `EVVPP` load and charging-limit schedules |
 | Hydrogen and arc furnaces | Hydrogen by subregion and its monthly profile, electrolyser electricity rate and balance of plant, and green-steel electricity | – | Electrolysers, their REZ, node, hydrogen demand and `Max Load` | – | `Electrolyser` rows, the electrolyser power-limit, baseload and monthly energy schedules, and arc-furnace load |
-| Hydro | Existing hydro schemes | – | Water inflows and annual energy limits | – | Inflows for hydro generators and pumped hydro |
+| Hydro | Existing hydro schemes | – | Storage memberships, volumes, efficiencies, and cascades | 2026 ISP hydro trace archive: water inflows and annual energy limits | Inflows for hydro generators and pumped hydro |
 | Seasonal ratings | Summer and winter ratings of named assets, and technology percentages for new entrants | – | Regional timeslice tags | ISP timeslice trace: when each season applies | Thermal, hydro, and storage ratings switch with the season |
 
 Core outlook values come from the selected development path, which is the optimal development path by default.

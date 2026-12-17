@@ -260,32 +260,18 @@ function trace_links_2026()
     )
 end
 
-function source_records_2024(
-    data_root::AbstractString,
-    trace_links;
-    prior_manifest_by_url = ParseISP.ISP24_SOURCE_MANIFEST_BY_URL,
-)
-    d = ParseISP.ISPFileDownloader
+function file_target_records(downloader, data_root::AbstractString)
     records = NamedTuple[]
-    for target in d.isp_file_targets()
-        if target.key == :isp24_timeslice
-            push!(
-                records,
-                (
-                    kind = :archive,
-                    key = String(target.key),
-                    url = target.url,
-                    path = joinpath(
-                        data_root,
-                        "zip",
-                        "Traces",
-                        d.destination_filename(target),
-                    ),
-                    extract_path = joinpath(data_root, "Traces"),
-                ),
-            )
-        elseif target.key in (:isp24_model, :isp24_outlook)
-            path = joinpath(data_root, "zip", d.destination_filename(target))
+    for target in downloader.isp_file_targets()
+        path = joinpath(
+            data_root,
+            target.subdir,
+            ParseISP.ISPFileDownloader.destination_filename(target),
+        )
+        if endswith(lowercase(path), ".zip")
+            extract_path =
+                startswith(target.subdir, "zip/Traces") ? joinpath(data_root, "Traces") :
+                data_root
             push!(
                 records,
                 (
@@ -293,19 +279,27 @@ function source_records_2024(
                     key = String(target.key),
                     url = target.url,
                     path = path,
-                    extract_path = data_root,
+                    extract_path = extract_path,
                 ),
             )
         else
-            path = joinpath(data_root, d.destination_filename(target))
             push!(
                 records,
                 (kind = :file, key = String(target.key), url = target.url, path = path),
             )
         end
     end
+    return records
+end
 
-    width = 2
+function source_records(
+    downloader,
+    data_root::AbstractString,
+    trace_links,
+    prior_manifest_by_url;
+    width::Integer,
+)
+    records = file_target_records(downloader, data_root)
     for (index, link) in enumerate(trace_links)
         filename = ParseISP.ISPTraceDownloader.stable_filename_for(
             link,
@@ -327,141 +321,59 @@ function source_records_2024(
     return records
 end
 
-function source_records_2026(
+source_records_2024(
+    data_root::AbstractString,
+    trace_links;
+    prior_manifest_by_url = ParseISP.ISP24_SOURCE_MANIFEST_BY_URL,
+) = source_records(
+    ParseISP.ISPFileDownloader,
+    data_root,
+    trace_links,
+    prior_manifest_by_url;
+    width = 2,
+)
+
+source_records_2026(
     data_root::AbstractString,
     trace_links;
     prior_manifest_by_url = ParseISP.ISP26_SOURCE_MANIFEST_BY_URL,
+) = source_records(
+    ParseISP.ISP2026FileDownloader,
+    data_root,
+    trace_links,
+    prior_manifest_by_url;
+    width = 3,
 )
-    d = ParseISP.ISP2026FileDownloader
-    records = NamedTuple[]
-    for target in d.isp_file_targets()
-        path = joinpath(data_root, target.subdir, target.filename)
-        if endswith(lowercase(target.filename), ".zip")
-            extract_path =
-                startswith(target.subdir, "zip/Traces") ? joinpath(data_root, "Traces") :
-                data_root
-            push!(
-                records,
-                (
-                    kind = :archive,
-                    key = String(target.key),
-                    url = target.url,
-                    path = path,
-                    extract_path = extract_path,
-                ),
-            )
-        else
-            push!(
-                records,
-                (kind = :file, key = String(target.key), url = target.url, path = path),
-            )
-        end
-    end
-
-    for (index, link) in enumerate(trace_links)
-        filename = ParseISP.ISPTraceDownloader.stable_filename_for(
-            link,
-            index,
-            prior_manifest_by_url;
-            width = 3,
-        )
-        push!(
-            records,
-            (
-                kind = :archive,
-                key = trace_manifest_key(link.text),
-                url = ParseISP.canonical_trace_url(link.href),
-                path = joinpath(data_root, "zip", "Traces", filename),
-                extract_path = joinpath(data_root, "Traces"),
-            ),
-        )
-    end
-    return records
-end
 
 function download_all_sources(edition::Integer, data_root::AbstractString, trace_links)
-    if edition == 2024
-        d = ParseISP.ISPFileDownloader
-        root_options = d.FileDownloadOptions(
-            outdir = data_root,
+    assets_fn, model_fn, filename_width, manifest_by_url =
+        edition == 2024 ?
+        (
+            ParseISP.download_isp2024_assets,
+            ParseISP.download_ISP24_model,
+            2,
+            ParseISP.ISP24_SOURCE_MANIFEST_BY_URL,
+        ) :
+        edition == 2026 ?
+        (
+            ParseISP.download_isp2026_assets,
+            ParseISP.download_ISP26_model,
+            3,
+            ParseISP.ISP26_SOURCE_MANIFEST_BY_URL,
+        ) : error("unsupported ISP edition: $(edition)")
+    assets_fn(outdir = data_root, data_root = data_root, overwrite = true)
+    model_fn(downloadpath = data_root, overwrite = true)
+    ParseISP.ISPTraceDownloader.download_traces(
+        trace_links;
+        options = ParseISP.ISPTraceDownloader.default_trace_download_options(
+            outdir = joinpath(data_root, "zip", "Traces"),
             confirm_overwrite = false,
             skip_existing = false,
-        )
-        zip_options = d.FileDownloadOptions(
-            outdir = joinpath(data_root, "zip"),
-            confirm_overwrite = false,
-            skip_existing = false,
-        )
-        d.download_isp_file(
-            :isp24_inputs;
-            options = root_options,
-            overwrite = true,
-            data_root = data_root,
-        )
-        d.download_isp_file(
-            :iasr23_ev_workbook;
-            options = root_options,
-            overwrite = true,
-            data_root = data_root,
-        )
-        d.download_isp_file(
-            :isp19_inputs_v13;
-            options = root_options,
-            overwrite = true,
-            data_root = data_root,
-        )
-        d.download_isp_file(
-            :isp24_model;
-            options = zip_options,
-            overwrite = true,
-            data_root = data_root,
-        )
-        d.download_isp_file(
-            :isp24_outlook;
-            options = zip_options,
-            overwrite = true,
-            data_root = data_root,
-        )
-        d.download_isp_file(
-            :isp24_timeslice;
-            options = d.FileDownloadOptions(
-                outdir = joinpath(data_root, "zip", "Traces"),
-                confirm_overwrite = false,
-                skip_existing = false,
-            ),
-            overwrite = true,
-            data_root = data_root,
-        )
-        ParseISP.ISPTraceDownloader.download_traces(
-            trace_links;
-            options = ParseISP.ISPTraceDownloader.default_trace_download_options(
-                outdir = joinpath(data_root, "zip", "Traces"),
-                confirm_overwrite = false,
-                skip_existing = false,
-            ),
-            overwrite = true,
-            manifest_by_url = ParseISP.ISP24_SOURCE_MANIFEST_BY_URL,
-        )
-    elseif edition == 2026
-        ParseISP.download_isp2026_assets(
-            outdir = data_root,
-            data_root = data_root,
-            overwrite = true,
-        )
-        ParseISP.ISPTraceDownloader.download_traces(
-            trace_links;
-            options = ParseISP.ISPTraceDownloader.default_trace_download_options(
-                outdir = joinpath(data_root, "zip", "Traces"),
-                confirm_overwrite = false,
-                skip_existing = false,
-            ),
-            overwrite = true,
-            filename_width = 3,
-            manifest_by_url = ParseISP.ISP26_SOURCE_MANIFEST_BY_URL,
-        )
-    else
-        error("unsupported ISP edition: $(edition)")
-    end
+        ),
+        overwrite = true,
+        filename_width,
+        manifest_by_url,
+    )
     return nothing
 end
 

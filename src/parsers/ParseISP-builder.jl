@@ -1082,6 +1082,7 @@ function _isp_selected_source_manifest(manifest, request)
     entries = ISPSourceManifestEntry[]
     for entry in manifest
         if entry isa ArchiveSourceManifestEntry
+            _isp_build_model_archive_included(entry.key) || continue
             files = filter(file -> selected(_manifest_path(entry, file)), entry.files)
             isempty(files) && continue
             push!(
@@ -1099,4 +1100,59 @@ function _isp_selected_source_manifest(manifest, request)
         end
     end
     return entries
+end
+
+function _isp_build_model_archive_included(key::AbstractString)
+    sym = Symbol(key)
+    sym in ISPFileDownloader.ISP24_MODEL_KEYS &&
+        return sym in ISPFileDownloader.ISP24_BUILD_MODEL_KEYS
+    sym in ISP2026FileDownloader.ISP26_MODEL_KEYS &&
+        return sym in ISP2026FileDownloader.ISP26_BUILD_MODEL_KEYS
+    return true
+end
+
+_isp_download_config(::Val{2024}) = (
+    downloader = ISPFileDownloader,
+    model_keys = ISPFileDownloader.ISP24_MODEL_KEYS,
+    build_model_keys = ISPFileDownloader.ISP24_BUILD_MODEL_KEYS,
+    manifest_by_key = ISP24_SOURCE_MANIFEST_BY_KEY,
+)
+
+_isp_download_config(::Val{2026}) = (
+    downloader = ISP2026FileDownloader,
+    model_keys = ISP2026FileDownloader.ISP26_MODEL_KEYS,
+    build_model_keys = ISP2026FileDownloader.ISP26_BUILD_MODEL_KEYS,
+    manifest_by_key = ISP26_SOURCE_MANIFEST_BY_KEY,
+)
+
+_isp_manifest_by_key(base::AbstractDict, selected) =
+    merge(base, Dict(entry.key => entry for entry in selected))
+
+_isp_selected_model_keys(keys, selected) =
+    Tuple(key for key in keys if any(entry -> entry.key == String(key), selected))
+
+"""Download the non-model assets and the manifest-selected build model archives for one ISP edition."""
+function _download_isp_build_sources(
+    edition::Val,
+    root::AbstractString,
+    selected_manifest;
+    throttle_seconds::Union{Nothing,Real} = nothing,
+    download_function::Function = ParseISPScrapperUtils.download_file,
+)
+    config = _isp_download_config(edition)
+    manifest_by_key = _isp_manifest_by_key(config.manifest_by_key, selected_manifest)
+    selected_keys = _isp_selected_model_keys(config.build_model_keys, selected_manifest)
+    targets = filter(
+        target -> !(target.key in config.model_keys) || (target.key in selected_keys),
+        config.downloader.isp_file_targets(),
+    )
+    return ISPFileDownloader.download_isp_targets(
+        targets,
+        manifest_by_key;
+        outdir = root,
+        overwrite = false,
+        data_root = root,
+        throttle_seconds,
+        download_function,
+    )
 end

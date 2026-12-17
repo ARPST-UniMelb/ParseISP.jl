@@ -412,7 +412,7 @@ is `volume_ml × 1000 × efficiency / 3600`. Downstream (tail) stations are not 
 A storage with none of its head generators in `aliases`, such as a pumped-hydro storage whose
 units are ESS rows, is skipped. Throws on partial membership, a generator heading two storages,
 a missing, repeated, dated or tagged value, or head generators with different efficiencies."""
-function _isp_read_model_hydro_storage_energy(path::AbstractString, aliases)
+function _isp_read_model_hydro_storage_energy(path::AbstractString, aliases; unbuilt = ())
     # Class 2 is Generator and class 9 is Storage.
     objects, records = _isp_read_model_properties(
         path,
@@ -487,7 +487,8 @@ function _isp_read_model_hydro_storage_energy(path::AbstractString, aliases)
         push!(get!(generators_by_storage, storage, Int[]), generator)
     end
     energy = Dict{String,NamedTuple}()
-    for (storage, generators) in generators_by_storage
+    for (storage, heads) in generators_by_storage
+        generators = filter(generator -> !(objects[generator] in unbuilt), heads)
         names = sort([objects[generator] for generator in generators])
         present = filter(in(wanted), names)
         isempty(present) && continue

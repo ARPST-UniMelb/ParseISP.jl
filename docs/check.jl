@@ -1,7 +1,10 @@
 # Fast, data-free documentation contract checks.
+using DataFrames
+using ParseISP
 using Test
 
 include(joinpath(@__DIR__, "utils", "page_registry.jl"))
+include(joinpath(@__DIR__, "utils", "reference_years.jl"))
 include(joinpath(@__DIR__, "utils", "source_links.jl"))
 module TableMarkdown
 using DataFrames, Markdown, PrettyTables
@@ -253,5 +256,15 @@ end
             end
         end
         @test isempty(unconverted)
+    end
+
+    @testset "Manifest trace family inventory" begin
+        inv24 = reference_year_inventory(ParseISP.ISP24_SOURCE_MANIFEST)
+        inv26 = reference_year_inventory(ParseISP.ISP26_SOURCE_MANIFEST)
+        @test "Hydro" in inv24.trace_family
+        @test "Hydro" in inv26.trace_family
+        hydro26 = only(eachrow(inv26[inv26.trace_family .== "Hydro", :]))
+        @test hydro26.archives == 1
+        @test hydro26.files == 14
     end
 end

@@ -10,11 +10,11 @@ function _isp_reftrace_row(edition::Integer, financial_year_start::Integer)
 end
 
 # NOTE: the released hydro files run before the sequence's first financial year. 2026 ISP's
-# RefYear5000 Snowy monthly traces start in FY2020-21 and its `MaxEnergyYear` in FY2019-20;
-# their earlier years repeat the same 16-year cycle (`MaxEnergyYear` exactly, the Snowy traces
-# by volume). 2024 ISP's RefYear4006 `MaxEnergyYear` starts in FY2019-20, and its rows before
-# FY2024-25 match the rows 14 years later within 3.1%. The hydro clock therefore runs
-# backwards on the cycle rather than rejecting those dates.
+# RefYear5000 Snowy monthly traces start in FY2020-21, and Tasmania monthly and `MaxEnergyYear`
+# start in FY2019-20; their earlier years repeat the same 16-year cycle (`MaxEnergyYear`
+# exactly, the Snowy and Tasmania traces by volume). 2024 ISP's RefYear4006 `MaxEnergyYear`
+# starts in FY2019-20, and its rows before FY2024-25 match the rows 14 years later within 3.1%.
+# The hydro clock therefore runs backwards on the cycle rather than rejecting those dates.
 """Hydrological reference year of the financial year from 1 July `financial_year_start`."""
 _isp_hydro_clock_year(edition::Integer, financial_year_start::Integer) =
     _isp_reftrace_row(edition, financial_year_start).hydro

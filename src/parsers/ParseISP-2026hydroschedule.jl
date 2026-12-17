@@ -93,8 +93,8 @@ NOTE: the workbook gives every conventional hydro unit a zero or blank storage c
 today every value comes from PLEXOS or `MaxEnergyYear`.
 NOTE: the 2025 IASR (Appendix A2.4, footnote 244) says the Kiewa units are fed from Rocky
 Valley Dam, a storage large enough for an annual energy supply used flexibly through the
-year, so the largest annual limit sizes their storage. Lake Echo is not named in any 2026
-ISP report; it takes the same rule because it also has an annual limit and no head storage.
+year, so the largest annual limit sizes their storage. Other annual-limit-only hydro units
+without a head storage follow the same rule.
 With `cascade_hydro_inflow=true`, a storage below others in `HYDRO2026_CASCADE_DOWNSTREAM` also
 holds the volume of every storage above it, at its own efficiency, before the split; the water
 it receives from them can then be held as flexibly as in the storages above."""
@@ -115,7 +115,11 @@ function _isp2026_hydro_storage_emax!(
         value = get(workbook_mwh, alias, 0.0)
         value > 0 && (emax[row_by_alias[alias]] = Float64(value))
     end
-    storages = _isp_read_model_hydro_storage_energy(path, aliases)
+    storages = _isp_read_model_hydro_storage_energy(
+        path,
+        aliases;
+        unbuilt = HYDRO2026_UNBUILT_HEAD_GENERATORS,
+    )
     with_storage = Set(alias for storage in values(storages) for alias in storage.aliases)
     for alias in aliases
         alias in with_storage && continue
@@ -205,7 +209,6 @@ function _isp2026_ess_hydro_assets(ts::ParseISPtimeStatic)
 end
 
 _isp2026_hydro_trace_family(file_name) =
-    startswith(file_name, "DailyNaturalInflow_") ? :daily :
     startswith(file_name, "HalfHourlyNaturalInflow_") ? :half_hourly :
     startswith(file_name, "MonthlyNaturalInflow_") ? :daily_value :
     startswith(file_name, "MaxEnergyYear") ? :max_energy : :unknown
@@ -213,19 +216,28 @@ _isp2026_hydro_trace_family(file_name) =
 """Read volumetric inflow rates per interval: `tstep=30` uses columns `01` at 00:00 through `48` at 23:30; `tstep=60` averages adjacent pairs at the hour start.
 Released-trace verification: daily mean times seconds/day, summed over FY, reproduces `Hydro Scheme Inflows` volumes.
 Dartmouth gives 94.31, 751.34 and 2329.99 GL against 94.31, 751.34 and 2329.99; Eildon's minimum gives 249.41 against 249.41."""
-function _isp2026_hydro_half_hourly_rows!(inflows, table, path, group, coefficient, tstep)
+function _isp2026_hydro_half_hourly_rows!(
+    inflows,
+    table,
+    path,
+    scenario_id,
+    group,
+    coefficient,
+    tstep,
+)
     columns = [Float64.(table[!, column]) for column in _TRACE_PARQUET_COLUMNS[4:end]]
     source_row = Int[]
     scenario = Int[]
     date = DateTime[]
     equivalent_mw = Float64[]
+    row_scenario = Int(scenario_id)
     for row = 1:nrow(table)
         day = DateTime(Int(table.Year[row]), Int(table.Month[row]), Int(table.Day[row]))
         rates = [column[row] for column in columns]
         tstep == 60 && (rates = pair_halfhours_to_hourly(rates))
         for (offset, rate) in enumerate(rates)
             push!(source_row, row)
-            push!(scenario, Int(table.scenario_id[row]))
+            push!(scenario, row_scenario)
             push!(date, day + Minute(tstep) * (offset - 1))
             push!(equivalent_mw, rate * coefficient)
         end
@@ -252,37 +264,42 @@ neither stops the read."""
 function _isp2026_hydro_inflows(root::AbstractString, scenarios; tstep = 30)
     gen = _empty_hydro_inflows()
     ess = _empty_hydro_inflows()
+    isempty(scenarios) && return (gen = gen, ess = ess)
     for scenario_id in scenarios
-        for path in discover_isp2026_hydro_trace_files(root, scenario_id)
-            file_name = basename(path)
-            family = _isp2026_hydro_trace_family(file_name)
-            family === :max_energy && continue
-            family === :unknown && throw(
+        isp2026_scenario_label(Int(scenario_id))
+    end
+    first_scenario = first(scenarios)
+    for path in discover_isp2026_hydro_trace_files(root)
+        file_name = basename(path)
+        family = _isp2026_hydro_trace_family(file_name)
+        family === :max_energy && continue
+        family === :unknown && throw(
+            ArgumentError(
+                "2026 ISP hydro trace $(file_name) matches no known inflow family.",
+            ),
+        )
+        table =
+            family === :half_hourly ?
+            read_isp2026_hydro_halfhourly_trace(path, first_scenario) :
+            read_isp2026_hydro_daily_value_trace(path, first_scenario)
+        hydro_asset = String(table.hydro_asset[1])
+        target =
+            haskey(HYDRO2026_TRACE_GENERATORS, hydro_asset) ? gen :
+            haskey(HYDRO2026_ESS_TRACE_GENERATORS, hydro_asset) ? ess :
+            throw(
                 ArgumentError(
-                    "2026 ISP hydro trace $(file_name) matches no known inflow family.",
+                    "2026 ISP hydro trace $(file_name) names storage $(hydro_asset), " *
+                    "which resolves to no generator or ESS.",
                 ),
             )
-            table =
-                family === :daily ? read_isp2026_hydro_daily_trace(path, scenario_id) :
-                family === :half_hourly ?
-                read_isp2026_hydro_halfhourly_trace(path, scenario_id) :
-                read_isp2026_hydro_daily_value_trace(path, scenario_id)
-            hydro_asset = String(table.hydro_asset[1])
-            target =
-                haskey(HYDRO2026_TRACE_GENERATORS, hydro_asset) ? gen :
-                haskey(HYDRO2026_ESS_TRACE_GENERATORS, hydro_asset) ? ess :
-                throw(
-                    ArgumentError(
-                        "2026 ISP hydro trace $(file_name) names storage $(hydro_asset), " *
-                        "which resolves to no generator or ESS.",
-                    ),
-                )
-            coefficient = _isp2026_hydro_efficiency(hydro_asset)
+        coefficient = _isp2026_hydro_efficiency(hydro_asset)
+        for scenario_id in scenarios
             if family === :half_hourly
                 _isp2026_hydro_half_hourly_rows!(
                     target,
                     table,
                     path,
+                    scenario_id,
                     hydro_asset,
                     coefficient,
                     tstep,
@@ -295,8 +312,8 @@ function _isp2026_hydro_inflows(root::AbstractString, scenarios; tstep = 30)
                     scenario_id,
                     hydro_asset,
                     value -> value * coefficient;
-                    value_column = family === :daily ? :Inflows : :value,
-                    month_starts = family === :daily_value,
+                    value_column = :value,
+                    month_starts = true,
                 )
             end
         end
@@ -453,29 +470,33 @@ _isp2026_hydro_seasonal_column(name) =
 function _isp2026_hydro_annual_limits(root::AbstractString, scenarios)
     annual = _empty_hydro_annual_limits()
     seasonal = Set{String}()
+    isempty(scenarios) && return (annual = annual, seasonal = String[])
     for scenario_id in scenarios
-        for path in discover_isp2026_hydro_trace_files(root, scenario_id)
-            _isp2026_hydro_trace_family(basename(path)) === :max_energy || continue
-            table = read_isp2026_hydro_max_energy_year(path, scenario_id)
-            metadata = (
-                :source_file,
-                :source_row,
-                :scenario_id,
-                :scenario,
-                :hydro_asset,
-                :reference_year,
-                :source_unit,
-                :Year,
-            )
-            for column in propertynames(table)
-                column in metadata && continue
-                if _isp2026_hydro_seasonal_column(column)
-                    push!(seasonal, String(column))
-                    continue
-                end
-                _hydro_annual_rows!(annual, table, path, scenario_id, column)
-            end
+        isp2026_scenario_label(Int(scenario_id))
+    end
+    first_scenario = first(scenarios)
+    metadata = (
+        :source_file,
+        :source_row,
+        :scenario_id,
+        :scenario,
+        :hydro_asset,
+        :reference_year,
+        :source_unit,
+        :Year,
+    )
+    loaded = Tuple{String,DataFrame}[]
+    for path in discover_isp2026_hydro_trace_files(root)
+        _isp2026_hydro_trace_family(basename(path)) === :max_energy || continue
+        push!(loaded, (path, read_isp2026_hydro_max_energy_year(path, first_scenario)))
+    end
+    for scenario_id in scenarios, (path, table) in loaded, column in propertynames(table)
+        column in metadata && continue
+        if _isp2026_hydro_seasonal_column(column)
+            push!(seasonal, String(column))
+            continue
         end
+        _hydro_annual_rows!(annual, table, path, scenario_id, column)
     end
     return (annual = annual, seasonal = sort(collect(seasonal)))
 end
@@ -513,8 +534,7 @@ function read_isp2026_hydro_inflow_sources(
             gen = _hydro_year_library(inflows.gen, clock; copy_rows = net_released),
             ess = _hydro_year_library(inflows.ess, clock; copy_rows = net_released),
         ) : nothing
-    # NOTE: the released Poatina, Gordon, John Butters, Trevallyn, Mersey-Forth and Tumut
-    # natural inflow traces hold negative rates, identical in all three scenario archives.
+    # NOTE: the released Tasmania and Tumut natural inflow traces hold negative rates.
     # The released model sets no storage `Loss Rate` (evaporation, leakage), and no 2026 ISP
     # document explains the negative rates, so they are netted against nearby positive inflow
     # rather than passed through as negative generator inflow.
@@ -612,9 +632,8 @@ function _isp2026_ess_append_inflows!(id_ess, scenario, date, value, assets, inf
     return nothing
 end
 
-# NOTE: Every 2026 ISP Tasmanian daily trace skips 2042-06-28 and the Kuranda Weir half-hourly
-# trace skips 2041-07-01 to 2041-08-03, in all three scenarios; the shared step schedule holds
-# the previous row.
+# NOTE: the released Kuranda Weir half-hourly trace skips 2041-07-01 to 2041-08-03; the shared
+# step schedule holds the previous row.
 """Build the 2026 ISP Generator hydro inflow schedule through the shared builder.
 
 `hydro_inputs` holds the loaded sources and the `assets` bound from the same static build by

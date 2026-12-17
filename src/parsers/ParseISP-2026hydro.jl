@@ -97,10 +97,11 @@ function read_isp2026_hydro_scheme_inflows(inputs_workbook::ISP2026InputsWorkboo
     return vcat(blocks...)
 end
 
-"""Discover every hydro trace CSV released for one core scenario (23 files: no cap, no fallback)."""
-function discover_isp2026_hydro_trace_files(root::AbstractString, scenario_id::Integer)
-    scenario = isp2026_scenario_label(Int(scenario_id))
-    return _isp2026_trace_discover(root, source_spec(:hydro_traces, 2026), scenario)
+"""Discover every released hydro trace CSV (14 files: no cap, no fallback). The three core
+scenarios share them."""
+function discover_isp2026_hydro_trace_files(root::AbstractString)
+    spec = source_spec(:hydro_traces, 2026)
+    return _isp2026_csv_files(joinpath(root, dirname(spec.filename_pattern)), spec.id)
 end
 
 function _isp2026_hydro_trace_filename_metadata(
@@ -162,29 +163,20 @@ function _read_isp2026_hydro_asset_trace(read, path, scenario_id, family, label)
     return hcat(metadata, raw; makeunique = false)
 end
 
-"""Read a per-day trace whose columns are exactly `Year, Month, Day, <value_column>`."""
-function _read_isp2026_hydro_day_columns(path, source_file, value_column, label)
+"""Read a per-day trace whose columns are `Year, Month, Day` and one value column, renamed
+`value`. The released value column is `1` for the Snowy storages and `Inflows` for Tasmania."""
+function _read_isp2026_hydro_day_columns(path, source_file, label)
     raw = _read_source_trace(path)
-    expected = ["Year", "Month", "Day", value_column]
-    string.(names(raw)) == expected || throw(
+    observed = string.(names(raw))
+    (length(observed) == 4 && observed[1:3] == ["Year", "Month", "Day"]) || throw(
         ArgumentError(
             "Source $(source_file) has unexpected columns for a $(label) natural inflow " *
-            "trace: expected $(expected), observed $(string.(names(raw))).",
+            "trace: expected Year, Month, Day and one value column, observed $(observed).",
         ),
     )
     _validate_unique_source_dates(raw, source_file)
-    return raw
+    return rename!(raw, observed[4] => "value")
 end
-
-"""Read one `DailyNaturalInflow_*` trace: `Year, Month, Day, Inflows`."""
-read_isp2026_hydro_daily_trace(path::AbstractString, scenario_id::Integer) =
-    _read_isp2026_hydro_asset_trace(
-        (path, file) -> _read_isp2026_hydro_day_columns(path, file, "Inflows", "daily"),
-        path,
-        scenario_id,
-        "DailyNaturalInflow",
-        "daily",
-    )
 
 """Read one `HalfHourlyNaturalInflow_*` trace: `Year, Month, Day, 01..48`."""
 read_isp2026_hydro_halfhourly_trace(path::AbstractString, scenario_id::Integer) =
@@ -199,18 +191,15 @@ read_isp2026_hydro_halfhourly_trace(path::AbstractString, scenario_id::Integer) 
         "half-hourly",
     )
 
-"""Read one filename-labelled `MonthlyNaturalInflow_*` trace whose verified shape is daily-cadence
-`Year, Month, Day, 1`; the literal last column is normalized to `value` without inferring monthly cadence."""
+"""Read one filename-labelled `MonthlyNaturalInflow_*` trace whose verified shape is
+daily-cadence `Year, Month, Day, <value>`; the value column is normalized to `value` without
+inferring monthly cadence."""
 read_isp2026_hydro_daily_value_trace(path::AbstractString, scenario_id::Integer) =
     _read_isp2026_hydro_asset_trace(
-        (path, file) -> rename!(
-            _read_isp2026_hydro_day_columns(
-                path,
-                file,
-                "1",
-                "filename-labelled monthly (verified daily-shaped)",
-            ),
-            "1" => "value",
+        (path, file) -> _read_isp2026_hydro_day_columns(
+            path,
+            file,
+            "filename-labelled monthly (verified daily-shaped)",
         ),
         path,
         scenario_id,

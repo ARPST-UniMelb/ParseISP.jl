@@ -12,7 +12,8 @@ function manifest_trace_family(path)
         return "Demand"
     occursin("/Traces/dnsp/", normalized) && return "DNSP"
     occursin("/Traces/gas/", normalized) && return "Gas"
-    occursin("/Traces/hydro/", normalized) && return "Hydro"
+    (startswith(normalized, "hydro/") || occursin("/Traces/hydro/", normalized)) &&
+        return "Hydro"
     occursin("/Traces/load_subtractor/", normalized) && return "Load subtractor"
     occursin("/Traces/rooftop PV/", normalized) && return "Rooftop PV"
     occursin("/timeslice/", normalized) && return "Timeslice"

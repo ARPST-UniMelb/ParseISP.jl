@@ -43,15 +43,25 @@ const ISP_FILE_TARGETS = ISPFileTarget[
         "https://www.aemo.com.au/-/media/files/major-publications/isp/2026/isp-model/2026-isp-model.zip";
         filename="2026-isp-model.zip",
         subdir="zip"),
-    ISPFileTarget(:isp26_solar_traces,
+    ISPFileTarget(:isp26_model_solar_traces,
         "2026 ISP Solar traces",
         "https://www.aemo.com.au/-/media/files/major-publications/isp/2026/isp-model/2026-isp-solar-traces.zip";
         filename="2026-isp-solar-traces.zip",
         subdir="zip/Traces"),
-    ISPFileTarget(:isp26_wind_traces,
+    ISPFileTarget(:isp26_model_wind_traces,
         "2026 ISP Wind traces",
         "https://www.aemo.com.au/-/media/files/major-publications/isp/2026/isp-model/2026-isp-wind-traces.zip";
         filename="2026-isp-wind-traces.zip",
+        subdir="zip/Traces"),
+    ISPFileTarget(:isp26_model_hydro_traces,
+        "2026 ISP Hydro traces",
+        "https://www.aemo.com.au/-/media/files/major-publications/isp/2026/isp-model/2026-isp-hydro-traces.zip";
+        filename="2026-isp-hydro-traces.zip",
+        subdir="zip/Traces"),
+    ISPFileTarget(:isp26_model_timeslice_traces,
+        "2026 ISP Timeslice traces",
+        "https://www.aemo.com.au/-/media/files/major-publications/isp/2026/isp-model/2026-isp-timeslice-traces.zip";
+        filename="2026-isp-timeslice-traces.zip",
         subdir="zip/Traces"),
     # 2026 ISP publishes no minimum up/down-time worksheet. Keep the
     # historical workbooks beside the 2026 inputs because Generator
@@ -71,35 +81,59 @@ const ISP_FILE_TARGETS = ISPFileTarget[
 
 isp_file_targets() = copy(ISP_FILE_TARGETS)
 
-"""Download registered 2026 assets and historical Generator-commitment workbooks; return registered destination paths.
-Reuse existing files and complete manifest-backed sources unless `overwrite=true`."""
-function download_isp2026_files(;
+# The PLEXOS model package: AEMO's `/isp-model/` zips, without the per-reference-year traces.
+const ISP26_MODEL_KEYS = (
+    :isp26_model,
+    :isp26_model_hydro_traces,
+    :isp26_model_solar_traces,
+    :isp26_model_wind_traces,
+    :isp26_model_timeslice_traces,
+)
+# Model-package archives that 2026 builds read (`RefYear5000` solar is composed from
+# per-reference-year archives); standalone `download_ISP26_model` fetches all five.
+const ISP26_BUILD_MODEL_KEYS = (
+    :isp26_model,
+    :isp26_model_hydro_traces,
+    :isp26_model_wind_traces,
+    :isp26_model_timeslice_traces,
+)
+
+"""Download the 2026 ISP workbooks, outlook, and GIS files, and the historical workbooks
+Generator commitment reads; return the destination paths. `download_ISP26_model` fetches the
+PLEXOS model package. Reuse existing files and complete manifest-backed sources unless
+`overwrite=true`."""
+download_isp2026_files(;
     outdir::AbstractString = DEFAULT_FILES_OUTDIR,
     overwrite::Bool = false,
     data_root::AbstractString = outdir,
     throttle_seconds::Union{Nothing,Real} = nothing,
     download_function::Function = download_file,
-    include_traces::Bool = true,
+) = ParseISP.ISPFileDownloader.download_isp_targets(
+    filter(target -> !(target.key in ISP26_MODEL_KEYS), ISP_FILE_TARGETS),
+    ParseISP.ISP26_SOURCE_MANIFEST_BY_KEY;
+    outdir,
+    overwrite,
+    data_root,
+    throttle_seconds,
+    download_function,
 )
-    options = ParseISP.ISPFileDownloader.default_file_download_options(
-        outdir = outdir,
-        confirm_overwrite = false,
-        skip_existing = (!overwrite),
-        throttle_seconds = throttle_seconds,
-    )
-    return ParseISP.ISPFileDownloader.download_isp_files(
-        filter(
-            target ->
-                include_traces ||
-                !(target.key in (:isp26_solar_traces, :isp26_wind_traces, :isp26_model)),
-            ISP_FILE_TARGETS,
-        );
-        options = options,
-        overwrite = overwrite,
-        data_root = data_root,
-        manifest = ParseISP.ISP26_SOURCE_MANIFEST_BY_KEY,
-        download_function = download_function,
-    )
-end
+
+"""Download the 2026 ISP PLEXOS model package (the model, hydro, solar, wind, and timeslice
+zips) into `downloadpath`; return the destination paths. Reuse existing files and complete
+manifest-backed sources unless `overwrite=true`."""
+download_isp2026_model(;
+    downloadpath::AbstractString = DEFAULT_FILES_OUTDIR,
+    overwrite::Bool = false,
+    throttle_seconds::Union{Nothing,Real} = nothing,
+    download_function::Function = download_file,
+) = ParseISP.ISPFileDownloader.download_isp_targets(
+    filter(target -> target.key in ISP26_MODEL_KEYS, ISP_FILE_TARGETS),
+    ParseISP.ISP26_SOURCE_MANIFEST_BY_KEY;
+    outdir = downloadpath,
+    overwrite,
+    data_root = downloadpath,
+    throttle_seconds,
+    download_function,
+)
 
 end

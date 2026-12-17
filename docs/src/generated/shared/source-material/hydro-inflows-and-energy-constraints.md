@@ -11,7 +11,7 @@ The [2023 IASR, pp. 97–98](../../../../../data/ISP24/pisp-reports/2023-inputs-
 ## Where it is published
 
 The [`Hydro Scheme Inflows`](../../isp2026/reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md) worksheet of the inputs and assumptions workbook gives the inflows of the major schemes for each historical reference year.
-The PLEXOS model archive holds the inflow traces and the annual energy limits (`MaxEnergyYear`) of each scenario in its `Traces/hydro` folder.
+The inflow traces and annual energy limits (`MaxEnergyYear`) are published inside each scenario's `Traces/hydro` folder in the 2024 ISP PLEXOS model archive, and in a separate `2026-isp-hydro-traces.zip` archive shared by all three scenarios in the 2026 ISP.
 The [2024 ISP source data](../../isp2024/reference/source-data.md) page lists the 2024 ISP sources.
 
 ## How ParseISP uses it

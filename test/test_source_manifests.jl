@@ -32,4 +32,23 @@
           "https://www.aemo.com.au/2026-06-ISP-Demand-Traces/ISP-Demand-Traces-NSW-Accelerated-Transition-POE10"
     @test ParseISP.canonical_trace_url(solar_url) ==
           "https://www.aemo.com.au//2026-06-ISP-Solar-Traces/ISP-Solar-Traces-r2011"
+
+    for (downloader, keys, manifest) in (
+        (
+            ParseISP.ISPFileDownloader,
+            ParseISP.ISPFileDownloader.ISP24_BUILD_MODEL_KEYS,
+            ParseISP.ISP24_SOURCE_MANIFEST_BY_KEY,
+        ),
+        (
+            ParseISP.ISP2026FileDownloader,
+            ParseISP.ISP2026FileDownloader.ISP26_MODEL_KEYS,
+            ParseISP.ISP26_SOURCE_MANIFEST_BY_KEY,
+        ),
+    )
+        targets = Dict(target.key => target for target in downloader.isp_file_targets())
+        for key in keys
+            @test haskey(manifest, String(key))
+            @test manifest[String(key)].url == targets[key].url
+        end
+    end
 end
