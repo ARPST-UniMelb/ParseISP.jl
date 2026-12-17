@@ -34,6 +34,8 @@ build_ISP26_datasets(
     reftrace     = [2017],
     poe          = [10],
     years        = [2030],
+    add_trace_formats = [:parquet], # Adds parquet files of traces
+    remove_trace_formats = [:zip, :csv] # Keeps only parquet files of traces (reduces storage from around 230 GB to 50 GB)
 )
 ```
 
