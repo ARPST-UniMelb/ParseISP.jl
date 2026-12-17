@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Hydro inflow by financial year · ParseISP.jl</title><meta name="title" content="Hydro inflow by financial year · ParseISP.jl"/><meta property="og:title" content="Hydro inflow by financial year · ParseISP.jl"/><meta property="twitter:title" content="Hydro inflow by financial year · ParseISP.jl"/><meta name="description" content="Documentation for ParseISP.jl."/><meta property="og:description" content="Documentation for ParseISP.jl."/><meta property="twitter:description" content="Documentation for ParseISP.jl."/><meta property="og:url" content="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2026/analyses/hydro-inflow-by-financial-year/"/><meta property="twitter:url" content="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2026/analyses/hydro-inflow-by-financial-year/"/><link rel="canonical" href="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2026/analyses/hydro-inflow-by-financial-year/"/><script data-outdated-warner src="../../../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../../../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../../../assets/documenter.js"></script><script src="../../../../search_index.js"></script><script src="../../../../siteinfo.js"></script><script src="../../../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../../../">ParseISP.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../../../">Home</a></li><li><a class="tocitem" href="../../../../quickstart/">Quickstart</a></li><li><span class="tocitem">Understand ParseISP and ISP data</span><ul><li><input class="collapse-toggle" id="menuitem-3-1" type="checkbox"/><label class="tocitem" for="menuitem-3-1"><span class="docs-label">ISP source data</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/source-material/">AEMO ISP source material</a></li><li><a class="tocitem" href="../../../shared/source-material/coverage-and-ownership/">AEMO ISP source coverage and ownership</a></li><li><a class="tocitem" href="../../../shared/source-material/scenarios-and-sensitivities/">Scenarios and sensitivities</a></li><li><a class="tocitem" href="../../../shared/source-material/existing-generation-and-storage/">Existing generation and storage</a></li><li><a class="tocitem" href="../../../shared/source-material/generator-operation/">Generator operating assumptions</a></li><li><a class="tocitem" href="../../../shared/source-material/generator-reliability-and-retirement/">Generator reliability and retirement</a></li><li><a class="tocitem" href="../../../shared/source-material/generation-and-storage-outlook/">Generation and storage outlook</a></li><li><a class="tocitem" href="../../../shared/source-material/network-and-transmission/">Network and transmission assumptions</a></li><li><a class="tocitem" href="../../../shared/source-material/renewable-energy-zones/">Renewable energy zones</a></li><li><a class="tocitem" href="../../../shared/source-material/demand-and-distributed-resources/">Demand and distributed resources</a></li><li><a class="tocitem" href="../../../shared/source-material/demand-side-participation/">Demand-side participation</a></li><li><a class="tocitem" href="../../../shared/source-material/electric-vehicles/">Electric vehicles</a></li><li><a class="tocitem" href="../../../shared/source-material/hydro-inflows-and-energy-constraints/">Hydro inflows and energy constraints</a></li><li><a class="tocitem" href="../../../../editions/trace-coverage/">Trace coverage</a></li><li><a class="tocitem" href="../../../../editions/seasonal-ratings-and-timeslices/">Seasonal ratings and timeslices</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-3-2" type="checkbox"/><label class="tocitem" for="menuitem-3-2"><span class="docs-label">ParseISP datasets</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../concepts/">Domain concepts</a></li><li><a class="tocitem" href="../../../../editions/output-data-model/">Output data model</a></li><li><a class="tocitem" href="../../../../assumptions/">Assumptions and scope</a></li></ul></li></ul></li><li><span class="tocitem">2026 ISP</span><ul><li><a class="tocitem" href="../../../../editions/isp2026/">Overview</a></li><li><a class="tocitem" href="../../../../editions/isp2026-new/">New in 2026 ISP</a></li><li><a class="tocitem" href="../../../../editions/isp2026-preprocessing/">Preprocessing workflow</a></li><li><input class="collapse-toggle" id="menuitem-4-4" type="checkbox"/><label class="tocitem" for="menuitem-4-4"><span class="docs-label">Tutorials</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/isp2026-tutorials/">Tutorials and data setup</a></li><li><a class="tocitem" href="../../tutorials/reading-tables-and-csv-export/">Reading tables and exporting to CSV</a></li><li><a class="tocitem" href="../../tutorials/reading-workbook-tables/">Reading inputs workbook tables</a></li><li><a class="tocitem" href="../../tutorials/reading-schedules/">Reading schedules</a></li><li><a class="tocitem" href="../../tutorials/joining-schedules-to-static-tables/">Joining schedules to static tables</a></li><li><a class="tocitem" href="../../tutorials/fixed-demand-by-bus/">Fixed demand by bus</a></li><li><a class="tocitem" href="../../tutorials/capacity-unit-count-and-seasonal-pmax/">Capacity, unit count, and seasonal pmax</a></li><li><a class="tocitem" href="../../tutorials/rooftop-pv-generators/">Rooftop PV in the Generator tables</a></li><li><a class="tocitem" href="../../tutorials/building-problem-table/">Building a problem table</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-5" type="checkbox"/><label class="tocitem" for="menuitem-4-5"><span class="docs-label">Reference and inputs</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/source-data/">Source data</a></li><li><a class="tocitem" href="../../../../editions/isp2026-demand-schedules/">Demand schedules</a></li><li><a class="tocitem" href="../../../../editions/isp2026-der/">Demand reductions in DER</a></li><li><a class="tocitem" href="../../reference/output-tables/">Output tables</a></li><li><a class="tocitem" href="../../reference/parameters-and-mappings/">Parameters and mappings</a></li><li><a class="tocitem" href="../../reference/buildout-defaults/">Build-out defaults</a></li><li><a class="tocitem" href="../../reference/hydro-parameters-and-constants/">Hydro parameters and constants</a></li><li><a class="tocitem" href="../../reference/hydro-storage-and-cascades/">Hydro storage, energy limits and cascades</a></li><li><a class="tocitem" href="../../reference/known-issues-in-aemo-inputs/">Known issues in AEMO inputs</a></li><li><input class="collapse-toggle" id="menuitem-4-5-10" type="checkbox"/><label class="tocitem" for="menuitem-4-5-10"><span class="docs-label">Inputs and assumptions workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/overview/">Overview</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/disclaimer/">Disclaimer</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/change-log/">Change Log</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/assumptions-summary/">Assumptions Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/scenarios/">Scenarios</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/existing-gen-data-summary/">Existing Gen Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/new-entrant-data-summary/">New Entrant Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/new-electrolyser-data-summary/">New Electrolyser Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fuel-price-summary/">Fuel Price Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/regional-build-costs-summary/">Regional Build Costs Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/energy-policy-targets/">Energy Policy Targets</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/carbon-budgets/">Carbon Budgets</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/economic-growth-forecasts/">Economic Growth Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/demand-and-energy-forecasts/">Demand and Energy Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/end-use-fuel-consumption-data/">End use fuel consumption data</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/appliance-uptake-forecasts/">Appliance Uptake Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/elec-retail-price-indices/">Elec. Retail Price Indices</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connections-forecasts/">Connections Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/energy-efficiency/">Energy Efficiency</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rooftop-pv/">Rooftop PV</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/pvnsg/">PVNSG</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/onsg/">ONSG</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/battery-plug-in-evs/">Battery &amp; Plug-in EVs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fuel-cell-evs/">Fuel cell EVs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/ev-v2g/">EV V2G</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/data-centre-forecasts/">Data Centre Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/dsp/">DSP</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/electrification/">Electrification</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/embedded-energy-storages/">Embedded energy storages</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/aggregated-energy-storages/">Aggregated energy storages</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-representation/">Network representation</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/renewable-energy-zones/">Renewable energy zones</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-capability/">Network capability</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-losses/">Network losses</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/transmission-reliability/">Transmission Reliability</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/distribution-network/">Distribution network</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connection-cost/">Connection cost</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connection-cost-forecasts/">Connection cost forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/flow-path-augmentation-options/">Flow path augmentation options</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/flow-path-cost-forecasts/">Flow path cost forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rez-augmentations-options/">REZ augmentations options</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rez-cost-forecasts/">REZ cost forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/distribution-cost-forecasts/">Distribution cost forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/maximum-capacity/">Maximum capacity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hybrid-site-limits/">Hybrid site limits</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/seasonal-ratings/">Seasonal ratings</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/generator-reliability-settings/">Generator Reliability Settings</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/maintenance/">Maintenance</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/retirement/">Retirement</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydro-scheme-inflows/">Hydro Scheme Inflows</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/capacity-factors/">Capacity Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/heat-rates/">Heat rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/auxiliary/">Auxiliary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/storage-properties/">Storage properties</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/emissions-intensity/">Emissions intensity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-costs/">Build costs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fixed-opex/">Fixed OPEX</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/variable-opex/">Variable OPEX</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/marginal-loss-factors/">Marginal Loss Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/locational-cost-factors/">Locational Cost Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-limits-rezs/">Build limits - REZs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-limits-phes/">Build limits - PHES</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/first-of-a-kind-premium/">First-of-a-kind premium</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/lead-time-and-project-life/">Lead time and project life</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/financial-parameters/">Financial parameters</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/affine-heat-rates/">Affine Heat rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/max-ramp-rates/">Max Ramp Rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/coal-min-stable-level/">Coal Min Stable Level</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gpg-min-stable-level/">GPG Min Stable Level</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/coal-and-biomass-price/">Coal and Biomass price</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gas-liquid-fuel-h2-price/">Gas, Liquid fuel, H2 price</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gas-system-properties/">Gas System Properties</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom/">GPG emissions reduction - BioM</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/power-system-security/">Power System Security</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/reserves/">Reserves</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-demand-domestic/">Hydrogen demand - Domestic</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles/">Hydrogen monthly profiles</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-demand-export-commod/">Hydrogen demand-Export&amp;Commod</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-consumption-locations/">Hydrogen consumption locations</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/water-for-hydrogen/">Water for Hydrogen</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/desalination-demand-for-h2/">Desalination demand for H2</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/h2-as-fuel-for-gpg-limit/">H2 as fuel for GPG Limit</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-cost-hydrogen-pipeline/">Build Cost - Hydrogen pipeline</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/other-hydrogen-assumptions/">Other hydrogen assumptions</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/summary-mapping/">Summary Mapping</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-5-11" type="checkbox"/><label class="tocitem" for="menuitem-4-5-11"><span class="docs-label">IASR EV workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/sources/iasr_ev/overview/">Overview</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-numbers/">BEV_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/phev-numbers/">PHEV_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/fcev-numbers/">FCEV_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/hybrid-numbers/">Hybrid_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/ice-numbers/">ICE_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-phev-consumption/">BEV_PHEV_Consumption (GWh)</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-phev-charge-type/">BEV_PHEV_Charge_Type (%)</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-phev-profile-weekday/">BEV_PHEV_Profile_kW (Weekday)</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-phev-profile-weekend/">BEV_PHEV_Profile_kW (Weekend)</a></li></ul></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-6" type="checkbox"/><label class="tocitem" for="menuitem-4-6"><span class="docs-label">Data validation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../validation/source-files/">Source files</a></li><li><a class="tocitem" href="../../validation/reftrace5000-rooftop-year-by-year/">Rooftop PV RefYear5000 check against AEMO</a></li><li><a class="tocitem" href="../../validation/annual-schedule-slice-coverage/">Annual schedule slice, coverage across asset classes</a></li><li><a class="tocitem" href="../../validation/generated-output-consistency/">Generated-output consistency</a></li><li><a class="tocitem" href="../../validation/timeslice-reference-years/">Timeslice calendars in the built schedules</a></li><li><a class="tocitem" href="../../validation/rez-resolution/">REZ resolution and merging to subregions</a></li><li><a class="tocitem" href="../../validation/solar-profile-sanity-check/">Solar profile sanity check</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-7" type="checkbox" checked/><label class="tocitem" for="menuitem-4-7"><span class="docs-label">Analyses and case studies</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../rez-weather-points/">REZ weather-grid points</a></li><li><a class="tocitem" href="../network-map/">Subregions and reference-node network</a></li><li><a class="tocitem" href="../sa-demand-evening-peak/">South Australian demand and the evening peak</a></li><li><a class="tocitem" href="../demand-schedule-sums/">How the demand schedules add up</a></li><li><a class="tocitem" href="../negative-demand-reallocation/">South Australian negative demand</a></li><li class="is-active"><a class="tocitem" href>Hydro inflow by financial year</a><ul class="internal"><li><a class="tocitem" href="#Which-year-is-the-dry-year"><span>Which year is the dry year</span></a></li><li><a class="tocitem" href="#Data"><span>Data</span></a></li><li><a class="tocitem" href="#All-sources-by-financial-year"><span>All sources by financial year</span></a></li><li><a class="tocitem" href="#Checks-against-AEMO&#39;s-tables"><span>Checks against AEMO&#39;s tables</span></a></li><li><a class="tocitem" href="#Annual-energy-limits"><span>Annual energy limits</span></a></li><li><a class="tocitem" href="#By-region"><span>By region</span></a></li><li><a class="tocitem" href="#Through-the-dry-year"><span>Through the dry year</span></a></li></ul></li><li><a class="tocitem" href="../winter-energy-limits/">A winter week with little wind and sun</a></li><li><a class="tocitem" href="../low-demand-and-synchronous-units/">Minimum demand and synchronous units</a></li></ul></li></ul></li><li><span class="tocitem">Older editions</span><ul><li><input class="collapse-toggle" id="menuitem-5-1" type="checkbox"/><label class="tocitem" for="menuitem-5-1"><span class="docs-label">2024 ISP</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/isp2024/">Overview</a></li><li><a class="tocitem" href="../../../../editions/isp2024-preprocessing/">Preprocessing workflow</a></li><li><input class="collapse-toggle" id="menuitem-5-1-3" type="checkbox"/><label class="tocitem" for="menuitem-5-1-3"><span class="docs-label">Tutorials</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/tutorials/reading-workbook-tables/">Reading inputs workbook tables</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/reading-schedules/">Reading schedules</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/joining-schedules-to-static-tables/">Joining schedules to static tables</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/capacity-unit-count-and-seasonal-pmax/">Capacity, unit count, and seasonal pmax</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/rooftop-pv-generators/">Rooftop PV in the Generator tables</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/building-problem-table/">Building a problem table</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-4" type="checkbox"/><label class="tocitem" for="menuitem-5-1-4"><span class="docs-label">Reference and inputs</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/reference/source-data/">Source data</a></li><li><a class="tocitem" href="../../../isp2024/reference/output-tables/">Output tables</a></li><li><a class="tocitem" href="../../../isp2024/reference/parameters-and-mappings/">Parameters and mappings</a></li><li><a class="tocitem" href="../../../isp2024/reference/buildout-defaults/">Build-out defaults</a></li><li><a class="tocitem" href="../../../isp2024/reference/hydro-parameters-and-constants/">Hydro parameters and constants</a></li><li><input class="collapse-toggle" id="menuitem-5-1-4-6" type="checkbox"/><label class="tocitem" for="menuitem-5-1-4-6"><span class="docs-label">Inputs and assumptions workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/overview/">Overview</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/disclaimer/">Disclaimer</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/change-log/">Change Log</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/assumptions-summary/">Assumptions Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/scenarios/">Scenarios</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/renewable-energy-zones/">Renewable Energy Zones</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/new-entrant-data-summary/">New Entrant Data Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/existing-gen-data-summary/">Existing Gen Data Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/fuel-price-summary/">Fuel Price Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/regional-build-costs-summary/">Regional Build Costs Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/energy-policy-targets/">Energy Policy Targets</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/carbon-budgets/">Carbon Budgets</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/demand-and-energy-forecasts/">Demand and Energy Forecasts</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/dsp/">DSP</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/economic-growth-forecasts/">Economic Growth Forecasts</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/energy-efficiency/">Energy Efficiency</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/rooftop-pv/">Rooftop PV</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/pvnsg/">PVNSG</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/battery-plug-in-evs/">Battery &amp; Plug-in EVs</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/fuel-cell-evs/">Fuel cell EVs</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/ev-v2g/">EV V2G</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/electrification/">Electrification</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/embedded-energy-storages/">Embedded energy storages</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/aggregated-energy-storages/">Aggregated energy storages</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/sub-regional-demand-allocation/">Sub-regional demand allocation</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/network-representation/">Network representation</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/network-losses/">Network losses</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/network-capability/">Network Capability</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/flow-path-augmentation-options/">Flow Path Augmentation options</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/flow-path-costs-forecast/">Flow Path costs forecast</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/transmission-reliability/">Transmission Reliability</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/maximum-capacity/">Maximum capacity</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/seasonal-ratings/">Seasonal ratings</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/reserves/">Reserves</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/generation-limits/">Generation limits</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/maintenance/">Maintenance</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/generator-reliability-settings/">Generator Reliability Settings</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydro-climate-factor/">Hydro Climate Factor</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydro-scheme-inflows/">Hydro Scheme Inflows</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/build-costs/">Build costs</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/locational-cost-factors/">Locational Cost Factors</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/lead-time-and-project-life/">Lead time and project life</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/financial-parameters/">Financial parameters</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/capacity-factors/">Capacity Factors</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/connection-cost/">Connection cost</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/connection-costs-forecast/">Connection Costs forecast</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/rez-augmentations-options/">REZ Augmentations Options</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/rez-costs-forecast/">REZ Costs forecast</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/non-rez-assumptions/">Non-REZ Assumptions</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/build-limits-phes/">Build limits - PHES</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/build-limits/">Build limits</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/power-system-constraints/">Power System Constraints</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/storage-properties/">Storage properties</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/coal-and-biomass-price/">Coal and Biomass price</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/gas-liquid-fuel-h2-price/">Gas, Liquid fuel, H2 price</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/retirement/">Retirement</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/heat-rates/">Heat rates</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/auxiliary/">Auxiliary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/fixed-opex/">Fixed OPEX</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/variable-opex/">Variable OPEX</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/emissions-intensity/">Emissions intensity</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/h2-gpg-emissions-reduction/">H2 GPG_emissions reduction</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom/">GPG emissions reduction - BioM</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/marginal-loss-factors/">Marginal Loss Factors</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/affine-heat-rates/">Affine Heat rates</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/max-ramp-rates/">Max Ramp Rates</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/ccgt-unit-max-capacity/">CCGT Unit Max Capacity</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/gpg-min-stable-level/">GPG Min Stable Level</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/min-up-down-times/">Min Up&amp;Down Times</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/costs-summary-pem/">Costs Summary - PEM</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/build-costs-pem/">Build Costs - PEM</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydrogen-demand-domestic/">Hydrogen demand - Domestic</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydrogen-demand-export-steel/">Hydrogen demand_Export&amp;Steel</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles/">Hydrogen monthly profiles</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydrogen-export-ports/">Hydrogen export ports</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/other-hydrogen-assumptions/">Other hydrogen assumptions</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/summary-mapping/">Summary Mapping</a></li></ul></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-5" type="checkbox"/><label class="tocitem" for="menuitem-5-1-5"><span class="docs-label">Data validation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/validation/source-files/">Source files</a></li><li><a class="tocitem" href="../../../isp2024/validation/temperature-data-coverage/">Temperature information and ParseISP coverage</a></li><li><a class="tocitem" href="../../../isp2024/validation/generated-output-consistency/">Generated-output consistency</a></li><li><a class="tocitem" href="../../../isp2024/validation/timeslice-reference-years/">Timeslice calendars in the built schedules</a></li><li><a class="tocitem" href="../../../isp2024/validation/annual-schedule-slice-coverage/">Annual schedule slice, coverage across asset classes</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-6" type="checkbox"/><label class="tocitem" for="menuitem-5-1-6"><span class="docs-label">Analyses and case studies</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/analyses/reference-trace-4006/">Reference trace 4006</a></li><li><a class="tocitem" href="../../../isp2024/analyses/historical-trace-year-comparison/">Historical trace-year comparison</a></li><li><a class="tocitem" href="../../../isp2024/analyses/seasonal-renewable-extremes/">Seasonal renewable extremes</a></li><li><a class="tocitem" href="../../../isp2024/analyses/demand-stress-low-solar/">Demand stress and low-solar coincidence</a></li><li><a class="tocitem" href="../../../isp2024/analyses/iasr-build-cost-trajectories/">IASR build-cost trajectories by technology</a></li><li><a class="tocitem" href="../../../isp2024/analyses/rez-resource-versus-connection-cost/">REZ resource potential versus connection cost</a></li><li><a class="tocitem" href="../../../isp2024/analyses/storage-characteristics/">PHES and battery storage characteristics</a></li></ul></li></ul></li></ul></li><li><span class="tocitem">Maintainers</span><ul><li><a class="tocitem" href="../../../../maintainers/isp2026-pipeline/">2026 ISP pipeline map</a></li><li><a class="tocitem" href="../../../../maintainers/isp2024-pipeline/">2024 ISP pipeline map</a></li></ul></li><li><a class="tocitem" href="../../../../contributing/">Contributing</a></li><li><a class="tocitem" href="../../../../api/">API reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">2026 ISP</a></li><li><a class="is-disabled">Analyses and case studies</a></li><li class="is-active"><a href>Hydro inflow by financial year</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Hydro inflow by financial year</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ARPST-UniMelb/ParseISP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ARPST-UniMelb/ParseISP.jl/blob/main/docs/literate/isp2026/analysis/hydro_inflow_by_financial_year.jl" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="2026-ISP:-Hydro-inflow-by-financial-year"><a class="docs-heading-anchor" href="#2026-ISP:-Hydro-inflow-by-financial-year">2026 ISP: Hydro inflow by financial year</a><a id="2026-ISP:-Hydro-inflow-by-financial-year-1"></a><a class="docs-heading-anchor-permalink" href="#2026-ISP:-Hydro-inflow-by-financial-year" title="Permalink"></a></h1><p>AEMO&#39;s 2026 ISP <code>RefYear5000</code> hydro traces give each financial year the natural inflow of one hydrological year. The totals below compare the financial years, first over all sources and then by NEM region, and measure how dry AEMO&#39;s dry year is against the other years.</p><h2 id="Which-year-is-the-dry-year"><a class="docs-heading-anchor" href="#Which-year-is-the-dry-year">Which year is the dry year</a><a id="Which-year-is-the-dry-year-1"></a><a class="docs-heading-anchor-permalink" href="#Which-year-is-the-dry-year" title="Permalink"></a></h2><p><a href="https://www.aemo.com.au/-/media/files/major-publications/isp/2026/isp-model/2026-isp-plexos-model-instructions.pdf?la=en#page=6">2026 ISP PLEXOS Model Instructions, p. 6, Table 1</a> gives each planning year one hydrological reference year. Planning year 2025–26 takes the 2006–07 dry year, 2026–27 takes 2010–11, and the 16-year sequence then repeats. The half-hourly traces start on 1 July 2026, so they do not cover 2025–26. Within them, the dry year appears once, as its repeat in <strong>2041–42</strong>. The model XML defines a <code>Run Mode</code> attribute with <code>Normal</code> and <code>Dry</code> values, but no object in the model sets it, so it does not change the inflows. <a href="../../../../editions/isp2026-preprocessing/#Creating-RefYear5000">Creating RefYear5000</a> shows the hydrological year of every planning year.</p><h2 id="Data"><a class="docs-heading-anchor" href="#Data">Data</a><a id="Data-1"></a><a class="docs-heading-anchor-permalink" href="#Data" title="Permalink"></a></h2><p>The inflows come from the 13 natural inflow traces in <code>Traces/hydro/</code>, from the 2026 ISP Hydro traces archive, which the three scenarios share.</p><table><tr><th style="text-align: right">Trace family</th><th style="text-align: right">Storages</th><th style="text-align: right">Interval</th></tr><tr><td style="text-align: right"><code>HalfHourlyNaturalInflow_*</code></td><td style="text-align: right">Blowering, Dartmouth, Eildon, Hume Dam, Koombaloomba Dam, Kuranda Weir</td><td style="text-align: right">Half-hourly</td></tr><tr><td style="text-align: right"><code>MonthlyNaturalInflow_*</code></td><td style="text-align: right">6 Snowy storages and the Hydro Tasmania scheme</td><td style="text-align: right">Daily rows holding one value per month</td></tr></table><p>Every value is a rate in m³/s. The Tasmania trace is the workbook&#39;s Hydro Tasmania scheme energy expressed as a flow at its 3.6 MW per m³/s, so its volume in GL equals its energy equivalent in GWh. <code>MaxEnergyYear_RefYear5000_Flat.csv</code> holds annual energy limits rather than inflows, and <a href="#Annual-energy-limits">Annual energy limits</a> compares it separately.</p><p>Every trace covers the 25 financial years from 2026–27 to 2050–51. The 16-year sequence repeats inside them: 2042–43 to 2050–51 repeat 2026–27 to 2034–35, and 2040–41 repeats 2035–36, both using 2019–20. The comparison counts each hydrological year once, at the first financial year that uses it, which leaves 15 financial years from 2026–27 to 2041–42. Every mean and rank below is over these 15 years. One gap falls inside the dry year: Kuranda Weir skips 1 July to 3 August 2041. Each missing day holds the previous value, as in ParseISP&#39;s hydro schedule. The Tumut and Tasmania net inflows include negative values, which are kept as published.</p><p>Each financial year is summed in two units:</p><ul><li><strong>Volume (GL)</strong>: the daily mean rate × 86,400 s, summed over the year.</li><li><strong>Energy equivalent (GWh)</strong>: the same rate × the storage&#39;s released <code>Efficiency Incr</code> (MW per m³/s) × 24 h, summed over the year. <code>ParseISP.HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S</code> and <code>ParseISP.HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S</code> hold the coefficients.</li></ul><p>The two units rank the years differently. A cubic metre at Geehi (4.26 MW per m³/s) is worth about 18 times one at Hume Dam (0.24 MW per m³/s), so volume is dominated by the large low-head Murray storages, and energy by high-head Tasmania and Snowy. The energy equivalent uses only the head storage&#39;s coefficient, so it understates the energy a Snowy cascade can generate.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">using DataFrames
+using Dates
+using Plots
+using Printf
+using Statistics
+using ParseISP
+
+working_directory = get(ENV, &quot;ParseISP_DOCS_REPO_ROOT&quot;, pwd())
+download_root = joinpath(working_directory, &quot;data&quot;, &quot;ISP26&quot;, &quot;pisp-downloads&quot;)
+dataset_root = joinpath(working_directory, &quot;data&quot;, &quot;ISP26&quot;, &quot;pisp-datasets&quot;)
+
+SCENARIO = 2
+FIRST_FY = 2026
+LAST_FY = 2050
+FINANCIAL_YEARS = collect(FIRST_FY:LAST_FY)
+DRY_FY = 2041
+HALF_HOURS = [lpad(string(index), 2, &#39;0&#39;) for index = 1:48]
+REGIONS = [&quot;QLD&quot;, &quot;NSW&quot;, &quot;VIC&quot;, &quot;TAS&quot;]
+VOLUME_COLOR = &quot;#2a78d6&quot;
+ENERGY_COLOR = &quot;#eb6834&quot;
+
+financial_year(date) = month(date) &gt;= 7 ? year(date) : year(date) - 1
+fy_label(start) = &quot;$(start)–$(lpad(string(mod(start + 1, 100)), 2, &#39;0&#39;))&quot;
+rounded(table, digits) = transform(
+    table,
+    names(table, Float64) .=&gt; (column -&gt; round.(column; digits));
+    renamecols = false,
+)
+
+function hydro_year_label(start)
+    token = ParseISP._isp_hydro_clock_year(2026, start)
+    token isa Integer ? fy_label(token - 1) : &quot;2006–07 dry&quot;
+end</code></pre></details><p>Read one trace as one rate per day. A half-hourly trace keeps its daily mean and its last half-hour, because a missing day holds the last value before it.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">function read_daily_rates(path, scenario)
+    family = ParseISP._isp2026_hydro_trace_family(basename(path))
+    table =
+        family === :half_hourly ?
+        ParseISP.read_isp2026_hydro_halfhourly_trace(path, scenario) :
+        ParseISP.read_isp2026_hydro_daily_value_trace(path, scenario)
+    dates = Date.(table.Year, table.Month, table.Day)
+    if family === :half_hourly
+        rates = Matrix{Float64}(table[!, HALF_HOURS])
+        mean_rate, last_rate = vec(mean(rates; dims = 2)), rates[:, end]
+    else
+        mean_rate = Float64.(table.value)
+        last_rate = mean_rate
+    end
+    return (
+        storage = String(table.hydro_asset[1]),
+        family,
+        rates = Dict(zip(dates, zip(mean_rate, last_rate))),
+    )
+end</code></pre></details><p>Fill each missing day with the last value before it, as ParseISP&#39;s step schedule does.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">function filled_daily_rates(rates, first_day, last_day)
+    days = collect(first_day:Day(1):last_day)
+    values = Float64[]
+    filled = Date[]
+    held = nothing
+    for day in days
+        if haskey(rates, day)
+            push!(values, rates[day][1])
+            held = rates[day][2]
+        else
+            held === nothing &amp;&amp; error(&quot;trace has no value on or before $(day)&quot;)
+            push!(values, held)
+            push!(filled, day)
+        end
+    end
+    return days, values, filled
+end
+
+trace_paths = filter(
+    path -&gt; !startswith(basename(path), &quot;MaxEnergyYear&quot;),
+    ParseISP.discover_isp2026_hydro_trace_files(download_root),
+)
+traces = read_daily_rates.(trace_paths, SCENARIO)
+
+window_start, window_end = Date(FIRST_FY, 7, 1), Date(LAST_FY + 1, 6, 30)
+daily = DataFrame(storage = String[], family = Symbol[], date = Date[], rate = Float64[])
+filled_days =
+    DataFrame(storage = String[], first_day = Date[], last_day = Date[], days = Int[])
+for trace in traces
+    days, values, filled = filled_daily_rates(trace.rates, window_start, window_end)
+    append!(
+        daily,
+        DataFrame(
+            storage = trace.storage,
+            family = trace.family,
+            date = days,
+            rate = values,
+        ),
+    )
+    isempty(filled) ||
+        push!(filled_days, (trace.storage, first(filled), last(filled), length(filled)))
+end
+EFFICIENCY = merge(
+    ParseISP.HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S,
+    ParseISP.HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S,
+)
+daily.fy = financial_year.(daily.date)
+daily.gl = daily.rate .* 86_400 ./ 1e6
+daily.gwh = daily.rate .* getindex.(Ref(EFFICIENCY), daily.storage) .* 24 ./ 1e3
+COMPARED_FYS = unique(hydro_year_label, FINANCIAL_YEARS)
+N_YEARS = length(COMPARED_FYS)
+filter!(:fy =&gt; in(COMPARED_FYS), daily)</code></pre></details><p>Rank 1 is the driest year.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">rank_from_driest(values, value) = count(&lt;(value), values) + 1</code></pre></details><p>The filled days are:</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">combine(
+    groupby(filled_days, [:first_day, :last_day, :days]),
+    :storage =&gt; (storages -&gt; join(sort(storages), &quot;, &quot;)) =&gt; :storages,
+)</code></pre></details><table><tr><th style="text-align: left">first_day</th><th style="text-align: left">last_day</th><th style="text-align: right">days</th><th style="text-align: left">storages</th></tr><tr><td style="text-align: left">2041-07-01</td><td style="text-align: left">2041-08-03</td><td style="text-align: right">34</td><td style="text-align: left">Kuranda Weir</td></tr></table><h2 id="All-sources-by-financial-year"><a class="docs-heading-anchor" href="#All-sources-by-financial-year">All sources by financial year</a><a id="All-sources-by-financial-year-1"></a><a class="docs-heading-anchor-permalink" href="#All-sources-by-financial-year" title="Permalink"></a></h2><p>The figure sets each financial year against the mean of the 15 years, in volume and in energy equivalent. Each label gives the financial year and, in brackets, its hydrological year.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">totals = combine(groupby(daily, :fy), :gl =&gt; sum =&gt; :volume_gl, :gwh =&gt; sum =&gt; :energy_gwh)
+totals.hydro_year = hydro_year_label.(totals.fy)
+totals.volume_pct = 100 .* totals.volume_gl ./ mean(totals.volume_gl)
+totals.energy_pct = 100 .* totals.energy_gwh ./ mean(totals.energy_gwh)
+totals.volume_rank = rank_from_driest.(Ref(totals.volume_gl), totals.volume_gl)
+totals.energy_rank = rank_from_driest.(Ref(totals.energy_gwh), totals.energy_gwh)
+
+function totals_figure(totals)
+    x = 1:nrow(totals)
+    dry = findfirst(==(DRY_FY), totals.fy)
+    labels =
+        [&quot;$(fy_label(fy)) ($(hydro)) &quot; for (fy, hydro) in zip(totals.fy, totals.hydro_year)]
+    figure = plot(;
+        size = (1300, 560),
+        ylabel = &quot;% of $(N_YEARS)-year mean&quot;,
+        xticks = (x, labels),
+        xrotation = 60,
+        xtickfontsize = 7,
+        legend = :topright,
+        grid = :y,
+        gridalpha = 0.25,
+        framestyle = :axes,
+        bottom_margin = 14Plots.mm,
+        left_margin = 6Plots.mm,
+        ylims = (0, 1.08 * maximum([totals.volume_pct; totals.energy_pct])),
+    )
+    vspan!(figure, [dry - 0.5, dry + 0.5]; color = &quot;#d9d8d4&quot;, alpha = 0.6, label = &quot;&quot;)
+    bar!(
+        figure,
+        x .- 0.2,
+        totals.volume_pct;
+        bar_width = 0.38,
+        color = VOLUME_COLOR,
+        linecolor = :white,
+        label = &quot;Volume (GL)&quot;,
+    )
+    bar!(
+        figure,
+        x .+ 0.2,
+        totals.energy_pct;
+        bar_width = 0.38,
+        color = ENERGY_COLOR,
+        linecolor = :white,
+        label = &quot;Energy equivalent (GWh)&quot;,
+    )
+    hline!(figure, [100]; color = :black, linestyle = :dash, linewidth = 1, label = &quot;&quot;)
+    annotate!(
+        figure,
+        dry,
+        1.04 * maximum([totals.volume_pct; totals.energy_pct]),
+        text(&quot;2006–07 dry year&quot;, 8, :center),
+    )
+    return figure
+end
+
+totals_figure(totals)</code></pre></details><p><img src="../hydro-inflow-by-financial-year-fig-1.png" alt/></p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">dry_total = only(eachrow(totals[totals.fy .== DRY_FY, :]))
+first_year = only(eachrow(totals[totals.fy .== FIRST_FY, :]))
+year_name(row) = &quot;$(fy_label(row.fy)) ($(row.hydro_year))&quot;
+summary = DataFrame(
+    measure = [&quot;Energy equivalent (GWh)&quot;, &quot;Volume (GL)&quot;],
+    dry_year_total = [dry_total.energy_gwh, dry_total.volume_gl],
+    dry_year_pct_of_mean = [dry_total.energy_pct, dry_total.volume_pct],
+    dry_year_rank = [dry_total.energy_rank, dry_total.volume_rank],
+    driest_year = year_name.([
+        totals[argmin(totals.energy_gwh), :],
+        totals[argmin(totals.volume_gl), :],
+    ]),
+    wettest_year = year_name.([
+        totals[argmax(totals.energy_gwh), :],
+        totals[argmax(totals.volume_gl), :],
+    ]),
+    fy2026_27_pct_of_mean = [first_year.energy_pct, first_year.volume_pct],
+)
+rounded(summary, 1)</code></pre></details><table><tr><th style="text-align: left">measure</th><th style="text-align: right">dry_year_total</th><th style="text-align: right">dry_year_pct_of_mean</th><th style="text-align: right">dry_year_rank</th><th style="text-align: left">driest_year</th><th style="text-align: left">wettest_year</th><th style="text-align: right">fy2026_27_pct_of_mean</th></tr><tr><td style="text-align: left">Energy equivalent (GWh)</td><td style="text-align: right">10532.9</td><td style="text-align: right">78.8</td><td style="text-align: right">1</td><td style="text-align: left">2041–42 (2006–07 dry)</td><td style="text-align: left">2026–27 (2010–11)</td><td style="text-align: right">123.6</td></tr><tr><td style="text-align: left">Volume (GL)</td><td style="text-align: right">17292.4</td><td style="text-align: right">86.5</td><td style="text-align: right">2</td><td style="text-align: left">2036–37 (2020–21)</td><td style="text-align: left">2038–39 (2022–23)</td><td style="text-align: right">108.9</td></tr></table><p>The rank counts from the driest year, so rank 1 is the driest of the 15.</p><ul><li>In energy, 2041–42 is the driest year, about a fifth below the mean.</li><li>In volume, it ranks only second driest, about 13% below the mean. 2036–37 (2020–21 hydrology) carries the least water.</li><li>2026–27, the first year of the traces, takes the 2010–11 hydrology. It is the wettest year in energy, about a quarter above the mean.</li></ul><h2 id="Checks-against-AEMO&#39;s-tables"><a class="docs-heading-anchor" href="#Checks-against-AEMO&#39;s-tables">Checks against AEMO&#39;s tables</a><a id="Checks-against-AEMO&#39;s-tables-1"></a><a class="docs-heading-anchor-permalink" href="#Checks-against-AEMO&#39;s-tables" title="Permalink"></a></h2><p>The Snowy monthly traces start on 1 July 2020, so they also cover 2025–26, the planning year Table 1 gives the dry year. The table compares the six Snowy storages in 2025–26 with 2041–42, and 2041–42 with the closest other year in the window.</p><p>The monthly traces other than Tasmania are the six Snowy storages.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">snowy = DataFrame(storage = String[], fy = Int[], gl = Float64[])
+for trace in traces
+    (trace.family === :daily_value &amp;&amp; trace.storage != &quot;Tasmania&quot;) || continue
+    for (day, (rate, _)) in trace.rates
+        FIRST_FY - 1 &lt;= financial_year(day) &lt;= LAST_FY &amp;&amp;
+            push!(snowy, (trace.storage, financial_year(day), rate * 86_400 / 1e6))
+    end
+end
+snowy_years =
+    unstack(combine(groupby(snowy, [:storage, :fy]), :gl =&gt; sum =&gt; :gl), :storage, :fy, :gl)
+largest_difference(fy) =
+    maximum(abs.(snowy_years[!, string(fy)] .- snowy_years[!, string(DRY_FY)]))
+rounded(
+    DataFrame(
+        comparison = [
+            &quot;2025–26 against 2041–42&quot;,
+            &quot;Closest other financial year against 2041–42&quot;,
+        ],
+        largest_storage_difference_gl = [
+            largest_difference(FIRST_FY - 1),
+            minimum(largest_difference(fy) for fy in COMPARED_FYS if fy != DRY_FY),
+        ],
+    ),
+    3,
+)</code></pre></details><table><tr><th style="text-align: left">comparison</th><th style="text-align: right">largest_storage_difference_gl</th></tr><tr><td style="text-align: left">2025–26 against 2041–42</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">Closest other financial year against 2041–42</td><td style="text-align: right">162.148</td></tr></table><p>2041–42 repeats 2025–26 exactly, and every other year differs from it by more than 100 GL in at least one storage.</p><p>The inputs workbook&#39;s <a href="../../reference/sources/inputs_and_assumptions/hydro-scheme-inflows/">Hydro Scheme Inflows</a> sheet gives each hydro scheme&#39;s annual inflow for every hydrological year, including a <code>2007 (Dry)</code> row. Six of its blocks are single storages with a half-hourly trace. The next table compares each of those storages, in each of the 15 financial years, with the workbook row for that year&#39;s hydrological year.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">inputs_workbook = ParseISP.read_isp2026_inputs_workbook(
+    joinpath(download_root, &quot;2026-isp-inputs-and-assumptions-workbook.xlsm&quot;),
+)
+scheme_inflows = ParseISP.read_isp2026_hydro_scheme_inflows(inputs_workbook)
+scheme_total(scheme, token) = only(
+    scheme_inflows[
+        (scheme_inflows.hydro_source .== scheme) .&amp; (string.(
+            scheme_inflows.&quot;Reference Year (FYE)&quot;,
+        ) .== string(token)),
+        &quot;Annual Total&quot;,
+    ],
+)
+SCHEME_OF_STORAGE = Dict(
+    &quot;Blowering&quot; =&gt; &quot;Blowering&quot;,
+    &quot;Hume Dam&quot; =&gt; &quot;Hume&quot;,
+    &quot;Eildon&quot; =&gt; &quot;Eildon&quot;,
+    &quot;Dartmouth&quot; =&gt; &quot;Dartmouth&quot;,
+    &quot;Koombaloomba Dam&quot; =&gt; &quot;Kareeya&quot;,
+    &quot;Kuranda Weir&quot; =&gt; &quot;Barron Gorge (Kuranda Weir)&quot;,
+)
+first_cycle = FIRST_FY:(FIRST_FY+15)
+storage_years =
+    combine(groupby(daily, [:storage, :fy]), :gl =&gt; sum =&gt; :gl, :gwh =&gt; sum =&gt; :gwh)
+scheme_check = filter(
+    row -&gt; haskey(SCHEME_OF_STORAGE, row.storage) &amp;&amp; row.fy in first_cycle,
+    storage_years,
+)
+scheme_check.workbook_gl = [
+    scheme_total(
+        SCHEME_OF_STORAGE[row.storage],
+        ParseISP._isp_hydro_clock_year(2026, row.fy),
+    ) for row in eachrow(scheme_check)
+]
+scheme_check.difference_pct =
+    100 .* abs.(scheme_check.gl .- scheme_check.workbook_gl) ./ scheme_check.workbook_gl
+worst = combine(
+    groupby(scheme_check, :storage),
+    :difference_pct =&gt; maximum =&gt; :largest_difference_pct,
+    [:difference_pct, :fy] =&gt;
+        ((difference, fy) -&gt; fy_label(fy[argmax(difference)])) =&gt; :in_financial_year,
+)
+rounded(sort(worst, :storage), 2)</code></pre></details><table><tr><th style="text-align: left">storage</th><th style="text-align: right">largest_difference_pct</th><th style="text-align: left">in_financial_year</th></tr><tr><td style="text-align: left">Blowering</td><td style="text-align: right">0.31</td><td style="text-align: left">2039–40</td></tr><tr><td style="text-align: left">Dartmouth</td><td style="text-align: right">0.0</td><td style="text-align: left">2033–34</td></tr><tr><td style="text-align: left">Eildon</td><td style="text-align: right">0.0</td><td style="text-align: left">2032–33</td></tr><tr><td style="text-align: left">Hume Dam</td><td style="text-align: right">0.0</td><td style="text-align: left">2033–34</td></tr><tr><td style="text-align: left">Koombaloomba Dam</td><td style="text-align: right">0.0</td><td style="text-align: left">2038–39</td></tr><tr><td style="text-align: left">Kuranda Weir</td><td style="text-align: right">2.76</td><td style="text-align: left">2041–42</td></tr></table><p>Each trace is within 0.4% of its workbook row in every year. The exception is Kuranda Weir in 2041–42, where the 34 held days put the year about 3% above the workbook value.</p><p>The workbook also gives the Hydro Tasmania scheme inflow in GWh. The last table compares it with the energy equivalent of the Tasmania trace in each of the 15 years.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">tasmania = combine(
+    groupby(
+        filter(row -&gt; row.storage == &quot;Tasmania&quot; &amp;&amp; row.fy in first_cycle, storage_years),
+        :fy,
+    ),
+    :gwh =&gt; sum =&gt; :trace_gwh,
+)
+tasmania.workbook_gwh = [
+    scheme_total(&quot;Hydro Tasmania Scheme&quot;, ParseISP._isp_hydro_clock_year(2026, fy)) for
+    fy in tasmania.fy
+]
+tasmania.ratio = tasmania.trace_gwh ./ tasmania.workbook_gwh
+rounded(
+    DataFrame(
+        smallest_ratio = minimum(tasmania.ratio),
+        largest_ratio = maximum(tasmania.ratio),
+        driest_by_trace = fy_label(tasmania.fy[argmin(tasmania.trace_gwh)]),
+        driest_by_workbook = fy_label(tasmania.fy[argmin(tasmania.workbook_gwh)]),
+    ),
+    3,
+)</code></pre></details><table><tr><th style="text-align: right">smallest_ratio</th><th style="text-align: right">largest_ratio</th><th style="text-align: left">driest_by_trace</th><th style="text-align: left">driest_by_workbook</th></tr><tr><td style="text-align: right">0.991</td><td style="text-align: right">1.014</td><td style="text-align: left">2041–42</td><td style="text-align: left">2041–42</td></tr></table><p>The energy equivalent is within 1.5% of the workbook&#39;s scheme inflow in every year, and both give 2041–42 as the driest year.</p><h2 id="Annual-energy-limits"><a class="docs-heading-anchor" href="#Annual-energy-limits">Annual energy limits</a><a id="Annual-energy-limits-1"></a><a class="docs-heading-anchor-permalink" href="#Annual-energy-limits" title="Permalink"></a></h2><p><code>MaxEnergyYear_RefYear5000_Flat.csv</code> gives an annual energy limit in GWh for 41 hydro units, with one row per financial year. ParseISP applies it only to the units without an inflow trace, such as the Kiewa stations. Its <code>Year</code> column names the year the financial year ends, so row 2027 is 2026–27. Rows 2020 and 2025 are identical, and read as ending years both are the 2019–20 hydrological year, which the 16-year cycle holds twice. Read as starting years, they would be 2020–21 and the 2006–07 dry year. The table sums the limits of all units, leaving out the Trevallyn <code>_summer</code> and <code>_winter</code> columns, from 2025–26 to 2041–42.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">max_energy_path = only(
+    filter(
+        path -&gt; startswith(basename(path), &quot;MaxEnergyYear&quot;),
+        ParseISP.discover_isp2026_hydro_trace_files(download_root),
+    ),
+)
+max_energy = ParseISP.read_isp2026_hydro_max_energy_year(max_energy_path, SCENARIO)
+unit_columns = filter(
+    column -&gt; !endswith(column, &quot;_summer&quot;) &amp;&amp; !endswith(column, &quot;_winter&quot;),
+    names(max_energy)[(findfirst(==(&quot;Year&quot;), names(max_energy))+1):end],
+)
+annual = DataFrame(
+    year_label = max_energy.Year,
+    fy = max_energy.Year .- 1,
+    total_gwh = [
+        sum(skipmissing(collect(row[unit_columns]))) for row in eachrow(max_energy)
+    ],
+)
+annual_mean = mean(annual.total_gwh[in.(annual.fy, Ref(COMPARED_FYS))])
+annual.pct_of_mean = 100 .* annual.total_gwh ./ annual_mean
+annual_cycle = filter(row -&gt; FIRST_FY - 1 &lt;= row.fy &lt;= DRY_FY, annual)
+rounded(
+    select(
+        annual_cycle,
+        :year_label,
+        :fy =&gt; ByRow(fy_label) =&gt; :financial_year,
+        :fy =&gt; ByRow(hydro_year_label) =&gt; :hydro_year,
+        :total_gwh,
+        :pct_of_mean,
+    ),
+    1,
+)</code></pre></details><table><tr><th style="text-align: right">year_label</th><th style="text-align: left">financial_year</th><th style="text-align: left">hydro_year</th><th style="text-align: right">total_gwh</th><th style="text-align: right">pct_of_mean</th></tr><tr><td style="text-align: right">2026</td><td style="text-align: left">2025–26</td><td style="text-align: left">2006–07 dry</td><td style="text-align: right">3283.5</td><td style="text-align: right">65.9</td></tr><tr><td style="text-align: right">2027</td><td style="text-align: left">2026–27</td><td style="text-align: left">2010–11</td><td style="text-align: right">5911.6</td><td style="text-align: right">118.6</td></tr><tr><td style="text-align: right">2028</td><td style="text-align: left">2027–28</td><td style="text-align: left">2011–12</td><td style="text-align: right">5195.9</td><td style="text-align: right">104.3</td></tr><tr><td style="text-align: right">2029</td><td style="text-align: left">2028–29</td><td style="text-align: left">2012–13</td><td style="text-align: right">4154.9</td><td style="text-align: right">83.4</td></tr><tr><td style="text-align: right">2030</td><td style="text-align: left">2029–30</td><td style="text-align: left">2013–14</td><td style="text-align: right">6394.0</td><td style="text-align: right">128.3</td></tr><tr><td style="text-align: right">2031</td><td style="text-align: left">2030–31</td><td style="text-align: left">2014–15</td><td style="text-align: right">4598.7</td><td style="text-align: right">92.3</td></tr><tr><td style="text-align: right">2032</td><td style="text-align: left">2031–32</td><td style="text-align: left">2015–16</td><td style="text-align: right">5130.6</td><td style="text-align: right">102.9</td></tr><tr><td style="text-align: right">2033</td><td style="text-align: left">2032–33</td><td style="text-align: left">2016–17</td><td style="text-align: right">5552.5</td><td style="text-align: right">111.4</td></tr><tr><td style="text-align: right">2034</td><td style="text-align: left">2033–34</td><td style="text-align: left">2017–18</td><td style="text-align: right">4597.3</td><td style="text-align: right">92.2</td></tr><tr><td style="text-align: right">2035</td><td style="text-align: left">2034–35</td><td style="text-align: left">2018–19</td><td style="text-align: right">5212.0</td><td style="text-align: right">104.6</td></tr><tr><td style="text-align: right">2036</td><td style="text-align: left">2035–36</td><td style="text-align: left">2019–20</td><td style="text-align: right">5127.9</td><td style="text-align: right">102.9</td></tr><tr><td style="text-align: right">2037</td><td style="text-align: left">2036–37</td><td style="text-align: left">2020–21</td><td style="text-align: right">4329.7</td><td style="text-align: right">86.9</td></tr><tr><td style="text-align: right">2038</td><td style="text-align: left">2037–38</td><td style="text-align: left">2021–22</td><td style="text-align: right">5202.2</td><td style="text-align: right">104.4</td></tr><tr><td style="text-align: right">2039</td><td style="text-align: left">2038–39</td><td style="text-align: left">2022–23</td><td style="text-align: right">6298.2</td><td style="text-align: right">126.4</td></tr><tr><td style="text-align: right">2040</td><td style="text-align: left">2039–40</td><td style="text-align: left">2023–24</td><td style="text-align: right">3768.4</td><td style="text-align: right">75.6</td></tr><tr><td style="text-align: right">2041</td><td style="text-align: left">2040–41</td><td style="text-align: left">2019–20</td><td style="text-align: right">5127.9</td><td style="text-align: right">102.9</td></tr><tr><td style="text-align: right">2042</td><td style="text-align: left">2041–42</td><td style="text-align: left">2006–07 dry</td><td style="text-align: right">3283.5</td><td style="text-align: right">65.9</td></tr></table><p>The limits are lowest in the dry year, at about two thirds of the mean, in rows 2026 and 2042, which are 2025–26 and 2041–42. Read as a starting year, row 2026 would place the drought in 2026–27. Read as an ending year, 2026–27 is row 2027, one of the higher limits.</p><h2 id="By-region"><a class="docs-heading-anchor" href="#By-region">By region</a><a id="By-region-1"></a><a class="docs-heading-anchor-permalink" href="#By-region" title="Permalink"></a></h2><p>Each storage is assigned to the NEM region of the stations it feeds. <code>ParseISP.HYDRO2026_TRACE_GENERATORS</code> and <code>ParseISP.HYDRO2026_ESS_TRACE_GENERATORS</code> list those stations, and the built <code>Generator.csv</code>, <code>ESS.csv</code>, and <code>Bus.csv</code> give their regions. Hume Dam feeds one station in NSW and one in VIC, so its inflow is split by their capacity, as ParseISP&#39;s hydro schedule splits it. Geehi feeds the Murray stations, which sit in the VIC region although the storage is in New South Wales. Tantangara and Talbingo feed Snowy 2.0 and Tumut 3, both in NSW. South Australia has no hydro inflow trace.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">isdir(dataset_root) || error(
+    &quot;Built 2026 static tables not found in $(dataset_root); build them with &quot; *
+    &quot;build_ISP26_datasets first.&quot;,
+)
+area_names = Dict(id =&gt; String(name) for (name, id) in pairs(ParseISP.AREA_ID_BY_NAME))
+bus_region = Dict(
+    row.id_bus =&gt; area_names[row.id_area] for
+    row in eachrow(ParseISP.read_table(dataset_root, &quot;Bus&quot;))
+)
+station_rows = vcat(
+    select(
+        ParseISP.read_table(dataset_root, &quot;Generator&quot;),
+        :alias,
+        :id_bus,
+        [:capacity, :n] =&gt; ByRow(*) =&gt; :capacity,
+    ),
+    select(
+        ParseISP.read_table(dataset_root, &quot;ESS&quot;),
+        :alias,
+        :id_bus,
+        [:capacity, :n] =&gt; ByRow(*) =&gt; :capacity,
+    ),
+)
+station_rows.region = [bus_region[id] for id in station_rows.id_bus]
+members =
+    merge(ParseISP.HYDRO2026_TRACE_GENERATORS, ParseISP.HYDRO2026_ESS_TRACE_GENERATORS)
+storage_regions = DataFrame(storage = String[], region = String[], share = Float64[])
+for (storage, aliases) in members
+    stations = station_rows[in.(station_rows.alias, Ref(Set(aliases))), :]
+    nrow(stations) == length(aliases) ||
+        error(&quot;$(storage): not every member station is in the static tables&quot;)
+    by_region = combine(groupby(stations, :region), :capacity =&gt; sum =&gt; :capacity)
+    for row in eachrow(by_region)
+        share = nrow(by_region) == 1 ? 1.0 : row.capacity / sum(by_region.capacity)
+        push!(storage_regions, (storage, row.region, share))
+    end
+end
+
+regional = innerjoin(daily, storage_regions; on = :storage)
+regional.gl .*= regional.share
+regional.gwh .*= regional.share
+by_region = combine(
+    groupby(regional, [:region, :fy]),
+    :gl =&gt; sum =&gt; :volume_gl,
+    :gwh =&gt; sum =&gt; :energy_gwh,
+)
+transform!(
+    groupby(by_region, :region),
+    :volume_gl =&gt; (v -&gt; 100 .* v ./ mean(v)) =&gt; :volume_pct,
+    :energy_gwh =&gt; (v -&gt; 100 .* v ./ mean(v)) =&gt; :energy_pct,
+)
+sort!(by_region, [:region, :fy])
+sort(
+    combine(
+        groupby(storage_regions, :region),
+        :storage =&gt; (storages -&gt; join(sort(storages), &quot;, &quot;)) =&gt; :storages,
+    ),
+    :region,
+)</code></pre></details><table><tr><th style="text-align: left">region</th><th style="text-align: left">storages</th></tr><tr><td style="text-align: left">NSW</td><td style="text-align: left">Blowering, Guthega, Hume Dam, Talbingo, Tantangara, Tumut, Tumut 2</td></tr><tr><td style="text-align: left">QLD</td><td style="text-align: left">Koombaloomba Dam, Kuranda Weir</td></tr><tr><td style="text-align: left">TAS</td><td style="text-align: left">Tasmania</td></tr><tr><td style="text-align: left">VIC</td><td style="text-align: left">Dartmouth, Eildon, Geehi, Hume Dam</td></tr></table><p>The heat map gives each region&#39;s energy equivalent as a percentage of that region&#39;s own 15-year mean. Brown cells are drier than the region&#39;s mean, and blue cells are wetter. The colour scale stops at 50% and 150%, and the number in each cell gives the value.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">function region_heatmap(by_region)
+    matrix = [
+        only(
+            by_region[(by_region.region .== region) .&amp; (by_region.fy .== fy), :energy_pct],
+        ) for region in REGIONS, fy in COMPARED_FYS
+    ]
+    figure = heatmap(
+        1:N_YEARS,
+        1:length(REGIONS),
+        clamp.(matrix, 50, 150);
+        color = cgrad(:BrBG),
+        clims = (50, 150),
+        size = (1300, 360),
+        xticks = (1:N_YEARS, fy_label.(COMPARED_FYS)),
+        yticks = (1:length(REGIONS), REGIONS),
+        xrotation = 60,
+        xtickfontsize = 7,
+        colorbar_title = &quot;% of region mean&quot;,
+        bottom_margin = 8Plots.mm,
+        left_margin = 4Plots.mm,
+        framestyle = :box,
+    )
+    for (i, _) in enumerate(REGIONS), (j, _) in enumerate(COMPARED_FYS)
+        value = matrix[i, j]
+        annotate!(
+            figure,
+            j,
+            i,
+            text(@sprintf(&quot;%.0f&quot;, value), 6, abs(value - 100) &gt; 35 ? :white : :black),
+        )
+    end
+    dry = findfirst(==(DRY_FY), COMPARED_FYS)
+    plot!(
+        figure,
+        [dry - 0.5, dry + 0.5, dry + 0.5, dry - 0.5, dry - 0.5],
+        [0.5, 0.5, length(REGIONS) + 0.5, length(REGIONS) + 0.5, 0.5];
+        color = :black,
+        linewidth = 2,
+        label = &quot;&quot;,
+    )
+    return figure
+end
+
+region_heatmap(by_region)</code></pre></details><p><img src="../hydro-inflow-by-financial-year-fig-2.png" alt/></p><p>The table gives the dry year in each region, with its rank among the 15 years (1 is the driest).</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">function dry_year_row(region)
+    rows = by_region[by_region.region .== region, :]
+    dry = rows[rows.fy .== DRY_FY, :][1, :]
+    driest = rows[argmin(rows.energy_gwh), :]
+    return (
+        region = region,
+        energy_gwh = dry.energy_gwh,
+        energy_pct_of_mean = dry.energy_pct,
+        energy_rank = rank_from_driest(rows.energy_gwh, dry.energy_gwh),
+        volume_gl = dry.volume_gl,
+        volume_pct_of_mean = dry.volume_pct,
+        volume_rank = rank_from_driest(rows.volume_gl, dry.volume_gl),
+        driest_energy_year = &quot;$(fy_label(driest.fy)) ($(hydro_year_label(driest.fy)))&quot;,
+    )
+end
+dry_by_region = DataFrame(dry_year_row.(REGIONS))
+rounded(dry_by_region, 1)</code></pre></details><table><tr><th style="text-align: left">region</th><th style="text-align: right">energy_gwh</th><th style="text-align: right">energy_pct_of_mean</th><th style="text-align: right">energy_rank</th><th style="text-align: right">volume_gl</th><th style="text-align: right">volume_pct_of_mean</th><th style="text-align: right">volume_rank</th><th style="text-align: left">driest_energy_year</th></tr><tr><td style="text-align: left">QLD</td><td style="text-align: right">1232.8</td><td style="text-align: right">103.8</td><td style="text-align: right">12</td><td style="text-align: right">1465.8</td><td style="text-align: right">97.4</td><td style="text-align: right">10</td><td style="text-align: left">2031–32 (2015–16)</td></tr><tr><td style="text-align: left">NSW</td><td style="text-align: right">1153.5</td><td style="text-align: right">75.7</td><td style="text-align: right">2</td><td style="text-align: right">4099.2</td><td style="text-align: right">85.6</td><td style="text-align: right">5</td><td style="text-align: left">2030–31 (2014–15)</td></tr><tr><td style="text-align: left">VIC</td><td style="text-align: right">1944.3</td><td style="text-align: right">105.2</td><td style="text-align: right">10</td><td style="text-align: right">5525.1</td><td style="text-align: right">112.9</td><td style="text-align: right">12</td><td style="text-align: left">2027–28 (2011–12)</td></tr><tr><td style="text-align: left">TAS</td><td style="text-align: right">6202.3</td><td style="text-align: right">70.4</td><td style="text-align: right">1</td><td style="text-align: right">6202.3</td><td style="text-align: right">70.4</td><td style="text-align: right">1</td><td style="text-align: left">2041–42 (2006–07 dry)</td></tr></table><p>The dry year is a Tasmanian and Snowy drought. Tasmania has its driest year, and NSW, whose inflow is mostly the Snowy storages, its second driest. Victoria and Queensland are above their means in 2041–42.</p><p>The table below gives each storage&#39;s inflow in 2026–27 and 2041–42 as a percentage of that storage&#39;s 15-year mean, with each year&#39;s rank from the driest. It shows where the regional totals come from.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">
+storage_label = Dict(
+    group.storage[1] =&gt; join(sort(group.region), &quot;, &quot;) for
+    group in groupby(storage_regions, :storage)
+)
+function storage_row(group)
+    year_pct(fy) = 100 * only(group.gl[group.fy .== fy]) / mean(group.gl)
+    year_rank(fy) = rank_from_driest(group.gl, only(group.gl[group.fy .== fy]))
+    return (
+        region = storage_label[group.storage[1]],
+        storage = group.storage[1],
+        mean_gl = mean(group.gl),
+        fy2026_27_pct = year_pct(FIRST_FY),
+        fy2026_27_rank = year_rank(FIRST_FY),
+        fy2041_42_pct = year_pct(DRY_FY),
+        fy2041_42_rank = year_rank(DRY_FY),
+    )
+end
+storages = sort(
+    DataFrame(storage_row.(collect(groupby(storage_years, :storage)))),
+    [:region, :storage],
+)
+rounded(storages, 1)</code></pre></details><table><tr><th style="text-align: left">region</th><th style="text-align: left">storage</th><th style="text-align: right">mean_gl</th><th style="text-align: right">fy2026_27_pct</th><th style="text-align: right">fy2026_27_rank</th><th style="text-align: right">fy2041_42_pct</th><th style="text-align: right">fy2041_42_rank</th></tr><tr><td style="text-align: left">NSW</td><td style="text-align: left">Blowering</td><td style="text-align: right">1418.8</td><td style="text-align: right">68.6</td><td style="text-align: right">2</td><td style="text-align: right">84.2</td><td style="text-align: right">5</td></tr><tr><td style="text-align: left">NSW</td><td style="text-align: left">Guthega</td><td style="text-align: right">261.6</td><td style="text-align: right">142.2</td><td style="text-align: right">14</td><td style="text-align: right">46.4</td><td style="text-align: right">1</td></tr><tr><td style="text-align: left">NSW</td><td style="text-align: left">Talbingo</td><td style="text-align: right">122.7</td><td style="text-align: right">194.2</td><td style="text-align: right">15</td><td style="text-align: right">11.8</td><td style="text-align: right">1</td></tr><tr><td style="text-align: left">NSW</td><td style="text-align: left">Tantangara</td><td style="text-align: right">220.5</td><td style="text-align: right">189.5</td><td style="text-align: right">15</td><td style="text-align: right">20.8</td><td style="text-align: right">1</td></tr><tr><td style="text-align: left">NSW</td><td style="text-align: left">Tumut</td><td style="text-align: right">705.4</td><td style="text-align: right">83.9</td><td style="text-align: right">6</td><td style="text-align: right">118.0</td><td style="text-align: right">11</td></tr><tr><td style="text-align: left">NSW</td><td style="text-align: left">Tumut 2</td><td style="text-align: right">19.9</td><td style="text-align: right">168.0</td><td style="text-align: right">15</td><td style="text-align: right">31.3</td><td style="text-align: right">1</td></tr><tr><td style="text-align: left">NSW, VIC</td><td style="text-align: left">Hume Dam</td><td style="text-align: right">4075.3</td><td style="text-align: right">93.8</td><td style="text-align: right">7</td><td style="text-align: right">92.5</td><td style="text-align: right">6</td></tr><tr><td style="text-align: left">QLD</td><td style="text-align: left">Koombaloomba Dam</td><td style="text-align: right">715.2</td><td style="text-align: right">185.3</td><td style="text-align: right">15</td><td style="text-align: right">132.0</td><td style="text-align: right">13</td></tr><tr><td style="text-align: left">QLD</td><td style="text-align: left">Kuranda Weir</td><td style="text-align: right">789.1</td><td style="text-align: right">240.7</td><td style="text-align: right">14</td><td style="text-align: right">66.1</td><td style="text-align: right">8</td></tr><tr><td style="text-align: left">TAS</td><td style="text-align: left">Tasmania</td><td style="text-align: right">8812.5</td><td style="text-align: right">116.8</td><td style="text-align: right">14</td><td style="text-align: right">70.4</td><td style="text-align: right">1</td></tr><tr><td style="text-align: left">VIC</td><td style="text-align: left">Dartmouth</td><td style="text-align: right">809.6</td><td style="text-align: right">11.6</td><td style="text-align: right">1</td><td style="text-align: right">287.8</td><td style="text-align: right">15</td></tr><tr><td style="text-align: left">VIC</td><td style="text-align: left">Eildon</td><td style="text-align: right">1072.9</td><td style="text-align: right">23.2</td><td style="text-align: right">1</td><td style="text-align: right">64.2</td><td style="text-align: right">3</td></tr><tr><td style="text-align: left">VIC</td><td style="text-align: left">Geehi</td><td style="text-align: right">974.2</td><td style="text-align: right">151.6</td><td style="text-align: right">15</td><td style="text-align: right">63.8</td><td style="text-align: right">1</td></tr></table><p>In the dry year, Dartmouth has its largest inflow of the 15 years, about three times its mean, and the workbook&#39;s <code>2007 (Dry)</code> row gives the same value. This runs against the observed record. Total River Murray system inflow in the 2006–07 water year was 935 GL (<a href="https://www.waterconnect.sa.gov.au/Content/Flow%20Reports/DEW/RM-Flow-Report-20071012.pdf">River Murray Water Resources Report, Issue 8, 12 October 2007</a>), the lowest in 116 years (<a href="https://www.waterconnect.sa.gov.au/Content/Flow%20Reports/DEW/RM-Flow-Report-20070817.pdf">Issue 4, 17 August 2007</a>). Dartmouth Reservoir is one of the system&#39;s main storages. Its published inflow peaks in that year, when River Murray system inflow was at its lowest. Dartmouth and Eildon instead have their smallest inflow in 2026–27, but the wet Murray stations fed by Geehi keep Victoria&#39;s total above its mean in that year.</p><h2 id="Through-the-dry-year"><a class="docs-heading-anchor" href="#Through-the-dry-year">Through the dry year</a><a id="Through-the-dry-year-1"></a><a class="docs-heading-anchor-permalink" href="#Through-the-dry-year" title="Permalink"></a></h2><p>The figure sets the monthly energy equivalent of the dry year against the range of the 15 years in each region.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">by_month = combine(
+    groupby(transform(regional, :date =&gt; ByRow(month) =&gt; :month), [:region, :fy, :month]),
+    :gwh =&gt; sum =&gt; :energy_gwh,
+)
+MONTH_ORDER = [7:12; 1:6]
+MONTH_LABELS = [first(Dates.monthabbr(m)) for m in MONTH_ORDER]
+
+function monthly_panel(region)
+    rows = by_month[by_month.region .== region, :]
+    month_values(m) = rows[rows.month .== m, :]
+    low = [minimum(month_values(m).energy_gwh) for m in MONTH_ORDER]
+    high = [maximum(month_values(m).energy_gwh) for m in MONTH_ORDER]
+    average = [mean(month_values(m).energy_gwh) for m in MONTH_ORDER]
+    dry = [
+        only(month_values(m)[month_values(m).fy .== DRY_FY, :energy_gwh]) for
+        m in MONTH_ORDER
+    ]
+    x = 1:12
+    panel = plot(
+        x,
+        low;
+        fillrange = high,
+        fillalpha = 0.25,
+        color = VOLUME_COLOR,
+        linealpha = 0,
+        label = &quot;Range of $(N_YEARS) years&quot;,
+        title = region,
+        titlefontsize = 10,
+        xticks = (x, MONTH_LABELS),
+        ylabel = &quot;GWh&quot;,
+        legend = region == &quot;TAS&quot; ? :top : false,
+        legendfontsize = 7,
+        grid = :y,
+        gridalpha = 0.25,
+    )
+    plot!(
+        panel,
+        x,
+        average;
+        color = VOLUME_COLOR,
+        linewidth = 2,
+        label = &quot;$(N_YEARS)-year mean&quot;,
+    )
+    plot!(
+        panel,
+        x,
+        dry;
+        color = ENERGY_COLOR,
+        linewidth = 2,
+        marker = :circle,
+        markersize = 3,
+        markerstrokewidth = 0,
+        label = &quot;2041–42 (2006–07 dry)&quot;,
+    )
+    return panel
+end
+
+plot(
+    monthly_panel.(REGIONS)...;
+    layout = (1, 4),
+    size = (1300, 340),
+    left_margin = 5Plots.mm,
+    bottom_margin = 4Plots.mm,
+)</code></pre></details><p><img src="../hydro-inflow-by-financial-year-fig-3.png" alt/></p><p>Split at 1 January, the dry year&#39;s shortfall is already present in its first half. The table gives each half of the dry year as a percentage of the same half&#39;s 15-year mean in energy, and its rank among the 15 years (1 is the lowest).</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">half_year(date) = month(date) &gt;= 7 ? &quot;Jul–Dec&quot; : &quot;Jan–Jun&quot;
+function half_year_shares(table, key)
+    halves = combine(
+        groupby(transform(table, :date =&gt; ByRow(half_year) =&gt; :half), [key, :half, :fy]),
+        :gwh =&gt; sum =&gt; :gwh,
+    )
+    return combine(groupby(halves, [key, :half])) do rows
+        dry = only(rows.gwh[rows.fy .== DRY_FY])
+        (pct = 100 * dry / mean(rows.gwh), rank = rank_from_driest(rows.gwh, dry))
+    end
+end
+all_regions = transform(regional, :region =&gt; ByRow(_ -&gt; &quot;All&quot;) =&gt; :region)
+region_halves =
+    vcat(half_year_shares(all_regions, :region), half_year_shares(regional, :region))
+snowy = transform(
+    daily[(daily.family .== :daily_value) .&amp; (daily.storage .!= &quot;Tasmania&quot;), :],
+    :storage =&gt; ByRow(_ -&gt; &quot;Snowy&quot;) =&gt; :region,
+)
+append!(region_halves, half_year_shares(snowy, :region))
+storage_halves = half_year_shares(daily, :storage)
+half_table = DataFrame(region = [&quot;All&quot;; REGIONS; &quot;Snowy&quot;])
+for half in [&quot;Jul–Dec&quot;, &quot;Jan–Jun&quot;],
+    (column, label) in ((:pct, &quot;% of mean&quot;), (:rank, &quot;rank&quot;))
+
+    rows = region_halves[region_halves.half .== half, :]
+    half_table[!, &quot;$(half) $(label)&quot;] =
+        [only(rows[rows.region .== region, column]) for region in half_table.region]
+end
+rounded(half_table, 0)</code></pre></details><table><tr><th style="text-align: left">region</th><th style="text-align: right">Jul–Dec % of mean</th><th style="text-align: right">Jul–Dec rank</th><th style="text-align: right">Jan–Jun % of mean</th><th style="text-align: right">Jan–Jun rank</th></tr><tr><td style="text-align: left">All</td><td style="text-align: right">76.0</td><td style="text-align: right">2</td><td style="text-align: right">82.0</td><td style="text-align: right">3</td></tr><tr><td style="text-align: left">QLD</td><td style="text-align: right">142.0</td><td style="text-align: right">13</td><td style="text-align: right">86.0</td><td style="text-align: right">8</td></tr><tr><td style="text-align: left">NSW</td><td style="text-align: right">64.0</td><td style="text-align: right">1</td><td style="text-align: right">92.0</td><td style="text-align: right">8</td></tr><tr><td style="text-align: left">VIC</td><td style="text-align: right">130.0</td><td style="text-align: right">14</td><td style="text-align: right">78.0</td><td style="text-align: right">3</td></tr><tr><td style="text-align: left">TAS</td><td style="text-align: right">65.0</td><td style="text-align: right">1</td><td style="text-align: right">80.0</td><td style="text-align: right">4</td></tr><tr><td style="text-align: left">Snowy</td><td style="text-align: right">65.0</td><td style="text-align: right">2</td><td style="text-align: right">71.0</td><td style="text-align: right">2</td></tr></table><p>TAS and NSW already have their lowest or second-lowest July to December of the 15 years. The Murray storages behave differently. Geehi, Hume Dam, and Eildon stay above 80% of their mean before January, then have their second-lowest January to June. The VIC total is above its mean in the first half because Dartmouth&#39;s dry-year inflow is the largest of the 15 years in both halves. Across all sources, April, June, and August are the lowest months of the 15 years.</p><p>The Snowy row sums the six Snowy storages, which feed stations in both NSW and VIC. Snowy inflow is low in both halves. The NSW January to June total is near its mean only because Tumut&#39;s January inflow is the largest of the 15 years. Talbingo, which feeds Tumut 3, has its lowest January to June.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">pick(table, key, value, half, column) =
+    only(table[(table[!, key] .== value) .&amp; (table.half .== half), column])
+murray = [&quot;Geehi&quot;, &quot;Hume Dam&quot;, &quot;Eildon&quot;]
+monthly_all = combine(
+    groupby(transform(daily, :date =&gt; ByRow(month) =&gt; :month), [:fy, :month]),
+    :gwh =&gt; sum =&gt; :gwh,
+)
+monthly_rows(table, m) =
+    combine(groupby(filter(:date =&gt; d -&gt; month(d) == m, table), :fy), :gwh =&gt; sum =&gt; :gwh)
+is_lowest(rows) = only(rows.gwh[rows.fy .== DRY_FY]) == minimum(rows.gwh)
+lowest_months = [m for m = 1:12 if is_lowest(monthly_all[monthly_all.month .== m, :])]</code></pre></details></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../negative-demand-reallocation/">« South Australian negative demand</a><a class="docs-footer-nextpage" href="../winter-energy-limits/">A winter week with little wind and sun »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 17 December 2026 02:15">Thursday 17 December 2026</span>. Using Julia version 1.12.7.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

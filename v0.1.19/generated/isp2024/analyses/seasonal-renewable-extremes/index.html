@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Seasonal renewable extremes · ParseISP.jl</title><meta name="title" content="Seasonal renewable extremes · ParseISP.jl"/><meta property="og:title" content="Seasonal renewable extremes · ParseISP.jl"/><meta property="twitter:title" content="Seasonal renewable extremes · ParseISP.jl"/><meta name="description" content="Documentation for ParseISP.jl."/><meta property="og:description" content="Documentation for ParseISP.jl."/><meta property="twitter:description" content="Documentation for ParseISP.jl."/><meta property="og:url" content="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2024/analyses/seasonal-renewable-extremes/"/><meta property="twitter:url" content="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2024/analyses/seasonal-renewable-extremes/"/><link rel="canonical" href="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2024/analyses/seasonal-renewable-extremes/"/><script data-outdated-warner src="../../../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../../../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../../../assets/documenter.js"></script><script src="../../../../search_index.js"></script><script src="../../../../siteinfo.js"></script><script src="../../../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../../../">ParseISP.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../../../">Home</a></li><li><a class="tocitem" href="../../../../quickstart/">Quickstart</a></li><li><span class="tocitem">Understand ParseISP and ISP data</span><ul><li><input class="collapse-toggle" id="menuitem-3-1" type="checkbox"/><label class="tocitem" for="menuitem-3-1"><span class="docs-label">ISP source data</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/source-material/">AEMO ISP source material</a></li><li><a class="tocitem" href="../../../shared/source-material/coverage-and-ownership/">AEMO ISP source coverage and ownership</a></li><li><a class="tocitem" href="../../../shared/source-material/scenarios-and-sensitivities/">Scenarios and sensitivities</a></li><li><a class="tocitem" href="../../../shared/source-material/existing-generation-and-storage/">Existing generation and storage</a></li><li><a class="tocitem" href="../../../shared/source-material/generator-operation/">Generator operating assumptions</a></li><li><a class="tocitem" href="../../../shared/source-material/generator-reliability-and-retirement/">Generator reliability and retirement</a></li><li><a class="tocitem" href="../../../shared/source-material/generation-and-storage-outlook/">Generation and storage outlook</a></li><li><a class="tocitem" href="../../../shared/source-material/network-and-transmission/">Network and transmission assumptions</a></li><li><a class="tocitem" href="../../../shared/source-material/renewable-energy-zones/">Renewable energy zones</a></li><li><a class="tocitem" href="../../../shared/source-material/demand-and-distributed-resources/">Demand and distributed resources</a></li><li><a class="tocitem" href="../../../shared/source-material/demand-side-participation/">Demand-side participation</a></li><li><a class="tocitem" href="../../../shared/source-material/electric-vehicles/">Electric vehicles</a></li><li><a class="tocitem" href="../../../shared/source-material/hydro-inflows-and-energy-constraints/">Hydro inflows and energy constraints</a></li><li><a class="tocitem" href="../../../../editions/trace-coverage/">Trace coverage</a></li><li><a class="tocitem" href="../../../../editions/seasonal-ratings-and-timeslices/">Seasonal ratings and timeslices</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-3-2" type="checkbox"/><label class="tocitem" for="menuitem-3-2"><span class="docs-label">ParseISP datasets</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../concepts/">Domain concepts</a></li><li><a class="tocitem" href="../../../../editions/output-data-model/">Output data model</a></li><li><a class="tocitem" href="../../../../assumptions/">Assumptions and scope</a></li></ul></li></ul></li><li><span class="tocitem">2026 ISP</span><ul><li><a class="tocitem" href="../../../../editions/isp2026/">Overview</a></li><li><a class="tocitem" href="../../../../editions/isp2026-new/">New in 2026 ISP</a></li><li><a class="tocitem" href="../../../../editions/isp2026-preprocessing/">Preprocessing workflow</a></li><li><input class="collapse-toggle" id="menuitem-4-4" type="checkbox"/><label class="tocitem" for="menuitem-4-4"><span class="docs-label">Tutorials</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/isp2026-tutorials/">Tutorials and data setup</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/reading-tables-and-csv-export/">Reading tables and exporting to CSV</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/reading-workbook-tables/">Reading inputs workbook tables</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/reading-schedules/">Reading schedules</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/joining-schedules-to-static-tables/">Joining schedules to static tables</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/fixed-demand-by-bus/">Fixed demand by bus</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/capacity-unit-count-and-seasonal-pmax/">Capacity, unit count, and seasonal pmax</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/rooftop-pv-generators/">Rooftop PV in the Generator tables</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/building-problem-table/">Building a problem table</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-5" type="checkbox"/><label class="tocitem" for="menuitem-4-5"><span class="docs-label">Reference and inputs</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/reference/source-data/">Source data</a></li><li><a class="tocitem" href="../../../../editions/isp2026-demand-schedules/">Demand schedules</a></li><li><a class="tocitem" href="../../../../editions/isp2026-der/">Demand reductions in DER</a></li><li><a class="tocitem" href="../../../isp2026/reference/output-tables/">Output tables</a></li><li><a class="tocitem" href="../../../isp2026/reference/parameters-and-mappings/">Parameters and mappings</a></li><li><a class="tocitem" href="../../../isp2026/reference/buildout-defaults/">Build-out defaults</a></li><li><a class="tocitem" href="../../../isp2026/reference/hydro-parameters-and-constants/">Hydro parameters and constants</a></li><li><a class="tocitem" href="../../../isp2026/reference/hydro-storage-and-cascades/">Hydro storage, energy limits and cascades</a></li><li><a class="tocitem" href="../../../isp2026/reference/known-issues-in-aemo-inputs/">Known issues in AEMO inputs</a></li><li><input class="collapse-toggle" id="menuitem-4-5-10" type="checkbox"/><label class="tocitem" for="menuitem-4-5-10"><span class="docs-label">Inputs and assumptions workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/overview/">Overview</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/disclaimer/">Disclaimer</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/change-log/">Change Log</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/assumptions-summary/">Assumptions Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/scenarios/">Scenarios</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/existing-gen-data-summary/">Existing Gen Data Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/new-entrant-data-summary/">New Entrant Data Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/new-electrolyser-data-summary/">New Electrolyser Data Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/fuel-price-summary/">Fuel Price Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/regional-build-costs-summary/">Regional Build Costs Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/energy-policy-targets/">Energy Policy Targets</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/carbon-budgets/">Carbon Budgets</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/economic-growth-forecasts/">Economic Growth Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/demand-and-energy-forecasts/">Demand and Energy Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/end-use-fuel-consumption-data/">End use fuel consumption data</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/appliance-uptake-forecasts/">Appliance Uptake Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/elec-retail-price-indices/">Elec. Retail Price Indices</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/connections-forecasts/">Connections Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/energy-efficiency/">Energy Efficiency</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/rooftop-pv/">Rooftop PV</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/pvnsg/">PVNSG</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/onsg/">ONSG</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/battery-plug-in-evs/">Battery &amp; Plug-in EVs</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/fuel-cell-evs/">Fuel cell EVs</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/ev-v2g/">EV V2G</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/data-centre-forecasts/">Data Centre Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/dsp/">DSP</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/electrification/">Electrification</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/embedded-energy-storages/">Embedded energy storages</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/aggregated-energy-storages/">Aggregated energy storages</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/network-representation/">Network representation</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/renewable-energy-zones/">Renewable energy zones</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/network-capability/">Network capability</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/network-losses/">Network losses</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/transmission-reliability/">Transmission Reliability</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/distribution-network/">Distribution network</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/connection-cost/">Connection cost</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/connection-cost-forecasts/">Connection cost forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/flow-path-augmentation-options/">Flow path augmentation options</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/flow-path-cost-forecasts/">Flow path cost forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/rez-augmentations-options/">REZ augmentations options</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/rez-cost-forecasts/">REZ cost forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/distribution-cost-forecasts/">Distribution cost forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/maximum-capacity/">Maximum capacity</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hybrid-site-limits/">Hybrid site limits</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/seasonal-ratings/">Seasonal ratings</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/generator-reliability-settings/">Generator Reliability Settings</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/maintenance/">Maintenance</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/retirement/">Retirement</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydro-scheme-inflows/">Hydro Scheme Inflows</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/capacity-factors/">Capacity Factors</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/heat-rates/">Heat rates</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/auxiliary/">Auxiliary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/storage-properties/">Storage properties</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/emissions-intensity/">Emissions intensity</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/build-costs/">Build costs</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/fixed-opex/">Fixed OPEX</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/variable-opex/">Variable OPEX</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/marginal-loss-factors/">Marginal Loss Factors</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/locational-cost-factors/">Locational Cost Factors</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/build-limits-rezs/">Build limits - REZs</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/build-limits-phes/">Build limits - PHES</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/first-of-a-kind-premium/">First-of-a-kind premium</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/lead-time-and-project-life/">Lead time and project life</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/financial-parameters/">Financial parameters</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/affine-heat-rates/">Affine Heat rates</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/max-ramp-rates/">Max Ramp Rates</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/coal-min-stable-level/">Coal Min Stable Level</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/gpg-min-stable-level/">GPG Min Stable Level</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/coal-and-biomass-price/">Coal and Biomass price</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/gas-liquid-fuel-h2-price/">Gas, Liquid fuel, H2 price</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/gas-system-properties/">Gas System Properties</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom/">GPG emissions reduction - BioM</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/power-system-security/">Power System Security</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/reserves/">Reserves</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydrogen-demand-domestic/">Hydrogen demand - Domestic</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles/">Hydrogen monthly profiles</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydrogen-demand-export-commod/">Hydrogen demand-Export&amp;Commod</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydrogen-consumption-locations/">Hydrogen consumption locations</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/water-for-hydrogen/">Water for Hydrogen</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/desalination-demand-for-h2/">Desalination demand for H2</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/h2-as-fuel-for-gpg-limit/">H2 as fuel for GPG Limit</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/build-cost-hydrogen-pipeline/">Build Cost - Hydrogen pipeline</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/other-hydrogen-assumptions/">Other hydrogen assumptions</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/summary-mapping/">Summary Mapping</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-5-11" type="checkbox"/><label class="tocitem" for="menuitem-4-5-11"><span class="docs-label">IASR EV workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/overview/">Overview</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-numbers/">BEV_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/phev-numbers/">PHEV_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/fcev-numbers/">FCEV_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/hybrid-numbers/">Hybrid_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/ice-numbers/">ICE_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-phev-consumption/">BEV_PHEV_Consumption (GWh)</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-phev-charge-type/">BEV_PHEV_Charge_Type (%)</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-phev-profile-weekday/">BEV_PHEV_Profile_kW (Weekday)</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-phev-profile-weekend/">BEV_PHEV_Profile_kW (Weekend)</a></li></ul></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-6" type="checkbox"/><label class="tocitem" for="menuitem-4-6"><span class="docs-label">Data validation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/validation/source-files/">Source files</a></li><li><a class="tocitem" href="../../../isp2026/validation/reftrace5000-rooftop-year-by-year/">Rooftop PV RefYear5000 check against AEMO</a></li><li><a class="tocitem" href="../../../isp2026/validation/annual-schedule-slice-coverage/">Annual schedule slice, coverage across asset classes</a></li><li><a class="tocitem" href="../../../isp2026/validation/generated-output-consistency/">Generated-output consistency</a></li><li><a class="tocitem" href="../../../isp2026/validation/timeslice-reference-years/">Timeslice calendars in the built schedules</a></li><li><a class="tocitem" href="../../../isp2026/validation/rez-resolution/">REZ resolution and merging to subregions</a></li><li><a class="tocitem" href="../../../isp2026/validation/solar-profile-sanity-check/">Solar profile sanity check</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-7" type="checkbox"/><label class="tocitem" for="menuitem-4-7"><span class="docs-label">Analyses and case studies</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/analyses/rez-weather-points/">REZ weather-grid points</a></li><li><a class="tocitem" href="../../../isp2026/analyses/network-map/">Subregions and reference-node network</a></li><li><a class="tocitem" href="../../../isp2026/analyses/sa-demand-evening-peak/">South Australian demand and the evening peak</a></li><li><a class="tocitem" href="../../../isp2026/analyses/demand-schedule-sums/">How the demand schedules add up</a></li><li><a class="tocitem" href="../../../isp2026/analyses/negative-demand-reallocation/">South Australian negative demand</a></li><li><a class="tocitem" href="../../../isp2026/analyses/hydro-inflow-by-financial-year/">Hydro inflow by financial year</a></li><li><a class="tocitem" href="../../../isp2026/analyses/winter-energy-limits/">A winter week with little wind and sun</a></li><li><a class="tocitem" href="../../../isp2026/analyses/low-demand-and-synchronous-units/">Minimum demand and synchronous units</a></li></ul></li></ul></li><li><span class="tocitem">Older editions</span><ul><li><input class="collapse-toggle" id="menuitem-5-1" type="checkbox" checked/><label class="tocitem" for="menuitem-5-1"><span class="docs-label">2024 ISP</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/isp2024/">Overview</a></li><li><a class="tocitem" href="../../../../editions/isp2024-preprocessing/">Preprocessing workflow</a></li><li><input class="collapse-toggle" id="menuitem-5-1-3" type="checkbox"/><label class="tocitem" for="menuitem-5-1-3"><span class="docs-label">Tutorials</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../tutorials/reading-workbook-tables/">Reading inputs workbook tables</a></li><li><a class="tocitem" href="../../tutorials/reading-schedules/">Reading schedules</a></li><li><a class="tocitem" href="../../tutorials/joining-schedules-to-static-tables/">Joining schedules to static tables</a></li><li><a class="tocitem" href="../../tutorials/capacity-unit-count-and-seasonal-pmax/">Capacity, unit count, and seasonal pmax</a></li><li><a class="tocitem" href="../../tutorials/rooftop-pv-generators/">Rooftop PV in the Generator tables</a></li><li><a class="tocitem" href="../../tutorials/building-problem-table/">Building a problem table</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-4" type="checkbox"/><label class="tocitem" for="menuitem-5-1-4"><span class="docs-label">Reference and inputs</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/source-data/">Source data</a></li><li><a class="tocitem" href="../../reference/output-tables/">Output tables</a></li><li><a class="tocitem" href="../../reference/parameters-and-mappings/">Parameters and mappings</a></li><li><a class="tocitem" href="../../reference/buildout-defaults/">Build-out defaults</a></li><li><a class="tocitem" href="../../reference/hydro-parameters-and-constants/">Hydro parameters and constants</a></li><li><input class="collapse-toggle" id="menuitem-5-1-4-6" type="checkbox"/><label class="tocitem" for="menuitem-5-1-4-6"><span class="docs-label">Inputs and assumptions workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/overview/">Overview</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/disclaimer/">Disclaimer</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/change-log/">Change Log</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/assumptions-summary/">Assumptions Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/scenarios/">Scenarios</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/renewable-energy-zones/">Renewable Energy Zones</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/new-entrant-data-summary/">New Entrant Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/existing-gen-data-summary/">Existing Gen Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fuel-price-summary/">Fuel Price Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/regional-build-costs-summary/">Regional Build Costs Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/energy-policy-targets/">Energy Policy Targets</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/carbon-budgets/">Carbon Budgets</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/demand-and-energy-forecasts/">Demand and Energy Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/dsp/">DSP</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/economic-growth-forecasts/">Economic Growth Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/energy-efficiency/">Energy Efficiency</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rooftop-pv/">Rooftop PV</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/pvnsg/">PVNSG</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/battery-plug-in-evs/">Battery &amp; Plug-in EVs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fuel-cell-evs/">Fuel cell EVs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/ev-v2g/">EV V2G</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/electrification/">Electrification</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/embedded-energy-storages/">Embedded energy storages</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/aggregated-energy-storages/">Aggregated energy storages</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/sub-regional-demand-allocation/">Sub-regional demand allocation</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-representation/">Network representation</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-losses/">Network losses</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-capability/">Network Capability</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/flow-path-augmentation-options/">Flow Path Augmentation options</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/flow-path-costs-forecast/">Flow Path costs forecast</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/transmission-reliability/">Transmission Reliability</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/maximum-capacity/">Maximum capacity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/seasonal-ratings/">Seasonal ratings</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/reserves/">Reserves</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/generation-limits/">Generation limits</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/maintenance/">Maintenance</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/generator-reliability-settings/">Generator Reliability Settings</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydro-climate-factor/">Hydro Climate Factor</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydro-scheme-inflows/">Hydro Scheme Inflows</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-costs/">Build costs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/locational-cost-factors/">Locational Cost Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/lead-time-and-project-life/">Lead time and project life</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/financial-parameters/">Financial parameters</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/capacity-factors/">Capacity Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connection-cost/">Connection cost</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connection-costs-forecast/">Connection Costs forecast</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rez-augmentations-options/">REZ Augmentations Options</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rez-costs-forecast/">REZ Costs forecast</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/non-rez-assumptions/">Non-REZ Assumptions</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-limits-phes/">Build limits - PHES</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-limits/">Build limits</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/power-system-constraints/">Power System Constraints</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/storage-properties/">Storage properties</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/coal-and-biomass-price/">Coal and Biomass price</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gas-liquid-fuel-h2-price/">Gas, Liquid fuel, H2 price</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/retirement/">Retirement</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/heat-rates/">Heat rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/auxiliary/">Auxiliary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fixed-opex/">Fixed OPEX</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/variable-opex/">Variable OPEX</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/emissions-intensity/">Emissions intensity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/h2-gpg-emissions-reduction/">H2 GPG_emissions reduction</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom/">GPG emissions reduction - BioM</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/marginal-loss-factors/">Marginal Loss Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/affine-heat-rates/">Affine Heat rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/max-ramp-rates/">Max Ramp Rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/ccgt-unit-max-capacity/">CCGT Unit Max Capacity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gpg-min-stable-level/">GPG Min Stable Level</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/min-up-down-times/">Min Up&amp;Down Times</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/costs-summary-pem/">Costs Summary - PEM</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-costs-pem/">Build Costs - PEM</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-demand-domestic/">Hydrogen demand - Domestic</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-demand-export-steel/">Hydrogen demand_Export&amp;Steel</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles/">Hydrogen monthly profiles</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-export-ports/">Hydrogen export ports</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/other-hydrogen-assumptions/">Other hydrogen assumptions</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/summary-mapping/">Summary Mapping</a></li></ul></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-5" type="checkbox"/><label class="tocitem" for="menuitem-5-1-5"><span class="docs-label">Data validation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../validation/source-files/">Source files</a></li><li><a class="tocitem" href="../../validation/temperature-data-coverage/">Temperature information and ParseISP coverage</a></li><li><a class="tocitem" href="../../validation/generated-output-consistency/">Generated-output consistency</a></li><li><a class="tocitem" href="../../validation/timeslice-reference-years/">Timeslice calendars in the built schedules</a></li><li><a class="tocitem" href="../../validation/annual-schedule-slice-coverage/">Annual schedule slice, coverage across asset classes</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-6" type="checkbox" checked/><label class="tocitem" for="menuitem-5-1-6"><span class="docs-label">Analyses and case studies</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../reference-trace-4006/">Reference trace 4006</a></li><li><a class="tocitem" href="../historical-trace-year-comparison/">Historical trace-year comparison</a></li><li class="is-active"><a class="tocitem" href>Seasonal renewable extremes</a><ul class="internal"><li><a class="tocitem" href="#Data-coverage"><span>Data coverage</span></a></li><li><a class="tocitem" href="#Seasonal-patterns"><span>Seasonal patterns</span></a></li><li><a class="tocitem" href="#Persistent-low-output-periods"><span>Persistent low-output periods</span></a></li><li><a class="tocitem" href="#Extreme-summer-days"><span>Extreme summer days</span></a></li><li><a class="tocitem" href="#2019-reference-year-context"><span>2019 reference-year context</span></a></li><li><a class="tocitem" href="#Predefined-summer-group-profiles"><span>Predefined summer-group profiles</span></a></li><li><a class="tocitem" href="#Low-output-event-overview"><span>Low-output event overview</span></a></li><li><a class="tocitem" href="#2019-monthly-solar-capacity-factor"><span>2019 monthly solar capacity factor</span></a></li><li><a class="tocitem" href="#2019-reference-year-summer-profile"><span>2019 reference-year summer profile</span></a></li><li><a class="tocitem" href="#Findings"><span>Findings</span></a></li><li><a class="tocitem" href="#Limitations"><span>Limitations</span></a></li></ul></li><li><a class="tocitem" href="../demand-stress-low-solar/">Demand stress and low-solar coincidence</a></li><li><a class="tocitem" href="../iasr-build-cost-trajectories/">IASR build-cost trajectories by technology</a></li><li><a class="tocitem" href="../rez-resource-versus-connection-cost/">REZ resource potential versus connection cost</a></li><li><a class="tocitem" href="../storage-characteristics/">PHES and battery storage characteristics</a></li></ul></li></ul></li></ul></li><li><span class="tocitem">Maintainers</span><ul><li><a class="tocitem" href="../../../../maintainers/isp2026-pipeline/">2026 ISP pipeline map</a></li><li><a class="tocitem" href="../../../../maintainers/isp2024-pipeline/">2024 ISP pipeline map</a></li></ul></li><li><a class="tocitem" href="../../../../contributing/">Contributing</a></li><li><a class="tocitem" href="../../../../api/">API reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Older editions</a></li><li><a class="is-disabled">2024 ISP</a></li><li><a class="is-disabled">Analyses and case studies</a></li><li class="is-active"><a href>Seasonal renewable extremes</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Seasonal renewable extremes</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ARPST-UniMelb/ParseISP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ARPST-UniMelb/ParseISP.jl/blob/main/docs/literate/isp2024/analysis/seasonal_renewable_extremes.jl" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="2024-ISP:-Seasonal-renewable-extremes"><a class="docs-heading-anchor" href="#2024-ISP:-Seasonal-renewable-extremes">2024 ISP: Seasonal renewable extremes</a><a id="2024-ISP:-Seasonal-renewable-extremes-1"></a><a class="docs-heading-anchor-permalink" href="#2024-ISP:-Seasonal-renewable-extremes" title="Permalink"></a></h1><p>Mean capacity factors do not show how long low output lasts, when it happens, or its shape within the day. This page screens the 2024 ISP historical solar and wind traces for summer low-output events below a threshold.</p><h2 id="Data-coverage"><a class="docs-heading-anchor" href="#Data-coverage">Data coverage</a><a id="Data-coverage-1"></a><a class="docs-heading-anchor-permalink" href="#Data-coverage" title="Permalink"></a></h2><table><tr><th style="text-align: right">Item</th><th style="text-align: right">Definition</th></tr><tr><td style="text-align: right">Solar location</td><td style="text-align: right"><code>Bannerton_SAT</code> in Victoria</td></tr><tr><td style="text-align: right">Wind location</td><td style="text-align: right"><code>DUNDWF1</code> in Victoria</td></tr><tr><td style="text-align: right">Historical labels</td><td style="text-align: right">2011-2023</td></tr><tr><td style="text-align: right">Summer window</td><td style="text-align: right">December, January, and February rows within each trace</td></tr><tr><td style="text-align: right">Solar event threshold</td><td style="text-align: right">Daily mean capacity factor below <code>0.10</code> for at least three consecutive calendar days</td></tr><tr><td style="text-align: right">Wind event threshold</td><td style="text-align: right">Daily mean capacity factor below <code>0.15</code> for at least three consecutive calendar days</td></tr><tr><td style="text-align: right">Smoothing</td><td style="text-align: right">Trailing 3-day mean for descriptive plots only</td></tr></table><p>The hot and cool year lists are grouping labels, and the event definitions are trace screens, not an adequacy criterion. Each historical label names a weather pattern reused across the planning horizon, not one observed season. One <code>RefYear&lt;label&gt;.csv</code> spans about three decades of financial years (2021-2055 for the 2011 label), so a per-label summer statistic describes a reused shape rather than distinct weather each year. <a href="../reference-trace-4006/#2024-ISP:-Reference-trace-4006">2024 ISP: Reference trace 4006</a> gives the financial-year mapping.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">using DataFrames
+using Dates
+using Statistics
+using ParseISP
+using Plots
+
+working_directory = get(ENV, &quot;ParseISP_DOCS_REPO_ROOT&quot;, pwd())
+download_root = joinpath(working_directory, &quot;data&quot;, &quot;ISP24&quot;, &quot;pisp-downloads&quot;)
+
+TRACES = joinpath(download_root, &quot;Traces&quot;)
+
+HH_COLS_SOL = [lpad(i, 2, &#39;0&#39;) for i = 1:48]
+HH_COLS_WIND = [lpad(i, 2, &#39;0&#39;) for i = 1:48]</code></pre></details><p>Predefined hot and cool (La Nina) Australian historical-summer groups.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">HOT_SUMMERS = [2019, 2013, 2017, 2015, 2023]
+COOL_SUMMERS = [2011, 2016, 2020, 2022]
+
+SOLAR_LOC = &quot;Bannerton_SAT&quot;
+WIND_LOC = &quot;DUNDWF1&quot;
+
+row_mean(df::DataFrame, cols) = [mean(row[col] for col in cols) for row in eachrow(df)]
+
+function rolling_mean(values, window)
+    result = Vector{Union{Missing,Float64}}(missing, length(values))
+    for index = window:length(values)
+        result[index] = mean(values[(index-window+1):index])
+    end
+    return result
+end
+
+trace_cache = Dict{Tuple{String,Int,String},Union{Nothing,DataFrame}}()
+
+function load_trace(tech, yr, loc)
+    return get!(trace_cache, (tech, yr, loc)) do
+        file = joinpath(TRACES, &quot;$(tech)_$(yr)&quot;, &quot;$(loc)_RefYear$(yr).csv&quot;)
+        ParseISP._source_trace_present(file) || return nothing
+        df = ParseISP._read_source_trace(file)
+        df.datetime = Date.(df.Year, df.Month, df.Day)
+        return df
+    end
+end</code></pre></details><p>An event needs <code>s_pos:e_pos</code> to span at least 3 consecutive below-threshold calendar days, counted by date rather than array position, so it cannot cross the non-summer gap.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">function push_low_output_event!(rows, s_pos, e_pos, dates, daily, tech, yr)
+    duration = (dates[e_pos] - dates[s_pos]).value + 1
+    duration &gt;= 3 || return nothing
+    vals = view(daily, s_pos:e_pos)
+    push!(
+        rows,
+        NamedTuple{(:year, :start, :end, :duration, :min_cf, :mean_cf, :tech)}((
+            yr,
+            Dates.format(dates[s_pos], &quot;yyyy-mm-dd&quot;),
+            Dates.format(dates[e_pos], &quot;yyyy-mm-dd&quot;),
+            duration,
+            minimum(vals),
+            mean(vals),
+            tech,
+        ),),
+    )
+    return nothing
+end</code></pre></details><p>Multi-day low-output events are found within one technology/location/year&#39;s December-February rows. A reference-year file places January-February near the start and December near the end, about 9 months apart, so a run only extends across dates exactly one day apart, and no event crosses the excluded March-November gap.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">function low_output_events_for(tech, loc, hh_cols, threshold, yr)
+    df = load_trace(tech, yr, loc)
+    df === nothing &amp;&amp; return NamedTuple[]
+    summer_mask = in.(df.Month, Ref((12, 1, 2)))
+    any(summer_mask) || return NamedTuple[]
+
+    summer = df[summer_mask, :]
+    dates = summer.datetime
+    daily = row_mean(summer, hh_cols)
+    below = daily .&lt; threshold
+    n = length(below)
+
+    rows = NamedTuple[]
+    run_start = below[1] ? 1 : nothing
+    for i = 2:n
+        contiguous = (dates[i] - dates[i-1]) == Day(1)
+        if run_start !== nothing &amp;&amp; (!below[i] || !contiguous)
+            push_low_output_event!(rows, run_start, i - 1, dates, daily, tech, yr)
+            run_start = nothing
+        end
+        if below[i] &amp;&amp; run_start === nothing
+            run_start = i
+        end
+    end
+    run_start !== nothing &amp;&amp;
+        push_low_output_event!(rows, run_start, n, dates, daily, tech, yr)
+    return rows
+end</code></pre></details><h2 id="Seasonal-patterns"><a class="docs-heading-anchor" href="#Seasonal-patterns">Seasonal patterns</a><a id="Seasonal-patterns-1"></a><a class="docs-heading-anchor-permalink" href="#Seasonal-patterns" title="Permalink"></a></h2><p>The mean daily capacity factor of each hot or cool summer, with its spread and range.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">rows = NamedTuple[]
+for (season_type, year_list) in
+    ((&quot;Hot Summers&quot;, HOT_SUMMERS), (&quot;Cool Summers&quot;, COOL_SUMMERS))
+    for yr in year_list
+        df = load_trace(&quot;solar&quot;, yr, SOLAR_LOC)
+        df === nothing &amp;&amp; continue
+        summer_mask = in.(df.Month, Ref((12, 1, 2)))
+        any(summer_mask) || continue
+        vals = row_mean(df[summer_mask, :], HH_COLS_SOL)
+        push!(
+            rows,
+            (
+                season_type = season_type,
+                year = yr,
+                n_days = length(vals),
+                mean_daily_cf = mean(vals),
+                std_daily_cf = std(vals),
+                min_daily_cf = minimum(vals),
+                max_daily_cf = maximum(vals),
+            ),
+        )
+    end
+end
+
+hot_cool_summer_solar_summary = DataFrame(rows)
+hot_cool_summer_solar_summary</code></pre></details><table><tr><th style="text-align: left">season_type</th><th style="text-align: right">year</th><th style="text-align: right">n_days</th><th style="text-align: right">mean_daily_cf</th><th style="text-align: right">std_daily_cf</th><th style="text-align: right">min_daily_cf</th><th style="text-align: right">max_daily_cf</th></tr><tr><td style="text-align: left">Hot Summers</td><td style="text-align: right">2019</td><td style="text-align: right">3068</td><td style="text-align: right">0.404872</td><td style="text-align: right">0.089915</td><td style="text-align: right">0.0890162</td><td style="text-align: right">0.497658</td></tr><tr><td style="text-align: left">Hot Summers</td><td style="text-align: right">2013</td><td style="text-align: right">3068</td><td style="text-align: right">0.404471</td><td style="text-align: right">0.114939</td><td style="text-align: right">0.0175779</td><td style="text-align: right">0.500016</td></tr><tr><td style="text-align: left">Hot Summers</td><td style="text-align: right">2017</td><td style="text-align: right">3068</td><td style="text-align: right">0.382376</td><td style="text-align: right">0.116568</td><td style="text-align: right">0.0515059</td><td style="text-align: right">0.496493</td></tr><tr><td style="text-align: left">Hot Summers</td><td style="text-align: right">2015</td><td style="text-align: right">3068</td><td style="text-align: right">0.394685</td><td style="text-align: right">0.118126</td><td style="text-align: right">0.0329821</td><td style="text-align: right">0.500514</td></tr><tr><td style="text-align: left">Hot Summers</td><td style="text-align: right">2023</td><td style="text-align: right">3068</td><td style="text-align: right">0.426174</td><td style="text-align: right">0.0863665</td><td style="text-align: right">0.0907033</td><td style="text-align: right">0.498261</td></tr><tr><td style="text-align: left">Cool Summers</td><td style="text-align: right">2011</td><td style="text-align: right">3068</td><td style="text-align: right">0.361699</td><td style="text-align: right">0.138521</td><td style="text-align: right">0.0145063</td><td style="text-align: right">0.499403</td></tr><tr><td style="text-align: left">Cool Summers</td><td style="text-align: right">2016</td><td style="text-align: right">3068</td><td style="text-align: right">0.393496</td><td style="text-align: right">0.0995262</td><td style="text-align: right">0.110095</td><td style="text-align: right">0.494742</td></tr><tr><td style="text-align: left">Cool Summers</td><td style="text-align: right">2020</td><td style="text-align: right">3068</td><td style="text-align: right">0.403192</td><td style="text-align: right">0.0968427</td><td style="text-align: right">0.0773021</td><td style="text-align: right">0.492177</td></tr><tr><td style="text-align: left">Cool Summers</td><td style="text-align: right">2022</td><td style="text-align: right">3068</td><td style="text-align: right">0.410353</td><td style="text-align: right">0.0854116</td><td style="text-align: right">0.158083</td><td style="text-align: right">0.498602</td></tr></table><h2 id="Persistent-low-output-periods"><a class="docs-heading-anchor" href="#Persistent-low-output-periods">Persistent low-output periods</a><a id="Persistent-low-output-periods-1"></a><a class="docs-heading-anchor-permalink" href="#Persistent-low-output-periods" title="Permalink"></a></h2><p>An event is at least 3 consecutive summer days below the technology threshold. The summary gives event counts and durations by technology and year.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">rows = NamedTuple[]
+for (tech, loc, hh_cols, threshold) in
+    ((&quot;solar&quot;, SOLAR_LOC, HH_COLS_SOL, 0.1), (&quot;wind&quot;, WIND_LOC, HH_COLS_WIND, 0.15))
+    for yr = 2011:2023
+        append!(rows, low_output_events_for(tech, loc, hh_cols, threshold, yr))
+    end
+end
+
+low_output_events = DataFrame(rows)
+
+low_output_event_summary = if isempty(low_output_events)
+    DataFrame()
+else
+    sort(
+        combine(
+            groupby(low_output_events, [:tech, :year]),
+            nrow =&gt; :n_events,
+            :duration =&gt; minimum =&gt; :min_duration,
+            :duration =&gt; (x -&gt; round(mean(x), digits = 1)) =&gt; :mean_duration,
+            :duration =&gt; maximum =&gt; :max_duration,
+        ),
+        [:tech, :year],
+    )
+end
+low_output_event_summary</code></pre></details><table><tr><th style="text-align: left">tech</th><th style="text-align: right">year</th><th style="text-align: right">n_events</th><th style="text-align: right">min_duration</th><th style="text-align: right">mean_duration</th><th style="text-align: right">max_duration</th></tr><tr><td style="text-align: left">solar</td><td style="text-align: right">2011</td><td style="text-align: right">37</td><td style="text-align: right">3</td><td style="text-align: right">3.0</td><td style="text-align: right">3</td></tr><tr><td style="text-align: left">solar</td><td style="text-align: right">2012</td><td style="text-align: right">1</td><td style="text-align: right">3</td><td style="text-align: right">3.0</td><td style="text-align: right">3</td></tr><tr><td style="text-align: left">wind</td><td style="text-align: right">2011</td><td style="text-align: right">83</td><td style="text-align: right">3</td><td style="text-align: right">4.1</td><td style="text-align: right">6</td></tr><tr><td style="text-align: left">wind</td><td style="text-align: right">2013</td><td style="text-align: right">79</td><td style="text-align: right">3</td><td style="text-align: right">3.0</td><td style="text-align: right">3</td></tr><tr><td style="text-align: left">wind</td><td style="text-align: right">2014</td><td style="text-align: right">34</td><td style="text-align: right">4</td><td style="text-align: right">4.0</td><td style="text-align: right">4</td></tr><tr><td style="text-align: left">wind</td><td style="text-align: right">2016</td><td style="text-align: right">123</td><td style="text-align: right">3</td><td style="text-align: right">3.9</td><td style="text-align: right">4</td></tr><tr><td style="text-align: left">wind</td><td style="text-align: right">2017</td><td style="text-align: right">94</td><td style="text-align: right">3</td><td style="text-align: right">3.2</td><td style="text-align: right">5</td></tr><tr><td style="text-align: left">wind</td><td style="text-align: right">2018</td><td style="text-align: right">92</td><td style="text-align: right">3</td><td style="text-align: right">3.2</td><td style="text-align: right">5</td></tr><tr><td style="text-align: left">wind</td><td style="text-align: right">2019</td><td style="text-align: right">190</td><td style="text-align: right">3</td><td style="text-align: right">3.5</td><td style="text-align: right">5</td></tr><tr><td style="text-align: left">wind</td><td style="text-align: right">2020</td><td style="text-align: right">14</td><td style="text-align: right">4</td><td style="text-align: right">4.0</td><td style="text-align: right">4</td></tr><tr><td style="text-align: left">wind</td><td style="text-align: right">2023</td><td style="text-align: right">89</td><td style="text-align: right">3</td><td style="text-align: right">3.4</td><td style="text-align: right">5</td></tr></table><h2 id="Extreme-summer-days"><a class="docs-heading-anchor" href="#Extreme-summer-days">Extreme summer days</a><a id="Extreme-summer-days-1"></a><a class="docs-heading-anchor-permalink" href="#Extreme-summer-days" title="Permalink"></a></h2><p>For each historical year, the first table gives the summer day with the lowest daily mean solar capacity factor. The profile table gives the half-hourly shape of the lowest of these days, which shows whether the low output lasts all day or only a short interval.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">worst_rows = NamedTuple[]
+for yr = 2011:2023
+    df = load_trace(&quot;solar&quot;, yr, SOLAR_LOC)
+    df === nothing &amp;&amp; continue
+    summer_mask = in.(df.Month, Ref((12, 1, 2)))
+    any(summer_mask) || continue
+    summer = df[summer_mask, :]
+    daily = row_mean(summer, HH_COLS_SOL)
+    worst_pos = argmin(daily)  # first occurrence on ties
+    push!(
+        worst_rows,
+        (
+            year = yr,
+            date = Dates.format(summer.datetime[worst_pos], &quot;yyyy-mm-dd&quot;),
+            cf = daily[worst_pos],
+            is_hot_summer = yr in HOT_SUMMERS ? 1 : 0,
+        ),
+    )
+end
+
+worst_solar_day_summary = DataFrame(worst_rows)
+worst_solar_day_summary</code></pre></details><table><tr><th style="text-align: right">year</th><th style="text-align: left">date</th><th style="text-align: right">cf</th><th style="text-align: right">is_hot_summer</th></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">0.0145063</td><td style="text-align: right">0</td></tr><tr><td style="text-align: right">2012</td><td style="text-align: left">2048-02-29</td><td style="text-align: right">0.0311683</td><td style="text-align: right">0</td></tr><tr><td style="text-align: right">2013</td><td style="text-align: left">2021-12-17</td><td style="text-align: right">0.0175779</td><td style="text-align: right">1</td></tr><tr><td style="text-align: right">2014</td><td style="text-align: left">2022-02-11</td><td style="text-align: right">0.0167056</td><td style="text-align: right">0</td></tr><tr><td style="text-align: right">2015</td><td style="text-align: left">2022-01-07</td><td style="text-align: right">0.0329821</td><td style="text-align: right">1</td></tr><tr><td style="text-align: right">2016</td><td style="text-align: left">2022-01-13</td><td style="text-align: right">0.110095</td><td style="text-align: right">0</td></tr><tr><td style="text-align: right">2017</td><td style="text-align: left">2022-02-07</td><td style="text-align: right">0.0515059</td><td style="text-align: right">1</td></tr><tr><td style="text-align: right">2018</td><td style="text-align: left">2021-12-04</td><td style="text-align: right">0.0689566</td><td style="text-align: right">0</td></tr><tr><td style="text-align: right">2019</td><td style="text-align: left">2021-12-16</td><td style="text-align: right">0.0890162</td><td style="text-align: right">1</td></tr><tr><td style="text-align: right">2020</td><td style="text-align: left">2022-01-02</td><td style="text-align: right">0.0773021</td><td style="text-align: right">0</td></tr><tr><td style="text-align: right">2021</td><td style="text-align: left">2021-12-20</td><td style="text-align: right">0.0689535</td><td style="text-align: right">0</td></tr><tr><td style="text-align: right">2022</td><td style="text-align: left">2021-12-15</td><td style="text-align: right">0.158083</td><td style="text-align: right">0</td></tr><tr><td style="text-align: right">2023</td><td style="text-align: left">2022-01-30</td><td style="text-align: right">0.0907033</td><td style="text-align: right">1</td></tr></table><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">rows = NamedTuple[]
+if !isempty(worst_rows)
+    best_idx = argmin([r.cf for r in worst_rows])
+    worst = worst_rows[best_idx]
+    yr = worst.year
+    worst_date = Date(worst.date, &quot;yyyy-mm-dd&quot;)
+    df = load_trace(&quot;solar&quot;, yr, SOLAR_LOC)
+    if df !== nothing
+        mask = df.datetime .== worst_date
+        if any(mask)
+            row_idx = findfirst(mask)
+            half_hours = collect(0.5:0.5:24.0)
+            for (hh, col) in zip(half_hours, HH_COLS_SOL)
+                push!(
+                    rows,
+                    (year = yr, date = worst.date, half_hour = hh, cf = df[row_idx, col]),
+                )
+            end
+        end
+    end
+end
+
+worst_solar_day_profile = DataFrame(rows)
+worst_solar_day_profile</code></pre></details><table><tr><th style="text-align: right">year</th><th style="text-align: left">date</th><th style="text-align: right">half_hour</th><th style="text-align: right">cf</th></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">0.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">1.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">1.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">2.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">2.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">3.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">3.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">4.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">4.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">5.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">5.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">6.0</td><td style="text-align: right">0.00428803</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">6.5</td><td style="text-align: right">0.0101904</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">7.0</td><td style="text-align: right">0.0126238</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">7.5</td><td style="text-align: right">0.0105536</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">8.0</td><td style="text-align: right">0.00773084</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">8.5</td><td style="text-align: right">0.00935496</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">9.0</td><td style="text-align: right">0.0122468</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">9.5</td><td style="text-align: right">0.0178283</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">10.0</td><td style="text-align: right">0.0239241</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">10.5</td><td style="text-align: right">0.0251329</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">11.0</td><td style="text-align: right">0.0243254</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">11.5</td><td style="text-align: right">0.0252249</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">12.0</td><td style="text-align: right">0.0268889</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">12.5</td><td style="text-align: right">0.0282818</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">13.0</td><td style="text-align: right">0.0293787</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">13.5</td><td style="text-align: right">0.0358903</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">14.0</td><td style="text-align: right">0.0440908</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">14.5</td><td style="text-align: right">0.0455812</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">15.0</td><td style="text-align: right">0.0456214</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">15.5</td><td style="text-align: right">0.0453891</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">16.0</td><td style="text-align: right">0.0440116</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">16.5</td><td style="text-align: right">0.0318094</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">17.0</td><td style="text-align: right">0.0203476</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">17.5</td><td style="text-align: right">0.0295542</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">18.0</td><td style="text-align: right">0.043779</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">18.5</td><td style="text-align: right">0.0297961</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">19.0</td><td style="text-align: right">0.0102454</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">19.5</td><td style="text-align: right">0.00221341</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">20.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">20.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">21.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">21.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">22.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">22.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">23.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">23.5</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">24.0</td><td style="text-align: right">0.0</td></tr></table><p>The midday maximum is the highest capacity factor between 12:00 and 18:00. The day with the lowest midday maximum in each summer is a day on which solar never reached a normal midday peak. Ties resolve to the first occurrence.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">MIDDAY_COLS = string.(24:35)  # hours 12-18
+
+function worst_midday_summer_day(yr)
+    df = load_trace(&quot;solar&quot;, yr, SOLAR_LOC)
+    df === nothing &amp;&amp; return nothing
+    summer = df[in.(df.Month, Ref((12, 1, 2))), :]
+    nrow(summer) == 0 &amp;&amp; return nothing
+    midday_max = [maximum(row[col] for col in MIDDAY_COLS) for row in eachrow(summer)]
+    worst_pos = argmin(midday_max)  # first occurrence on ties
+    return (
+        year = yr,
+        date = Dates.format(summer.datetime[worst_pos], &quot;yyyy-mm-dd&quot;),
+        midday_max_cf = midday_max[worst_pos],
+    )
+end
+
+worst_midday_summer_days =
+    DataFrame(filter(!isnothing, worst_midday_summer_day.(2011:2023)))
+worst_midday_summer_days</code></pre></details><table><tr><th style="text-align: right">year</th><th style="text-align: left">date</th><th style="text-align: right">midday_max_cf</th></tr><tr><td style="text-align: right">2011</td><td style="text-align: left">2022-01-09</td><td style="text-align: right">0.0456214</td></tr><tr><td style="text-align: right">2012</td><td style="text-align: left">2022-01-30</td><td style="text-align: right">0.135249</td></tr><tr><td style="text-align: right">2013</td><td style="text-align: left">2021-12-17</td><td style="text-align: right">0.0892427</td></tr><tr><td style="text-align: right">2014</td><td style="text-align: left">2022-02-11</td><td style="text-align: right">0.0779296</td></tr><tr><td style="text-align: right">2015</td><td style="text-align: left">2022-01-07</td><td style="text-align: right">0.0631645</td></tr><tr><td style="text-align: right">2016</td><td style="text-align: left">2022-01-13</td><td style="text-align: right">0.438618</td></tr><tr><td style="text-align: right">2017</td><td style="text-align: left">2022-02-07</td><td style="text-align: right">0.290899</td></tr><tr><td style="text-align: right">2018</td><td style="text-align: left">2021-12-09</td><td style="text-align: right">0.282819</td></tr><tr><td style="text-align: right">2019</td><td style="text-align: left">2044-02-29</td><td style="text-align: right">0.455299</td></tr><tr><td style="text-align: right">2020</td><td style="text-align: left">2022-01-02</td><td style="text-align: right">0.257957</td></tr><tr><td style="text-align: right">2021</td><td style="text-align: left">2021-12-20</td><td style="text-align: right">0.308981</td></tr><tr><td style="text-align: right">2022</td><td style="text-align: left">2022-01-26</td><td style="text-align: right">0.813782</td></tr><tr><td style="text-align: right">2023</td><td style="text-align: left">2021-12-22</td><td style="text-align: right">0.315597</td></tr></table><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">p_worst = bar(
+    string.(worst_midday_summer_days.year),
+    worst_midday_summer_days.midday_max_cf,
+    color = :darkorange,
+    alpha = 0.7,
+    legend = false,
+    title = &quot;Solar $(SOLAR_LOC): worst summer day (midday maximum CF) by year&quot;,
+    ylabel = &quot;Midday maximum capacity factor&quot;,
+    ylim = (0, 1),
+    size = (1200, 600),
+    left_margin = 8Plots.mm,
+    bottom_margin = 8Plots.mm,
+)
+for (i, cf) in enumerate(worst_midday_summer_days.midday_max_cf)
+    annotate!(p_worst, i, cf + 0.02, text(string(round(cf, digits = 2)), 8, :center))
+end
+p_worst</code></pre></details><p><img src="../seasonal-renewable-extremes-fig-1.png" alt/></p><h2 id="2019-reference-year-context"><a class="docs-heading-anchor" href="#2019-reference-year-context">2019 reference-year context</a><a id="2019-reference-year-context-1"></a><a class="docs-heading-anchor-permalink" href="#2019-reference-year-context" title="Permalink"></a></h2><p>The monthly table puts the 2019 series in calendar context. Each half-hourly column is first summarised across the days of the month, and the 48 column summaries are then averaged into one monthly value.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">df = load_trace(&quot;solar&quot;, 2019, SOLAR_LOC)
+rows = NamedTuple[]
+if df !== nothing
+    for m = 1:12
+        mask = df.Month .== m
+        if any(mask)
+            sub = df[mask, :]
+            col_means = [mean(sub[!, col]) for col in HH_COLS_SOL]
+            col_stds = [std(sub[!, col]) for col in HH_COLS_SOL]
+            push!(rows, (month = m, mean_cf = mean(col_means), std_cf = mean(col_stds)))
+        else
+            push!(rows, (month = m, mean_cf = 0.0, std_cf = 0.0))
+        end
+    end
+end
+
+monthly_cf_2019_summary = DataFrame(rows)
+monthly_cf_2019_summary</code></pre></details><table><tr><th style="text-align: right">month</th><th style="text-align: right">mean_cf</th><th style="text-align: right">std_cf</th></tr><tr><td style="text-align: right">1</td><td style="text-align: right">0.427211</td><td style="text-align: right">0.102535</td></tr><tr><td style="text-align: right">2</td><td style="text-align: right">0.409629</td><td style="text-align: right">0.0914763</td></tr><tr><td style="text-align: right">3</td><td style="text-align: right">0.326171</td><td style="text-align: right">0.10768</td></tr><tr><td style="text-align: right">4</td><td style="text-align: right">0.255254</td><td style="text-align: right">0.0934389</td></tr><tr><td style="text-align: right">5</td><td style="text-align: right">0.190201</td><td style="text-align: right">0.0668752</td></tr><tr><td style="text-align: right">6</td><td style="text-align: right">0.162797</td><td style="text-align: right">0.0605264</td></tr><tr><td style="text-align: right">7</td><td style="text-align: right">0.170442</td><td style="text-align: right">0.0630134</td></tr><tr><td style="text-align: right">8</td><td style="text-align: right">0.221814</td><td style="text-align: right">0.0857514</td></tr><tr><td style="text-align: right">9</td><td style="text-align: right">0.317571</td><td style="text-align: right">0.0859169</td></tr><tr><td style="text-align: right">10</td><td style="text-align: right">0.342657</td><td style="text-align: right">0.131934</td></tr><tr><td style="text-align: right">11</td><td style="text-align: right">0.36839</td><td style="text-align: right">0.144209</td></tr><tr><td style="text-align: right">12</td><td style="text-align: right">0.3782</td><td style="text-align: right">0.15342</td></tr></table><p><code>RefYear2019</code> reuses the 2019 historical weather pattern across the planning horizon; it does not represent only one 2018-19 season. The historical label includes the 2019-20 Black Summer context, but this capacity-factor trace does not isolate effects from heat, smoke, cloud, or bushfire conditions. The table shows the first 15 rows. <code>rolling3_cf</code> is a trailing 3-day mean, so its first two values are <code>missing</code>.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">df = load_trace(&quot;solar&quot;, 2019, SOLAR_LOC)
+rows = NamedTuple[]
+if df !== nothing
+    summer_mask = in.(df.Month, Ref((12, 1, 2)))
+    summer = df[summer_mask, :]
+    daily = row_mean(summer, HH_COLS_SOL)
+    rolling3 = rolling_mean(daily, 3)
+    for (i, d) in enumerate(summer.datetime)
+        push!(
+            rows,
+            (
+                date = Dates.format(d, &quot;yyyy-mm-dd&quot;),
+                daily_mean_cf = daily[i],
+                rolling3_cf = rolling3[i],
+            ),
+        )
+    end
+end
+
+black_summer_2019_daily_cf = DataFrame(rows)
+first(black_summer_2019_daily_cf, 15)</code></pre></details><table><tr><th style="text-align: left">date</th><th style="text-align: right">daily_mean_cf</th><th style="text-align: right">rolling3_cf</th></tr><tr><td style="text-align: left">2021-12-01</td><td style="text-align: right">0.469144</td><td style="text-align: right">missing</td></tr><tr><td style="text-align: left">2021-12-02</td><td style="text-align: right">0.478529</td><td style="text-align: right">missing</td></tr><tr><td style="text-align: left">2021-12-03</td><td style="text-align: right">0.480572</td><td style="text-align: right">0.476081</td></tr><tr><td style="text-align: left">2021-12-04</td><td style="text-align: right">0.40653</td><td style="text-align: right">0.45521</td></tr><tr><td style="text-align: left">2021-12-05</td><td style="text-align: right">0.4805</td><td style="text-align: right">0.455867</td></tr><tr><td style="text-align: left">2021-12-06</td><td style="text-align: right">0.45622</td><td style="text-align: right">0.44775</td></tr><tr><td style="text-align: left">2021-12-07</td><td style="text-align: right">0.48078</td><td style="text-align: right">0.4725</td></tr><tr><td style="text-align: left">2021-12-08</td><td style="text-align: right">0.47843</td><td style="text-align: right">0.47181</td></tr><tr><td style="text-align: left">2021-12-09</td><td style="text-align: right">0.454311</td><td style="text-align: right">0.471174</td></tr><tr><td style="text-align: left">2021-12-10</td><td style="text-align: right">0.354046</td><td style="text-align: right">0.428929</td></tr><tr><td style="text-align: left">2021-12-11</td><td style="text-align: right">0.21802</td><td style="text-align: right">0.342126</td></tr><tr><td style="text-align: left">2021-12-12</td><td style="text-align: right">0.161514</td><td style="text-align: right">0.244527</td></tr><tr><td style="text-align: left">2021-12-13</td><td style="text-align: right">0.36446</td><td style="text-align: right">0.247998</td></tr><tr><td style="text-align: left">2021-12-14</td><td style="text-align: right">0.429491</td><td style="text-align: right">0.318488</td></tr><tr><td style="text-align: left">2021-12-15</td><td style="text-align: right">0.234228</td><td style="text-align: right">0.342726</td></tr></table><h2 id="Predefined-summer-group-profiles"><a class="docs-heading-anchor" href="#Predefined-summer-group-profiles">Predefined summer-group profiles</a><a id="Predefined-summer-group-profiles-1"></a><a class="docs-heading-anchor-permalink" href="#Predefined-summer-group-profiles" title="Permalink"></a></h2><p>Each panel overlays every year in the group as a thin line with its own 3-day rolling mean drawn on top, so persistent dips stand out from single-day noise.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">plots_hot_cool = []
+let
+    for (season_type, year_list, color) in
+        [(&quot;Hot Summers&quot;, HOT_SUMMERS, :darkred), (&quot;Cool Summers&quot;, COOL_SUMMERS, :steelblue)]
+        p = plot(legend = false, size = (1400, 400))
+        for yr in year_list
+            df = load_trace(&quot;solar&quot;, yr, SOLAR_LOC)
+            df === nothing &amp;&amp; continue
+            summer_mask = in.(df.Month, Ref((12, 1, 2)))
+            any(summer_mask) || continue
+            summer = df[summer_mask, :]
+            daily =
+                [mean(skipmissing(Vector(summer[i, HH_COLS_SOL]))) for i = 1:nrow(summer)]
+            rolling3 = rolling_mean(daily, 3)
+            plot!(
+                p,
+                summer.datetime,
+                daily,
+                linewidth = 0.5,
+                alpha = 0.6,
+                color = color,
+                label = &quot;$yr&quot;,
+            )
+            plot!(
+                p,
+                summer.datetime,
+                rolling3,
+                linewidth = 1.5,
+                color = :black,
+                alpha = 0.8,
+                label = &quot;&quot;,
+            )
+        end
+        plot!(
+            p,
+            title = &quot;Solar $(SOLAR_LOC) — $(season_type) Daily Mean CF&quot;,
+            ylabel = &quot;Daily Mean CF&quot;,
+            ylim = (0, 0.5),
+            grid = true,
+            gridalpha = 0.3,
+        )
+        push!(plots_hot_cool, p)
+    end
+end
+plot(
+    plots_hot_cool...,
+    layout = (2, 1),
+    size = (1400, 800),
+    left_margin = 5Plots.mm,
+    bottom_margin = 5Plots.mm,
+)</code></pre></details><p><img src="../seasonal-renewable-extremes-fig-2.png" alt/></p><h2 id="Low-output-event-overview"><a class="docs-heading-anchor" href="#Low-output-event-overview">Low-output event overview</a><a id="Low-output-event-overview-1"></a><a class="docs-heading-anchor-permalink" href="#Low-output-event-overview" title="Permalink"></a></h2><p>The four panels show the durations of solar and wind low-output events, each year&#39;s worst solar day sorted by capacity factor, and the half-hourly profile of the worst solar day of all years.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">solar_low_events = []
+wind_low_events = []
+worst_solar_days_data = Dict()
+
+let
+    for yr = 2011:2023
+        df = load_trace(&quot;solar&quot;, yr, SOLAR_LOC)
+        df === nothing &amp;&amp; continue
+        summer_mask = in.(df.Month, Ref((12, 1, 2)))
+        any(summer_mask) || continue
+        summer = df[summer_mask, :]
+        daily = [mean(skipmissing(Vector(summer[i, HH_COLS_SOL]))) for i = 1:nrow(summer)]
+
+        events = low_output_events_for(&quot;solar&quot;, SOLAR_LOC, HH_COLS_SOL, 0.1, yr)
+        for row in events
+            push!(solar_low_events, row.duration)
+        end
+
+        worst_pos = argmin(daily)
+        worst_solar_days_data[yr] =
+            (date = summer.datetime[worst_pos], cf = daily[worst_pos])
+    end
+end
+
+let
+    for yr = 2011:2023
+        df = load_trace(&quot;wind&quot;, yr, WIND_LOC)
+        df === nothing &amp;&amp; continue
+        summer_mask = in.(df.Month, Ref((12, 1, 2)))
+        any(summer_mask) || continue
+        summer = df[summer_mask, :]
+        daily = [mean(skipmissing(Vector(summer[i, HH_COLS_WIND]))) for i = 1:nrow(summer)]
+
+        events = low_output_events_for(&quot;wind&quot;, WIND_LOC, HH_COLS_WIND, 0.15, yr)
+        for row in events
+            push!(wind_low_events, row.duration)
+        end
+    end
+end
+
+p_sol_hist = histogram(
+    solar_low_events,
+    bins = 1:(maximum(solar_low_events)+1),
+    color = :darkorange,
+    alpha = 0.7,
+    legend = false,
+    title = &quot;Solar $(SOLAR_LOC) — Duration of Low-Output Events (≥3 days)&quot;,
+    xlabel = &quot;Consecutive Days Below Threshold&quot;,
+    ylabel = &quot;Count&quot;,
+    grid = true,
+    gridalpha = 0.3,
+)
+
+p_wind_hist = histogram(
+    wind_low_events,
+    bins = 1:(maximum(wind_low_events)+1),
+    color = :steelblue,
+    alpha = 0.7,
+    legend = false,
+    title = &quot;Wind $(WIND_LOC) — Duration of Low-Output Events (≥3 days)&quot;,
+    xlabel = &quot;Consecutive Days Below Threshold&quot;,
+    ylabel = &quot;Count&quot;,
+    grid = true,
+    gridalpha = 0.3,
+)
+
+worst_yrs = collect(keys(worst_solar_days_data))
+sort!(worst_yrs, by = yr -&gt; worst_solar_days_data[yr].cf)
+worst_cfs = [worst_solar_days_data[yr].cf for yr in worst_yrs]
+worst_colors = [yr in HOT_SUMMERS ? :darkred : :steelblue for yr in worst_yrs]
+p_worst_days = bar(
+    string.(worst_yrs),
+    worst_cfs,
+    color = worst_colors,
+    alpha = 0.7,
+    legend = false,
+    title = &quot;Solar $(SOLAR_LOC) — Worst Summer Day by Year (sorted by CF)&quot;,
+    ylabel = &quot;Daily Mean CF&quot;,
+    grid = true,
+    gridalpha = 0.3,
+)
+
+if !isempty(worst_rows)
+    best_idx = argmin([r.cf for r in worst_rows])
+    worst = worst_rows[best_idx]
+    yr = worst.year
+    worst_date = Date(worst.date, &quot;yyyy-mm-dd&quot;)
+    df = load_trace(&quot;solar&quot;, yr, SOLAR_LOC)
+    if df !== nothing
+        mask = df.datetime .== worst_date
+        if any(mask)
+            row_idx = findfirst(mask)
+            half_hours = collect(0.5:0.5:24.0)
+            hh_vals = Vector(df[row_idx, HH_COLS_SOL])
+            p_worst_profile = plot(
+                half_hours,
+                hh_vals,
+                linewidth = 2,
+                marker = :circle,
+                markersize = 3,
+                color = :darkred,
+                legend = false,
+                title = &quot;Worst Solar Day: $(worst.date) (CF=$(round(worst.cf, digits=3)))&quot;,
+                xlabel = &quot;Hour&quot;,
+                ylabel = &quot;Capacity Factor&quot;,
+                ylim = (0, 1),
+                grid = true,
+                gridalpha = 0.3,
+            )
+        else
+            p_worst_profile = plot(legend = false)
+        end
+    else
+        p_worst_profile = plot(legend = false)
+    end
+else
+    p_worst_profile = plot(legend = false)
+end
+
+plot(
+    p_sol_hist,
+    p_wind_hist,
+    p_worst_days,
+    p_worst_profile,
+    layout = (2, 2),
+    size = (1400, 1000),
+    left_margin = 5Plots.mm,
+    bottom_margin = 5Plots.mm,
+)</code></pre></details><p><img src="../seasonal-renewable-extremes-fig-3.png" alt/></p><h2 id="2019-monthly-solar-capacity-factor"><a class="docs-heading-anchor" href="#2019-monthly-solar-capacity-factor">2019 monthly solar capacity factor</a><a id="2019-monthly-solar-capacity-factor-1"></a><a class="docs-heading-anchor-permalink" href="#2019-monthly-solar-capacity-factor" title="Permalink"></a></h2><p>The bar chart plots the monthly table above.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">if !isempty(monthly_cf_2019_summary)
+    month_labels =
+        [&quot;Jan&quot;, &quot;Feb&quot;, &quot;Mar&quot;, &quot;Apr&quot;, &quot;May&quot;, &quot;Jun&quot;, &quot;Jul&quot;, &quot;Aug&quot;, &quot;Sep&quot;, &quot;Oct&quot;, &quot;Nov&quot;, &quot;Dec&quot;]
+    bar(
+        month_labels,
+        monthly_cf_2019_summary.mean_cf,
+        yerror = monthly_cf_2019_summary.std_cf,
+        color = :darkorange,
+        alpha = 0.6,
+        edgecolor = :black,
+        legend = false,
+        title = &quot;Solar $(SOLAR_LOC) 2019 — Monthly Mean CF ± Std&quot;,
+        xlabel = &quot;Month&quot;,
+        ylabel = &quot;Mean Capacity Factor&quot;,
+        grid = true,
+        gridalpha = 0.3,
+        size = (1200, 500),
+        left_margin = 5Plots.mm,
+        bottom_margin = 5Plots.mm,
+    )
+end</code></pre></details><p><img src="../seasonal-renewable-extremes-fig-4.png" alt/></p><h2 id="2019-reference-year-summer-profile"><a class="docs-heading-anchor" href="#2019-reference-year-summer-profile">2019 reference-year summer profile</a><a id="2019-reference-year-summer-profile-1"></a><a class="docs-heading-anchor-permalink" href="#2019-reference-year-summer-profile" title="Permalink"></a></h2><p>The daily mean capacity factor of the summer days in <code>RefYear2019</code>, with a 3-day rolling mean.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">df_2019 = load_trace(&quot;solar&quot;, 2019, SOLAR_LOC)
+if df_2019 !== nothing
+    summer_2019 = df_2019[in.(df_2019.Month, Ref((12, 1, 2))), :]
+    daily =
+        [mean(skipmissing(Vector(summer_2019[i, HH_COLS_SOL]))) for i = 1:nrow(summer_2019)]
+    rolling3 = rolling_mean(daily, 3)
+    p_black = plot(
+        summer_2019.datetime,
+        daily,
+        linewidth = 0.5,
+        color = :darkorange,
+        alpha = 0.7,
+        legend = false,
+    )
+    plot!(
+        p_black,
+        summer_2019.datetime,
+        rolling3,
+        linewidth = 2,
+        color = :darkred,
+        label = &quot;&quot;,
+    )
+    plot!(
+        p_black,
+        title = &quot;Solar $(SOLAR_LOC) — Summer 2019 (Black Summer)&quot;,
+        ylabel = &quot;Daily Mean CF&quot;,
+        ylim = (0, 0.5),
+        grid = true,
+        gridalpha = 0.3,
+        size = (1600, 500),
+        left_margin = 5Plots.mm,
+        bottom_margin = 5Plots.mm,
+    )
+    p_black
+end</code></pre></details><p><img src="../seasonal-renewable-extremes-fig-5.png" alt/></p><h2 id="Findings"><a class="docs-heading-anchor" href="#Findings">Findings</a><a id="Findings-1"></a><a class="docs-heading-anchor-permalink" href="#Findings" title="Permalink"></a></h2><ul><li>Mean daily solar capacity factor ranges from about <code>0.382</code> to <code>0.426</code> in the hot-year group and from about <code>0.362</code> to <code>0.410</code> in the cool-year group, so the ranges overlap and the group label does not decide the solar outcome.</li><li>The threshold screen finds solar events only in 2011 and 2012, and wind events, with its higher <code>0.15</code> threshold, in more years.</li><li>The lowest summer-day solar capacity factor across the 13 years is about <code>0.0145</code>, and the highest of the yearly minima is about <code>0.1581</code>.</li></ul><p>The event counts depend on the location, threshold, summer window, and minimum duration, so they describe these traces, not a technology risk ranking. A system study tests other thresholds, sites, historical years, and operational constraints before it draws adequacy conclusions.</p><h2 id="Limitations"><a class="docs-heading-anchor" href="#Limitations">Limitations</a><a id="Limitations-1"></a><a class="docs-heading-anchor-permalink" href="#Limitations" title="Permalink"></a></h2><ul><li>The hot and cool lists are grouping labels without a meteorological validation.</li><li>One solar and one wind location do not represent NEM-wide diversity.</li><li>Solar and wind use different thresholds, so their event counts are not comparable.</li><li>The analysis calculates no storage requirement, dispatch, or adequacy outcome.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../historical-trace-year-comparison/">« Historical trace-year comparison</a><a class="docs-footer-nextpage" href="../demand-stress-low-solar/">Demand stress and low-solar coincidence »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 17 December 2026 02:15">Thursday 17 December 2026</span>. Using Julia version 1.12.7.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

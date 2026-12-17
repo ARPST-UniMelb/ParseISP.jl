@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Demand stress and low-solar coincidence · ParseISP.jl</title><meta name="title" content="Demand stress and low-solar coincidence · ParseISP.jl"/><meta property="og:title" content="Demand stress and low-solar coincidence · ParseISP.jl"/><meta property="twitter:title" content="Demand stress and low-solar coincidence · ParseISP.jl"/><meta name="description" content="Documentation for ParseISP.jl."/><meta property="og:description" content="Documentation for ParseISP.jl."/><meta property="twitter:description" content="Documentation for ParseISP.jl."/><meta property="og:url" content="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2024/analyses/demand-stress-low-solar/"/><meta property="twitter:url" content="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2024/analyses/demand-stress-low-solar/"/><link rel="canonical" href="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2024/analyses/demand-stress-low-solar/"/><script data-outdated-warner src="../../../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../../../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../../../assets/documenter.js"></script><script src="../../../../search_index.js"></script><script src="../../../../siteinfo.js"></script><script src="../../../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../../../">ParseISP.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../../../">Home</a></li><li><a class="tocitem" href="../../../../quickstart/">Quickstart</a></li><li><span class="tocitem">Understand ParseISP and ISP data</span><ul><li><input class="collapse-toggle" id="menuitem-3-1" type="checkbox"/><label class="tocitem" for="menuitem-3-1"><span class="docs-label">ISP source data</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/source-material/">AEMO ISP source material</a></li><li><a class="tocitem" href="../../../shared/source-material/coverage-and-ownership/">AEMO ISP source coverage and ownership</a></li><li><a class="tocitem" href="../../../shared/source-material/scenarios-and-sensitivities/">Scenarios and sensitivities</a></li><li><a class="tocitem" href="../../../shared/source-material/existing-generation-and-storage/">Existing generation and storage</a></li><li><a class="tocitem" href="../../../shared/source-material/generator-operation/">Generator operating assumptions</a></li><li><a class="tocitem" href="../../../shared/source-material/generator-reliability-and-retirement/">Generator reliability and retirement</a></li><li><a class="tocitem" href="../../../shared/source-material/generation-and-storage-outlook/">Generation and storage outlook</a></li><li><a class="tocitem" href="../../../shared/source-material/network-and-transmission/">Network and transmission assumptions</a></li><li><a class="tocitem" href="../../../shared/source-material/renewable-energy-zones/">Renewable energy zones</a></li><li><a class="tocitem" href="../../../shared/source-material/demand-and-distributed-resources/">Demand and distributed resources</a></li><li><a class="tocitem" href="../../../shared/source-material/demand-side-participation/">Demand-side participation</a></li><li><a class="tocitem" href="../../../shared/source-material/electric-vehicles/">Electric vehicles</a></li><li><a class="tocitem" href="../../../shared/source-material/hydro-inflows-and-energy-constraints/">Hydro inflows and energy constraints</a></li><li><a class="tocitem" href="../../../../editions/trace-coverage/">Trace coverage</a></li><li><a class="tocitem" href="../../../../editions/seasonal-ratings-and-timeslices/">Seasonal ratings and timeslices</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-3-2" type="checkbox"/><label class="tocitem" for="menuitem-3-2"><span class="docs-label">ParseISP datasets</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../concepts/">Domain concepts</a></li><li><a class="tocitem" href="../../../../editions/output-data-model/">Output data model</a></li><li><a class="tocitem" href="../../../../assumptions/">Assumptions and scope</a></li></ul></li></ul></li><li><span class="tocitem">2026 ISP</span><ul><li><a class="tocitem" href="../../../../editions/isp2026/">Overview</a></li><li><a class="tocitem" href="../../../../editions/isp2026-new/">New in 2026 ISP</a></li><li><a class="tocitem" href="../../../../editions/isp2026-preprocessing/">Preprocessing workflow</a></li><li><input class="collapse-toggle" id="menuitem-4-4" type="checkbox"/><label class="tocitem" for="menuitem-4-4"><span class="docs-label">Tutorials</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/isp2026-tutorials/">Tutorials and data setup</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/reading-tables-and-csv-export/">Reading tables and exporting to CSV</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/reading-workbook-tables/">Reading inputs workbook tables</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/reading-schedules/">Reading schedules</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/joining-schedules-to-static-tables/">Joining schedules to static tables</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/fixed-demand-by-bus/">Fixed demand by bus</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/capacity-unit-count-and-seasonal-pmax/">Capacity, unit count, and seasonal pmax</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/rooftop-pv-generators/">Rooftop PV in the Generator tables</a></li><li><a class="tocitem" href="../../../isp2026/tutorials/building-problem-table/">Building a problem table</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-5" type="checkbox"/><label class="tocitem" for="menuitem-4-5"><span class="docs-label">Reference and inputs</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/reference/source-data/">Source data</a></li><li><a class="tocitem" href="../../../../editions/isp2026-demand-schedules/">Demand schedules</a></li><li><a class="tocitem" href="../../../../editions/isp2026-der/">Demand reductions in DER</a></li><li><a class="tocitem" href="../../../isp2026/reference/output-tables/">Output tables</a></li><li><a class="tocitem" href="../../../isp2026/reference/parameters-and-mappings/">Parameters and mappings</a></li><li><a class="tocitem" href="../../../isp2026/reference/buildout-defaults/">Build-out defaults</a></li><li><a class="tocitem" href="../../../isp2026/reference/hydro-parameters-and-constants/">Hydro parameters and constants</a></li><li><a class="tocitem" href="../../../isp2026/reference/hydro-storage-and-cascades/">Hydro storage, energy limits and cascades</a></li><li><a class="tocitem" href="../../../isp2026/reference/known-issues-in-aemo-inputs/">Known issues in AEMO inputs</a></li><li><input class="collapse-toggle" id="menuitem-4-5-10" type="checkbox"/><label class="tocitem" for="menuitem-4-5-10"><span class="docs-label">Inputs and assumptions workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/overview/">Overview</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/disclaimer/">Disclaimer</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/change-log/">Change Log</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/assumptions-summary/">Assumptions Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/scenarios/">Scenarios</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/existing-gen-data-summary/">Existing Gen Data Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/new-entrant-data-summary/">New Entrant Data Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/new-electrolyser-data-summary/">New Electrolyser Data Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/fuel-price-summary/">Fuel Price Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/regional-build-costs-summary/">Regional Build Costs Summary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/energy-policy-targets/">Energy Policy Targets</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/carbon-budgets/">Carbon Budgets</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/economic-growth-forecasts/">Economic Growth Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/demand-and-energy-forecasts/">Demand and Energy Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/end-use-fuel-consumption-data/">End use fuel consumption data</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/appliance-uptake-forecasts/">Appliance Uptake Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/elec-retail-price-indices/">Elec. Retail Price Indices</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/connections-forecasts/">Connections Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/energy-efficiency/">Energy Efficiency</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/rooftop-pv/">Rooftop PV</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/pvnsg/">PVNSG</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/onsg/">ONSG</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/battery-plug-in-evs/">Battery &amp; Plug-in EVs</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/fuel-cell-evs/">Fuel cell EVs</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/ev-v2g/">EV V2G</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/data-centre-forecasts/">Data Centre Forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/dsp/">DSP</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/electrification/">Electrification</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/embedded-energy-storages/">Embedded energy storages</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/aggregated-energy-storages/">Aggregated energy storages</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/network-representation/">Network representation</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/renewable-energy-zones/">Renewable energy zones</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/network-capability/">Network capability</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/network-losses/">Network losses</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/transmission-reliability/">Transmission Reliability</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/distribution-network/">Distribution network</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/connection-cost/">Connection cost</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/connection-cost-forecasts/">Connection cost forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/flow-path-augmentation-options/">Flow path augmentation options</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/flow-path-cost-forecasts/">Flow path cost forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/rez-augmentations-options/">REZ augmentations options</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/rez-cost-forecasts/">REZ cost forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/distribution-cost-forecasts/">Distribution cost forecasts</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/maximum-capacity/">Maximum capacity</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hybrid-site-limits/">Hybrid site limits</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/seasonal-ratings/">Seasonal ratings</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/generator-reliability-settings/">Generator Reliability Settings</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/maintenance/">Maintenance</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/retirement/">Retirement</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydro-scheme-inflows/">Hydro Scheme Inflows</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/capacity-factors/">Capacity Factors</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/heat-rates/">Heat rates</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/auxiliary/">Auxiliary</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/storage-properties/">Storage properties</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/emissions-intensity/">Emissions intensity</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/build-costs/">Build costs</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/fixed-opex/">Fixed OPEX</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/variable-opex/">Variable OPEX</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/marginal-loss-factors/">Marginal Loss Factors</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/locational-cost-factors/">Locational Cost Factors</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/build-limits-rezs/">Build limits - REZs</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/build-limits-phes/">Build limits - PHES</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/first-of-a-kind-premium/">First-of-a-kind premium</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/lead-time-and-project-life/">Lead time and project life</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/financial-parameters/">Financial parameters</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/affine-heat-rates/">Affine Heat rates</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/max-ramp-rates/">Max Ramp Rates</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/coal-min-stable-level/">Coal Min Stable Level</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/gpg-min-stable-level/">GPG Min Stable Level</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/coal-and-biomass-price/">Coal and Biomass price</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/gas-liquid-fuel-h2-price/">Gas, Liquid fuel, H2 price</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/gas-system-properties/">Gas System Properties</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom/">GPG emissions reduction - BioM</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/power-system-security/">Power System Security</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/reserves/">Reserves</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydrogen-demand-domestic/">Hydrogen demand - Domestic</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles/">Hydrogen monthly profiles</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydrogen-demand-export-commod/">Hydrogen demand-Export&amp;Commod</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/hydrogen-consumption-locations/">Hydrogen consumption locations</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/water-for-hydrogen/">Water for Hydrogen</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/desalination-demand-for-h2/">Desalination demand for H2</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/h2-as-fuel-for-gpg-limit/">H2 as fuel for GPG Limit</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/build-cost-hydrogen-pipeline/">Build Cost - Hydrogen pipeline</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/other-hydrogen-assumptions/">Other hydrogen assumptions</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/inputs_and_assumptions/summary-mapping/">Summary Mapping</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-5-11" type="checkbox"/><label class="tocitem" for="menuitem-4-5-11"><span class="docs-label">IASR EV workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/overview/">Overview</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-numbers/">BEV_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/phev-numbers/">PHEV_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/fcev-numbers/">FCEV_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/hybrid-numbers/">Hybrid_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/ice-numbers/">ICE_Numbers</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-phev-consumption/">BEV_PHEV_Consumption (GWh)</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-phev-charge-type/">BEV_PHEV_Charge_Type (%)</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-phev-profile-weekday/">BEV_PHEV_Profile_kW (Weekday)</a></li><li><a class="tocitem" href="../../../isp2026/reference/sources/iasr_ev/bev-phev-profile-weekend/">BEV_PHEV_Profile_kW (Weekend)</a></li></ul></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-6" type="checkbox"/><label class="tocitem" for="menuitem-4-6"><span class="docs-label">Data validation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/validation/source-files/">Source files</a></li><li><a class="tocitem" href="../../../isp2026/validation/reftrace5000-rooftop-year-by-year/">Rooftop PV RefYear5000 check against AEMO</a></li><li><a class="tocitem" href="../../../isp2026/validation/annual-schedule-slice-coverage/">Annual schedule slice, coverage across asset classes</a></li><li><a class="tocitem" href="../../../isp2026/validation/generated-output-consistency/">Generated-output consistency</a></li><li><a class="tocitem" href="../../../isp2026/validation/timeslice-reference-years/">Timeslice calendars in the built schedules</a></li><li><a class="tocitem" href="../../../isp2026/validation/rez-resolution/">REZ resolution and merging to subregions</a></li><li><a class="tocitem" href="../../../isp2026/validation/solar-profile-sanity-check/">Solar profile sanity check</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-7" type="checkbox"/><label class="tocitem" for="menuitem-4-7"><span class="docs-label">Analyses and case studies</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2026/analyses/rez-weather-points/">REZ weather-grid points</a></li><li><a class="tocitem" href="../../../isp2026/analyses/network-map/">Subregions and reference-node network</a></li><li><a class="tocitem" href="../../../isp2026/analyses/sa-demand-evening-peak/">South Australian demand and the evening peak</a></li><li><a class="tocitem" href="../../../isp2026/analyses/demand-schedule-sums/">How the demand schedules add up</a></li><li><a class="tocitem" href="../../../isp2026/analyses/negative-demand-reallocation/">South Australian negative demand</a></li><li><a class="tocitem" href="../../../isp2026/analyses/hydro-inflow-by-financial-year/">Hydro inflow by financial year</a></li><li><a class="tocitem" href="../../../isp2026/analyses/winter-energy-limits/">A winter week with little wind and sun</a></li><li><a class="tocitem" href="../../../isp2026/analyses/low-demand-and-synchronous-units/">Minimum demand and synchronous units</a></li></ul></li></ul></li><li><span class="tocitem">Older editions</span><ul><li><input class="collapse-toggle" id="menuitem-5-1" type="checkbox" checked/><label class="tocitem" for="menuitem-5-1"><span class="docs-label">2024 ISP</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/isp2024/">Overview</a></li><li><a class="tocitem" href="../../../../editions/isp2024-preprocessing/">Preprocessing workflow</a></li><li><input class="collapse-toggle" id="menuitem-5-1-3" type="checkbox"/><label class="tocitem" for="menuitem-5-1-3"><span class="docs-label">Tutorials</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../tutorials/reading-workbook-tables/">Reading inputs workbook tables</a></li><li><a class="tocitem" href="../../tutorials/reading-schedules/">Reading schedules</a></li><li><a class="tocitem" href="../../tutorials/joining-schedules-to-static-tables/">Joining schedules to static tables</a></li><li><a class="tocitem" href="../../tutorials/capacity-unit-count-and-seasonal-pmax/">Capacity, unit count, and seasonal pmax</a></li><li><a class="tocitem" href="../../tutorials/rooftop-pv-generators/">Rooftop PV in the Generator tables</a></li><li><a class="tocitem" href="../../tutorials/building-problem-table/">Building a problem table</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-4" type="checkbox"/><label class="tocitem" for="menuitem-5-1-4"><span class="docs-label">Reference and inputs</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/source-data/">Source data</a></li><li><a class="tocitem" href="../../reference/output-tables/">Output tables</a></li><li><a class="tocitem" href="../../reference/parameters-and-mappings/">Parameters and mappings</a></li><li><a class="tocitem" href="../../reference/buildout-defaults/">Build-out defaults</a></li><li><a class="tocitem" href="../../reference/hydro-parameters-and-constants/">Hydro parameters and constants</a></li><li><input class="collapse-toggle" id="menuitem-5-1-4-6" type="checkbox"/><label class="tocitem" for="menuitem-5-1-4-6"><span class="docs-label">Inputs and assumptions workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/overview/">Overview</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/disclaimer/">Disclaimer</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/change-log/">Change Log</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/assumptions-summary/">Assumptions Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/scenarios/">Scenarios</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/renewable-energy-zones/">Renewable Energy Zones</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/new-entrant-data-summary/">New Entrant Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/existing-gen-data-summary/">Existing Gen Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fuel-price-summary/">Fuel Price Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/regional-build-costs-summary/">Regional Build Costs Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/energy-policy-targets/">Energy Policy Targets</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/carbon-budgets/">Carbon Budgets</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/demand-and-energy-forecasts/">Demand and Energy Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/dsp/">DSP</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/economic-growth-forecasts/">Economic Growth Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/energy-efficiency/">Energy Efficiency</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rooftop-pv/">Rooftop PV</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/pvnsg/">PVNSG</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/battery-plug-in-evs/">Battery &amp; Plug-in EVs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fuel-cell-evs/">Fuel cell EVs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/ev-v2g/">EV V2G</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/electrification/">Electrification</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/embedded-energy-storages/">Embedded energy storages</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/aggregated-energy-storages/">Aggregated energy storages</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/sub-regional-demand-allocation/">Sub-regional demand allocation</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-representation/">Network representation</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-losses/">Network losses</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-capability/">Network Capability</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/flow-path-augmentation-options/">Flow Path Augmentation options</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/flow-path-costs-forecast/">Flow Path costs forecast</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/transmission-reliability/">Transmission Reliability</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/maximum-capacity/">Maximum capacity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/seasonal-ratings/">Seasonal ratings</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/reserves/">Reserves</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/generation-limits/">Generation limits</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/maintenance/">Maintenance</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/generator-reliability-settings/">Generator Reliability Settings</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydro-climate-factor/">Hydro Climate Factor</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydro-scheme-inflows/">Hydro Scheme Inflows</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-costs/">Build costs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/locational-cost-factors/">Locational Cost Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/lead-time-and-project-life/">Lead time and project life</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/financial-parameters/">Financial parameters</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/capacity-factors/">Capacity Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connection-cost/">Connection cost</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connection-costs-forecast/">Connection Costs forecast</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rez-augmentations-options/">REZ Augmentations Options</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rez-costs-forecast/">REZ Costs forecast</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/non-rez-assumptions/">Non-REZ Assumptions</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-limits-phes/">Build limits - PHES</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-limits/">Build limits</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/power-system-constraints/">Power System Constraints</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/storage-properties/">Storage properties</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/coal-and-biomass-price/">Coal and Biomass price</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gas-liquid-fuel-h2-price/">Gas, Liquid fuel, H2 price</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/retirement/">Retirement</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/heat-rates/">Heat rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/auxiliary/">Auxiliary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fixed-opex/">Fixed OPEX</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/variable-opex/">Variable OPEX</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/emissions-intensity/">Emissions intensity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/h2-gpg-emissions-reduction/">H2 GPG_emissions reduction</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom/">GPG emissions reduction - BioM</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/marginal-loss-factors/">Marginal Loss Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/affine-heat-rates/">Affine Heat rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/max-ramp-rates/">Max Ramp Rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/ccgt-unit-max-capacity/">CCGT Unit Max Capacity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gpg-min-stable-level/">GPG Min Stable Level</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/min-up-down-times/">Min Up&amp;Down Times</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/costs-summary-pem/">Costs Summary - PEM</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-costs-pem/">Build Costs - PEM</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-demand-domestic/">Hydrogen demand - Domestic</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-demand-export-steel/">Hydrogen demand_Export&amp;Steel</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles/">Hydrogen monthly profiles</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-export-ports/">Hydrogen export ports</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/other-hydrogen-assumptions/">Other hydrogen assumptions</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/summary-mapping/">Summary Mapping</a></li></ul></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-5" type="checkbox"/><label class="tocitem" for="menuitem-5-1-5"><span class="docs-label">Data validation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../validation/source-files/">Source files</a></li><li><a class="tocitem" href="../../validation/temperature-data-coverage/">Temperature information and ParseISP coverage</a></li><li><a class="tocitem" href="../../validation/generated-output-consistency/">Generated-output consistency</a></li><li><a class="tocitem" href="../../validation/timeslice-reference-years/">Timeslice calendars in the built schedules</a></li><li><a class="tocitem" href="../../validation/annual-schedule-slice-coverage/">Annual schedule slice, coverage across asset classes</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-6" type="checkbox" checked/><label class="tocitem" for="menuitem-5-1-6"><span class="docs-label">Analyses and case studies</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../reference-trace-4006/">Reference trace 4006</a></li><li><a class="tocitem" href="../historical-trace-year-comparison/">Historical trace-year comparison</a></li><li><a class="tocitem" href="../seasonal-renewable-extremes/">Seasonal renewable extremes</a></li><li class="is-active"><a class="tocitem" href>Demand stress and low-solar coincidence</a><ul class="internal"><li><a class="tocitem" href="#Definitions-and-data"><span>Definitions and data</span></a></li><li><a class="tocitem" href="#Demand-input-inventory"><span>Demand input inventory</span></a></li><li><a class="tocitem" href="#Regional-demand-construction"><span>Regional demand construction</span></a></li><li><a class="tocitem" href="#Representative-Victorian-solar-input"><span>Representative Victorian solar input</span></a></li><li><a class="tocitem" href="#Victorian-daily-demand-series"><span>Victorian daily demand series</span></a></li><li><a class="tocitem" href="#Daily-alignment-and-matched-coverage"><span>Daily alignment and matched coverage</span></a></li><li><a class="tocitem" href="#Coincidence-results"><span>Coincidence results</span></a></li><li><a class="tocitem" href="#Demand-stress-and-normal-day-groups"><span>Demand-stress and normal-day groups</span></a></li><li><a class="tocitem" href="#Intraday-demand-shape-on-stress-and-normal-days"><span>Intraday demand shape on stress and normal days</span></a></li><li><a class="tocitem" href="#Demand-duration-evidence"><span>Demand duration evidence</span></a></li><li><a class="tocitem" href="#Normalised-demand-and-solar-comparison"><span>Normalised demand and solar comparison</span></a></li><li><a class="tocitem" href="#Key-demand-statistics"><span>Key demand statistics</span></a></li><li><a class="tocitem" href="#Solar-availability-on-the-highest-demand-days"><span>Solar availability on the highest-demand days</span></a></li><li><a class="tocitem" href="#Threshold-and-event-count-summary"><span>Threshold and event-count summary</span></a></li><li><a class="tocitem" href="#Time-series-evidence"><span>Time-series evidence</span></a></li><li><a class="tocitem" href="#Coincidence-scatter"><span>Coincidence scatter</span></a></li><li><a class="tocitem" href="#Demand-stress-overview"><span>Demand-stress overview</span></a></li><li><a class="tocitem" href="#Findings"><span>Findings</span></a></li><li><a class="tocitem" href="#Limitations"><span>Limitations</span></a></li></ul></li><li><a class="tocitem" href="../iasr-build-cost-trajectories/">IASR build-cost trajectories by technology</a></li><li><a class="tocitem" href="../rez-resource-versus-connection-cost/">REZ resource potential versus connection cost</a></li><li><a class="tocitem" href="../storage-characteristics/">PHES and battery storage characteristics</a></li></ul></li></ul></li></ul></li><li><span class="tocitem">Maintainers</span><ul><li><a class="tocitem" href="../../../../maintainers/isp2026-pipeline/">2026 ISP pipeline map</a></li><li><a class="tocitem" href="../../../../maintainers/isp2024-pipeline/">2024 ISP pipeline map</a></li></ul></li><li><a class="tocitem" href="../../../../contributing/">Contributing</a></li><li><a class="tocitem" href="../../../../api/">API reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Older editions</a></li><li><a class="is-disabled">2024 ISP</a></li><li><a class="is-disabled">Analyses and case studies</a></li><li class="is-active"><a href>Demand stress and low-solar coincidence</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Demand stress and low-solar coincidence</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ARPST-UniMelb/ParseISP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ARPST-UniMelb/ParseISP.jl/blob/main/docs/literate/isp2024/analysis/demand_stress_low_solar.jl" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="2024-ISP:-Demand-stress-and-low-solar-coincidence"><a class="docs-heading-anchor" href="#2024-ISP:-Demand-stress-and-low-solar-coincidence">2024 ISP: Demand stress and low-solar coincidence</a><a id="2024-ISP:-Demand-stress-and-low-solar-coincidence-1"></a><a class="docs-heading-anchor-permalink" href="#2024-ISP:-Demand-stress-and-low-solar-coincidence" title="Permalink"></a></h1><p>Daily Victorian demand from <code>schedule-2030</code> and Bannerton solar availability from reference trace <code>4006</code> identify days when high demand coincides with low solar output.</p><h2 id="Definitions-and-data"><a class="docs-heading-anchor" href="#Definitions-and-data">Definitions and data</a><a id="Definitions-and-data-1"></a><a class="docs-heading-anchor-permalink" href="#Definitions-and-data" title="Permalink"></a></h2><table><tr><th style="text-align: right">Item</th><th style="text-align: right">Definition</th></tr><tr><td style="text-align: right">ISP edition</td><td style="text-align: right">2024 ISP</td></tr><tr><td style="text-align: right">Demand</td><td style="text-align: right">ParseISP POE10 demand for Victorian area <code>3</code>, averaged across the three Core scenarios</td></tr><tr><td style="text-align: right">Solar</td><td style="text-align: right"><code>4006</code> trace for <code>Bannerton_SAT</code></td></tr><tr><td style="text-align: right">Time aggregation</td><td style="text-align: right">Half-hourly inputs reduced to daily mean demand and daily mean solar capacity factor</td></tr><tr><td style="text-align: right">Coincidence screen</td><td style="text-align: right">Demand above P90 and solar capacity factor below P10 within the matched sample</td></tr><tr><td style="text-align: right">Demand-stress group</td><td style="text-align: right">Demand at or above P95</td></tr><tr><td style="text-align: right">Normal group</td><td style="text-align: right">Demand below P90; P90-P95 days are excluded from both groups</td></tr><tr><td style="text-align: right">Date alignment</td><td style="text-align: right">Inner match on exact calendar date</td></tr></table><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">using DataFrames
+using Dates
+using Markdown
+using Printf
+using Statistics
+using ParseISP
+using Plots
+
+working_directory = get(ENV, &quot;ParseISP_DOCS_REPO_ROOT&quot;, pwd())
+download_root = joinpath(working_directory, &quot;data&quot;, &quot;ISP24&quot;, &quot;pisp-downloads&quot;)
+dataset_root = joinpath(working_directory, &quot;data&quot;, &quot;ISP24&quot;, &quot;pisp-datasets&quot;)
+
+TRACES = joinpath(download_root, &quot;Traces&quot;)
+reftrace_tag = &quot;ref4006&quot;
+schedule_tag = &quot;schedule-2030&quot;
+SCHEDULE_DIR = joinpath(dataset_root, &quot;ODP&quot;, reftrace_tag, schedule_tag)
+DEMAND_LOAD_TABLE = &quot;Demand_load_poe10_sched&quot;
+
+HH_COLS_SOL = [lpad(i, 2, &#39;0&#39;) for i = 1:48]
+
+function daily_cf(df::DataFrame, half_hour_cols)
+    return [mean(Float64(row[col]) for col in half_hour_cols) for row in eachrow(df)]
+end
+
+function load_solar_4006(locations)
+    schedule_start, schedule_end = ParseISP._isp_schedule_bounds(Val(2024))
+    table = ParseISP._read_isp2024_availability_traces(
+        TRACES,
+        :solar;
+        reference_year = 4006,
+        target_years = year(schedule_start):year(schedule_end),
+    )
+    traces = Dict{String,DataFrame}()
+    for loc in intersect(locations, table.site_id)
+        df = select(table[table.site_id .== loc, :], ParseISP._TRACE_PARQUET_COLUMNS)
+        df.datetime = Date.(df.Year, df.Month, df.Day)
+        traces[loc] = df
+    end
+    return traces
+end
+
+&quot;&quot;&quot;
+    solar_cf_by_date(df)
+
+Maps each exact calendar date in a composite RefYear4006 trace to its half-hourly-mean solar capacity factor for that date.
+&quot;&quot;&quot;
+function solar_cf_by_date(df::DataFrame)
+    cfs = daily_cf(df, HH_COLS_SOL)
+    return Dict(zip(df.datetime, cfs))
+end</code></pre></details><h2 id="Demand-input-inventory"><a class="docs-heading-anchor" href="#Demand-input-inventory">Demand input inventory</a><a id="Demand-input-inventory-1"></a><a class="docs-heading-anchor-permalink" href="#Demand-input-inventory" title="Permalink"></a></h2><p>The <code>demand_VIC_Step Change</code> trace folder has one POE10 <code>OPSO_MODELLING</code> file for each reference year.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">dem_dir = joinpath(TRACES, &quot;demand_VIC_Step Change&quot;)
+dem_files = sort(
+    filter(
+        name -&gt; endswith(name, &quot;_POE10_OPSO_MODELLING.csv&quot;),
+        ParseISP._trace_source_files(dem_dir),
+    ),
+)
+
+demand_trace_inventory = DataFrame(file = dem_files)
+demand_trace_inventory</code></pre></details><table><tr><th style="text-align: left">file</th></tr><tr><td style="text-align: left">VIC_RefYear_2011_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2012_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2013_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2014_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2015_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2016_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2017_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2018_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2019_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2020_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2021_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2022_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr><tr><td style="text-align: left">VIC_RefYear_2023_STEP_CHANGE_POE10_OPSO_MODELLING.csv</td></tr></table><h2 id="Regional-demand-construction"><a class="docs-heading-anchor" href="#Regional-demand-construction">Regional demand construction</a><a id="Regional-demand-construction-1"></a><a class="docs-heading-anchor-permalink" href="#Regional-demand-construction" title="Permalink"></a></h2><p>Demand nodes join to NEM areas through their buses. Daily area demand sums each area&#39;s nodes and averages each day over its half-hours and the three scenarios.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">dem_load = ParseISP.read_table(SCHEDULE_DIR, DEMAND_LOAD_TABLE)
+dem_df = ParseISP.read_table(dataset_root, &quot;Demand&quot;)
+bus_df = ParseISP.read_table(dataset_root, &quot;Bus&quot;)
+
+area_map = Dict(row.id_bus =&gt; row.id_area for row in eachrow(bus_df))
+bus_of_dem = Dict(row.id_dem =&gt; row.id_bus for row in eachrow(dem_df))
+
+dem_load.area = [area_map[bus_of_dem[d]] for d in dem_load.id_dem]
+dem_load.date_only = Date.(dem_load.date)
+
+area_load = combine(groupby(dem_load, [:scenario, :date, :area]), :value =&gt; sum =&gt; :value)
+area_load.date_only = Date.(area_load.date)
+dem_daily = combine(groupby(area_load, [:date_only, :area]), :value =&gt; mean =&gt; :demand_mw)
+rename!(dem_daily, :date_only =&gt; :date)
+
+area_demand_summary = combine(
+    groupby(dem_daily, :area),
+    :demand_mw =&gt; mean =&gt; :mean_demand_mw,
+    :demand_mw =&gt; minimum =&gt; :min_demand_mw,
+    :demand_mw =&gt; maximum =&gt; :max_demand_mw,
+    nrow =&gt; :n_days,
+)
+sort!(area_demand_summary, :area)
+area_demand_summary</code></pre></details><table><tr><th style="text-align: right">area</th><th style="text-align: right">mean_demand_mw</th><th style="text-align: right">min_demand_mw</th><th style="text-align: right">max_demand_mw</th><th style="text-align: right">n_days</th></tr><tr><td style="text-align: right">1</td><td style="text-align: right">7464.48</td><td style="text-align: right">6507.1</td><td style="text-align: right">10031.8</td><td style="text-align: right">365</td></tr><tr><td style="text-align: right">2</td><td style="text-align: right">9401.41</td><td style="text-align: right">7860.93</td><td style="text-align: right">13795.3</td><td style="text-align: right">365</td></tr><tr><td style="text-align: right">3</td><td style="text-align: right">6486.5</td><td style="text-align: right">4943.57</td><td style="text-align: right">10002.6</td><td style="text-align: right">365</td></tr><tr><td style="text-align: right">4</td><td style="text-align: right">1290.81</td><td style="text-align: right">1083.71</td><td style="text-align: right">1586.97</td><td style="text-align: right">365</td></tr><tr><td style="text-align: right">5</td><td style="text-align: right">2111.92</td><td style="text-align: right">1671.18</td><td style="text-align: right">3340.92</td><td style="text-align: right">365</td></tr></table><h2 id="Representative-Victorian-solar-input"><a class="docs-heading-anchor" href="#Representative-Victorian-solar-input">Representative Victorian solar input</a><a id="Representative-Victorian-solar-input-1"></a><a class="docs-heading-anchor-permalink" href="#Representative-Victorian-solar-input" title="Permalink"></a></h2><p><code>Bannerton_SAT</code> is the Victorian solar site of this page, and <code>Darlington_Point_SAT</code> is listed for comparison.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">locations = [&quot;Bannerton_SAT&quot;, &quot;Darlington_Point_SAT&quot;]
+sol_4006 = load_solar_4006(locations)</code></pre></details><h2 id="Victorian-daily-demand-series"><a class="docs-heading-anchor" href="#Victorian-daily-demand-series">Victorian daily demand series</a><a id="Victorian-daily-demand-series-1"></a><a class="docs-heading-anchor-permalink" href="#Victorian-daily-demand-series" title="Permalink"></a></h2><p>The daily series averages half-hourly demand across the three scenarios for Victoria, area <code>3</code>.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">vic_dem = dem_load[dem_load.area .== 3, :]
+vic_daily = combine(groupby(vic_dem, :date_only), :value =&gt; mean =&gt; :demand)
+sort!(vic_daily, :date_only)</code></pre></details><h2 id="Daily-alignment-and-matched-coverage"><a class="docs-heading-anchor" href="#Daily-alignment-and-matched-coverage">Daily alignment and matched coverage</a><a id="Daily-alignment-and-matched-coverage-1"></a><a class="docs-heading-anchor-permalink" href="#Daily-alignment-and-matched-coverage" title="Permalink"></a></h2><p>Only dates in both the Victorian demand schedule and the Bannerton trace are kept, and the summary gives the coverage and range of the matched sample.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">merged = DataFrame(date = Date[], demand = Float64[], solar_cf = Float64[])
+if haskey(sol_4006, &quot;Bannerton_SAT&quot;)
+    cf_of_date = solar_cf_by_date(sol_4006[&quot;Bannerton_SAT&quot;])
+    for row in eachrow(vic_daily)
+        haskey(cf_of_date, row.date_only) || continue
+        push!(
+            merged,
+            (
+                date = row.date_only,
+                demand = row.demand,
+                solar_cf = cf_of_date[row.date_only],
+            ),
+        )
+    end
+end
+
+merged_summary = DataFrame(
+    matched_days = nrow(merged),
+    date_min = isempty(merged.date) ? missing : minimum(merged.date),
+    date_max = isempty(merged.date) ? missing : maximum(merged.date),
+    demand_mean_mw = isempty(merged.demand) ? missing : mean(merged.demand),
+    demand_min_mw = isempty(merged.demand) ? missing : minimum(merged.demand),
+    demand_max_mw = isempty(merged.demand) ? missing : maximum(merged.demand),
+    solar_cf_mean = isempty(merged.solar_cf) ? missing : mean(merged.solar_cf),
+    solar_cf_min = isempty(merged.solar_cf) ? missing : minimum(merged.solar_cf),
+    solar_cf_max = isempty(merged.solar_cf) ? missing : maximum(merged.solar_cf),
+)
+DataFrame(
+    Metric = [
+        &quot;Matched days&quot;,
+        &quot;First date&quot;,
+        &quot;Last date&quot;,
+        &quot;Mean demand (MW)&quot;,
+        &quot;Minimum demand (MW)&quot;,
+        &quot;Maximum demand (MW)&quot;,
+        &quot;Mean solar capacity factor&quot;,
+        &quot;Minimum solar capacity factor&quot;,
+        &quot;Maximum solar capacity factor&quot;,
+    ],
+    Value = Any[
+        merged_summary.matched_days[1],
+        merged_summary.date_min[1],
+        merged_summary.date_max[1],
+        merged_summary.demand_mean_mw[1],
+        merged_summary.demand_min_mw[1],
+        merged_summary.demand_max_mw[1],
+        merged_summary.solar_cf_mean[1],
+        merged_summary.solar_cf_min[1],
+        merged_summary.solar_cf_max[1],
+    ],
+)</code></pre></details><table><tr><th style="text-align: left">Metric</th><th style="text-align: left">Value</th></tr><tr><td style="text-align: left">Matched days</td><td style="text-align: left">365</td></tr><tr><td style="text-align: left">First date</td><td style="text-align: left">2030-01-01</td></tr><tr><td style="text-align: left">Last date</td><td style="text-align: left">2030-12-31</td></tr><tr><td style="text-align: left">Mean demand (MW)</td><td style="text-align: left">6486.5</td></tr><tr><td style="text-align: left">Minimum demand (MW)</td><td style="text-align: left">4943.57</td></tr><tr><td style="text-align: left">Maximum demand (MW)</td><td style="text-align: left">10002.6</td></tr><tr><td style="text-align: left">Mean solar capacity factor</td><td style="text-align: left">0.26346</td></tr><tr><td style="text-align: left">Minimum solar capacity factor</td><td style="text-align: left">0.0095789</td></tr><tr><td style="text-align: left">Maximum solar capacity factor</td><td style="text-align: left">0.499403</td></tr></table><h2 id="Coincidence-results"><a class="docs-heading-anchor" href="#Coincidence-results">Coincidence results</a><a id="Coincidence-results-1"></a><a class="docs-heading-anchor-permalink" href="#Coincidence-results" title="Permalink"></a></h2><p>The screen flags matched days above the 90th demand percentile and below the 10th solar percentile.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">if haskey(sol_4006, &quot;Bannerton_SAT&quot;)
+    threshold_demand = quantile(merged.demand, 0.9)
+    threshold_solar = quantile(merged.solar_cf, 0.1)
+    bad_days = merged[
+        (merged.demand .&gt; threshold_demand) .&amp; (merged.solar_cf .&lt; threshold_solar),
+        :,
+    ]
+    @printf(&quot;\nHigh-demand + Low-solar days: %d\n&quot;, nrow(bad_days))
+    @printf(
+        &quot;  Threshold: demand &gt; %.0f MW, solar CF &lt; %.3f\n&quot;,
+        threshold_demand,
+        threshold_solar
+    )
+
+    high_demand_low_solar_summary = DataFrame(
+        demand_quantile = 0.9,
+        solar_quantile = 0.1,
+        threshold_demand_mw = threshold_demand,
+        threshold_solar_cf = threshold_solar,
+        bad_day_count = nrow(bad_days),
+        total_day_count = nrow(merged),
+    )
+    DataFrame(
+        Metric = [
+            &quot;Demand quantile&quot;,
+            &quot;Solar quantile&quot;,
+            &quot;Demand threshold (MW)&quot;,
+            &quot;Solar threshold (capacity factor)&quot;,
+            &quot;Coincident days&quot;,
+            &quot;Days checked&quot;,
+        ],
+        Value = Any[
+            high_demand_low_solar_summary.demand_quantile[1],
+            high_demand_low_solar_summary.solar_quantile[1],
+            high_demand_low_solar_summary.threshold_demand_mw[1],
+            high_demand_low_solar_summary.threshold_solar_cf[1],
+            high_demand_low_solar_summary.bad_day_count[1],
+            high_demand_low_solar_summary.total_day_count[1],
+        ],
+    )
+end</code></pre></details><table><tr><th style="text-align: left">Metric</th><th style="text-align: right">Value</th></tr><tr><td style="text-align: left">Demand quantile</td><td style="text-align: right">0.9</td></tr><tr><td style="text-align: left">Solar quantile</td><td style="text-align: right">0.1</td></tr><tr><td style="text-align: left">Demand threshold (MW)</td><td style="text-align: right">7313.93</td></tr><tr><td style="text-align: left">Solar threshold (capacity factor)</td><td style="text-align: right">0.0912422</td></tr><tr><td style="text-align: left">Coincident days</td><td style="text-align: right">3</td></tr><tr><td style="text-align: left">Days checked</td><td style="text-align: right">365</td></tr></table><h2 id="Demand-stress-and-normal-day-groups"><a class="docs-heading-anchor" href="#Demand-stress-and-normal-day-groups">Demand-stress and normal-day groups</a><a id="Demand-stress-and-normal-day-groups-1"></a><a class="docs-heading-anchor-permalink" href="#Demand-stress-and-normal-day-groups" title="Permalink"></a></h2><p>Demand-stress days are at or above the 95th demand percentile, normal days are below the 90th, and days in between belong to neither group.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">demand_p90 = quantile(vic_daily.demand, 0.9)
+demand_p95 = quantile(vic_daily.demand, 0.95)
+
+demand_stress_days = vic_daily[vic_daily.demand .&gt;= demand_p95, :date_only]
+normal_days = Set(vic_daily[vic_daily.demand .&lt; demand_p90, :date_only])
+demand_stress_days_set = Set(demand_stress_days)
+
+@printf(&quot;\nDemand thresholds: P90=%.0f MW, P95=%.0f MW\n&quot;, demand_p90, demand_p95)
+println(&quot;Demand-stress days (&gt;P95): &quot;, length(demand_stress_days))
+println(&quot;Normal days (&lt;P90): &quot;, length(normal_days))</code></pre></details><pre><code class="nohighlight hljs">
+Demand thresholds: P90=7314 MW, P95=7443 MW
+Demand-stress days (&gt;P95): 19
+Normal days (&lt;P90): 328
+</code></pre><h2 id="Intraday-demand-shape-on-stress-and-normal-days"><a class="docs-heading-anchor" href="#Intraday-demand-shape-on-stress-and-normal-days">Intraday demand shape on stress and normal days</a><a id="Intraday-demand-shape-on-stress-and-normal-days-1"></a><a class="docs-heading-anchor-permalink" href="#Intraday-demand-shape-on-stress-and-normal-days" title="Permalink"></a></h2><p>Half-hourly demand on stress days and on normal days, each averaged by hour of day.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">demand_stress_df = vic_dem[in.(vic_dem.date_only, Ref(demand_stress_days_set)), :]
+normal_df = vic_dem[in.(vic_dem.date_only, Ref(normal_days)), :]
+demand_stress_df = transform(demand_stress_df, :date =&gt; ByRow(hour) =&gt; :hour)
+normal_df = transform(normal_df, :date =&gt; ByRow(hour) =&gt; :hour)
+
+demand_stress_hourly = Dict(
+    row.hour =&gt; row.value_mean for row in
+    eachrow(combine(groupby(demand_stress_df, :hour), :value =&gt; mean =&gt; :value_mean))
+)
+normal_hourly = Dict(
+    row.hour =&gt; row.value_mean for
+    row in eachrow(combine(groupby(normal_df, :hour), :value =&gt; mean =&gt; :value_mean))
+)
+
+stress_normal_hourly_profile = DataFrame(
+    hour = 0:23,
+    demand_stress_mean_demand_mw = [get(demand_stress_hourly, h, missing) for h = 0:23],
+    normal_mean_demand_mw = [get(normal_hourly, h, missing) for h = 0:23],
+)
+stress_normal_hourly_profile</code></pre></details><table><tr><th style="text-align: right">hour</th><th style="text-align: right">demand_stress_mean_demand_mw</th><th style="text-align: right">normal_mean_demand_mw</th></tr><tr><td style="text-align: right">0</td><td style="text-align: right">6621.06</td><td style="text-align: right">5633.84</td></tr><tr><td style="text-align: right">1</td><td style="text-align: right">6510.36</td><td style="text-align: right">5442.19</td></tr><tr><td style="text-align: right">2</td><td style="text-align: right">6143.05</td><td style="text-align: right">5094.39</td></tr><tr><td style="text-align: right">3</td><td style="text-align: right">5909.05</td><td style="text-align: right">4909.51</td></tr><tr><td style="text-align: right">4</td><td style="text-align: right">5907.5</td><td style="text-align: right">4931.7</td></tr><tr><td style="text-align: right">5</td><td style="text-align: right">6282.61</td><td style="text-align: right">5264.24</td></tr><tr><td style="text-align: right">6</td><td style="text-align: right">7259.85</td><td style="text-align: right">5930.72</td></tr><tr><td style="text-align: right">7</td><td style="text-align: right">8231.84</td><td style="text-align: right">6415.63</td></tr><tr><td style="text-align: right">8</td><td style="text-align: right">8876.57</td><td style="text-align: right">6825.24</td></tr><tr><td style="text-align: right">9</td><td style="text-align: right">9197.01</td><td style="text-align: right">7053.38</td></tr><tr><td style="text-align: right">10</td><td style="text-align: right">9308.45</td><td style="text-align: right">7163.66</td></tr><tr><td style="text-align: right">11</td><td style="text-align: right">9368.55</td><td style="text-align: right">7197.25</td></tr><tr><td style="text-align: right">12</td><td style="text-align: right">9397.89</td><td style="text-align: right">7167.64</td></tr><tr><td style="text-align: right">13</td><td style="text-align: right">9412.28</td><td style="text-align: right">7107.42</td></tr><tr><td style="text-align: right">14</td><td style="text-align: right">9264.0</td><td style="text-align: right">6976.0</td></tr><tr><td style="text-align: right">15</td><td style="text-align: right">9160.84</td><td style="text-align: right">6897.39</td></tr><tr><td style="text-align: right">16</td><td style="text-align: right">9241.6</td><td style="text-align: right">6885.78</td></tr><tr><td style="text-align: right">17</td><td style="text-align: right">9407.82</td><td style="text-align: right">6923.68</td></tr><tr><td style="text-align: right">18</td><td style="text-align: right">9288.72</td><td style="text-align: right">6916.95</td></tr><tr><td style="text-align: right">19</td><td style="text-align: right">8905.59</td><td style="text-align: right">6798.69</td></tr><tr><td style="text-align: right">20</td><td style="text-align: right">8550.83</td><td style="text-align: right">6597.54</td></tr><tr><td style="text-align: right">21</td><td style="text-align: right">8006.59</td><td style="text-align: right">6217.22</td></tr><tr><td style="text-align: right">22</td><td style="text-align: right">7394.43</td><td style="text-align: right">5886.7</td></tr><tr><td style="text-align: right">23</td><td style="text-align: right">7132.91</td><td style="text-align: right">5994.54</td></tr></table><h2 id="Demand-duration-evidence"><a class="docs-heading-anchor" href="#Demand-duration-evidence">Demand duration evidence</a><a id="Demand-duration-evidence-1"></a><a class="docs-heading-anchor-permalink" href="#Demand-duration-evidence" title="Permalink"></a></h2><p>Daily Victorian demand sorted from highest to lowest gives the demand duration curve, shown in the overview, and the table gives selected quantiles.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">sorted_demand = sort(vic_daily.demand; rev = true)
+demand_duration_curve =
+    DataFrame(day_rank = 1:length(sorted_demand), demand_mw = sorted_demand)
+
+duration_curve_quantile_marks = DataFrame(
+    quantile_label = [&quot;max&quot;, &quot;p95&quot;, &quot;p90&quot;, &quot;p75&quot;, &quot;median&quot;, &quot;p25&quot;, &quot;min&quot;],
+    demand_mw = [
+        maximum(vic_daily.demand),
+        demand_p95,
+        demand_p90,
+        quantile(vic_daily.demand, 0.75),
+        quantile(vic_daily.demand, 0.5),
+        quantile(vic_daily.demand, 0.25),
+        minimum(vic_daily.demand),
+    ],
+)
+duration_curve_quantile_marks</code></pre></details><table><tr><th style="text-align: left">quantile_label</th><th style="text-align: right">demand_mw</th></tr><tr><td style="text-align: left">max</td><td style="text-align: right">10002.6</td></tr><tr><td style="text-align: left">p95</td><td style="text-align: right">7443.21</td></tr><tr><td style="text-align: left">p90</td><td style="text-align: right">7313.93</td></tr><tr><td style="text-align: left">p75</td><td style="text-align: right">6939.36</td></tr><tr><td style="text-align: left">median</td><td style="text-align: right">6391.19</td></tr><tr><td style="text-align: left">p25</td><td style="text-align: right">6100.47</td></tr><tr><td style="text-align: left">min</td><td style="text-align: right">4943.57</td></tr></table><h2 id="Normalised-demand-and-solar-comparison"><a class="docs-heading-anchor" href="#Normalised-demand-and-solar-comparison">Normalised demand and solar comparison</a><a id="Normalised-demand-and-solar-comparison-1"></a><a class="docs-heading-anchor-permalink" href="#Normalised-demand-and-solar-comparison" title="Permalink"></a></h2><p>Demand and Bannerton solar capacity factor are each divided by their maximum and ranked by ascending demand, so both shapes share a 0-to-1 scale in the overview.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">if nrow(merged) &gt; 0
+    merged_sorted = sort(merged, :demand)
+    normalized_vre_demand_summary = DataFrame(
+        day_rank = 1:nrow(merged_sorted),
+        demand_norm = merged_sorted.demand ./ maximum(merged_sorted.demand),
+        solar_norm = merged_sorted.solar_cf ./ maximum(merged_sorted.solar_cf),
+    )
+
+    normalized_demand_solar_correlation = DataFrame(
+        day_count = nrow(normalized_vre_demand_summary),
+        demand_solar_correlation = cor(
+            normalized_vre_demand_summary.demand_norm,
+            normalized_vre_demand_summary.solar_norm,
+        ),
+    )
+    normalized_demand_solar_correlation
+end</code></pre></details><table><tr><th style="text-align: right">day_count</th><th style="text-align: right">demand_solar_correlation</th></tr><tr><td style="text-align: right">365</td><td style="text-align: right">-0.254149</td></tr></table><h2 id="Key-demand-statistics"><a class="docs-heading-anchor" href="#Key-demand-statistics">Key demand statistics</a><a id="Key-demand-statistics-1"></a><a class="docs-heading-anchor-permalink" href="#Key-demand-statistics" title="Permalink"></a></h2><p>Day count, demand-stress share, peak-demand day, and mean demand.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">total_days = nrow(vic_daily)
+peak_row = vic_daily[argmax(vic_daily.demand), :]
+println(&quot;\n=== DEMAND-STRESS ANALYSIS ===&quot;)
+println(&quot;Total days: &quot;, total_days)
+@printf(
+    &quot;Demand-stress days (&gt;P95): %d (%.1f%%)\n&quot;,
+    length(demand_stress_days),
+    100 * length(demand_stress_days) / total_days
+)
+@printf(&quot;Peak demand: %.0f MW on %s\n&quot;, peak_row.demand, peak_row.date_only)
+@printf(&quot;Mean demand: %.0f MW\n&quot;, mean(vic_daily.demand))</code></pre></details><pre><code class="nohighlight hljs">
+=== DEMAND-STRESS ANALYSIS ===
+Total days: 365
+Demand-stress days (&gt;P95): 19 (5.2%)
+Peak demand: 10003 MW on 2030-01-09
+Mean demand: 6486 MW
+</code></pre><h2 id="Solar-availability-on-the-highest-demand-days"><a class="docs-heading-anchor" href="#Solar-availability-on-the-highest-demand-days">Solar availability on the highest-demand days</a><a id="Solar-availability-on-the-highest-demand-days-1"></a><a class="docs-heading-anchor-permalink" href="#Solar-availability-on-the-highest-demand-days" title="Permalink"></a></h2><p>The Bannerton solar capacity factor on the ten highest-demand days.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">if haskey(sol_4006, &quot;Bannerton_SAT&quot;)
+    cf_of_date = solar_cf_by_date(sol_4006[&quot;Bannerton_SAT&quot;])
+    top10_days = demand_stress_days[1:min(10, length(demand_stress_days))]
+    stress_day_cfs = Float64[]
+    for hd in top10_days
+        haskey(cf_of_date, hd) || continue
+        push!(stress_day_cfs, cf_of_date[hd])
+    end
+    mean_cf = mean(stress_day_cfs)
+    @printf(&quot;\nSolar CF on top 10 demand-stress days: mean=%.4f\n&quot;, mean_cf)
+    println(&quot;  Individual CFs: &quot;, [@sprintf(&quot;%.4f&quot;, c) for c in stress_day_cfs])
+
+    stress_day_solar_cf_detail = DataFrame(
+        rank = 1:length(stress_day_cfs),
+        date = top10_days[1:length(stress_day_cfs)],
+        solar_cf = stress_day_cfs,
+        mean_solar_cf_top10 = fill(mean_cf, length(stress_day_cfs)),
+    )
+    stress_day_solar_cf_detail
+end</code></pre></details><table><tr><th style="text-align: right">rank</th><th style="text-align: left">date</th><th style="text-align: right">solar_cf</th><th style="text-align: right">mean_solar_cf_top10</th></tr><tr><td style="text-align: right">1</td><td style="text-align: left">2030-01-02</td><td style="text-align: right">0.483717</td><td style="text-align: right">0.294279</td></tr><tr><td style="text-align: right">2</td><td style="text-align: left">2030-01-09</td><td style="text-align: right">0.483717</td><td style="text-align: right">0.294279</td></tr><tr><td style="text-align: right">3</td><td style="text-align: left">2030-01-24</td><td style="text-align: right">0.47003</td><td style="text-align: right">0.294279</td></tr><tr><td style="text-align: right">4</td><td style="text-align: left">2030-02-13</td><td style="text-align: right">0.42786</td><td style="text-align: right">0.294279</td></tr><tr><td style="text-align: right">5</td><td style="text-align: left">2030-05-15</td><td style="text-align: right">0.217938</td><td style="text-align: right">0.294279</td></tr><tr><td style="text-align: right">6</td><td style="text-align: left">2030-06-03</td><td style="text-align: right">0.211081</td><td style="text-align: right">0.294279</td></tr><tr><td style="text-align: right">7</td><td style="text-align: left">2030-06-04</td><td style="text-align: right">0.148711</td><td style="text-align: right">0.294279</td></tr><tr><td style="text-align: right">8</td><td style="text-align: left">2030-06-05</td><td style="text-align: right">0.186725</td><td style="text-align: right">0.294279</td></tr><tr><td style="text-align: right">9</td><td style="text-align: left">2030-06-06</td><td style="text-align: right">0.140501</td><td style="text-align: right">0.294279</td></tr><tr><td style="text-align: right">10</td><td style="text-align: left">2030-06-14</td><td style="text-align: right">0.172506</td><td style="text-align: right">0.294279</td></tr></table><h2 id="Threshold-and-event-count-summary"><a class="docs-heading-anchor" href="#Threshold-and-event-count-summary">Threshold and event-count summary</a><a id="Threshold-and-event-count-summary-1"></a><a class="docs-heading-anchor-permalink" href="#Threshold-and-event-count-summary" title="Permalink"></a></h2><p>The thresholds, counts, and demand statistics above in one row.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">demand_stress_event_summary = DataFrame(
+    total_days = total_days,
+    demand_p90_mw = demand_p90,
+    demand_p95_mw = demand_p95,
+    demand_stress_day_count = length(demand_stress_days),
+    normal_day_count = length(normal_days),
+    demand_stress_event_pct = 100 * length(demand_stress_days) / total_days,
+    peak_demand_mw = peak_row.demand,
+    peak_date = peak_row.date_only,
+    mean_demand_mw = mean(vic_daily.demand),
+)
+DataFrame(
+    Metric = [
+        &quot;Total days&quot;,
+        &quot;Demand P90 (MW)&quot;,
+        &quot;Demand P95 (MW)&quot;,
+        &quot;Demand-stress days&quot;,
+        &quot;Normal days&quot;,
+        &quot;Demand-stress share (%)&quot;,
+        &quot;Peak demand (MW)&quot;,
+        &quot;Peak date&quot;,
+        &quot;Mean demand (MW)&quot;,
+    ],
+    Value = Any[
+        demand_stress_event_summary.total_days[1],
+        demand_stress_event_summary.demand_p90_mw[1],
+        demand_stress_event_summary.demand_p95_mw[1],
+        demand_stress_event_summary.demand_stress_day_count[1],
+        demand_stress_event_summary.normal_day_count[1],
+        demand_stress_event_summary.demand_stress_event_pct[1],
+        demand_stress_event_summary.peak_demand_mw[1],
+        demand_stress_event_summary.peak_date[1],
+        demand_stress_event_summary.mean_demand_mw[1],
+    ],
+)</code></pre></details><table><tr><th style="text-align: left">Metric</th><th style="text-align: left">Value</th></tr><tr><td style="text-align: left">Total days</td><td style="text-align: left">365</td></tr><tr><td style="text-align: left">Demand P90 (MW)</td><td style="text-align: left">7313.93</td></tr><tr><td style="text-align: left">Demand P95 (MW)</td><td style="text-align: left">7443.21</td></tr><tr><td style="text-align: left">Demand-stress days</td><td style="text-align: left">19</td></tr><tr><td style="text-align: left">Normal days</td><td style="text-align: left">328</td></tr><tr><td style="text-align: left">Demand-stress share (%)</td><td style="text-align: left">5.20548</td></tr><tr><td style="text-align: left">Peak demand (MW)</td><td style="text-align: left">10002.6</td></tr><tr><td style="text-align: left">Peak date</td><td style="text-align: left">2030-01-09</td></tr><tr><td style="text-align: left">Mean demand (MW)</td><td style="text-align: left">6486.5</td></tr></table><h2 id="Time-series-evidence"><a class="docs-heading-anchor" href="#Time-series-evidence">Time-series evidence</a><a id="Time-series-evidence-1"></a><a class="docs-heading-anchor-permalink" href="#Time-series-evidence" title="Permalink"></a></h2><p>Bannerton solar capacity factor (top) and Victorian daily mean demand (bottom), each with a 7-day rolling average.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">p1 = plot(
+    layout = (2, 1),
+    size = (1400, 900),
+    left_margin = 6Plots.mm,
+    right_margin = 3Plots.mm,
+    top_margin = 5Plots.mm,
+    bottom_margin = 4Plots.mm,
+)
+
+if haskey(sol_4006, &quot;Bannerton_SAT&quot;)
+    sol_vic = sol_4006[&quot;Bannerton_SAT&quot;]
+    sol_vic_daily = daily_cf(sol_vic, HH_COLS_SOL)
+    sol_vic_dates = sol_vic.datetime
+    sol_rolling =
+        [i &lt; 7 ? NaN : mean(sol_vic_daily[max(1, i-6):i]) for i = 1:length(sol_vic_daily)]
+
+    plot!(
+        p1[1],
+        sol_vic_dates,
+        sol_vic_daily,
+        color = :orange,
+        linewidth = 0.5,
+        alpha = 0.7,
+        label = &quot;Solar CF (Bannerton)&quot;,
+    )
+    plot!(
+        p1[1],
+        sol_vic_dates,
+        sol_rolling,
+        color = :darkred,
+        linewidth = 2,
+        label = &quot;7-day avg&quot;,
+    )
+    plot!(
+        p1[1],
+        title = &quot;4006 Solar CF — Bannerton VIC (Full Period)&quot;,
+        ylabel = &quot;Daily Mean CF&quot;,
+        ylim = (0, 0.4),
+        legend = :topright,
+        grid = true,
+        gridalpha = 0.3,
+    )
+end
+
+vic_dem_dates = vic_daily.date_only
+vic_dem_values = vic_daily.demand
+vic_rolling =
+    [i &lt; 7 ? NaN : mean(vic_dem_values[max(1, i-6):i]) for i = 1:length(vic_dem_values)]
+
+plot!(
+    p1[2],
+    vic_dem_dates,
+    vic_dem_values,
+    color = :grey,
+    linewidth = 0.5,
+    alpha = 0.7,
+    label = &quot;VIC Demand&quot;,
+)
+plot!(p1[2], vic_dem_dates, vic_rolling, color = :black, linewidth = 2, label = &quot;7-day avg&quot;)
+plot!(
+    p1[2],
+    title = &quot;2030 VIC Daily Mean Demand (MW)&quot;,
+    xlabel = &quot;Date&quot;,
+    ylabel = &quot;Demand (MW)&quot;,
+    legend = :topright,
+    grid = true,
+    gridalpha = 0.3,
+)
+p1</code></pre></details><p><img src="../demand-stress-low-solar-fig-1.png" alt/></p><h2 id="Coincidence-scatter"><a class="docs-heading-anchor" href="#Coincidence-scatter">Coincidence scatter</a><a id="Coincidence-scatter-1"></a><a class="docs-heading-anchor-permalink" href="#Coincidence-scatter" title="Permalink"></a></h2><p>Each point is one day&#39;s demand against its Bannerton solar capacity factor, with the coincidence days in red.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">p2 = plot(
+    size = (800, 600),
+    title = &quot;VIC Demand vs Solar CF (2030, Bannerton)&quot;,
+    xlabel = &quot;Daily Mean Solar CF&quot;,
+    ylabel = &quot;Daily Mean Demand (MW)&quot;,
+    legend = :bottomright,
+    grid = true,
+    gridalpha = 0.3,
+)
+
+if nrow(merged) &gt; 0
+    scatter!(
+        p2,
+        merged.solar_cf,
+        merged.demand,
+        markersize = 2,
+        alpha = 0.3,
+        color = :purple,
+        label = &quot;&quot;,
+    )
+
+    threshold_demand = quantile(merged.demand, 0.9)
+    threshold_solar = quantile(merged.solar_cf, 0.1)
+    bad_days = merged[
+        (merged.demand .&gt; threshold_demand) .&amp; (merged.solar_cf .&lt; threshold_solar),
+        :,
+    ]
+
+    scatter!(
+        p2,
+        bad_days.solar_cf,
+        bad_days.demand,
+        markersize = 4,
+        color = :red,
+        label = &quot;High demand (&gt;$(round(Int, threshold_demand)) MW) + Low solar (&lt;$(round(threshold_solar, digits=3)) CF)&quot;,
+    )
+end
+p2</code></pre></details><p><img src="../demand-stress-low-solar-fig-2.png" alt/></p><h2 id="Demand-stress-overview"><a class="docs-heading-anchor" href="#Demand-stress-overview">Demand-stress overview</a><a id="Demand-stress-overview-1"></a><a class="docs-heading-anchor-permalink" href="#Demand-stress-overview" title="Permalink"></a></h2><p>The four panels show the hourly stress and normal profiles, the demand duration curve with P90 and P95 lines, demand by month and hour, and the normalised demand and solar comparison.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">month_labels =
+    [&quot;Jan&quot;, &quot;Feb&quot;, &quot;Mar&quot;, &quot;Apr&quot;, &quot;May&quot;, &quot;Jun&quot;, &quot;Jul&quot;, &quot;Aug&quot;, &quot;Sep&quot;, &quot;Oct&quot;, &quot;Nov&quot;, &quot;Dec&quot;]
+p3 = plot(
+    layout = (2, 2),
+    size = (1200, 1000),
+    left_margin = 6Plots.mm,
+    right_margin = 3Plots.mm,
+    top_margin = 5Plots.mm,
+    bottom_margin = 5Plots.mm,
+)
+
+hours = 0:23
+demand_stress_vals = [get(demand_stress_hourly, h, NaN) for h in hours]
+normal_vals = [get(normal_hourly, h, NaN) for h in hours]
+
+plot!(
+    p3[1],
+    hours,
+    demand_stress_vals,
+    color = :red,
+    linewidth = 2,
+    marker = :o,
+    markersize = 3,
+    label = &quot;Demand-stress days (&gt;$(round(Int, demand_p95)) MW, n=$(length(demand_stress_days)))&quot;,
+)
+plot!(
+    p3[1],
+    hours,
+    normal_vals,
+    color = :blue,
+    linewidth = 2,
+    marker = :s,
+    markersize = 3,
+    label = &quot;Normal days (&lt;$(round(Int, demand_p90)) MW, n=$(length(normal_days)))&quot;,
+)
+plot!(
+    p3[1],
+    title = &quot;VIC Demand: Stress Days vs Normal Days&quot;,
+    xlabel = &quot;Hour&quot;,
+    ylabel = &quot;Demand (MW)&quot;,
+    legend = :topright,
+    grid = true,
+    gridalpha = 0.3,
+)
+
+sorted_demand = sort(vic_daily.demand; rev = true)
+plot!(p3[2], sorted_demand, color = :grey, linewidth = 1.5, label = &quot;&quot;, legend = false)
+hline!(
+    p3[2],
+    [demand_p90],
+    color = :blue,
+    linestyle = :dash,
+    label = &quot;P90=$(round(Int, demand_p90))&quot;,
+)
+hline!(
+    p3[2],
+    [demand_p95],
+    color = :red,
+    linestyle = :dash,
+    label = &quot;P95=$(round(Int, demand_p95))&quot;,
+)
+plot!(
+    p3[2],
+    title = &quot;VIC Demand Duration Curve (2030)&quot;,
+    xlabel = &quot;Day Rank&quot;,
+    ylabel = &quot;Demand (MW)&quot;,
+    legend = :topright,
+    grid = true,
+    gridalpha = 0.3,
+)
+
+dem_load_heat = deepcopy(vic_dem)
+dem_load_heat = transform(dem_load_heat, :date =&gt; ByRow(x -&gt; month(x)) =&gt; :month_int)
+dem_load_heat = transform(dem_load_heat, :date =&gt; ByRow(x -&gt; hour(x)) =&gt; :hour)
+heatmap_data = zeros(12, 24)
+counts = zeros(12, 24)
+for row in eachrow(dem_load_heat)
+    m = row.month_int
+    h = row.hour + 1
+    if 1 &lt;= m &lt;= 12 &amp;&amp; 1 &lt;= h &lt;= 24
+        heatmap_data[m, h] += row.value
+        counts[m, h] += 1
+    end
+end
+heatmap_data = heatmap_data ./ max.(counts, 1)
+
+heatmap!(
+    p3[3],
+    0:23,
+    1:12,
+    heatmap_data,
+    c = :YlOrRd,
+    title = &quot;VIC Demand Profile: Month vs Hour&quot;,
+    xlabel = &quot;Hour&quot;,
+    ylabel = &quot;Month&quot;,
+    yticks = (1:12, month_labels),
+    legend = false,
+)
+
+if nrow(merged) &gt; 0
+    merged_sorted = sort(merged, :demand)
+    day_ranks = 1:nrow(merged_sorted)
+    demand_norm = merged_sorted.demand ./ maximum(merged_sorted.demand)
+    solar_norm = merged_sorted.solar_cf ./ maximum(merged_sorted.solar_cf)
+
+    bar!(
+        p3[4],
+        day_ranks,
+        demand_norm,
+        alpha = 0.5,
+        color = :grey,
+        label = &quot;VIC Demand (norm)&quot;,
+        legend = :topright,
+    )
+    plot!(
+        p3[4],
+        day_ranks,
+        solar_norm,
+        color = :orange,
+        linewidth = 1,
+        label = &quot;Solar CF (norm)&quot;,
+    )
+    plot!(
+        p3[4],
+        title = &quot;Normalized Demand &amp; Solar CF (sorted by demand)&quot;,
+        xlabel = &quot;Day Rank&quot;,
+        grid = true,
+        gridalpha = 0.3,
+    )
+end
+p3</code></pre></details><p><img src="../demand-stress-low-solar-fig-3.png" alt/></p><h2 id="Findings"><a class="docs-heading-anchor" href="#Findings">Findings</a><a id="Findings-1"></a><a class="docs-heading-anchor-permalink" href="#Findings" title="Permalink"></a></h2><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">correlation = only(normalized_demand_solar_correlation.demand_solar_correlation)
+stress_share = 100 * length(demand_stress_days) / total_days
+Markdown.parse(
+    &quot;&quot;&quot;
+    - Victorian daily mean demand and Bannerton daily mean solar capacity factor match on $(nrow(merged)) dates.
+    - Their Pearson correlation is `$(@sprintf(&quot;%.6f&quot;, correlation))`, so higher-demand days tend to have lower solar output at this site, without showing a cause or a system-wide shortfall.
+    - $(length(demand_stress_days)) days, about $(@sprintf(&quot;%.1f&quot;, stress_share))% of the sample, are demand-stress days at or above P95.
+    - Peak daily mean demand is `$(round(peak_row.demand; digits = 1)) MW` on `$(peak_row.date_only)`, and mean daily demand is `$(round(mean(vic_daily.demand); digits = 1)) MW`.
+    &quot;&quot;&quot;,
+)</code></pre></details><ul><li>Victorian daily mean demand and Bannerton daily mean solar capacity factor match on 365 dates.</li><li>Their Pearson correlation is <code>-0.254149</code>, so higher-demand days tend to have lower solar output at this site, without showing a cause or a system-wide shortfall.</li><li>19 days, about 5.2% of the sample, are demand-stress days at or above P95.</li><li>Peak daily mean demand is <code>10002.6 MW</code> on <code>2030-01-09</code>, and mean daily demand is <code>6486.5 MW</code>.</li></ul><p>The demand schedule is the POE10 demand used for capacity outlooks (<a href="https://www.aemo.com.au/-/media/files/stakeholder_consultation/consultations/nem-consultations/2023/isp-methodology-2023/isp-methodology_june-2023.pdf?la=en#page=39">ISP Methodology, p. 39</a>). The coincidence screen and the P95 stress-day group answer different questions, so they keep separate thresholds. A heatwave study adds meteorological criteria, and an adequacy study tests several renewable locations, trace years, and operational constraints in a system model.</p><h2 id="Limitations"><a class="docs-heading-anchor" href="#Limitations">Limitations</a><a id="Limitations-1"></a><a class="docs-heading-anchor-permalink" href="#Limitations" title="Permalink"></a></h2><ul><li>Demand stress comes from the demand distribution only, not a heatwave classification.</li><li>One solar site does not show portfolio-level spatial diversity.</li><li>Daily means can hide the timing of the demand peak against solar output within the day.</li><li>The page models no dispatch, storage, transmission limits, imports, or adequacy outcome.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../seasonal-renewable-extremes/">« Seasonal renewable extremes</a><a class="docs-footer-nextpage" href="../iasr-build-cost-trajectories/">IASR build-cost trajectories by technology »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 17 December 2026 02:15">Thursday 17 December 2026</span>. Using Julia version 1.12.7.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

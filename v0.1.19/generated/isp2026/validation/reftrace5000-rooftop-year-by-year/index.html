@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Rooftop PV RefYear5000 check against AEMO · ParseISP.jl</title><meta name="title" content="Rooftop PV RefYear5000 check against AEMO · ParseISP.jl"/><meta property="og:title" content="Rooftop PV RefYear5000 check against AEMO · ParseISP.jl"/><meta property="twitter:title" content="Rooftop PV RefYear5000 check against AEMO · ParseISP.jl"/><meta name="description" content="Documentation for ParseISP.jl."/><meta property="og:description" content="Documentation for ParseISP.jl."/><meta property="twitter:description" content="Documentation for ParseISP.jl."/><meta property="og:url" content="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2026/validation/reftrace5000-rooftop-year-by-year/"/><meta property="twitter:url" content="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2026/validation/reftrace5000-rooftop-year-by-year/"/><link rel="canonical" href="https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2026/validation/reftrace5000-rooftop-year-by-year/"/><script data-outdated-warner src="../../../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../../../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../../../assets/documenter.js"></script><script src="../../../../search_index.js"></script><script src="../../../../siteinfo.js"></script><script src="../../../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../../../">ParseISP.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../../../">Home</a></li><li><a class="tocitem" href="../../../../quickstart/">Quickstart</a></li><li><span class="tocitem">Understand ParseISP and ISP data</span><ul><li><input class="collapse-toggle" id="menuitem-3-1" type="checkbox"/><label class="tocitem" for="menuitem-3-1"><span class="docs-label">ISP source data</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/source-material/">AEMO ISP source material</a></li><li><a class="tocitem" href="../../../shared/source-material/coverage-and-ownership/">AEMO ISP source coverage and ownership</a></li><li><a class="tocitem" href="../../../shared/source-material/scenarios-and-sensitivities/">Scenarios and sensitivities</a></li><li><a class="tocitem" href="../../../shared/source-material/existing-generation-and-storage/">Existing generation and storage</a></li><li><a class="tocitem" href="../../../shared/source-material/generator-operation/">Generator operating assumptions</a></li><li><a class="tocitem" href="../../../shared/source-material/generator-reliability-and-retirement/">Generator reliability and retirement</a></li><li><a class="tocitem" href="../../../shared/source-material/generation-and-storage-outlook/">Generation and storage outlook</a></li><li><a class="tocitem" href="../../../shared/source-material/network-and-transmission/">Network and transmission assumptions</a></li><li><a class="tocitem" href="../../../shared/source-material/renewable-energy-zones/">Renewable energy zones</a></li><li><a class="tocitem" href="../../../shared/source-material/demand-and-distributed-resources/">Demand and distributed resources</a></li><li><a class="tocitem" href="../../../shared/source-material/demand-side-participation/">Demand-side participation</a></li><li><a class="tocitem" href="../../../shared/source-material/electric-vehicles/">Electric vehicles</a></li><li><a class="tocitem" href="../../../shared/source-material/hydro-inflows-and-energy-constraints/">Hydro inflows and energy constraints</a></li><li><a class="tocitem" href="../../../../editions/trace-coverage/">Trace coverage</a></li><li><a class="tocitem" href="../../../../editions/seasonal-ratings-and-timeslices/">Seasonal ratings and timeslices</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-3-2" type="checkbox"/><label class="tocitem" for="menuitem-3-2"><span class="docs-label">ParseISP datasets</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../concepts/">Domain concepts</a></li><li><a class="tocitem" href="../../../../editions/output-data-model/">Output data model</a></li><li><a class="tocitem" href="../../../../assumptions/">Assumptions and scope</a></li></ul></li></ul></li><li><span class="tocitem">2026 ISP</span><ul><li><a class="tocitem" href="../../../../editions/isp2026/">Overview</a></li><li><a class="tocitem" href="../../../../editions/isp2026-new/">New in 2026 ISP</a></li><li><a class="tocitem" href="../../../../editions/isp2026-preprocessing/">Preprocessing workflow</a></li><li><input class="collapse-toggle" id="menuitem-4-4" type="checkbox"/><label class="tocitem" for="menuitem-4-4"><span class="docs-label">Tutorials</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/isp2026-tutorials/">Tutorials and data setup</a></li><li><a class="tocitem" href="../../tutorials/reading-tables-and-csv-export/">Reading tables and exporting to CSV</a></li><li><a class="tocitem" href="../../tutorials/reading-workbook-tables/">Reading inputs workbook tables</a></li><li><a class="tocitem" href="../../tutorials/reading-schedules/">Reading schedules</a></li><li><a class="tocitem" href="../../tutorials/joining-schedules-to-static-tables/">Joining schedules to static tables</a></li><li><a class="tocitem" href="../../tutorials/fixed-demand-by-bus/">Fixed demand by bus</a></li><li><a class="tocitem" href="../../tutorials/capacity-unit-count-and-seasonal-pmax/">Capacity, unit count, and seasonal pmax</a></li><li><a class="tocitem" href="../../tutorials/rooftop-pv-generators/">Rooftop PV in the Generator tables</a></li><li><a class="tocitem" href="../../tutorials/building-problem-table/">Building a problem table</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-5" type="checkbox"/><label class="tocitem" for="menuitem-4-5"><span class="docs-label">Reference and inputs</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/source-data/">Source data</a></li><li><a class="tocitem" href="../../../../editions/isp2026-demand-schedules/">Demand schedules</a></li><li><a class="tocitem" href="../../../../editions/isp2026-der/">Demand reductions in DER</a></li><li><a class="tocitem" href="../../reference/output-tables/">Output tables</a></li><li><a class="tocitem" href="../../reference/parameters-and-mappings/">Parameters and mappings</a></li><li><a class="tocitem" href="../../reference/buildout-defaults/">Build-out defaults</a></li><li><a class="tocitem" href="../../reference/hydro-parameters-and-constants/">Hydro parameters and constants</a></li><li><a class="tocitem" href="../../reference/hydro-storage-and-cascades/">Hydro storage, energy limits and cascades</a></li><li><a class="tocitem" href="../../reference/known-issues-in-aemo-inputs/">Known issues in AEMO inputs</a></li><li><input class="collapse-toggle" id="menuitem-4-5-10" type="checkbox"/><label class="tocitem" for="menuitem-4-5-10"><span class="docs-label">Inputs and assumptions workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/overview/">Overview</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/disclaimer/">Disclaimer</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/change-log/">Change Log</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/assumptions-summary/">Assumptions Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/scenarios/">Scenarios</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/existing-gen-data-summary/">Existing Gen Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/new-entrant-data-summary/">New Entrant Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/new-electrolyser-data-summary/">New Electrolyser Data Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fuel-price-summary/">Fuel Price Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/regional-build-costs-summary/">Regional Build Costs Summary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/energy-policy-targets/">Energy Policy Targets</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/carbon-budgets/">Carbon Budgets</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/economic-growth-forecasts/">Economic Growth Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/demand-and-energy-forecasts/">Demand and Energy Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/end-use-fuel-consumption-data/">End use fuel consumption data</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/appliance-uptake-forecasts/">Appliance Uptake Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/elec-retail-price-indices/">Elec. Retail Price Indices</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connections-forecasts/">Connections Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/energy-efficiency/">Energy Efficiency</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rooftop-pv/">Rooftop PV</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/pvnsg/">PVNSG</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/onsg/">ONSG</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/battery-plug-in-evs/">Battery &amp; Plug-in EVs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fuel-cell-evs/">Fuel cell EVs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/ev-v2g/">EV V2G</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/data-centre-forecasts/">Data Centre Forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/dsp/">DSP</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/electrification/">Electrification</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/embedded-energy-storages/">Embedded energy storages</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/aggregated-energy-storages/">Aggregated energy storages</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-representation/">Network representation</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/renewable-energy-zones/">Renewable energy zones</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-capability/">Network capability</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/network-losses/">Network losses</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/transmission-reliability/">Transmission Reliability</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/distribution-network/">Distribution network</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connection-cost/">Connection cost</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/connection-cost-forecasts/">Connection cost forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/flow-path-augmentation-options/">Flow path augmentation options</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/flow-path-cost-forecasts/">Flow path cost forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rez-augmentations-options/">REZ augmentations options</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/rez-cost-forecasts/">REZ cost forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/distribution-cost-forecasts/">Distribution cost forecasts</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/maximum-capacity/">Maximum capacity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hybrid-site-limits/">Hybrid site limits</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/seasonal-ratings/">Seasonal ratings</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/generator-reliability-settings/">Generator Reliability Settings</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/maintenance/">Maintenance</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/retirement/">Retirement</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydro-scheme-inflows/">Hydro Scheme Inflows</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/capacity-factors/">Capacity Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/heat-rates/">Heat rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/auxiliary/">Auxiliary</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/storage-properties/">Storage properties</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/emissions-intensity/">Emissions intensity</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-costs/">Build costs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/fixed-opex/">Fixed OPEX</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/variable-opex/">Variable OPEX</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/marginal-loss-factors/">Marginal Loss Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/locational-cost-factors/">Locational Cost Factors</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-limits-rezs/">Build limits - REZs</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-limits-phes/">Build limits - PHES</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/first-of-a-kind-premium/">First-of-a-kind premium</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/lead-time-and-project-life/">Lead time and project life</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/financial-parameters/">Financial parameters</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/affine-heat-rates/">Affine Heat rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/max-ramp-rates/">Max Ramp Rates</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/coal-min-stable-level/">Coal Min Stable Level</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gpg-min-stable-level/">GPG Min Stable Level</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/coal-and-biomass-price/">Coal and Biomass price</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gas-liquid-fuel-h2-price/">Gas, Liquid fuel, H2 price</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gas-system-properties/">Gas System Properties</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom/">GPG emissions reduction - BioM</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/power-system-security/">Power System Security</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/reserves/">Reserves</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-demand-domestic/">Hydrogen demand - Domestic</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles/">Hydrogen monthly profiles</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-demand-export-commod/">Hydrogen demand-Export&amp;Commod</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/hydrogen-consumption-locations/">Hydrogen consumption locations</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/water-for-hydrogen/">Water for Hydrogen</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/desalination-demand-for-h2/">Desalination demand for H2</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/h2-as-fuel-for-gpg-limit/">H2 as fuel for GPG Limit</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/build-cost-hydrogen-pipeline/">Build Cost - Hydrogen pipeline</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/other-hydrogen-assumptions/">Other hydrogen assumptions</a></li><li><a class="tocitem" href="../../reference/sources/inputs_and_assumptions/summary-mapping/">Summary Mapping</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-5-11" type="checkbox"/><label class="tocitem" for="menuitem-4-5-11"><span class="docs-label">IASR EV workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/sources/iasr_ev/overview/">Overview</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-numbers/">BEV_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/phev-numbers/">PHEV_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/fcev-numbers/">FCEV_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/hybrid-numbers/">Hybrid_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/ice-numbers/">ICE_Numbers</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-phev-consumption/">BEV_PHEV_Consumption (GWh)</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-phev-charge-type/">BEV_PHEV_Charge_Type (%)</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-phev-profile-weekday/">BEV_PHEV_Profile_kW (Weekday)</a></li><li><a class="tocitem" href="../../reference/sources/iasr_ev/bev-phev-profile-weekend/">BEV_PHEV_Profile_kW (Weekend)</a></li></ul></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-6" type="checkbox" checked/><label class="tocitem" for="menuitem-4-6"><span class="docs-label">Data validation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../source-files/">Source files</a></li><li class="is-active"><a class="tocitem" href>Rooftop PV RefYear5000 check against AEMO</a><ul class="internal"><li><a class="tocitem" href="#What-the-year-labels-mean"><span>What the year labels mean</span></a></li><li><a class="tocitem" href="#Demand,-solar,-and-wind-examples"><span>Demand, solar, and wind examples</span></a></li><li><a class="tocitem" href="#Read-the-three-products-for-FY2040–41"><span>Read the three products for FY2040–41</span></a></li><li><a class="tocitem" href="#Plot-one-day-from-each-product"><span>Plot one day from each product</span></a></li><li><a class="tocitem" href="#Plot-the-RefYear5000-trace-year-by-year"><span>Plot the <code>RefYear5000</code> trace year by year</span></a></li><li><a class="tocitem" href="#Measure-the-1-July-jump"><span>Measure the 1 July jump</span></a></li><li><a class="tocitem" href="#Half-hours-paired-with-the-AEMO-file"><span>Half-hours paired with the AEMO file</span></a></li><li><a class="tocitem" href="#Year-by-year-summary"><span>Year-by-year summary</span></a></li><li><a class="tocitem" href="#All-rooftop-PV-areas-and-Core-scenarios"><span>All rooftop PV areas and Core scenarios</span></a></li></ul></li><li><a class="tocitem" href="../annual-schedule-slice-coverage/">Annual schedule slice, coverage across asset classes</a></li><li><a class="tocitem" href="../generated-output-consistency/">Generated-output consistency</a></li><li><a class="tocitem" href="../timeslice-reference-years/">Timeslice calendars in the built schedules</a></li><li><a class="tocitem" href="../rez-resolution/">REZ resolution and merging to subregions</a></li><li><a class="tocitem" href="../solar-profile-sanity-check/">Solar profile sanity check</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4-7" type="checkbox"/><label class="tocitem" for="menuitem-4-7"><span class="docs-label">Analyses and case studies</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../analyses/rez-weather-points/">REZ weather-grid points</a></li><li><a class="tocitem" href="../../analyses/network-map/">Subregions and reference-node network</a></li><li><a class="tocitem" href="../../analyses/sa-demand-evening-peak/">South Australian demand and the evening peak</a></li><li><a class="tocitem" href="../../analyses/demand-schedule-sums/">How the demand schedules add up</a></li><li><a class="tocitem" href="../../analyses/negative-demand-reallocation/">South Australian negative demand</a></li><li><a class="tocitem" href="../../analyses/hydro-inflow-by-financial-year/">Hydro inflow by financial year</a></li><li><a class="tocitem" href="../../analyses/winter-energy-limits/">A winter week with little wind and sun</a></li><li><a class="tocitem" href="../../analyses/low-demand-and-synchronous-units/">Minimum demand and synchronous units</a></li></ul></li></ul></li><li><span class="tocitem">Older editions</span><ul><li><input class="collapse-toggle" id="menuitem-5-1" type="checkbox"/><label class="tocitem" for="menuitem-5-1"><span class="docs-label">2024 ISP</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../../editions/isp2024/">Overview</a></li><li><a class="tocitem" href="../../../../editions/isp2024-preprocessing/">Preprocessing workflow</a></li><li><input class="collapse-toggle" id="menuitem-5-1-3" type="checkbox"/><label class="tocitem" for="menuitem-5-1-3"><span class="docs-label">Tutorials</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/tutorials/reading-workbook-tables/">Reading inputs workbook tables</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/reading-schedules/">Reading schedules</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/joining-schedules-to-static-tables/">Joining schedules to static tables</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/capacity-unit-count-and-seasonal-pmax/">Capacity, unit count, and seasonal pmax</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/rooftop-pv-generators/">Rooftop PV in the Generator tables</a></li><li><a class="tocitem" href="../../../isp2024/tutorials/building-problem-table/">Building a problem table</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-4" type="checkbox"/><label class="tocitem" for="menuitem-5-1-4"><span class="docs-label">Reference and inputs</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/reference/source-data/">Source data</a></li><li><a class="tocitem" href="../../../isp2024/reference/output-tables/">Output tables</a></li><li><a class="tocitem" href="../../../isp2024/reference/parameters-and-mappings/">Parameters and mappings</a></li><li><a class="tocitem" href="../../../isp2024/reference/buildout-defaults/">Build-out defaults</a></li><li><a class="tocitem" href="../../../isp2024/reference/hydro-parameters-and-constants/">Hydro parameters and constants</a></li><li><input class="collapse-toggle" id="menuitem-5-1-4-6" type="checkbox"/><label class="tocitem" for="menuitem-5-1-4-6"><span class="docs-label">Inputs and assumptions workbook</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/overview/">Overview</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/disclaimer/">Disclaimer</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/change-log/">Change Log</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/assumptions-summary/">Assumptions Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/scenarios/">Scenarios</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/renewable-energy-zones/">Renewable Energy Zones</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/new-entrant-data-summary/">New Entrant Data Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/existing-gen-data-summary/">Existing Gen Data Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/fuel-price-summary/">Fuel Price Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/regional-build-costs-summary/">Regional Build Costs Summary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/energy-policy-targets/">Energy Policy Targets</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/carbon-budgets/">Carbon Budgets</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/demand-and-energy-forecasts/">Demand and Energy Forecasts</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/dsp/">DSP</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/economic-growth-forecasts/">Economic Growth Forecasts</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/energy-efficiency/">Energy Efficiency</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/rooftop-pv/">Rooftop PV</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/pvnsg/">PVNSG</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/battery-plug-in-evs/">Battery &amp; Plug-in EVs</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/fuel-cell-evs/">Fuel cell EVs</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/ev-v2g/">EV V2G</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/electrification/">Electrification</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/embedded-energy-storages/">Embedded energy storages</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/aggregated-energy-storages/">Aggregated energy storages</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/sub-regional-demand-allocation/">Sub-regional demand allocation</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/network-representation/">Network representation</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/network-losses/">Network losses</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/network-capability/">Network Capability</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/flow-path-augmentation-options/">Flow Path Augmentation options</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/flow-path-costs-forecast/">Flow Path costs forecast</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/transmission-reliability/">Transmission Reliability</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/maximum-capacity/">Maximum capacity</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/seasonal-ratings/">Seasonal ratings</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/reserves/">Reserves</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/generation-limits/">Generation limits</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/maintenance/">Maintenance</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/generator-reliability-settings/">Generator Reliability Settings</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydro-climate-factor/">Hydro Climate Factor</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydro-scheme-inflows/">Hydro Scheme Inflows</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/build-costs/">Build costs</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/locational-cost-factors/">Locational Cost Factors</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/lead-time-and-project-life/">Lead time and project life</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/financial-parameters/">Financial parameters</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/capacity-factors/">Capacity Factors</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/connection-cost/">Connection cost</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/connection-costs-forecast/">Connection Costs forecast</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/rez-augmentations-options/">REZ Augmentations Options</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/rez-costs-forecast/">REZ Costs forecast</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/non-rez-assumptions/">Non-REZ Assumptions</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/build-limits-phes/">Build limits - PHES</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/build-limits/">Build limits</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/power-system-constraints/">Power System Constraints</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/storage-properties/">Storage properties</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/coal-and-biomass-price/">Coal and Biomass price</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/gas-liquid-fuel-h2-price/">Gas, Liquid fuel, H2 price</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/retirement/">Retirement</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/heat-rates/">Heat rates</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/auxiliary/">Auxiliary</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/fixed-opex/">Fixed OPEX</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/variable-opex/">Variable OPEX</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/emissions-intensity/">Emissions intensity</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/h2-gpg-emissions-reduction/">H2 GPG_emissions reduction</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom/">GPG emissions reduction - BioM</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/marginal-loss-factors/">Marginal Loss Factors</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/affine-heat-rates/">Affine Heat rates</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/max-ramp-rates/">Max Ramp Rates</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/ccgt-unit-max-capacity/">CCGT Unit Max Capacity</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/gpg-min-stable-level/">GPG Min Stable Level</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/min-up-down-times/">Min Up&amp;Down Times</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/costs-summary-pem/">Costs Summary - PEM</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/build-costs-pem/">Build Costs - PEM</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydrogen-demand-domestic/">Hydrogen demand - Domestic</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydrogen-demand-export-steel/">Hydrogen demand_Export&amp;Steel</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles/">Hydrogen monthly profiles</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/hydrogen-export-ports/">Hydrogen export ports</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/other-hydrogen-assumptions/">Other hydrogen assumptions</a></li><li><a class="tocitem" href="../../../isp2024/reference/sources/inputs_and_assumptions/summary-mapping/">Summary Mapping</a></li></ul></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-5" type="checkbox"/><label class="tocitem" for="menuitem-5-1-5"><span class="docs-label">Data validation</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/validation/source-files/">Source files</a></li><li><a class="tocitem" href="../../../isp2024/validation/temperature-data-coverage/">Temperature information and ParseISP coverage</a></li><li><a class="tocitem" href="../../../isp2024/validation/generated-output-consistency/">Generated-output consistency</a></li><li><a class="tocitem" href="../../../isp2024/validation/timeslice-reference-years/">Timeslice calendars in the built schedules</a></li><li><a class="tocitem" href="../../../isp2024/validation/annual-schedule-slice-coverage/">Annual schedule slice, coverage across asset classes</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-1-6" type="checkbox"/><label class="tocitem" for="menuitem-5-1-6"><span class="docs-label">Analyses and case studies</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../../isp2024/analyses/reference-trace-4006/">Reference trace 4006</a></li><li><a class="tocitem" href="../../../isp2024/analyses/historical-trace-year-comparison/">Historical trace-year comparison</a></li><li><a class="tocitem" href="../../../isp2024/analyses/seasonal-renewable-extremes/">Seasonal renewable extremes</a></li><li><a class="tocitem" href="../../../isp2024/analyses/demand-stress-low-solar/">Demand stress and low-solar coincidence</a></li><li><a class="tocitem" href="../../../isp2024/analyses/iasr-build-cost-trajectories/">IASR build-cost trajectories by technology</a></li><li><a class="tocitem" href="../../../isp2024/analyses/rez-resource-versus-connection-cost/">REZ resource potential versus connection cost</a></li><li><a class="tocitem" href="../../../isp2024/analyses/storage-characteristics/">PHES and battery storage characteristics</a></li></ul></li></ul></li></ul></li><li><span class="tocitem">Maintainers</span><ul><li><a class="tocitem" href="../../../../maintainers/isp2026-pipeline/">2026 ISP pipeline map</a></li><li><a class="tocitem" href="../../../../maintainers/isp2024-pipeline/">2024 ISP pipeline map</a></li></ul></li><li><a class="tocitem" href="../../../../contributing/">Contributing</a></li><li><a class="tocitem" href="../../../../api/">API reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">2026 ISP</a></li><li><a class="is-disabled">Data validation</a></li><li class="is-active"><a href>Rooftop PV RefYear5000 check against AEMO</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Rooftop PV RefYear5000 check against AEMO</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ARPST-UniMelb/ParseISP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ARPST-UniMelb/ParseISP.jl/blob/main/docs/literate/isp2026/validation/reftrace5000_rooftop_year_by_year.jl" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="2026-ISP:-Rooftop-PV-RefYear5000-check-against-AEMO"><a class="docs-heading-anchor" href="#2026-ISP:-Rooftop-PV-RefYear5000-check-against-AEMO">2026 ISP: Rooftop PV <code>RefYear5000</code> check against AEMO</a><a id="2026-ISP:-Rooftop-PV-RefYear5000-check-against-AEMO-1"></a><a class="docs-heading-anchor-permalink" href="#2026-ISP:-Rooftop-PV-RefYear5000-check-against-AEMO" title="Permalink"></a></h1><p><code>RefYear5000</code> is AEMO&#39;s rolling rooftop-PV (RTPV) trace: each planning year reuses the weather of one historical reference year. ParseISP composes this trace from AEMO&#39;s historical reference-year traces, and AEMO also ships it in its PLEXOS model files. For CNSW/Area1, POE10, Step Change, this page answers two questions:</p><ol><li>Which reference year does each planning year use?</li><li>Does ParseISP&#39;s composed trace equal AEMO&#39;s file?</li></ol><p>It then plots the trace day by day from 2026 to 2050 and measures the change across each 1 July boundary. <a href="../../tutorials/rooftop-pv-generators/">Rooftop PV in the Generator tables</a> shows how these <code>PV_TOT</code> traces become the <code>RTPV</code> pmax schedule.</p><h2 id="What-the-year-labels-mean"><a class="docs-heading-anchor" href="#What-the-year-labels-mean">What the year labels mean</a><a id="What-the-year-labels-mean-1"></a><a class="docs-heading-anchor-permalink" href="#What-the-year-labels-mean" title="Permalink"></a></h2><p>A planning year is a financial year. For example, planning year <strong>2040–41</strong> runs from 1 July 2040 to 30 June 2041:</p><table><tr><th style="text-align: right">Window</th><th style="text-align: right">Calendar dates</th><th style="text-align: right">Table 1 reference token</th><th style="text-align: right">RTPV token</th></tr><tr><td style="text-align: right">First half of FY2040–41</td><td style="text-align: right">July–December 2040</td><td style="text-align: right"><code>RefYear2025</code></td><td style="text-align: right"><code>RefYear2018</code></td></tr><tr><td style="text-align: right">Second half of FY2040–41</td><td style="text-align: right">January–June 2041</td><td style="text-align: right"><code>RefYear2025</code></td><td style="text-align: right"><code>RefYear2018</code></td></tr></table><p>The 2026 ISP model instructions list the reference, hydrological, and VRE columns separately in <a href="https://www.aemo.com.au/-/media/files/major-publications/isp/2026/isp-model/2026-isp-plexos-model-instructions.pdf?la=en#page=6">Table 1, p. 6</a>. AEMO&#39;s PLEXOS model RTPV <code>RefYear5000</code> files differ from Table 1 in two planning years: FY2039–40 uses <code>RefYear2019</code> instead of <code>RefYear2024</code>, and FY2040–41 uses <code>RefYear2018</code> instead of <code>RefYear2025</code>. ParseISP follows the PLEXOS model files, so its RTPV clock uses those two tokens. Neither is the FY2040–41 hydrological substitution (<code>RefYear2020</code>).</p><p>ParseISP records the reference year of each composed slice in <code>source_reference_year</code>.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">using DataFrames
+using Dates
+using Plots
+using ParseISP
+using Printf
+using Statistics
+
+working_directory = get(ENV, &quot;ParseISP_DOCS_REPO_ROOT&quot;, pwd())
+download_root = joinpath(working_directory, &quot;data&quot;, &quot;ISP26&quot;, &quot;pisp-downloads&quot;)
+
+isdir(download_root) || error(
+    &quot;2026 ISP download root does not exist: $(download_root). Run &quot; *
+    &quot;download_isp2026_assets(; outdir = download_root) and &quot; *
+    &quot;download_ISP26_model(; downloadpath = download_root) first.&quot;,
+)
+
+TARGET_YEARS = collect(2026:2050)
+SCENARIO = 2
+POE = 10
+SUBREGION = &quot;CNSW&quot;
+AREA = &quot;Area1&quot;
+ASSET_IDENTITY = &quot;$(SUBREGION)/$(AREA)/POE$(POE)&quot;
+HALF_HOUR_COLUMNS = Symbol.(lpad.(string.(1:48), 2, &#39;0&#39;))
+
+trace_date(row) = Date(Int(row.Year), Int(row.Month), Int(row.Day))
+
+trace_identity(row) = &quot;$(row.subregion)/$(row.area)/POE$(row.poe)&quot;
+
+function read_selected_public(reference_year, target_years, identity)
+    selected_tables = DataFrame[]
+    for target_year in target_years
+        table = ParseISP.read_isp2026_distributed_pv_demand_traces(
+            download_root,
+            SCENARIO;
+            reference_year,
+            poe = POE,
+            target_years = [target_year],
+        )
+        selected = filter(row -&gt; trace_identity(row) == identity, table)
+        isempty(selected) &amp;&amp; error(
+            &quot;no RTPV rows found for $(identity), reference_year=$(reference_year), &quot; *
+            &quot;target_year=$(target_year)&quot;,
+        )
+        push!(selected_tables, selected)
+    end
+    return vcat(selected_tables...)
+end
+
+# Without `reference_year`, the reader returns AEMO&#39;s PLEXOS model `RefYear5000` files.
+read_official_all(scenario) =
+    ParseISP.read_isp2026_distributed_pv_demand_traces(download_root, scenario; poe = POE)
+
+function read_official_rooftop(scenario, identity)
+    selected = filter(row -&gt; trace_identity(row) == identity, read_official_all(scenario))
+    isempty(selected) &amp;&amp; error(&quot;official RTPV identity $(identity) was not found&quot;)
+    return selected
+end
+
+function read_selected_cache(target_years, identity)
+    return read_selected_public(5000, target_years, identity)
+end
+
+function find_asset_identity(table)
+    matches = filter(
+        row -&gt; row.subregion == SUBREGION &amp;&amp; row.area == AREA &amp;&amp; row.poe == POE,
+        table,
+    )
+    isempty(matches) &amp;&amp;
+        error(&quot;no RTPV trace found for subregion=$(SUBREGION), area=$(AREA), POE=$(POE)&quot;)
+    identities = sort!(unique(trace_identity(row) for row in eachrow(matches)))
+    length(identities) == 1 || error(&quot;asset selection is not unique: $(identities)&quot;)
+    return only(identities)
+end
+
+function select_asset(table, identity; start_date = nothing, end_date = nothing)
+    selected = filter(row -&gt; trace_identity(row) == identity, table)
+    start_date === nothing || filter!(row -&gt; trace_date(row) &gt;= start_date, selected)
+    end_date === nothing || filter!(row -&gt; trace_date(row) &lt;= end_date, selected)
+    isempty(selected) &amp;&amp;
+        error(&quot;selected RTPV asset has no rows in the requested date range&quot;)
+    return selected
+end
+
+function source_year_summary(table)
+    if hasproperty(table, :source_reference_year)
+        return join(
+            sort!(unique(Int(row.source_reference_year) for row in eachrow(table))),
+            &quot;,&quot;,
+        )
+    end
+    return &quot;official/direct: &quot; *
+           join(sort!(unique(Int(row.reference_year) for row in eachrow(table))), &quot;,&quot;)
+end
+
+function daily_mean(table, identity)
+    selected = select_asset(table, identity)
+    rows = NamedTuple[]
+    for group in groupby(selected, [:Year, :Month, :Day])
+        values = [group[1, column] for column in HALF_HOUR_COLUMNS]
+        available = collect(skipmissing(values))
+        isempty(available) &amp;&amp; continue
+        push!(rows, (date = trace_date(group[1, :]), daily_mean = mean(available)))
+    end
+    return sort!(DataFrame(rows), :date)
+end
+
+function daily_comparison(generated, official)
+    generated_named =
+        rename(select(generated, [:date, :daily_mean]), :daily_mean =&gt; :parseisp_daily_mean)
+    official_named =
+        rename(select(official, [:date, :daily_mean]), :daily_mean =&gt; :aemo_daily_mean)
+    compared = innerjoin(generated_named, official_named; on = :date)
+    compared.absolute_difference =
+        abs.(compared.parseisp_daily_mean .- compared.aemo_daily_mean)
+    compared.calendar_year = Dates.year.(compared.date)
+    compared.financial_year =
+        [month(date) &gt;= 7 ? year(date) : year(date) - 1 for date in compared.date]
+    return sort!(compared, :date)
+end
+
+function boundary_changes(daily, value_column)
+    rows = NamedTuple[]
+    for boundary_year = 2027:2050
+        before_date = Date(boundary_year, 6, 30)
+        after_date = Date(boundary_year, 7, 1)
+        before = daily[daily.date .== before_date, value_column]
+        after = daily[daily.date .== after_date, value_column]
+        if isempty(before) || isempty(after)
+            continue
+        end
+        change = after[1] - before[1]
+        push!(
+            rows,
+            (
+                boundary_year = boundary_year,
+                boundary_date = after_date,
+                signed_change = change,
+                absolute_change = abs(change),
+            ),
+        )
+    end
+    return DataFrame(rows)
+end
+
+function period_rows(table, identity, label)
+    periods = (
+        (&quot;Jul-Dec 2040&quot;, Date(2040, 7, 1), Date(2040, 12, 31)),
+        (&quot;Jan-Jun 2041&quot;, Date(2041, 1, 1), Date(2041, 6, 30)),
+    )
+    rows = NamedTuple[]
+    for (period, start_date, end_date) in periods
+        selected = select_asset(table, identity; start_date, end_date)
+        push!(
+            rows,
+            (
+                trace = label,
+                planning_year = &quot;FY2040-41&quot;,
+                period,
+                date_start = start_date,
+                date_end = end_date,
+                read_reference_year = join(
+                    sort!(unique(Int(row.reference_year) for row in eachrow(selected))),
+                    &quot;,&quot;,
+                ),
+                source_reference_year = source_year_summary(selected),
+                rows = nrow(selected),
+            ),
+        )
+    end
+    return rows
+end</code></pre></details><h2 id="Demand,-solar,-and-wind-examples"><a class="docs-heading-anchor" href="#Demand,-solar,-and-wind-examples">Demand, solar, and wind examples</a><a id="Demand,-solar,-and-wind-examples-1"></a><a class="docs-heading-anchor-permalink" href="#Demand,-solar,-and-wind-examples" title="Permalink"></a></h2><p>The comparison pairs ParseISP&#39;s composed traces with AEMO&#39;s released <code>RefYear5000</code> files by date and half-hour. It uses CNSW demand in Step Change at POE10, Adelaide Desalination Plant solar, and Ararat Wind Farm. The last column gives the source file, date, interval, and the change from the composed value to the AEMO value. Rooftop PV is compared for every area in <a href="#All-rooftop-PV-areas-and-Core-scenarios">All rooftop PV areas and Core scenarios</a>.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">ORACLE_YEARS = [2026, 2030, 2040, 2041, 2050]
+DEMAND_KEY = [:subregion, :poe, :Year, :Month, :Day]
+
+read_demand(; kwargs...) = filter(
+    row -&gt; row.subregion == SUBREGION,
+    ParseISP.read_isp2026_operational_demand_traces(
+        download_root,
+        SCENARIO;
+        poe = POE,
+        kwargs...,
+    ),
+)
+
+official_demand = read_demand()
+
+function demand_pairs(target_year)
+    composed = read_demand(; reference_year = 5000, target_years = [target_year])
+    pairs = innerjoin(
+        select(composed, DEMAND_KEY, :source_file, HALF_HOUR_COLUMNS),
+        select(official_demand, DEMAND_KEY, HALF_HOUR_COLUMNS);
+        on = DEMAND_KEY,
+        renamecols = &quot;&quot; =&gt; &quot;_aemo&quot;,
+    )
+    return sort!(pairs, [:Year, :Month, :Day])
+end
+
+function demand_oracle_row(pairs, target_year)
+    parseisp = Matrix(pairs[:, HALF_HOUR_COLUMNS])
+    aemo = Matrix(pairs[:, Symbol.(HALF_HOUR_COLUMNS, &quot;_aemo&quot;)])
+    gap = abs.(parseisp .- aemo)
+    first_index = findfirst(&gt;(0), permutedims(gap))
+    row, interval = first_index[2], first_index[1]
+    reference = match(r&quot;RefYear_\d+&quot;, pairs.source_file[row]).match
+    first_date = Date(pairs.Year[row], pairs.Month[row], pairs.Day[row])
+    return (
+        family = &quot;Demand&quot;,
+        target_year,
+        maximum_absolute_difference = &quot;$(round(maximum(gap); digits = 9)) MW&quot;,
+        mean_absolute_difference = &quot;$(round(mean(gap); digits = 9)) MW&quot;,
+        first_difference = &quot;...$(reference)...PVLITE.csv; $(first_date); $(interval); &quot; *
+                           &quot;$(@sprintf(&quot;%.6f&quot;, parseisp[row, interval])) → $(Int(aemo[row, interval]))&quot;,
+    )
+end
+
+demand_pairs_by_year = Dict(year =&gt; demand_pairs(year) for year in ORACLE_YEARS)
+
+function availability_oracle_rows(family, read_traces, discover_files, site)
+    matches_site(path) = startswith(basename(path), site * &quot;_RefYear&quot;)
+    reference_years = unique(row.vre for row in ParseISP.ISP26_REFTRACE5000_SEQUENCE)
+    source_files = [
+        only(filter(matches_site, discover_files(download_root; reference_year))) for
+        reference_year in reference_years
+    ]
+    model_file =
+        only(filter(matches_site, discover_files(download_root; reference_year = 5000)))
+    official = read_traces(download_root; files = [model_file])
+    composed = read_traces(
+        download_root;
+        reference_year = 5000,
+        target_years = ORACLE_YEARS,
+        files = source_files,
+    )
+    date_key = [:Year, :Month, :Day]
+    comparison = innerjoin(
+        select(composed, date_key, :source_file, HALF_HOUR_COLUMNS),
+        select(filter(:Year =&gt; in(ORACLE_YEARS), official), date_key, HALF_HOUR_COLUMNS);
+        on = date_key,
+        renamecols = &quot;&quot; =&gt; &quot;_aemo&quot;,
+        validate = (true, true),
+    )
+    sort!(comparison, date_key)
+    return map(ORACLE_YEARS) do target_year
+        rows = filter(:Year =&gt; ==(target_year), comparison)
+        parseisp = Matrix(rows[:, HALF_HOUR_COLUMNS])
+        aemo = Matrix(rows[:, Symbol.(HALF_HOUR_COLUMNS, &quot;_aemo&quot;)])
+        gap = abs.(Float64.(parseisp) .- Float64.(aemo))
+        first_index = findfirst(&gt;(0), permutedims(gap))
+        first_difference = if first_index === nothing
+            &quot;—&quot;
+        else
+            interval, row = Tuple(first_index)
+            date = Date(rows.Year[row], rows.Month[row], rows.Day[row])
+            &quot;$(rows.source_file[row]); $(date); $(interval); &quot; *
+            &quot;$(@sprintf(&quot;%.9f&quot;, parseisp[row, interval])) → $(@sprintf(&quot;%.3f&quot;, aemo[row, interval]))&quot;
+        end
+        return (
+            family,
+            target_year,
+            maximum_absolute_difference = string(round(maximum(gap); digits = 9)),
+            mean_absolute_difference = string(round(mean(gap); digits = 9)),
+            first_difference,
+        )
+    end
+end
+
+solar_oracle = availability_oracle_rows(
+    &quot;Utility solar&quot;,
+    ParseISP.read_isp2026_solar_availability_traces,
+    ParseISP.discover_isp2026_solar_trace_files,
+    &quot;Adelaide_Desal_FFP&quot;,
+)
+wind_oracle = availability_oracle_rows(
+    &quot;Utility wind&quot;,
+    ParseISP.read_isp2026_wind_availability_traces,
+    ParseISP.discover_isp2026_wind_trace_files,
+    &quot;ARWF1&quot;,
+)
+representative_oracle_results = DataFrame(
+    vcat(
+        [demand_oracle_row(demand_pairs_by_year[year], year) for year in ORACLE_YEARS],
+        solar_oracle,
+        wind_oracle,
+    ),
+)
+rename(
+    representative_oracle_results,
+    [
+        &quot;Family&quot;,
+        &quot;Target year&quot;,
+        &quot;Maximum absolute difference&quot;,
+        &quot;Mean absolute difference&quot;,
+        &quot;First difference&quot;,
+    ],
+)</code></pre></details><table><tr><th style="text-align: left">Family</th><th style="text-align: right">Target year</th><th style="text-align: left">Maximum absolute difference</th><th style="text-align: left">Mean absolute difference</th><th style="text-align: left">First difference</th></tr><tr><td style="text-align: left">Demand</td><td style="text-align: right">2026</td><td style="text-align: left">0.5 MW</td><td style="text-align: left">0.251491526 MW</td><td style="text-align: left">...RefYear_2011...PVLITE.csv; 2026-07-01; 1; 849.576843 → 850</td></tr><tr><td style="text-align: left">Demand</td><td style="text-align: right">2030</td><td style="text-align: left">0.5 MW</td><td style="text-align: left">0.251033584 MW</td><td style="text-align: left">...RefYear_2014...PVLITE.csv; 2030-01-01; 1; 836.250793 → 836</td></tr><tr><td style="text-align: left">Demand</td><td style="text-align: right">2040</td><td style="text-align: left">0.5 MW</td><td style="text-align: left">0.250006382 MW</td><td style="text-align: left">...RefYear_2024...PVLITE.csv; 2040-01-01; 1; 882.930298 → 883</td></tr><tr><td style="text-align: left">Demand</td><td style="text-align: right">2041</td><td style="text-align: left">0.499938965 MW</td><td style="text-align: left">0.249359918 MW</td><td style="text-align: left">...RefYear_2025...PVLITE.csv; 2041-01-01; 1; 964.181641 → 964</td></tr><tr><td style="text-align: left">Demand</td><td style="text-align: right">2050</td><td style="text-align: left">0.5 MW</td><td style="text-align: left">0.251455971 MW</td><td style="text-align: left">...RefYear_2018...PVLITE.csv; 2050-01-01; 1; 976.216492 → 976</td></tr><tr><td style="text-align: left">Utility solar</td><td style="text-align: right">2026</td><td style="text-align: left">0.000499964</td><td style="text-align: left">0.000108026</td><td style="text-align: left">Adelaide_Desal_FFP_RefYear2011.csv; 2026-07-01; 17; 0.054270722 → 0.054</td></tr><tr><td style="text-align: left">Utility solar</td><td style="text-align: right">2030</td><td style="text-align: left">0.000499904</td><td style="text-align: left">9.8759e-5</td><td style="text-align: left">Adelaide_Desal_FFP_RefYear2014.csv; 2030-01-01; 13; 0.015848776 → 0.016</td></tr><tr><td style="text-align: left">Utility solar</td><td style="text-align: right">2040</td><td style="text-align: left">0.000499904</td><td style="text-align: left">9.5536e-5</td><td style="text-align: left">Adelaide_Desal_FFP_RefYear2024.csv; 2040-01-01; 12; 0.002238134 → 0.002</td></tr><tr><td style="text-align: left">Utility solar</td><td style="text-align: right">2041</td><td style="text-align: left">0.000499874</td><td style="text-align: left">9.5627e-5</td><td style="text-align: left">Adelaide_Desal_FFP_RefYear2025.csv; 2041-01-01; 12; 0.002072464 → 0.002</td></tr><tr><td style="text-align: left">Utility solar</td><td style="text-align: right">2050</td><td style="text-align: left">0.000499934</td><td style="text-align: left">9.5837e-5</td><td style="text-align: left">Adelaide_Desal_FFP_RefYear2018.csv; 2050-01-01; 12; 0.001429327 → 0.001</td></tr><tr><td style="text-align: left">Utility wind</td><td style="text-align: right">2026</td><td style="text-align: left">0.000500023</td><td style="text-align: left">0.000240866</td><td style="text-align: left">ARWF1_RefYear2011.csv; 2026-07-01; 1; 0.037147999 → 0.037</td></tr><tr><td style="text-align: left">Utility wind</td><td style="text-align: right">2030</td><td style="text-align: left">0.000500023</td><td style="text-align: left">0.000242679</td><td style="text-align: left">ARWF1_RefYear2014.csv; 2030-01-01; 1; 0.428896993 → 0.429</td></tr><tr><td style="text-align: left">Utility wind</td><td style="text-align: right">2040</td><td style="text-align: left">0.000500023</td><td style="text-align: left">0.000219913</td><td style="text-align: left">ARWF1_RefYear2024.csv; 2040-01-01; 1; 0.281666994 → 0.282</td></tr><tr><td style="text-align: left">Utility wind</td><td style="text-align: right">2041</td><td style="text-align: left">0.000500023</td><td style="text-align: left">0.000226874</td><td style="text-align: left">ARWF1_RefYear2025.csv; 2041-01-01; 1; 0.382916987 → 0.383</td></tr><tr><td style="text-align: left">Utility wind</td><td style="text-align: right">2050</td><td style="text-align: left">0.000500023</td><td style="text-align: left">0.000222458</td><td style="text-align: left">ARWF1_RefYear2018.csv; 2050-01-01; 1; 0.334710985 → 0.335</td></tr></table><p>AEMO&#39;s files round demand to whole MW and solar and wind availability to three decimal places, which causes the differences above.</p><h2 id="Read-the-three-products-for-FY2040–41"><a class="docs-heading-anchor" href="#Read-the-three-products-for-FY2040–41">Read the three products for FY2040–41</a><a id="Read-the-three-products-for-FY2040–41-1"></a><a class="docs-heading-anchor-permalink" href="#Read-the-three-products-for-FY2040–41" title="Permalink"></a></h2><p>The three products are the Table 1 reference year (<code>RefYear2025</code>), ParseISP&#39;s composed <code>RefYear5000</code>, and AEMO&#39;s <code>RefYear5000</code> file.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">table1_2025 = read_selected_public(2025, [2040, 2041], ASSET_IDENTITY)
+asset_identity = find_asset_identity(table1_2025)
+generated_5000 = read_selected_public(5000, [2040, 2041], asset_identity)
+official_5000 = read_official_rooftop(SCENARIO, asset_identity)
+table1_2025_asset = select_asset(
+    table1_2025,
+    asset_identity;
+    start_date = Date(2040, 7, 1),
+    end_date = Date(2041, 6, 30),
+)
+generated_5000_asset = select_asset(
+    generated_5000,
+    asset_identity;
+    start_date = Date(2040, 7, 1),
+    end_date = Date(2041, 6, 30),
+)
+official_5000_asset = select_asset(
+    official_5000,
+    asset_identity;
+    start_date = Date(2040, 7, 1),
+    end_date = Date(2041, 6, 30),
+)
+
+reading_table = DataFrame(
+    vcat(
+        period_rows(table1_2025, asset_identity, &quot;Table 1 RefYear2025&quot;),
+        period_rows(generated_5000, asset_identity, &quot;ParseISP composed RefYear5000&quot;),
+        period_rows(official_5000, asset_identity, &quot;AEMO RefYear5000 file&quot;),
+    ),
+)
+reading_table</code></pre></details><table><tr><th style="text-align: left">trace</th><th style="text-align: left">planning_year</th><th style="text-align: left">period</th><th style="text-align: left">date_start</th><th style="text-align: left">date_end</th><th style="text-align: left">read_reference_year</th><th style="text-align: left">source_reference_year</th><th style="text-align: right">rows</th></tr><tr><td style="text-align: left">Table 1 RefYear2025</td><td style="text-align: left">FY2040-41</td><td style="text-align: left">Jul-Dec 2040</td><td style="text-align: left">2040-07-01</td><td style="text-align: left">2040-12-31</td><td style="text-align: left">2025</td><td style="text-align: left">official/direct: 2025</td><td style="text-align: right">184</td></tr><tr><td style="text-align: left">Table 1 RefYear2025</td><td style="text-align: left">FY2040-41</td><td style="text-align: left">Jan-Jun 2041</td><td style="text-align: left">2041-01-01</td><td style="text-align: left">2041-06-30</td><td style="text-align: left">2025</td><td style="text-align: left">official/direct: 2025</td><td style="text-align: right">181</td></tr><tr><td style="text-align: left">ParseISP composed RefYear5000</td><td style="text-align: left">FY2040-41</td><td style="text-align: left">Jul-Dec 2040</td><td style="text-align: left">2040-07-01</td><td style="text-align: left">2040-12-31</td><td style="text-align: left">5000</td><td style="text-align: left">2018</td><td style="text-align: right">184</td></tr><tr><td style="text-align: left">ParseISP composed RefYear5000</td><td style="text-align: left">FY2040-41</td><td style="text-align: left">Jan-Jun 2041</td><td style="text-align: left">2041-01-01</td><td style="text-align: left">2041-06-30</td><td style="text-align: left">5000</td><td style="text-align: left">2018</td><td style="text-align: right">181</td></tr><tr><td style="text-align: left">AEMO RefYear5000 file</td><td style="text-align: left">FY2040-41</td><td style="text-align: left">Jul-Dec 2040</td><td style="text-align: left">2040-07-01</td><td style="text-align: left">2040-12-31</td><td style="text-align: left">5000</td><td style="text-align: left">official/direct: 5000</td><td style="text-align: right">184</td></tr><tr><td style="text-align: left">AEMO RefYear5000 file</td><td style="text-align: left">FY2040-41</td><td style="text-align: left">Jan-Jun 2041</td><td style="text-align: left">2041-01-01</td><td style="text-align: left">2041-06-30</td><td style="text-align: left">5000</td><td style="text-align: left">official/direct: 5000</td><td style="text-align: right">181</td></tr></table><p>Table 1 and the released rooftop PV file use different reference years in January–June 2040, July–December 2040, and January–June 2041.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">table1_2024 = read_selected_public(2024, [2040], asset_identity)
+table1_periods = [
+    (table1_2024, Date(2040, 1, 1), Date(2040, 6, 30)),
+    (table1_2025, Date(2040, 7, 1), Date(2040, 12, 31)),
+    (table1_2025, Date(2041, 1, 1), Date(2041, 6, 30)),
+]
+table1_gaps = map(table1_periods) do (table, start_date, end_date)
+    historical = select_asset(table, asset_identity; start_date, end_date)
+    released = select_asset(official_5000, asset_identity; start_date, end_date)
+    gap =
+        Matrix(historical[:, HALF_HOUR_COLUMNS]) .- Matrix(released[:, HALF_HOUR_COLUMNS])
+    return (calendar_year = year(start_date), largest_difference_mw = maximum(abs, gap))
+end
+(
+    frame -&gt; rename(
+        frame,
+        Pair.(names(frame), [&quot;Calendar year&quot;, &quot;Largest half-hourly difference (MW)&quot;]),
+    )
+)(
+    combine(
+        groupby(DataFrame(table1_gaps), :calendar_year),
+        :largest_difference_mw =&gt; maximum =&gt; :largest_difference_mw,
+    ),
+)</code></pre></details><table><tr><th style="text-align: right">Calendar year</th><th style="text-align: right">Largest half-hourly difference (MW)</th></tr><tr><td style="text-align: right">2040</td><td style="text-align: right">1274.0</td></tr><tr><td style="text-align: right">2041</td><td style="text-align: right">1245.0</td></tr></table><h2 id="Plot-one-day-from-each-product"><a class="docs-heading-anchor" href="#Plot-one-day-from-each-product">Plot one day from each product</a><a id="Plot-one-day-from-each-product-1"></a><a class="docs-heading-anchor-permalink" href="#Plot-one-day-from-each-product" title="Permalink"></a></h2><p>The plotted day is the FY2040–41 day where Table 1&#39;s <code>RefYear2025</code> differs most from AEMO&#39;s file, which uses <code>RefYear2018</code>.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">common_dates = intersect(
+    Set(trace_date(row) for row in eachrow(table1_2025_asset)),
+    Set(trace_date(row) for row in eachrow(generated_5000_asset)),
+    Set(trace_date(row) for row in eachrow(official_5000_asset)),
+)
+
+function halfhour_values(table, identity, date)
+    rows = filter(row -&gt; trace_identity(row) == identity &amp;&amp; trace_date(row) == date, table)
+    nrow(rows) == 1 ||
+        error(&quot;expected one row for $(identity) on $(date), found $(nrow(rows))&quot;)
+    return [rows[1, column] for column in HALF_HOUR_COLUMNS]
+end
+
+largest_gap(date) = maximum(
+    abs.(
+        halfhour_values(table1_2025_asset, asset_identity, date) .-
+        halfhour_values(official_5000_asset, asset_identity, date),
+    ),
+)
+sample_date = argmax(largest_gap, sort!(collect(common_dates)))
+
+hours = collect(0.5:0.5:24.0)
+fig_sample = plot(
+    hours,
+    halfhour_values(table1_2025, asset_identity, sample_date);
+    label = &quot;Table 1 RefYear2025&quot;,
+    color = :gray,
+    linewidth = 2,
+    linestyle = :dot,
+    xlabel = &quot;Hour of day (NEM standard time)&quot;,
+    ylabel = &quot;RTPV trace value&quot;,
+    title = &quot;$(SUBREGION)/$(AREA) RTPV — $(sample_date)&quot;,
+    legend = :outerbottom,
+)
+plot!(
+    fig_sample,
+    hours,
+    halfhour_values(official_5000, asset_identity, sample_date);
+    label = &quot;AEMO RefYear5000 file&quot;,
+    linewidth = 4,
+)
+plot!(
+    fig_sample,
+    hours,
+    halfhour_values(generated_5000, asset_identity, sample_date);
+    label = &quot;ParseISP composed RefYear5000&quot;,
+    linewidth = 2,
+    linestyle = :dash,
+)
+fig_sample</code></pre></details><p><img src="../reftrace5000-rooftop-year-by-year-fig-1.png" alt/></p><h2 id="Plot-the-RefYear5000-trace-year-by-year"><a class="docs-heading-anchor" href="#Plot-the-RefYear5000-trace-year-by-year">Plot the <code>RefYear5000</code> trace year by year</a><a id="Plot-the-RefYear5000-trace-year-by-year-1"></a><a class="docs-heading-anchor-permalink" href="#Plot-the-RefYear5000-trace-year-by-year" title="Permalink"></a></h2><p>Each point is a daily mean. Vertical rules mark 1 July, where the reference year can change.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">generated_5000_year_by_year = read_selected_cache(TARGET_YEARS, asset_identity)
+daily_generated = daily_mean(generated_5000_year_by_year, asset_identity)
+daily_official = daily_mean(official_5000, asset_identity)
+daily = daily_comparison(daily_generated, daily_official)
+
+first(daily, 8)</code></pre></details><table><tr><th style="text-align: left">date</th><th style="text-align: right">parseisp_daily_mean</th><th style="text-align: right">aemo_daily_mean</th><th style="text-align: right">absolute_difference</th><th style="text-align: right">calendar_year</th><th style="text-align: right">financial_year</th></tr><tr><td style="text-align: left">2026-07-01</td><td style="text-align: right">124.25</td><td style="text-align: right">124.25</td><td style="text-align: right">0.0</td><td style="text-align: right">2026</td><td style="text-align: right">2026</td></tr><tr><td style="text-align: left">2026-07-02</td><td style="text-align: right">21.9167</td><td style="text-align: right">21.9167</td><td style="text-align: right">0.0</td><td style="text-align: right">2026</td><td style="text-align: right">2026</td></tr><tr><td style="text-align: left">2026-07-03</td><td style="text-align: right">147.229</td><td style="text-align: right">147.229</td><td style="text-align: right">0.0</td><td style="text-align: right">2026</td><td style="text-align: right">2026</td></tr><tr><td style="text-align: left">2026-07-04</td><td style="text-align: right">129.562</td><td style="text-align: right">129.562</td><td style="text-align: right">0.0</td><td style="text-align: right">2026</td><td style="text-align: right">2026</td></tr><tr><td style="text-align: left">2026-07-05</td><td style="text-align: right">67.4792</td><td style="text-align: right">67.4792</td><td style="text-align: right">0.0</td><td style="text-align: right">2026</td><td style="text-align: right">2026</td></tr><tr><td style="text-align: left">2026-07-06</td><td style="text-align: right">65.3333</td><td style="text-align: right">65.3333</td><td style="text-align: right">0.0</td><td style="text-align: right">2026</td><td style="text-align: right">2026</td></tr><tr><td style="text-align: left">2026-07-07</td><td style="text-align: right">66.2917</td><td style="text-align: right">66.2917</td><td style="text-align: right">0.0</td><td style="text-align: right">2026</td><td style="text-align: right">2026</td></tr><tr><td style="text-align: left">2026-07-08</td><td style="text-align: right">80.75</td><td style="text-align: right">80.75</td><td style="text-align: right">0.0</td><td style="text-align: right">2026</td><td style="text-align: right">2026</td></tr></table><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">fig_year = plot(
+    daily.date,
+    daily.parseisp_daily_mean;
+    label = &quot;ParseISP generated RefYear5000&quot;,
+    linewidth = 1.5,
+    xlabel = &quot;Calendar date&quot;,
+    ylabel = &quot;Daily mean RTPV trace value&quot;,
+    title = &quot;$(SUBREGION)/$(AREA) RTPV RefYear5000 — 2026–2050&quot;,
+)
+plot!(
+    fig_year,
+    daily.date,
+    daily.aemo_daily_mean;
+    label = &quot;AEMO official RefYear5000&quot;,
+    linewidth = 1.5,
+    linestyle = :dash,
+)
+vline!(
+    fig_year,
+    [Date(year, 7, 1) for year = 2027:2050];
+    label = &quot;1 July boundary&quot;,
+    color = :grey,
+    alpha = 0.25,
+)
+fig_year</code></pre></details><p><img src="../reftrace5000-rooftop-year-by-year-fig-2.png" alt/></p><h2 id="Measure-the-1-July-jump"><a class="docs-heading-anchor" href="#Measure-the-1-July-jump">Measure the 1 July jump</a><a id="Measure-the-1-July-jump-1"></a><a class="docs-heading-anchor-permalink" href="#Measure-the-1-July-jump" title="Permalink"></a></h2><p>A jump here means a change in the daily mean from 30 June to 1 July. It is not, by itself, evidence of an error: a rolling reference trace is allowed to switch source year at the financial-year boundary. The important comparison is whether ParseISP and AEMO show the same boundary behaviour.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">parseisp_boundaries = rename(
+    boundary_changes(daily, :parseisp_daily_mean),
+    :signed_change =&gt; :parseisp_signed_change,
+    :absolute_change =&gt; :parseisp_absolute_change,
+)
+aemo_boundaries = rename(
+    boundary_changes(daily, :aemo_daily_mean),
+    :signed_change =&gt; :aemo_signed_change,
+    :absolute_change =&gt; :aemo_absolute_change,
+)
+boundary_table =
+    innerjoin(parseisp_boundaries, aemo_boundaries; on = [:boundary_year, :boundary_date])
+first(boundary_table, 8)</code></pre></details><table><tr><th style="text-align: right">boundary_year</th><th style="text-align: left">boundary_date</th><th style="text-align: right">parseisp_signed_change</th><th style="text-align: right">parseisp_absolute_change</th><th style="text-align: right">aemo_signed_change</th><th style="text-align: right">aemo_absolute_change</th></tr><tr><td style="text-align: right">2027</td><td style="text-align: left">2027-07-01</td><td style="text-align: right">7.875</td><td style="text-align: right">7.875</td><td style="text-align: right">7.875</td><td style="text-align: right">7.875</td></tr><tr><td style="text-align: right">2028</td><td style="text-align: left">2028-07-01</td><td style="text-align: right">-51.8125</td><td style="text-align: right">51.8125</td><td style="text-align: right">-51.8125</td><td style="text-align: right">51.8125</td></tr><tr><td style="text-align: right">2029</td><td style="text-align: left">2029-07-01</td><td style="text-align: right">46.6042</td><td style="text-align: right">46.6042</td><td style="text-align: right">46.6042</td><td style="text-align: right">46.6042</td></tr><tr><td style="text-align: right">2030</td><td style="text-align: left">2030-07-01</td><td style="text-align: right">8.72917</td><td style="text-align: right">8.72917</td><td style="text-align: right">8.72917</td><td style="text-align: right">8.72917</td></tr><tr><td style="text-align: right">2031</td><td style="text-align: left">2031-07-01</td><td style="text-align: right">51.0</td><td style="text-align: right">51.0</td><td style="text-align: right">51.0</td><td style="text-align: right">51.0</td></tr><tr><td style="text-align: right">2032</td><td style="text-align: left">2032-07-01</td><td style="text-align: right">57.4167</td><td style="text-align: right">57.4167</td><td style="text-align: right">57.4167</td><td style="text-align: right">57.4167</td></tr><tr><td style="text-align: right">2033</td><td style="text-align: left">2033-07-01</td><td style="text-align: right">-3.72917</td><td style="text-align: right">3.72917</td><td style="text-align: right">-3.72917</td><td style="text-align: right">3.72917</td></tr><tr><td style="text-align: right">2034</td><td style="text-align: left">2034-07-01</td><td style="text-align: right">-12.0</td><td style="text-align: right">12.0</td><td style="text-align: right">-12.0</td><td style="text-align: right">12.0</td></tr></table><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">fig_boundary = plot(
+    boundary_table.boundary_year,
+    boundary_table.parseisp_absolute_change;
+    seriestype = :scatter,
+    label = &quot;ParseISP generated 5000&quot;,
+    xlabel = &quot;1 July boundary year&quot;,
+    ylabel = &quot;Absolute 30 June → 1 July change&quot;,
+    title = &quot;RTPV RefYear5000 boundary changes&quot;,
+)
+scatter!(
+    fig_boundary,
+    boundary_table.boundary_year,
+    boundary_table.aemo_absolute_change;
+    label = &quot;AEMO official 5000&quot;,
+    marker = :square,
+)
+fig_boundary</code></pre></details><p><img src="../reftrace5000-rooftop-year-by-year-fig-3.png" alt/></p><h2 id="Half-hours-paired-with-the-AEMO-file"><a class="docs-heading-anchor" href="#Half-hours-paired-with-the-AEMO-file">Half-hours paired with the AEMO file</a><a id="Half-hours-paired-with-the-AEMO-file-1"></a><a class="docs-heading-anchor-permalink" href="#Half-hours-paired-with-the-AEMO-file" title="Permalink"></a></h2><p>AEMO&#39;s official file starts on 1 July 2026, and ParseISP&#39;s year-by-year read ends on 31 December 2050. For CNSW/Area1, POE10, Step Change, the table compares all 48 half-hours of every day between those dates.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">function half_hour_values(table, suffix)
+    rows =
+        select(select_asset(table, asset_identity), :Year, :Month, :Day, HALF_HOUR_COLUMNS)
+    return rename(
+        rows,
+        (column =&gt; Symbol(column, suffix) for column in HALF_HOUR_COLUMNS)...,
+    )
+end
+
+paired = innerjoin(
+    half_hour_values(generated_5000_year_by_year, &quot;_parseisp&quot;),
+    half_hour_values(official_5000, &quot;_aemo&quot;);
+    on = [:Year, :Month, :Day],
+)
+parseisp_values = Matrix(paired[:, Symbol.(HALF_HOUR_COLUMNS, &quot;_parseisp&quot;)])
+aemo_values = Matrix(paired[:, Symbol.(HALF_HOUR_COLUMNS, &quot;_aemo&quot;)])
+
+
+DataFrame(
+    first_day = Date(paired.Year[1], paired.Month[1], paired.Day[1]),
+    last_day = Date(paired.Year[end], paired.Month[end], paired.Day[end]),
+    days = nrow(paired),
+    half_hours = length(parseisp_values),
+    half_hours_not_equal = count(.!isequal.(parseisp_values, aemo_values)),
+)</code></pre></details><table><tr><th style="text-align: left">first_day</th><th style="text-align: left">last_day</th><th style="text-align: right">days</th><th style="text-align: right">half_hours</th><th style="text-align: right">half_hours_not_equal</th></tr><tr><td style="text-align: left">2026-07-01</td><td style="text-align: left">2050-12-31</td><td style="text-align: right">8950</td><td style="text-align: right">429600</td><td style="text-align: right">0</td></tr></table><h2 id="Year-by-year-summary"><a class="docs-heading-anchor" href="#Year-by-year-summary">Year-by-year summary</a><a id="Year-by-year-summary-1"></a><a class="docs-heading-anchor-permalink" href="#Year-by-year-summary" title="Permalink"></a></h2><p>The table compares daily means by calendar year.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">calendar_summary = combine(
+    groupby(daily, :calendar_year),
+    :parseisp_daily_mean =&gt; mean =&gt; :parseisp_mean,
+    :aemo_daily_mean =&gt; mean =&gt; :aemo_mean,
+    :absolute_difference =&gt; maximum =&gt; :maximum_daily_mean_difference,
+)
+calendar_summary</code></pre></details><table><tr><th style="text-align: right">calendar_year</th><th style="text-align: right">parseisp_mean</th><th style="text-align: right">aemo_mean</th><th style="text-align: right">maximum_daily_mean_difference</th></tr><tr><td style="text-align: right">2026</td><td style="text-align: right">138.673</td><td style="text-align: right">138.673</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2027</td><td style="text-align: right">146.947</td><td style="text-align: right">146.947</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2028</td><td style="text-align: right">172.253</td><td style="text-align: right">172.253</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2029</td><td style="text-align: right">191.767</td><td style="text-align: right">191.767</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2030</td><td style="text-align: right">201.402</td><td style="text-align: right">201.402</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2031</td><td style="text-align: right">213.012</td><td style="text-align: right">213.012</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2032</td><td style="text-align: right">228.252</td><td style="text-align: right">228.252</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2033</td><td style="text-align: right">243.636</td><td style="text-align: right">243.636</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2034</td><td style="text-align: right">264.979</td><td style="text-align: right">264.979</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2035</td><td style="text-align: right">290.092</td><td style="text-align: right">290.092</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2036</td><td style="text-align: right">271.788</td><td style="text-align: right">271.788</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2037</td><td style="text-align: right">283.289</td><td style="text-align: right">283.289</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2038</td><td style="text-align: right">282.34</td><td style="text-align: right">282.34</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2039</td><td style="text-align: right">338.865</td><td style="text-align: right">338.865</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2040</td><td style="text-align: right">356.446</td><td style="text-align: right">356.446</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2041</td><td style="text-align: right">358.175</td><td style="text-align: right">358.175</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2042</td><td style="text-align: right">327.805</td><td style="text-align: right">327.805</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2043</td><td style="text-align: right">338.814</td><td style="text-align: right">338.814</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2044</td><td style="text-align: right">386.947</td><td style="text-align: right">386.947</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2045</td><td style="text-align: right">422.94</td><td style="text-align: right">422.94</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2046</td><td style="text-align: right">435.687</td><td style="text-align: right">435.687</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2047</td><td style="text-align: right">447.28</td><td style="text-align: right">447.28</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2048</td><td style="text-align: right">471.916</td><td style="text-align: right">471.916</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2049</td><td style="text-align: right">499.356</td><td style="text-align: right">499.356</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: right">2050</td><td style="text-align: right">543.378</td><td style="text-align: right">543.378</td><td style="text-align: right">0.0</td></tr></table><h2 id="All-rooftop-PV-areas-and-Core-scenarios"><a class="docs-heading-anchor" href="#All-rooftop-PV-areas-and-Core-scenarios">All rooftop PV areas and Core scenarios</a><a id="All-rooftop-PV-areas-and-Core-scenarios-1"></a><a class="docs-heading-anchor-permalink" href="#All-rooftop-PV-areas-and-Core-scenarios" title="Permalink"></a></h2><p>The same comparison runs for every RTPV area, POE10, in each Core scenario, from 1 July 2026 to 31 December 2050. Every area follows the reference years shown above for CNSW/Area1, including <code>RefYear2019</code> in FY2039–40 and <code>RefYear2018</code> in FY2040–41. The table gives the largest difference in MW for each scenario and the share of half-hours that differ across the three scenarios. The areas that differ are the eight areas of MEL, SNSW, SNW, and WNV, the four subregions AEMO splits into two areas.</p><details class="source-code"><summary>Show source code</summary><pre><code class="language-julia hljs">AREA_KEY = [:subregion, :area, :Year, :Month, :Day]
+
+function area_gaps(scenario)
+    composed = ParseISP.read_isp2026_distributed_pv_demand_traces(
+        download_root,
+        scenario;
+        reference_year = 5000,
+        poe = POE,
+        target_years = TARGET_YEARS,
+    )
+    official = filter(row -&gt; row.Year &lt;= last(TARGET_YEARS), read_official_all(scenario))
+    pairs = innerjoin(
+        select(composed, AREA_KEY, HALF_HOUR_COLUMNS),
+        select(official, AREA_KEY, HALF_HOUR_COLUMNS);
+        on = AREA_KEY,
+        renamecols = &quot;&quot; =&gt; &quot;_aemo&quot;,
+    )
+    gaps = combine(groupby(pairs, [:subregion, :area])) do area
+        parseisp = Matrix(area[:, HALF_HOUR_COLUMNS])
+        aemo = Matrix(area[:, Symbol.(HALF_HOUR_COLUMNS, &quot;_aemo&quot;)])
+        gap = abs.(parseisp .- aemo)
+        return (
+            days = nrow(area),
+            aemo_missing = count(ismissing, aemo),
+            largest_gap = maximum(gap),
+            half_hours_differ = count(&gt;(0), gap),
+            half_hours = length(gap),
+        )
+    end
+    aemo_days = combine(groupby(official, [:subregion, :area]), nrow =&gt; :aemo_days)
+    gaps = leftjoin(aemo_days, gaps; on = [:subregion, :area])
+    gaps.scenario .= ParseISP.isp2026_scenario_label(scenario)
+    return gaps
+end
+
+all_area_gaps = reduce(vcat, area_gaps.(1:3))
+
+area_table = unstack(
+    select(all_area_gaps, :subregion, :area, :scenario, :largest_gap),
+    :scenario,
+    :largest_gap,
+)
+area_share = combine(
+    groupby(all_area_gaps, [:subregion, :area]),
+    [:half_hours_differ, :half_hours] =&gt;
+        ((differ, total) -&gt; round(100 * sum(differ) / sum(total); digits = 1)) =&gt;
+            :percent_differ,
+)
+area_table =
+    sort!(innerjoin(area_table, area_share; on = [:subregion, :area]), [:subregion, :area])
+rename(
+    area_table,
+    [
+        &quot;Subregion&quot;,
+        &quot;Area&quot;,
+        &quot;Largest gap, $(ParseISP.isp2026_scenario_label(1)) (MW)&quot;,
+        &quot;Largest gap, $(ParseISP.isp2026_scenario_label(2)) (MW)&quot;,
+        &quot;Largest gap, $(ParseISP.isp2026_scenario_label(3)) (MW)&quot;,
+        &quot;Half-hours that differ (%)&quot;,
+    ],
+)</code></pre></details><table><tr><th style="text-align: left">Subregion</th><th style="text-align: left">Area</th><th style="text-align: right">Largest gap, Slower Growth (MW)</th><th style="text-align: right">Largest gap, Step Change (MW)</th><th style="text-align: right">Largest gap, Accelerated Transition (MW)</th><th style="text-align: right">Half-hours that differ (%)</th></tr><tr><td style="text-align: left">CNSW</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">CQ</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">CSA</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">GG</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">MEL</td><td style="text-align: left">Area1</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">3.7</td></tr><tr><td style="text-align: left">MEL</td><td style="text-align: left">Area2</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">9.5</td></tr><tr><td style="text-align: left">NNSW</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">NQ</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">NSA</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">SESA</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">SEV</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">SNSW</td><td style="text-align: left">Area1</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">7.8</td></tr><tr><td style="text-align: left">SNSW</td><td style="text-align: left">Area2</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">5.7</td></tr><tr><td style="text-align: left">SNW</td><td style="text-align: left">Area1</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">6.5</td></tr><tr><td style="text-align: left">SNW</td><td style="text-align: left">Area2</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">7.3</td></tr><tr><td style="text-align: left">SQ</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">TAS</td><td style="text-align: left">Area1</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">WNV</td><td style="text-align: left">Area1</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">2.4</td></tr><tr><td style="text-align: left">WNV</td><td style="text-align: left">Area2</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">10.6</td></tr></table></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../source-files/">« Source files</a><a class="docs-footer-nextpage" href="../annual-schedule-slice-coverage/">Annual schedule slice, coverage across asset classes »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 17 December 2026 02:15">Thursday 17 December 2026</span>. Using Julia version 1.12.7.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
