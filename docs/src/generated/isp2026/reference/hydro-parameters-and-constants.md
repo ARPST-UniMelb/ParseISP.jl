@@ -30,7 +30,8 @@ download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads")
 ## Hydro trace assignments
 
 `ParseISP.HYDRO2026_TRACE_GENERATORS` assigns each released inflow trace, named by its storage, to the generators that storage feeds.
-Each entry is one `Generator -[Head Storage]-> Storage` membership set from the released `2026 ISP <scenario> Model.xml`, and the scenario files carry identical memberships.
+Each entry is one `Generator -[Head Storage]-> Storage` membership set from the released `2026 ISP <scenario> Model.xml`, and the scenario files carry identical memberships for all built units.
+`ParseISP.HYDRO2026_UNBUILT_HEAD_GENERATORS` lists PLEXOS-only head generators with no IASR row (`Hydro Tas NS flexibility`, attached to `Hydro TAS` in Step Change and Accelerated Transition), which ParseISP skips when checking head-storage memberships and reading storage energy.
 The generators are listed by their static `Generator.alias`.
 
 `ParseISP.HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S` holds the released `Efficiency Incr` of each storage's generators in MW per m³/s.
@@ -59,26 +60,17 @@ hydro_trace_assignments
 
 | storage | generators | efficiency_mw_per_m3s |
 |:--|:--|--:|
-| AnthonyPieman | BASTYAN, MACKNTSH, REECE1, REECE2, TRIBUTE | 3.6 |
 | Blowering | BLOWERNG | 0.651 |
 | Dartmouth | DARTM1 | 1.441 |
 | Eildon | EILDON1, EILDON2 | 0.79 |
 | Geehi | MURRAY01, MURRAY02, MURRAY03, MURRAY04, MURRAY05, MURRAY06, MURRAY07, MURRAY08, MURRAY09, MURRAY10 | 4.258 |
-| Gordon | GO181-1, GO182-2, GO183-3 | 3.6 |
 | Guthega | GUTHEGA1, GUTHEGA2 | 2.378 |
 | Hume Dam | HUMENSW, HUMEV | 0.24 |
-| JohnButters | JBUTTERS | 3.6 |
 | Koombaloomba Dam | KAREEYA1, KAREEYA2, KAREEYA3, KAREEYA4 | 3.419 |
 | Kuranda Weir | BARRON-1, BARRON-2 | 2.32 |
-| LowerDerwent | CA111-1, CA112-2, LI111-1, LI112-2, LI113-3, MEADOWBK, WY111-1, WY111-2, WY111-3 | 3.6 |
-| MerseyForthLower | CETHANA, DEVILS_G, WI111-1 | 3.6 |
-| MerseyForthUpper | FISHER, LM111-1 | 15.973 |
-| Poatina | PO161-1, PO162-2, PO163-3, PO164-4, PO165-5, PO166-6 | 25.904 |
-| Tarraleah | TA111-1, TA111-2, TA111-3, TA112-4, TA112-5, TA112-6 | 4.183 |
-| Trevallyn | TR111-1, TR111-2, TR112-3, TR112-4 | 3.6 |
+| Tasmania | BASTYAN, CA111-1, CA112-2, CETHANA, DEVILS_G, FISHER, GO181-1, GO182-2, GO183-3, JBUTTERS, LI111-1, LI112-2, LI113-3, LK_ECHO, LM111-1, MACKNTSH, MEADOWBK, PO161-1, PO162-2, PO163-3, PO164-4, PO165-5, PO166-6, REECE1, REECE2, TA111-1, TA111-2, TA111-3, TA112-4, TA112-5, TA112-6, TR111-1, TR111-2, TR112-3, TR112-4, TRIBUTE, TU111-1, TU112-2, TU113-3, TU114-4, TU115-5, WI111-1, WY111-1, WY111-2, WY111-3 | 3.6 |
 | Tumut | TUMUT1_01, TUMUT1_02, TUMUT1_03, TUMUT1_04 | 2.81 |
 | Tumut 2 | TUMUT2_01, TUMUT2_02, TUMUT2_03, TUMUT2_04 | 2.433 |
-| Tungatinah | TU111-1, TU112-2, TU113-3, TU114-4, TU115-5 | 5.364 |
 
 
 ## Storage-fed inflow traces
@@ -138,13 +130,9 @@ DataFrame([
 
 | upstream | downstream |
 |:--|:--|
-| Tungatinah | LowerDerwent |
-| Tarraleah | LowerDerwent |
-| MerseyForthUpper | MerseyForthLower |
 | Geehi | Murray 2 Pondage |
 | Tumut 2 | Talbingo |
 | Tantangara | Talbingo |
-| Poatina | Trevallyn |
 | Tumut | Tumut 2 |
 
 
@@ -409,7 +397,7 @@ DataFrame([
 ## Where the values are used
 
 `ParseISP.read_isp2026_hydro_inflow_sources` reads the released traces and annual limits with `HYDRO2026_TRACE_GENERATORS`, `HYDRO2026_ESS_TRACE_GENERATORS`, both efficiency tables, and `HYDRO2026_MAX_ENERGY_SEASONAL_SUFFIXES`, and applies the cascade tables when `cascade_hydro_inflow = true`.
-`ParseISP._isp2026_hydro_storage_emax!` uses the cascade tables for `Generator.emax`.
+`ParseISP._isp2026_hydro_storage_emax!` uses `HYDRO2026_UNBUILT_HEAD_GENERATORS` and the cascade tables for `Generator.emax`.
 `ParseISP.build_isp2026_generator_hydro_inflow` writes `Generator_inflow_sched` from the generator groups, and `ParseISP.build_isp2026_ess_hydro_inflow` writes `ESS_inflow_sched` from the `ESS` groups.
 The station-name and turbine tables set the hydro `Generator` rows, and the Tumut 3 and pumped-hydro constants set the pumped-hydro `ESS` rows.
 

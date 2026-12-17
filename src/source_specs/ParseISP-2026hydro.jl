@@ -85,9 +85,9 @@ register_source_specs!(
     CsvSourceSpec(
         id = :hydro_traces,
         edition = 2026,
-        filename_pattern = "2026 ISP Model/2026 ISP {scenario}/Traces/hydro/*.csv",
-        description = "2026 ISP model hydro natural-inflow and max-energy-year traces: a " *
-                      "heterogeneous collection of daily, half-hourly, filename-labelled monthly " *
+        filename_pattern = "Traces/hydro/*.csv",
+        description = "2026 ISP model hydro natural-inflow and max-energy-year traces, shared " *
+                      "by the three core scenarios: half-hourly, filename-labelled monthly " *
                       "(verified daily-shaped), and max-energy-year files.",
         source_family = :hydro_traces,
     ),

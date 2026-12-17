@@ -18,7 +18,12 @@ using .ISPdatabuilder:
     build_isp2026_retirements_aux
 using .ISP2024ReportDownloader: download_reports as download_ISP24_reports
 using .ISP2026ReportDownloader: download_reports as download_ISP26_reports
-using .ISP2026FileDownloader: download_isp2026_files as download_isp2026_assets
+using .ISPFileDownloader:
+    download_isp2024_files as download_isp2024_assets,
+    download_isp2024_model as download_ISP24_model
+using .ISP2026FileDownloader:
+    download_isp2026_files as download_isp2026_assets,
+    download_isp2026_model as download_ISP26_model
 using .ISP2026InputPreparation: prepare_isp2026_inputs
 
 export build_pipeline,
@@ -31,4 +36,7 @@ export build_pipeline,
     build_isp2026_retirements_aux,
     download_ISP24_reports,
     download_ISP26_reports,
+    download_ISP24_model,
+    download_ISP26_model,
+    download_isp2024_assets,
     download_isp2026_assets

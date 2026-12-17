@@ -118,6 +118,13 @@ const ISP24_SOURCE_MANIFEST = ISPSourceManifestEntry[
         ],
     ),
     ArchiveSourceManifestEntry(
+        "isp24_model_timeslice_traces",
+        "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-timeslice-traces.zip",
+        "zip/Traces/2024-isp-timeslice-traces.zip",
+        "Traces",
+        String["timeslice/timeslice_RefYear4006.csv",],
+    ),
+    ArchiveSourceManifestEntry(
         "isp24_outlook",
         "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-generation-and-storage-outlook.zip?rev=986359059f934cc0bbbd94d0b5280e68&sc_lang=en",
         "zip/2024-isp-generation-and-storage-outlook.zip",
@@ -136,13 +143,6 @@ const ISP24_SOURCE_MANIFEST = ISPSourceManifestEntry[
             "Sensitivities/2024 ISP - Step Change - Lower EV Uptake.xlsx",
             "Sensitivities/2024 ISP - Step Change - Reduced CER Coordination.xlsx",
         ],
-    ),
-    ArchiveSourceManifestEntry(
-        "isp24_timeslice",
-        "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-timeslice-traces.zip",
-        "zip/Traces/2024-isp-timeslice-traces.zip",
-        "Traces",
-        String["timeslice/timeslice_RefYear4006.csv",],
     ),
     ArchiveSourceManifestEntry(
         "trace-isp-demand-traces-cnsw-green-energy-exports-zip",

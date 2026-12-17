@@ -68,8 +68,8 @@ The shared builder prepares static identities once and the Timeslice-dependent g
 
 | Stage | Function | Main result |
 | --- | --- | --- |
-| Acquire configured 2024 ISP material | `download_isp_assets` | Inputs workbook, EV workbook, 2019 supplement, model archive, outlook archive, Timeslice trace archive, and trace archives under the download root |
-| Expand source archives | `extract_downloads` | Extracted model, outlook, and trace directories |
+| Acquire configured 2024 ISP material | `download_isp2024_assets` and `download_ISP24_model` | Inputs workbook, EV workbook, 2019 supplement, outlook archive, and REZ boundaries; the model archive and its timeslice trace archive (`download_ISP24_model` also fetches the 2024 model solar and wind trace archives when called directly) |
+| Expand source archives | `extract_downloads` | Extracted model, outlook, and trace directories, after downloading any missing trace archive the build needs |
 | Normalise generation outlook | `build_capacity_outlook_aux` | `Auxiliary/CapacityOutlook2024.parquet` |
 | Normalise storage outlook | `build_storage_outlook_aux` | `Auxiliary/StorageEnergyOutlook2024.parquet` and `Auxiliary/StorageCapacityOutlook2024.parquet` |
 | Extract REZ capacity tables | `build_rez_capacity_aux` | `Auxiliary/REZCapacityOutlook2024.parquet` |

@@ -39,7 +39,8 @@ download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads")
 
 isdir(download_root) || error(
     "2026 ISP download root does not exist: $(download_root). Run " *
-    "download_isp2026_assets(; outdir = download_root) first.",
+    "download_isp2026_assets(; outdir = download_root) and " *
+    "download_ISP26_model(; downloadpath = download_root) first.",
 )
 
 TARGET_YEARS = collect(2026:2050)

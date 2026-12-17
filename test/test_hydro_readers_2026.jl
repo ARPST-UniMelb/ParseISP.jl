@@ -65,48 +65,15 @@ end
 
     # Model hydro traces: discovery.
     mktempdir() do directory
-        hydro_dir = joinpath(
-            directory,
-            "2026 ISP Model",
-            "2026 ISP Slower Growth",
-            "Traces",
-            "hydro",
-        )
+        hydro_dir = joinpath(directory, "Traces", "hydro")
         mkpath(hydro_dir)
-        prefixes = ["DailyNaturalInflow", "HalfHourlyNaturalInflow", "MonthlyNaturalInflow"]
-        for prefix in prefixes, i = 1:2
+        for prefix in ["HalfHourlyNaturalInflow", "MonthlyNaturalInflow"], i = 1:2
             touch(joinpath(hydro_dir, "$(prefix)_Asset$(i)_RefYear5000_Flat.csv"))
         end
         touch(joinpath(hydro_dir, "MaxEnergyYear_RefYear5000_Flat.csv"))
 
-        files = ParseISP.discover_isp2026_hydro_trace_files(directory, 1)
-        @test length(files) == 7
-    end
-
-    # Daily natural inflow trace, including a real released-date gap (not fabricated).
-    mktempdir() do directory
-        path = joinpath(directory, "DailyNaturalInflow_Gordon_RefYear5000_Flat.csv")
-        rows = Any[
-            (2042, 6, day, day == 27 ? missing : 10.0 + day) for day = 25:30 if day != 28
-        ]
-        _write_test_csv(path, ["Year", "Month", "Day", "Inflows"], rows)
-
-        table = ParseISP.read_isp2026_hydro_daily_trace(path, 3)
-        @test table.Day == [25, 26, 27, 29, 30]
-        @test table.hydro_asset == fill("Gordon", 5)
-        @test table.scenario == fill("Accelerated Transition", 5)
-        @test ismissing(table.Inflows[3])
-
-        # A renamed value column, an impossible date or a repeated day must fail rather than
-        # read the wrong column, drop the row or keep two inflows for one day.
-        for (header, rows) in (
-            (["Year", "Month", "Day", "Value"], [(2042, 6, 1, 1.0)]),
-            (["Year", "Month", "Day", "Inflows"], [(2042, 13, 1, 1.0)]),
-            (["Year", "Month", "Day", "Inflows"], [(2042, 6, 1, 1.0), (2042, 6, 1, 2.0)]),
-        )
-            _write_test_csv(path, header, rows)
-            @test_throws ArgumentError ParseISP.read_isp2026_hydro_daily_trace(path, 1)
-        end
+        files = ParseISP.discover_isp2026_hydro_trace_files(directory)
+        @test length(files) == 5
     end
 
     # Half-hourly trace, including released gaps in specific intervals.
@@ -126,15 +93,32 @@ end
         @test_throws ArgumentError ParseISP.read_isp2026_hydro_halfhourly_trace(path, 1)
     end
 
-    # Filename-labelled monthly (verified daily-shaped) trace, literal `1` column normalized to `value`.
+    # Filename-labelled monthly (verified daily-shaped) traces: the Snowy `1` column and the
+    # Tasmanian `Inflows` column are both normalized to `value`.
     mktempdir() do directory
-        path = joinpath(directory, "MonthlyNaturalInflow_Talbingo_RefYear5000_Flat.csv")
-        rows = [(2020, 7, day, Float64(day)) for day = 1:5]
-        _write_test_csv(path, ["Year", "Month", "Day", "1"], rows)
+        for (asset, column) in (("Talbingo", "1"), ("Tasmania", "Inflows"))
+            path = joinpath(directory, "MonthlyNaturalInflow_$(asset)_RefYear5000_Flat.csv")
+            rows = [(2020, 7, day, Float64(day)) for day = 1:5]
+            _write_test_csv(path, ["Year", "Month", "Day", column], rows)
 
-        table = ParseISP.read_isp2026_hydro_daily_value_trace(path, 1)
-        @test table.hydro_asset == fill("Talbingo", 5)
-        @test table.value == Float64.(1:5)
+            table = ParseISP.read_isp2026_hydro_daily_value_trace(path, 1)
+            @test table.hydro_asset == fill(asset, 5)
+            @test table.value == Float64.(1:5)
+        end
+
+        # An extra value column or a repeated day must fail rather than silently drop a
+        # column or keep two inflows for one day.
+        path = joinpath(directory, "MonthlyNaturalInflow_Tasmania_RefYear5000_Flat.csv")
+        for (header, rows) in (
+            (["Year", "Month", "Day", "Inflows", "Extra"], [(2042, 6, 1, 1.0, 2.0)]),
+            (["Year", "Month", "Day", "Inflows"], [(2042, 6, 1, 1.0), (2042, 6, 1, 2.0)]),
+        )
+            _write_test_csv(path, header, rows)
+            @test_throws ArgumentError ParseISP.read_isp2026_hydro_daily_value_trace(
+                path,
+                1,
+            )
+        end
     end
 
     # MaxEnergyYear: wide plant columns preserved verbatim in source order, no wide-to-long transform.

@@ -12,8 +12,7 @@ using ParseISP.ParseISPScrapperUtils:
     interactive_overwrite_prompt,
     prompt_skip_existing
 
-export TraceLink,
-    FileDownloadOptions, fetch_trace_links, download_traces, download_isp24_traces
+export TraceLink, FileDownloadOptions, fetch_trace_links, download_traces
 
 const ISP24_PAGE_URL = "https://www.aemo.com.au/energy-systems/major-publications/integrated-system-plan-isp/2024-integrated-system-plan-isp"
 const ISP24_DEFAULT_OUTDIR = "scrapped/ISP_2024_traces"
@@ -159,24 +158,6 @@ function download_traces(
     return filenames
 end
 
-function download_isp24_traces(;
-    page_url::AbstractString = ISP24_PAGE_URL,
-    options::FileDownloadOptions = default_trace_download_options(),
-    overwrite::Bool = false,
-    data_root::Union{Nothing,AbstractString} = nothing,
-)
-    links = fetch_trace_links(page_url = page_url)
-    println("Kept $(length(links)) ISP trace links after filtering.")
-    isempty(links) && return String[]
-    return download_traces(
-        links;
-        options = options,
-        overwrite = overwrite,
-        data_root = data_root,
-        manifest_by_url = ParseISP.ISP24_SOURCE_MANIFEST_BY_URL,
-    )
-end
-
 # --- helpers -----------------------------------------------------------------
 
 function fetch_html(
@@ -227,8 +208,7 @@ function is_isp26_trace_link(href::AbstractString)
     is_state_level_aggregate = is_demand_link && occursin(r"-poe\d+(\.zip)?$", h)
     return (is_demand_link && !is_state_level_aggregate) ||
            occursin("/2026-06-isp-solar-traces/isp-solar-traces-", h) ||
-           occursin("/2026-06-isp-wind-traces/isp-wind-traces-", h) ||
-           occursin("2026-isp-timeslice-traces.zip", h)
+           occursin("/2026-06-isp-wind-traces/isp-wind-traces-", h)
 end
 
 function sanitize_filename(s::AbstractString)

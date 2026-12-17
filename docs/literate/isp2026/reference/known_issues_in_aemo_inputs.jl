@@ -133,6 +133,7 @@ DataFrame([
 # | Arc-furnace load in leap years | PLEXOS divides by 8,784 h in the wrong years | IASR value over the true hours | `ParseISP-2026hydrogen.jl` |
 # | Hydrogen Slower Growth `lmax` | Core totals | PLEXOS `Max Load` | `ParseISP-2026hydrogen.jl` |
 # | S2 to NSA flexible electrolyser | PLEXOS object in no hydrogen demand, `Max Load` 0 | Left out; not an IASR candidate | `ParseISP-2026hydrogen.jl` |
+# | Hydro Tas NS flexibility | PLEXOS `Hydro TAS` head generator (50 MW from Dec 2030, `Mark-up` 1,000, Step Change and Accelerated Transition) with no IASR row | Left out; `Hydro TAS` storage energy stays with the 45 built units | `HYDRO2026_UNBUILT_HEAD_GENERATORS` |
 
 # ## Values missing from the sources
 #
@@ -149,7 +150,7 @@ DataFrame([
 # | Augmentation circuit counts | Counts missing or ambiguous | Set per option | `_ISP26_OPTION_CIRCUIT_COUNTS` |
 # | Tasmanian deep storage durations | 20/24/48 h split not identified | 20 h stock is zero; 24 h and 48 h solved from the totals | `ParseISP-2026odp-storage.jl` |
 # | Hydrogen monthly excess | No rule given | Moved to adjacent months | `ParseISP-2026hydrogen.jl` |
-# | Hydro trace gaps | TAS 2042-06-28 and Kuranda 2041-07-01 to 2041-08-03 missing | Previous value held | `ParseISP-2026hydroschedule.jl` |
+# | Hydro trace gaps | Kuranda 2041-07-01 to 2041-08-03 missing | Previous value held | `ParseISP-2026hydroschedule.jl` |
 # | Trevallyn seasonal columns | Relation to the unsuffixed column not stated | Not used | `HYDRO2026_MAX_ENERGY_SEASONAL_SUFFIXES` |
 
 # ## Representation choices

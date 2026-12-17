@@ -94,12 +94,12 @@ ParseISP.merge_rez_to_subregion
 ### Negative hydro inflow
 
 In 2026 builds, `net_negative_hydro_inflow=true` (the default) nets AEMO's negative hydro inflow rates against nearby positive inflow. With `reftrace = 5000` this runs once over the whole trace, before the build is split into years or date ranges. With any other reference year it runs on each window's rearranged rows.
-The affected storages are Poatina, Gordon, John Butters, Trevallyn, Mersey-Forth, and Tumut. Each negative run's window widens one row on each side until its volume is non-negative, the negative rows become zero, and the positive rows in the window are scaled down, so the inflow volume is conserved.
+The affected traces are Tasmania and Tumut. Each negative run's window widens one row on each side until its volume is non-negative, the negative rows become zero, and the positive rows in the window are scaled down, so the inflow volume is conserved.
 `false` keeps AEMO's rates, including the negative ones; the 2024 builder does not have this option.
 
 ### Hydro cascades
 
-In 2026 builds, `cascade_hydro_inflow=true` (the default) represents the released PLEXOS model's hydro cascades while keeping every station a separate unit. A downstream storage (Murray 2, Upper Tumut 2, Tumut 3, Trevallyn, the Lower Derwent stations, or Mersey-Forth Lower) receives its own natural inflow plus all natural inflow of the storages above it, converted at its own `Efficiency Incr`, and its units' `Generator.emax` adds the volumes of those storages at the same efficiency; the cascades leave Tumut 3's inherited `ESS.emax` unchanged. This runs on the source rates, before negative inflow is netted. The water arrives as it falls, not when the station above releases it.
+In 2026 builds, `cascade_hydro_inflow=true` (the default) represents the released PLEXOS model's hydro cascades while keeping every station a separate unit. A downstream storage (Murray 2, Upper Tumut 2, or Tumut 3) receives its own natural inflow plus all natural inflow of the storages above it, converted at its own `Efficiency Incr`, and its units' `Generator.emax` adds the volumes of those storages at the same efficiency; the cascades leave Tumut 3's inherited `ESS.emax` unchanged. This runs on the source rates, before negative inflow is netted. The water arrives as it falls, not when the station above releases it.
 `false` gives each storage only its own trace and head-storage `emax`, as the PLEXOS storages receive them, so Murray 2 receives no inflow. Switching the option needs another `output_root` or `overwrite=true`. [2026 ISP: Hydro storage, energy limits and cascades](generated/isp2026/reference/hydro-storage-and-cascades.md) documents the PLEXOS links and the added energy; the 2024 builder does not have this option.
 
 ### Negative demand
@@ -371,8 +371,10 @@ The key lists come from the IASR workbook and the edition's candidate lists, not
 
 ## Source acquisition
 
-`ParseISP.download_ISP24_reports` downloads selected 2024 ISP report PDFs.
-`ParseISP.download_ISP26_reports` downloads selected 2026 ISP report PDFs, `ParseISP.download_isp2026_assets` downloads selected 2026 ISP source assets, and `ParseISP.ISPdatabuilder.extract_downloads` extracts downloaded source archives.
+`ParseISP.download_ISP24_reports` and `ParseISP.download_ISP26_reports` download selected report PDFs.
+`ParseISP.download_isp2024_assets` and `ParseISP.download_isp2026_assets` download the inputs workbooks, the generation and storage outlook, and the boundary files.
+`ParseISP.download_ISP24_model` and `ParseISP.download_ISP26_model` download the PLEXOS model package: the model archive and its solar, wind, and timeslice trace archives, plus the hydro trace archive in the 2026 ISP.
+The build downloads the per-reference-year traces it needs, and `ParseISP.ISPdatabuilder.extract_downloads` extracts downloaded source archives.
 
 Download selected ISP report PDFs:
 
@@ -390,7 +392,7 @@ ParseISP.download_ISP26_reports(
 )
 ```
 
-Download and extract the selected 2026 ISP source assets:
+Download and extract the 2026 ISP source assets and PLEXOS model package:
 
 ```julia
 using ParseISP
@@ -399,12 +401,16 @@ isp2026_downloads_dir = joinpath(
     @__DIR__,
     "..",
     "data",
-    "2026",
+    "ISP26",
     "pisp-downloads",
 )
 
 source_paths = ParseISP.download_isp2026_assets(
     outdir = isp2026_downloads_dir,
+    overwrite = false,
+)
+model_paths = ParseISP.download_ISP26_model(
+    downloadpath = isp2026_downloads_dir,
     overwrite = false,
 )
 

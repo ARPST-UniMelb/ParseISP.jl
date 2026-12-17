@@ -30,7 +30,7 @@ download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads")
 
 SCENARIO = ParseISP.ISP26_ESS_STATIC_BASELINE_SCENARIO
 MODEL = ParseISP._isp_model_path(download_root, 2026, SCENARIO)
-TRACES = joinpath(dirname(MODEL), "Traces", "hydro")
+TRACES = joinpath(download_root, "Traces", "hydro")
 WORKBOOK = joinpath(download_root, "2026-isp-inputs-and-assumptions-workbook.xlsm")
 FIRST_FY, LAST_FY = 2026, 2050
 
@@ -167,6 +167,22 @@ end
 </details>
 ```
 
+`Hydro Tas NS flexibility` is a PLEXOS-only head generator of `Hydro TAS` that the workbook does not list.
+ParseISP builds no row for it, so it takes no water, and the tables below leave it out.
+
+```@raw html
+<details class="source-code"><summary>Show source code</summary>
+```
+
+````julia
+UNBUILT = ParseISP.HYDRO2026_UNBUILT_HEAD_GENERATORS
+foreach(generator -> delete!(head, generator), UNBUILT)
+````
+
+```@raw html
+</details>
+```
+
 Storages that feed pumped hydro or an `ESS` row are kept apart from conventional hydro: Shoalhaven,
 Kidston and Wivenhoe through `_ISP_PHES_PLEXOS_PUMP_UNITS`, and Snowy 2.0 and Tumut 3 through
 `HYDRO2026_ESS_TRACE_GENERATORS`.
@@ -196,7 +212,7 @@ stations(s) = join(unique(station[g] for g in generators_of[s]), ", ")
 </details>
 ```
 
-The trace filenames spell some storages differently from the model, for example `LowerDerwent` for `Lower Derwent`.
+The trace filenames spell some storages differently from the model, for example `Tasmania` for `Hydro TAS`.
 The package's cascade table uses the trace spelling, so `to_model` maps it back.
 
 ```@raw html
@@ -284,26 +300,17 @@ pairing
 | Murray 2 Pondage | Murray 2 Pondage | Cascade only | MURRAY11, MURRAY12, MURRAY13, MURRAY14 | Murray 2 | 2.493 |
 | Talbingo | Talbingo | ESS | TUMUT3_01, TUMUT3_02, TUMUT3_03, TUMUT3_04, TUMUT3_05, TUMUT3_06 | Lower Tumut | 1.325 |
 | Tantangara | Tantangara | ESS | SNO2PH01, SNO2PH02, SNO2PH03, SNO2PH04, SNO2PH05, SNO2PH06 | Snowy 2.0 | 5.713 |
-| AnthonyPieman | Anthony Pieman | Generator | BASTYAN, MACKNTSH, REECE1, REECE2, TRIBUTE | Anthony Pieman | 3.6 |
 | Blowering | Blowering | Generator | BLOWERNG | Blowering | 0.651 |
 | Dartmouth | Dartmouth | Generator | DARTM1 | Dartmouth | 1.441 |
 | Eildon | Eildon | Generator | EILDON1, EILDON2 | Eildon | 0.79 |
 | Geehi | Geehi | Generator | MURRAY01, MURRAY02, MURRAY03, MURRAY04, MURRAY05, MURRAY06, MURRAY07, MURRAY08, MURRAY09, MURRAY10 | Murray 1 | 4.258 |
-| Gordon | Gordon | Generator | GO181-1, GO182-2, GO183-3 | Gordon | 3.6 |
 | Guthega | Guthega | Generator | GUTHEGA1, GUTHEGA2 | Guthega | 2.378 |
 | Hume Dam | Hume Dam | Generator | HUMENSW, HUMEV | Hume NSW, Hume VIC | 0.24 |
-| JohnButters | John Butters | Generator | JBUTTERS | John Butters | 3.6 |
 | Koombaloomba Dam | Koombooloomba Dam | Generator | KAREEYA1, KAREEYA2, KAREEYA3, KAREEYA4 | Kareeya | 3.419 |
 | Kuranda Weir | Kuranda Weir | Generator | BARRON-1, BARRON-2 | Barron Gorge | 2.32 |
-| LowerDerwent | Lower Derwent | Generator | CA111-1, CA112-2, LI111-1, LI112-2, LI113-3, MEADOWBK, WY111-1, WY111-2, WY111-3 | Catagunya, Liapootah, Lower Derwent, Wayatinah | 3.6 |
-| MerseyForthLower | MF Low | Generator | CETHANA, DEVILS_G, WI111-1 | MF Low | 3.6 |
-| MerseyForthUpper | MF Top | Generator | FISHER, LM111-1 | MF Top | 15.973 |
-| Poatina | Poatina | Generator | PO161-1, PO162-2, PO163-3, PO164-4, PO165-5, PO166-6 | Poatina | 25.904 |
-| Tarraleah | Tarraleah | Generator | TA111-1, TA111-2, TA111-3, TA112-4, TA112-5, TA112-6 | Tarraleah | 4.183 |
-| Trevallyn | Trevallyn | Generator | TR111-1, TR111-2, TR112-3, TR112-4 | Trevallyn | 3.6 |
+| Tasmania | Hydro TAS | Generator | BASTYAN, CA111-1, CA112-2, CETHANA, DEVILS_G, FISHER, GO181-1, GO182-2, GO183-3, JBUTTERS, LI111-1, LI112-2, LI113-3, LK_ECHO, LM111-1, MACKNTSH, MEADOWBK, PO161-1, PO162-2, PO163-3, PO164-4, PO165-5, PO166-6, REECE1, REECE2, TA111-1, TA111-2, TA111-3, TA112-4, TA112-5, TA112-6, TR111-1, TR111-2, TR112-3, TR112-4, TRIBUTE, TU111-1, TU112-2, TU113-3, TU114-4, TU115-5, WI111-1, WY111-1, WY111-2, WY111-3 | Anthony Pieman, Catagunya, MF Low, MF Top, Gordon, John Butters, Liapootah, Lake Echo, Lower Derwent, Poatina, Tarraleah, Trevallyn, Tungatinah, Wayatinah | 3.6 |
 | Tumut | Tumut | Generator | TUMUT1_01, TUMUT1_02, TUMUT1_03, TUMUT1_04 | Upper Tumut 1 | 2.81 |
 | Tumut 2 | Tumut 2 | Generator | TUMUT2_01, TUMUT2_02, TUMUT2_03, TUMUT2_04 | Upper Tumut 2 | 2.433 |
-| Tungatinah | Tungatinah | Generator | TU111-1, TU112-2, TU113-3, TU114-4, TU115-5 | Tungatinah | 5.364 |
 
 
 ## Energy held by each head storage
@@ -325,7 +332,8 @@ Downstream stations are not counted: water that also passes a station below gene
 
 ````julia
 aliases = reduce(vcat, [generators_of[s] for s in conventional])
-storage_energy = ParseISP._isp_read_model_hydro_storage_energy(MODEL, aliases)
+storage_energy =
+    ParseISP._isp_read_model_hydro_storage_energy(MODEL, aliases; unbuilt = UNBUILT)
 head_storages = sort(
     DataFrame([
         (
@@ -362,24 +370,16 @@ head_storages
 | Tumut 2 | Upper Tumut 2 | Mainland | 288.0 | 1457.0 | 0.0 | 2.433 | 0.98 | 3.4 |
 | Kuranda Weir | Barron Gorge | Mainland | 70.0 | 1387.0 | 0.0 | 2.32 | 0.89 | 12.8 |
 | Murray 2 Pondage | Murray 2 | Mainland | 600.0 | 1032.0 | 0.0 | 2.493 | 0.71 | 1.2 |
-| Poatina | Poatina | Tasmania | 300.0 | 954418.0 | 0.0 | 25.904 | 6867.57 | 22891.9 |
-| Gordon | Gordon | Tasmania | 432.0 | 4.24292e6 | 0.0 | 3.6 | 4242.92 | 9821.6 |
-| Tarraleah | Tarraleah | Tasmania | 90.0 | 348021.0 | 0.0 | 4.183 | 404.38 | 4493.1 |
-| John Butters | John Butters | Tasmania | 144.0 | 238091.0 | 0.0 | 3.6 | 238.09 | 1653.4 |
-| Anthony Pieman | Anthony Pieman | Tasmania | 473.8 | 101580.0 | 0.0 | 3.6 | 101.58 | 214.4 |
-| MF Top | MF Top | Tasmania | 94.2 | 20060.0 | 0.0 | 15.973 | 89.01 | 944.9 |
-| Tungatinah | Tungatinah | Tasmania | 125.0 | 35664.0 | 0.0 | 5.364 | 53.14 | 425.1 |
-| MF Low | MF Low | Tasmania | 175.6 | 14820.0 | 0.0 | 3.6 | 14.82 | 84.4 |
-| Lower Derwent | Catagunya, Liapootah, Lower Derwent, Wayatinah | Tasmania | 216.7 | 3132.0 | 0.0 | 3.6 | 3.13 | 14.5 |
-| Trevallyn | Trevallyn | Tasmania | 93.0 | 2302.0 | 0.0 | 3.6 | 2.3 | 24.8 |
+| Hydro TAS | Anthony Pieman, Catagunya, MF Low, MF Top, Gordon, John Butters, Liapootah, Lake Echo, Lower Derwent, Poatina, Tarraleah, Trevallyn, Tungatinah, Wayatinah | Tasmania | 2176.7 | 5.96101e6 | 0.0 | 3.6 | 5961.01 | 2738.6 |
 
 
-The sizes range from multi-year reservoirs (Gordon and Poatina, about 9,800 and 22,900 hours) to pondages and weirs holding a few hours (Murray 2 Pondage, Tumut 2, Kuranda Weir).
+The sizes range from multi-year reservoirs (Dartmouth and Eildon, about 8,500 and 5,500 hours) to pondages and weirs holding a few hours (Murray 2 Pondage, Tumut 2, Kuranda Weir).
+Hydro TAS holds the whole Tasmanian scheme, about 2,700 hours of its units' output.
 Kareeya and Barron Gorge are labelled run-of-river, but only Kuranda Weir behaves like one: Koombooloomba Dam holds about 2,000 hours of Kareeya's output.
 
 ## Stations limited by an annual energy limit
 
-Thirteen units have no head storage.
+Twelve units have no head storage.
 PLEXOS limits each one only by its `Max Energy Year`, so it can place the year's energy at any time within the financial year.
 The file's `Year` is the year a financial year ends; ParseISP reads it with `_isp2026_hydro_annual_limits`.
 
@@ -421,7 +421,6 @@ annual_rows
 |:--|:--|--:|--:|--:|--:|:--|--:|
 | Bogong / Mackay | BOGONG1 | 70.0 | 49.5 | 7.783 | 68.925 | 2026-27 | 11.2 |
 | Bogong / Mackay | BOGONG2 | 70.0 | 49.5 | 7.783 | 68.925 | 2026-27 | 11.2 |
-| Lake Echo | LK_ECHO | 32.4 | 71.4 | 0.709 | 109.396 | 2027-28 | 38.5 |
 | Bogong / Mackay | MCKAY11 | 26.7 | 16.5 | 2.594 | 22.975 | 2026-27 | 9.8 |
 | Bogong / Mackay | MCKAY12 | 26.7 | 16.5 | 2.594 | 22.975 | 2026-27 | 9.8 |
 | Bogong / Mackay | MCKAY13 | 26.7 | 16.5 | 2.594 | 22.975 | 2026-27 | 9.8 |
@@ -441,10 +440,6 @@ The [2025 IASR, Appendix A2.4 (p. 222)](../../../../../data/ISP26/pisp-reports/2
 Its footnote 244 adds:
 
 > These generators are fed from a very large storage (Rocky Valley Dam), which effectively means they have an annual energy supply from rain and snow that they can use flexibly throughout the year. Annual capacity factor constraints are therefore most appropriate to constrain the generation from these units.
-
-No 2026 ISP report names Lake Echo.
-[Appendix A2.2 (pp. 219–220)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=219) only says that where the Tasmanian topology simplifies a cascade, the generators are operated "in a run-of-river-like fashion".
-In the PLEXOS model Lake Echo, like the Kiewa units, has an annual limit and no head storage.
 
 For these units ParseISP writes the annual limit as a constant MW inflow for each financial year in `Generator_inflow_sched`, which keeps the annual energy but not PLEXOS's freedom to shift it within the year.
 
@@ -499,20 +494,17 @@ sort(limit_rows, :max_over_storage)
 | storage | stations | MW | mean_GWh | max_GWh | max_in_FY | capacity_factor_at_max_pct | storage_GWh | max_over_storage |
 |:--|:--|--:|--:|--:|:--|--:|--:|--:|
 | Eildon | Eildon | 135.0 | 80.8 | 145.5 | 2022-23 | 12.3 | 743.26 | 0.2 |
-| Poatina | Poatina | 300.0 | 1260.0 | 1757.4 | 2026-27 | 66.9 | 6867.57 | 0.26 |
 | Dartmouth | Dartmouth | 185.0 | 239.4 | 516.0 | 2031-32 | 31.8 | 1563.48 | 0.33 |
-| Gordon | Gordon | 432.0 | 1139.3 | 1532.6 | 2019-20 | 40.5 | 4242.92 | 0.36 |
+| Hydro TAS | Anthony Pieman, Catagunya, MF Low, MF Top, Gordon, John Butters, Liapootah, Lake Echo, Lower Derwent, Poatina, Tarraleah, Trevallyn, Tungatinah, Wayatinah | 2176.7 | 3619.4 | 4704.2 | 2029-30 | 24.7 | 5961.01 | 0.79 |
 | Koombooloomba Dam | Kareeya | 86.4 | 121.8 | 169.0 | 2026-27 | 22.3 | 175.22 | 0.96 |
 | Blowering | Blowering | 80.0 | 205.3 | 364.0 | 2028-29 | 51.9 | 291.14 | 1.25 |
 | Hume Dam | Hume NSW, Hume VIC | 58.0 | 206.1 | 296.7 | 2022-23 | 58.4 | 202.67 | 1.46 |
-| John Butters | John Butters | 144.0 | 561.1 | 747.3 | 2019-20 | 59.2 | 238.09 | 3.14 |
 | Guthega | Guthega | 60.0 | 145.1 | 205.6 | 2022-23 | 39.1 | 1.09 | 188.05 |
 | Kuranda Weir | Barron Gorge | 70.0 | 101.0 | 170.4 | 2022-23 | 27.8 | 0.89 | 190.66 |
-| Trevallyn | Trevallyn | 93.0 | 587.6 | 1053.1 | 2022-23 | 129.3 | 2.3 | 457.46 |
 
 
-Large reservoirs (Gordon, Poatina, Dartmouth, Eildon) hold several times their largest year.
-Pondages (Guthega, Trevallyn, Kuranda Weir) hold well under a day, so their annual limit is a budget, not a storage size.
+Large reservoirs (Eildon, Dartmouth) hold several times their largest year, and Hydro TAS about 1.3 times.
+Pondages (Guthega, Kuranda Weir) hold well under a day, so their annual limit is a budget, not a storage size.
 
 ## Inflow above turbine capacity
 
@@ -561,20 +553,11 @@ sort(turbine_rows, :share_above_turbine_pct; rev = true)
 | storage | stations | turbine_flow_m3s | mean_inflow_m3s | max_inflow_m3s | share_above_turbine_pct | max_spill_m3s |
 |:--|:--|--:|--:|--:|--:|:--|
 | Koombooloomba Dam | Kareeya | 25.3 | 22.1 | 1647.0 | 36.2 | 115.0 |
-| Tarraleah | Tarraleah | 21.5 | 16.6 | 53.8 | 35.6 |  |
-| MF Top | MF Top | 5.9 | 3.6 | 12.9 | 22.6 |  |
-| Poatina | Poatina | 11.6 | 5.6 | 311.7 | 14.2 |  |
-| Anthony Pieman | Anthony Pieman | 131.6 | 59.0 | 464.6 | 14.1 |  |
-| Tungatinah | Tungatinah | 23.3 | 12.9 | 89.3 | 13.2 |  |
-| John Butters | John Butters | 40.0 | 17.8 | 309.7 | 12.4 |  |
 | Kuranda Weir | Barron Gorge | 30.2 | 23.5 | 6394.9 | 10.8 | 1000.0 |
-| Trevallyn | Trevallyn | 25.8 | 13.1 | 615.4 | 10.8 |  |
+| Hydro TAS | Anthony Pieman, Catagunya, MF Low, MF Top, Gordon, John Butters, Liapootah, Lake Echo, Lower Derwent, Poatina, Tarraleah, Trevallyn, Tungatinah, Wayatinah | 604.6 | 284.8 | 943.8 | 8.1 |  |
 | Hume Dam | Hume NSW, Hume VIC | 241.7 | 126.5 | 1075.5 | 7.1 | 240.0 |
-| Gordon | Gordon | 120.0 | 36.1 | 666.2 | 6.0 |  |
-| MF Low | MF Low | 48.8 | 15.1 | 71.4 | 4.7 |  |
 | Guthega | Guthega | 25.2 | 8.4 | 41.4 | 3.4 |  |
 | Blowering | Blowering | 122.9 | 44.1 | 203.7 | 0.7 | 120.0 |
-| Lower Derwent | Catagunya, Liapootah, Lower Derwent, Wayatinah | 60.2 | 6.6 | 122.7 | 0.6 |  |
 | Dartmouth | Dartmouth | 128.4 | 24.5 | 256.9 | 0.3 | 140.0 |
 | Eildon | Eildon | 170.9 | 34.0 | 421.5 | 0.3 | 150.0 |
 | Geehi | Murray 1 | 223.1 | 31.0 | 83.8 | 0.0 |  |
@@ -643,13 +626,9 @@ sort(links, [:to, :from])
 | Kidston Upper | Kidston Lower | tailrace of Kidston Pumped Hydro | no | no |
 | Bendeela Pondage | Lake Yarrunga | tailrace of Shoalhaven_Bendeela | no | no |
 | Fitzroy Falls | Lake Yarrunga | waterway Fitzroy Falls- Lake Yarrunga (no limit) | no | no |
-| Tarraleah | Lower Derwent | tailrace of Tarraleah; waterway Tarraleah-Lower Derwent (no limit) | yes | yes |
-| Tungatinah | Lower Derwent | tailrace of Tungatinah; waterway Tungatinah-Lower Derwent (no limit) | yes | yes |
-| MF Top | MF Low | tailrace of MF Top; waterway MF Top-MF Low (no limit) | yes | yes |
 | Geehi | Murray 2 Pondage | tailrace of Murray 1 | yes | no |
 | Tantangara | Talbingo | tailrace of Snowy 2.0 | yes | yes |
 | Tumut 2 | Talbingo | tailrace of Upper Tumut 2; waterway Tumut 2 River Outlet (up to 170.8 m³/s); waterway Tumut 2 Spillway (up to 2150.0 m³/s) | yes | yes |
-| Poatina | Trevallyn | tailrace of Poatina; waterway Poatina-Trevallyn (no limit) | yes | yes |
 | Tantangara | Tumut | waterway Indirect - Tantangara to Tumut (no limit) | yes | yes |
 | Tumut | Tumut 2 | tailrace of Upper Tumut 1; waterway Tumut River Outlet (up to 203.8 m³/s); waterway Tumut River Spillway (up to 1926.0 m³/s) | yes | yes |
 | Split Yard Creek Dam | Wivenhoe | tailrace of Wivenhoe | no | no |
@@ -687,8 +666,6 @@ sort(unique(leaving), [:storage, :route])
 
 | storage | route | limit |
 |:--|:--|:--|
-| Anthony Pieman | tailrace of Anthony Pieman | turbine flow |
-| Anthony Pieman | waterway Anthony Pieman-Out | no limit |
 | Blowering | spill | up to 120.0 m³/s |
 | Blowering | tailrace of Blowering | turbine flow |
 | Blowering | waterway Blowering-Out | no limit |
@@ -700,8 +677,6 @@ sort(unique(leaving), [:storage, :route])
 | Eildon | waterway Eildon-Out | no limit |
 | Geehi | waterway Geehi River Outlet | up to 42.5 m³/s |
 | Geehi | waterway Geehi Spillway | up to 1557.0 m³/s |
-| Gordon | tailrace of Gordon | turbine flow |
-| Gordon | waterway Gordon-Out | no limit |
 | Guthega | tailrace of Guthega | turbine flow |
 | Guthega | waterway Guthega River Outlet | up to 49.6 m³/s |
 | Guthega | waterway Guthega Spillway | up to 1420.0 m³/s |
@@ -709,8 +684,21 @@ sort(unique(leaving), [:storage, :route])
 | Hume Dam | tailrace of Hume NSW | turbine flow |
 | Hume Dam | tailrace of Hume VIC | turbine flow |
 | Hume Dam | waterway Hume Dam-Out | no limit |
-| John Butters | tailrace of John Butters | turbine flow |
-| John Butters | waterway John Butters-Out | no limit |
+| Hydro TAS | tailrace of Anthony Pieman | turbine flow |
+| Hydro TAS | tailrace of Catagunya | turbine flow |
+| Hydro TAS | tailrace of Gordon | turbine flow |
+| Hydro TAS | tailrace of John Butters | turbine flow |
+| Hydro TAS | tailrace of Lake Echo | turbine flow |
+| Hydro TAS | tailrace of Liapootah | turbine flow |
+| Hydro TAS | tailrace of Lower Derwent | turbine flow |
+| Hydro TAS | tailrace of MF Low | turbine flow |
+| Hydro TAS | tailrace of MF Top | turbine flow |
+| Hydro TAS | tailrace of Poatina | turbine flow |
+| Hydro TAS | tailrace of Tarraleah | turbine flow |
+| Hydro TAS | tailrace of Trevallyn | turbine flow |
+| Hydro TAS | tailrace of Tungatinah | turbine flow |
+| Hydro TAS | tailrace of Wayatinah | turbine flow |
+| Hydro TAS | waterway Hydro TAS-Out | no limit |
 | Jounama Pondage | waterway Jounama River Outlet | up to 62.3 m³/s |
 | Jounama Pondage | waterway Jounama Spillway | up to 3965.0 m³/s |
 | Koombooloomba Dam | spill | up to 115.0 m³/s |
@@ -719,26 +707,13 @@ sort(unique(leaving), [:storage, :route])
 | Kuranda Weir | spill | up to 1000.0 m³/s |
 | Kuranda Weir | tailrace of Barron Gorge | turbine flow |
 | Kuranda Weir | waterway Kuranda Weir-Out | no limit |
-| Lower Derwent | tailrace of Catagunya | turbine flow |
-| Lower Derwent | tailrace of Liapootah | turbine flow |
-| Lower Derwent | tailrace of Lower Derwent | turbine flow |
-| Lower Derwent | tailrace of Wayatinah | turbine flow |
-| Lower Derwent | waterway Lower Derwent-Out | no limit |
-| MF Low | tailrace of MF Low | turbine flow |
-| MF Low | waterway MF Low-Out | no limit |
-| MF Top | waterway MF Top-Out | no limit |
 | Murray 2 Pondage | tailrace of Murray 2 | turbine flow |
 | Murray 2 Pondage | waterway Murray 2 River Outlet | up to 5.7 m³/s |
 | Murray 2 Pondage | waterway Murray 2 Spillway | up to 566.0 m³/s |
-| Poatina | waterway Poatina-Out | no limit |
 | Talbingo | waterway Talbingo River Outlet | up to 70.8 m³/s |
 | Talbingo | waterway Talbingo Spillway | up to 4250.0 m³/s |
 | Tantangara | waterway Tantangara River Outlet | up to 28.3 m³/s |
 | Tantangara | waterway Tantangara Spillway | up to 900.0 m³/s |
-| Tarraleah | waterway Tarraleah-Out | no limit |
-| Trevallyn | tailrace of Trevallyn | turbine flow |
-| Trevallyn | waterway Trevallyn-Out | no limit |
-| Tungatinah | waterway Tungatinah-Out | no limit |
 
 
 Pumping moves water from a generator's `Tail Storage` back to its head storage.
@@ -810,12 +785,14 @@ Figure 85 shows the Tasmanian topology: Tungatinah and Tarraleah release into Lo
 
 *Figure 85, "Hydro Tasmania scheme topology", [2025 IASR, p. 220](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=220). © AEMO.*
 
-### Tasmanian traces are local inflow
+The released model does not draw this topology.
+It gives the whole scheme one storage, `Hydro TAS`, fed by one trace, `MonthlyNaturalInflow_Tasmania`, and every Tasmanian unit draws on it at 3.6 MW per m³/s, so the model has no Tasmanian cascade.
+
+### The Tasmania trace is the scheme inflow
 
 The workbook gives the inflow of the whole Hydro Tasmania scheme in GWh for each hydrological year.
-Converting each Tasmanian trace only at its own station falls short of that total by about 15%.
-Adding the efficiency of every station below brings it within about 3%, which shows that the downstream traces do not already contain the upstream water.
-Both columns are computed by the package: `own_station_GWh` from the released inflow as ParseISP reads it, and `with_cascades_GWh` after `ParseISP._isp2026_hydro_cascade_inflows`, the function the build applies (see [How ParseISP represents cascades](#How-ParseISP-represents-cascades)).
+The Tasmania trace at 3.6 MW per m³/s is within about 1.5% of it in every year.
+`trace_GWh` is computed from the released inflow as ParseISP reads it.
 Each financial year is matched to its hydrological year by the package's `RefYear5000` hydro clock (see [Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000)).
 
 ```@raw html
@@ -824,18 +801,11 @@ Each financial year is matched to its hydrological year by the package's `RefYea
 
 ````julia
 released = ParseISP._isp2026_hydro_inflows(download_root, [SCENARIO])
-cascaded = ParseISP._isp2026_hydro_cascade_inflows(released.gen, released.ess)
-tas_groups = Set(
-    group for (group, aliases) in merge(
-        ParseISP.HYDRO2026_TRACE_GENERATORS,
-        ParseISP.HYDRO2026_CASCADE_ONLY_GENERATORS,
-    ) if node[first(aliases)] == "TAS"
-)
-function fy_energy_gwh(daily, fy)
-    rows = daily[in(tas_groups).(daily.inflow_group), :]
+function fy_energy_gwh(rows, fy)
+    rows = rows[(rows.inflow_group .== "Tasmania"), :]
     rows = rows[ParseISP.financial_year_start_year.(rows.date) .== fy, :]
-    return sum(mean(g.equivalent_mw) for g in groupby(rows, :inflow_group)) * fy_hours(fy) /
-           1000
+    days = Dates.value.(diff(vcat(Date.(rows.date), Date(fy + 1, 7, 1))))
+    return sum(rows.equivalent_mw .* days) * 24 / 1000
 end
 
 specs =
@@ -853,17 +823,14 @@ workbook_gwh = Dict(
 tas_rows = DataFrame([
     begin
         hydro_year = strip(string(ParseISP._isp_hydro_clock_year(2026, fy)))
-        own = fy_energy_gwh(released.gen, fy)
-        cascade = fy_energy_gwh(cascaded.gen, fy)
+        trace = fy_energy_gwh(released.gen, fy)
         book = workbook_gwh[hydro_year]
         (
             financial_year = fy_label(fy),
             hydro_year = hydro_year,
             workbook_GWh = r(book, 0),
-            own_station_GWh = r(own, 0),
-            own_station_diff_pct = r(100 * (own / book - 1)),
-            with_cascades_GWh = r(cascade, 0),
-            with_cascades_diff_pct = r(100 * (cascade / book - 1)),
+            trace_GWh = r(trace, 0),
+            diff_pct = r(100 * (trace / book - 1)),
         )
     end for fy = FIRST_FY:LAST_FY
 ])
@@ -874,33 +841,33 @@ tas_rows
 </details>
 ```
 
-| financial_year | hydro_year | workbook_GWh | own_station_GWh | own_station_diff_pct | with_cascades_GWh | with_cascades_diff_pct |
-|:--|:--|--:|--:|--:|--:|--:|
-| 2026-27 | 2011 | 10275.0 | 8805.0 | -14.3 | 10165.0 | -1.1 |
-| 2027-28 | 2012 | 9149.0 | 7774.0 | -15.0 | 9019.0 | -1.4 |
-| 2028-29 | 2013 | 7031.0 | 5866.0 | -16.6 | 6839.0 | -2.7 |
-| 2029-30 | 2014 | 11145.0 | 9549.0 | -14.3 | 11011.0 | -1.2 |
-| 2030-31 | 2015 | 8114.0 | 6875.0 | -15.3 | 8028.0 | -1.1 |
-| 2031-32 | 2016 | 8592.0 | 7277.0 | -15.3 | 8459.0 | -1.5 |
-| 2032-33 | 2017 | 9997.0 | 8529.0 | -14.7 | 9870.0 | -1.3 |
-| 2033-34 | 2018 | 9122.0 | 7767.0 | -14.9 | 9034.0 | -1.0 |
-| 2034-35 | 2019 | 9041.0 | 7735.0 | -14.5 | 8979.0 | -0.7 |
-| 2035-36 | 2020 | 10177.0 | 8693.0 | -14.6 | 9998.0 | -1.8 |
-| 2036-37 | 2021 | 7794.0 | 6599.0 | -15.3 | 7672.0 | -1.6 |
-| 2037-38 | 2022 | 9417.0 | 8040.0 | -14.6 | 9424.0 | 0.1 |
-| 2038-39 | 2023 | 9413.0 | 8146.0 | -13.5 | 9384.0 | -0.3 |
-| 2039-40 | 2024 | 6384.0 | 5439.0 | -14.8 | 6310.0 | -1.2 |
-| 2040-41 | 2020 | 10177.0 | 8676.0 | -14.7 | 9977.0 | -2.0 |
-| 2041-42 | 2007 (Dry) | 6208.0 | 5206.0 | -16.1 | 6076.0 | -2.1 |
-| 2042-43 | 2011 | 10275.0 | 8808.0 | -14.3 | 10168.0 | -1.0 |
-| 2043-44 | 2012 | 9149.0 | 7731.0 | -15.5 | 8969.0 | -2.0 |
-| 2044-45 | 2013 | 7031.0 | 5855.0 | -16.7 | 6827.0 | -2.9 |
-| 2045-46 | 2014 | 11145.0 | 9554.0 | -14.3 | 11017.0 | -1.2 |
-| 2046-47 | 2015 | 8114.0 | 6879.0 | -15.2 | 8031.0 | -1.0 |
-| 2047-48 | 2016 | 8592.0 | 7236.0 | -15.8 | 8411.0 | -2.1 |
-| 2048-49 | 2017 | 9997.0 | 8526.0 | -14.7 | 9866.0 | -1.3 |
-| 2049-50 | 2018 | 9122.0 | 7765.0 | -14.9 | 9031.0 | -1.0 |
-| 2050-51 | 2019 | 9041.0 | 7692.0 | -14.9 | 8932.0 | -1.2 |
+| financial_year | hydro_year | workbook_GWh | trace_GWh | diff_pct |
+|:--|:--|--:|--:|--:|
+| 2026-27 | 2011 | 10275.0 | 10293.0 | 0.2 |
+| 2027-28 | 2012 | 9149.0 | 9148.0 | -0.0 |
+| 2028-29 | 2013 | 7031.0 | 6967.0 | -0.9 |
+| 2029-30 | 2014 | 11145.0 | 11139.0 | -0.1 |
+| 2030-31 | 2015 | 8114.0 | 8155.0 | 0.5 |
+| 2031-32 | 2016 | 8592.0 | 8588.0 | -0.1 |
+| 2032-33 | 2017 | 9997.0 | 9998.0 | 0.0 |
+| 2033-34 | 2018 | 9122.0 | 9162.0 | 0.4 |
+| 2034-35 | 2019 | 9041.0 | 9107.0 | 0.7 |
+| 2035-36 | 2020 | 10177.0 | 10127.0 | -0.5 |
+| 2036-37 | 2021 | 7794.0 | 7800.0 | 0.1 |
+| 2037-38 | 2022 | 9417.0 | 9551.0 | 1.4 |
+| 2038-39 | 2023 | 9413.0 | 9512.0 | 1.0 |
+| 2039-40 | 2024 | 6384.0 | 6438.0 | 0.8 |
+| 2040-41 | 2020 | 10177.0 | 10105.0 | -0.7 |
+| 2041-42 | 2007 (Dry) | 6208.0 | 6202.0 | -0.1 |
+| 2042-43 | 2011 | 10275.0 | 10296.0 | 0.2 |
+| 2043-44 | 2012 | 9149.0 | 9097.0 | -0.6 |
+| 2044-45 | 2013 | 7031.0 | 6955.0 | -1.1 |
+| 2045-46 | 2014 | 11145.0 | 11144.0 | -0.0 |
+| 2046-47 | 2015 | 8114.0 | 8159.0 | 0.6 |
+| 2047-48 | 2016 | 8592.0 | 8539.0 | -0.6 |
+| 2048-49 | 2017 | 9997.0 | 9994.0 | -0.0 |
+| 2049-50 | 2018 | 9122.0 | 9159.0 | 0.4 |
+| 2050-51 | 2019 | 9041.0 | 9060.0 | 0.2 |
 
 
 ## How ParseISP represents cascades
@@ -961,13 +928,9 @@ cascade_links
 
 | upstream | downstream | model_link |
 |:--|:--|:--|
-| Tungatinah | LowerDerwent | tailrace of Tungatinah; waterway Tungatinah-Lower Derwent (no limit) |
-| Tarraleah | LowerDerwent | tailrace of Tarraleah; waterway Tarraleah-Lower Derwent (no limit) |
-| MerseyForthUpper | MerseyForthLower | tailrace of MF Top; waterway MF Top-MF Low (no limit) |
 | Geehi | Murray 2 Pondage | tailrace of Murray 1 |
 | Tumut 2 | Talbingo | tailrace of Upper Tumut 2; waterway Tumut 2 River Outlet (up to 170.8 m³/s); waterway Tumut 2 Spillway (up to 2150.0 m³/s) |
 | Tantangara | Talbingo | tailrace of Snowy 2.0 |
-| Poatina | Trevallyn | tailrace of Poatina; waterway Poatina-Trevallyn (no limit) |
 | Tumut | Tumut 2 | tailrace of Upper Tumut 1; waterway Tumut River Outlet (up to 203.8 m³/s); waterway Tumut River Spillway (up to 1926.0 m³/s) |
 
 
@@ -1043,11 +1006,8 @@ added_rows
 
 | storage | stations | region | receives_from | own_trace_m3s | upstream_water_m3s | own_GWh_per_year | added_GWh_per_year |
 |:--|:--|:--|:--|--:|--:|--:|--:|
-| Lower Derwent | Catagunya, Liapootah, Lower Derwent, Wayatinah | Tasmania | Tarraleah, Tungatinah | 6.59 | 29.46 | 208.0 | 930.0 |
-| MF Low | MF Low | Tasmania | MF Top | 15.08 | 3.62 | 476.0 | 114.0 |
 | Murray 2 Pondage | Murray 2 | Mainland | Geehi | 0.0 | 31.0 | 0.0 | 678.0 |
 | Talbingo | Lower Tumut | Mainland | Tantangara, Tumut 2 | 3.78 | 29.71 | 44.0 | 345.0 |
-| Trevallyn | Trevallyn | Tasmania | Poatina | 13.07 | 5.56 | 412.0 | 175.0 |
 | Tumut 2 | Upper Tumut 2 | Mainland | Tumut | 0.65 | 22.07 | 14.0 | 471.0 |
 
 
@@ -1100,8 +1060,8 @@ totals
 | region | without_cascades_GWh_per_year | added_GWh_per_year | added_pct |
 |:--|--:|--:|--:|
 | Mainland | 4831.0 | 1494.0 | 30.9 |
-| Tasmania | 7713.0 | 1219.0 | 15.8 |
-| NEM | 12544.0 | 2713.0 | 21.6 |
+| Tasmania | 8988.0 | 0.0 | 0.0 |
+| NEM | 13819.0 | 1494.0 | 10.8 |
 
 
 The figure without cascades overstates usable energy at Kareeya and Barron Gorge, whose inflow often exceeds turbine flow (see [Inflow above turbine capacity](#Inflow-above-turbine-capacity)).
@@ -1153,14 +1113,11 @@ emax_rows
 
 | storage | stations | MW | head_storage_GWh | with_cascades_GWh | hours_with_cascades |
 |:--|:--|--:|--:|--:|--:|
-| Lower Derwent | Catagunya, Liapootah, Lower Derwent, Wayatinah | 216.7 | 3.13 | 386.82 | 1785.0 |
-| MF Low | MF Low | 175.6 | 14.82 | 34.88 | 198.6 |
 | Murray 2 Pondage | Murray 2 | 600.0 | 0.71 | 9.49 | 15.8 |
-| Trevallyn | Trevallyn | 93.0 | 2.3 | 956.72 | 10287.3 |
 | Tumut 2 | Upper Tumut 2 | 288.0 | 0.98 | 33.79 | 117.3 |
 
 
-Trevallyn holds a copy of Great Lake (Poatina's storage) at its own efficiency, about 10,000 hours of its output.
+Tumut 2 holds a copy of Tumut's storage at its own efficiency, about 117 hours of its output, and Murray 2 Pondage a copy of Geehi's, about 16 hours.
 
 ## The 2024 ISP
 
@@ -1205,7 +1162,7 @@ impossible
 
 
 The four Trevallyn unit columns carry the same value, which looks like a station total copied onto each unit.
-ParseISP does not use them, because Trevallyn takes its inflow trace, and it already leaves Trevallyn's `_summer` and `_winter` columns unused.
+ParseISP does not use them, because Trevallyn's units take the Tasmania inflow trace, and it already leaves Trevallyn's `_summer` and `_winter` columns unused.
 
 Annual limits below 1% capacity factor:
 
@@ -1238,3 +1195,4 @@ unique(low, [:unit, :GWh])
 
 
 No 2026 ISP report explains Lake Echo's limit of under 1 GWh in that hydrological year.
+Lake Echo takes the Tasmania inflow trace, so ParseISP does not use the limit.

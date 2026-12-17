@@ -11,8 +11,7 @@ using Dates: Date, DateFormat
 using Tables
 using CSV
 
-export download_isp_assets,
-    extract_downloads,
+export extract_downloads,
     build_capacity_outlook_aux,
     build_isp2026_capacity_outlook_aux,
     build_isp2026_storage_capacity_outlook_aux,
@@ -36,118 +35,6 @@ function data_dirs(data_root::AbstractString = DEFAULT_DATA_ROOT)
         traces_dest = normpath(root, "Traces"),
         outlook_core = normpath(root, "Core"),
         outlook_aux = normpath(root, "Auxiliary"),
-    )
-end
-
-function maybe_throttle(throttle_seconds::Union{Nothing,Real})
-    throttle_seconds !== nothing && return throttle_seconds
-    throttle_env = get(ENV, "ISP_DOWNLOAD_THROTTLE", "")
-    return isempty(throttle_env) ? nothing : parse(Float64, throttle_env)
-end
-
-"""Download ISP reference files/traces under `data_root`; return downloaded paths and options in a named tuple."""
-function download_isp_assets(;
-    data_root::AbstractString = DEFAULT_DATA_ROOT,
-    confirm_overwrite::Bool = true,
-    skip_existing::Bool = true,
-    overwrite::Bool = false,
-    throttle_seconds::Union{Nothing,Real} = nothing,
-    include_traces::Bool = true,
-)
-    dirs = data_dirs(data_root)
-    traces_options = FileDownloadOptions(
-        outdir = dirs.trace_zip_root,
-        confirm_overwrite = confirm_overwrite,
-        skip_existing = skip_existing,
-        throttle_seconds = maybe_throttle(throttle_seconds),
-    )
-    files_options = FileDownloadOptions(
-        outdir = dirs.root,
-        confirm_overwrite = confirm_overwrite,
-        skip_existing = skip_existing,
-    )
-    files_options_zip = FileDownloadOptions(
-        outdir = dirs.zip_root,
-        confirm_overwrite = confirm_overwrite,
-        skip_existing = skip_existing,
-    )
-
-    isp24_inputs_path = download_isp_file(
-        :isp24_inputs;
-        options = files_options,
-        overwrite = overwrite,
-        data_root = dirs.root,
-    )
-    iasr23_ev_workbook_path = download_isp_file(
-        :iasr23_ev_workbook;
-        options = files_options,
-        overwrite = overwrite,
-        data_root = dirs.root,
-    )
-    isp19_inputs_path = download_isp_file(
-        :isp19_inputs_v13;
-        options = files_options,
-        overwrite = overwrite,
-        data_root = dirs.root,
-    )
-    isp24_model_path = if include_traces
-        download_isp_file(
-            :isp24_model;
-            options = files_options_zip,
-            overwrite = overwrite,
-            data_root = dirs.root,
-        )
-    end
-    # Line capacity schedules read the Timeslice trace, so it is fetched even without traces.
-    isp24_timeslice_path = download_isp_file(
-        :isp24_timeslice;
-        options = files_options,
-        overwrite = overwrite,
-        data_root = dirs.root,
-    )
-    isp24_outlook_path = download_isp_file(
-        :isp24_outlook;
-        options = files_options_zip,
-        overwrite = overwrite,
-        data_root = dirs.root,
-    )
-    isp24_rez_boundaries_path = download_isp_file(
-        :isp24_rez_boundaries_gis;
-        options = files_options,
-        overwrite = overwrite,
-        data_root = dirs.root,
-    )
-    downloaded_traces =
-        include_traces ?
-        download_isp24_traces(
-            options = traces_options,
-            overwrite = overwrite,
-            data_root = dirs.root,
-        ) : String[]
-
-    downloaded_files =
-        [isp24_inputs_path, iasr23_ev_workbook_path, isp24_outlook_path, isp19_inputs_path]
-    include_traces && insert!(downloaded_files, 3, isp24_model_path)
-    isempty(isp24_rez_boundaries_path) || push!(downloaded_files, isp24_rez_boundaries_path)
-    isempty(isp24_timeslice_path) || push!(downloaded_traces, isp24_timeslice_path)
-
-    @info(
-        "Downloaded $(length(downloaded_files)) ISP reference files to $(files_options.outdir)"
-    )
-    @info(
-        "Downloaded $(length(downloaded_traces)) ISP trace files to $(traces_options.outdir)"
-    )
-
-    return (
-        files = downloaded_files,
-        iasr23_ev_workbook = iasr23_ev_workbook_path,
-        traces = downloaded_traces,
-        options = (
-            files = files_options,
-            zip_files = files_options_zip,
-            trace = traces_options,
-        ),
-        dirs = dirs,
     )
 end
 
@@ -322,8 +209,6 @@ end
 """Download assets, extract archives and build auxiliary outlooks."""
 function build_pipeline(;
     data_root::AbstractString = DEFAULT_DATA_ROOT,
-    confirm_overwrite::Bool = true,
-    skip_existing::Bool = true,
     throttle_seconds::Union{Nothing,Real} = nothing,
     overwrite_extracts::Bool = false,
     save_auxiliary_csv::Bool = false,
@@ -333,14 +218,19 @@ function build_pipeline(;
     remove_trace_formats::AbstractVector{Symbol} = Symbol[],
 )
     ParseISP._validate_trace_formats(add_trace_formats, remove_trace_formats; build = true)
+    manifest = filter(
+        entry ->
+            !(entry isa ParseISP.ArchiveSourceManifestEntry) ||
+            ParseISP._isp_build_model_archive_included(entry.key),
+        ParseISP.ISP24_SOURCE_MANIFEST,
+    )
     downloads =
         download_files ?
-        download_isp_assets(;
-            data_root = data_root,
-            confirm_overwrite = confirm_overwrite,
-            skip_existing = skip_existing,
-            throttle_seconds = throttle_seconds,
-            include_traces = false,
+        ParseISP._download_isp_build_sources(
+            Val(2024),
+            data_root,
+            manifest;
+            throttle_seconds,
         ) : nothing
     extraction = extract_downloads(;
         data_root = data_root,
@@ -349,7 +239,7 @@ function build_pipeline(;
         add_trace_formats,
         remove_trace_formats,
         download_from_AEMO = download_files,
-        manifest = ParseISP.ISP24_SOURCE_MANIFEST,
+        manifest,
     )
     capacity = build_capacity_outlook_aux(; data_root, save_auxiliary_csv)
     storage = build_storage_outlook_aux(; data_root, save_auxiliary_csv)

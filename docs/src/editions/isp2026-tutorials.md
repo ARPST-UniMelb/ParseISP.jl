@@ -12,7 +12,7 @@ You don't need a full build to get started, so pick a tutorial below and build o
 | Tutorial | Covers | Data required |
 | --- | --- | --- |
 | [Reading tables and exporting to CSV](../generated/isp2026/tutorials/reading-tables-and-csv-export.md) | Read tables with `ParseISP.read_table`, summarise 2030 peak demand, and write CSV files | Starter build (`scenarios = [2]`, `reftrace = [2017]`, `poe = [10]`, `years = [2030]`) |
-| [Reading inputs workbook tables](../generated/isp2026/tutorials/reading-workbook-tables.md) | Open `2026-isp-inputs-and-assumptions-workbook.xlsm`, list table IDs, and read a `DataFrame` | Workbook download only (`include_traces = false`) |
+| [Reading inputs workbook tables](../generated/isp2026/tutorials/reading-workbook-tables.md) | Open `2026-isp-inputs-and-assumptions-workbook.xlsm`, list table IDs, and read a `DataFrame` | Workbook download only (`download_isp2026_assets`) |
 | [Building a problem table](../generated/isp2026/tutorials/building-problem-table.md) | Split planning years and date ranges into financial-year scenario blocks | None (runs in memory) |
 | [Joining schedules to static tables](../generated/isp2026/tutorials/joining-schedules-to-static-tables.md) | Join half-hourly VRE and demand schedules to buses and NEM regions | Starter build (`scenarios = [2]`, `reftrace = [2017]`, `poe = [10]`, `years = [2030]`) |
 | [Reading schedules](../generated/isp2026/tutorials/reading-schedules.md) | Expand step schedules onto time grids, sum corridor limits, and read one year alone | `scenarios = [1, 2]`, `reftrace = [2017]`, `years = [2030, 2035, 2040, 2042]` |
@@ -76,15 +76,12 @@ build_ISP26_datasets(
 ## Workbook-only download
 
 [Reading inputs workbook tables](../generated/isp2026/tutorials/reading-workbook-tables.md) reads AEMO's reference workbooks directly, so it needs neither the traces nor a dataset build.
-This call downloads just the workbooks and the other non-trace files:
+This call downloads just the workbooks and the other files outside the PLEXOS model package:
 
 ```julia
 using ParseISP
 
-download_isp2026_assets(
-    outdir         = joinpath("data", "ISP26", "pisp-downloads"),
-    include_traces = false,
-)
+download_isp2026_assets(outdir = joinpath("data", "ISP26", "pisp-downloads"))
 ```
 
 ## Build data for all 2026 tutorials
@@ -123,5 +120,5 @@ Some studies read built ParseISP outputs, some inspect AEMO's raw source files d
 | [Subregions and reference-node network](../generated/isp2026/analyses/network-map.md) | Plot the 15 NEM subregions, reference substations, and flow-path links | Raw AEMO data | Workbook-only download (`indicative-subregional-boundaries-2026-gis-data.kmz`) |
 | [South Australian demand and the evening peak](../generated/isp2026/analyses/sa-demand-evening-peak.md) | How home batteries and EVs reshape South Australia's winter evening peak | Raw AEMO data | Regional SA demand traces (`POE50`, `ref2025`) |
 | [South Australian negative demand](../generated/isp2026/analyses/negative-demand-reallocation.md) | Negative subregional demand in SESA and how `reallocate_negative_demand` preserves the regional total | Raw AEMO data | Subregional SA demand traces (`POE50`, `ref2017`) |
-| [Hydro inflow by financial year](../generated/isp2026/analyses/hydro-inflow-by-financial-year.md) | Compare wet and dry hydrological years across AEMO's `RefYear5000` hydro traces | Raw AEMO data | `2026 ISP Model` hydro traces and IASR workbook |
+| [Hydro inflow by financial year](../generated/isp2026/analyses/hydro-inflow-by-financial-year.md) | Compare wet and dry hydrological years across AEMO's `RefYear5000` hydro traces | Raw AEMO data | 2026 ISP hydro trace archive and IASR workbook |
 | [Minimum demand and synchronous units](../generated/isp2026/analyses/low-demand-and-synchronous-units.md) | Negative operational demand hours alongside AEMO's minimum synchronous unit assumptions | Raw AEMO data | Regional demand traces (`POE50`, `ref2017`) and IASR workbook |

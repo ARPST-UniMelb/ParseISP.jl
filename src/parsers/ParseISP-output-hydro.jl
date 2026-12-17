@@ -406,12 +406,9 @@ end
 #   2025-26 to 2040-41 one hydrological year each, and footnote 3 gives 2040-41 the 2019-20
 #   hydrology, which 2035-36 also uses. Copies of one hydrological year match by calendar
 #   date, except in two trace groups:
-#   - Tasmanian daily traces chain the hydrological years at their own lengths. The 16
-#     hydrological years total 5,845 days, one more than the 16 planning years they fill, so
-#     each copy is shifted one day later for every 16 years after the earlier copy. A copy 16
-#     years later holds the earlier copy's 1 July on its 2 July. 2040-41 matches 2035-36 day
-#     for day from 1 July, so 1 March 2041 holds 29 February 2036 and every later date holds
-#     the 2035-36 date before it.
+#   - Tasmanian monthly rates differ between copies by up to 27% (annual totals up to 0.6%)
+#     over FY2026-27 to FY2050-51, and by up to 42% (annual totals up to 1.4%) across the full
+#     FY2019-20 to FY2057-58 file.
 #   - Snowy monthly February rates are 0.8% to 2.9% higher in 2040-41 than in 2035-36.
 # Each target year therefore reads the nearest copy.
 """Return the financial years of `rows` whose `hydro_year` is `hydro_year`."""

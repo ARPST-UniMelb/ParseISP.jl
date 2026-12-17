@@ -13,14 +13,14 @@ Each edition's source data page, such as [2026 ISP: Source data](../generated/is
 | Demand | `Traces/demand/` in the model archive; `demand_<subregion>_<scenario>/` in the demand trace archives; files end in `_POE<poe>_<component>.csv` | Operational demand and its components, by region and subregion, in MW | Half-hourly |
 | Rooftop PV | Files ending in `_PV_TOT.csv`, in the demand trace archives | `PV_TOT`, rooftop PV plus small non-scheduled PV (PVNSG), by subregion, and by PV area in the 2026 ISP | Half-hourly |
 | Solar and wind | `solar_<year>/` and `wind_<year>/` folders in the per-reference-year solar and wind trace archives; one `<name>_RefYear<year>.csv` file per project or REZ | Availability of each project, as a fraction of capacity | Half-hourly |
-| Hydro | `Traces/hydro/` in the model archive; files start with `MonthlyNaturalInflow`, `MaxEnergyYear`, and, in the 2026 ISP, `DailyNaturalInflow` and `HalfHourlyNaturalInflow` | Inflows and energy limits of each scheme | Given by the file name prefix |
+| Hydro | `Traces/hydro/` in the 2024 ISP model archive, and `hydro/` in the 2026 ISP hydro trace archive, which the three scenarios share; files start with `MonthlyNaturalInflow`, `MaxEnergyYear`, and, in the 2026 ISP, `HalfHourlyNaturalInflow` | Inflows and energy limits of each scheme | Given by the file name prefix |
 | Gas | `Traces/gas/` in the model archive (2026 ISP) | Gas supply values | Daily |
 | DNSP | `Traces/dnsp/` in the model archive (2026 ISP) | Consumer energy resource (CER) generation limits and coefficients for each distribution network | Half-hourly |
 | Load subtractor | `Traces/load_subtractor/` in the model archive | Load subtracter traces that improve the load and renewable approximation | Half-hourly |
 | Timeslice | `timeslice/timeslice_RefYear<year>.csv` in the timeslice trace archive | Dates of each region's Hot Day, Summer, and Winter states | Dated switches |
 
 Half-hourly traces have the columns `Year`, `Month`, `Day`, and `01` to `48`, one per half-hour.
-Daily gas traces use a `Value` column, and daily hydro traces use `Inflows`.
+Daily gas traces use a `Value` column, and monthly hydro traces use `1` for Snowy storages and `Inflows` for Tasmania.
 [2026 ISP: Hydro inflow by financial year](../generated/isp2026/analyses/hydro-inflow-by-financial-year.md) compares the 2026 ISP `RefYear5000` hydro traces across financial years.
 Each edition's Source files page, such as [2026 ISP: Source files](../generated/isp2026/validation/source-files.md#Trace-start-dates), gives the first date of each trace archive, and [Seasonal ratings and timeslices](seasonal-ratings-and-timeslices.md) explains the timeslice calendars.
 

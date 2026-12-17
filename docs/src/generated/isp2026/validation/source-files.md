@@ -118,7 +118,7 @@ rename(inventory, ["Trace family", "Reference years", "Archives", "Files"])
 | DNSP | 5000 | 1 | 114 |
 | Demand | 2011-2025, 5000 | 46 | 8685 |
 | Gas | 5000 | 1 | 33 |
-| Hydro | 5000 | 1 | 69 |
+| Hydro | 5000 | 1 | 14 |
 | Load subtractor | 5000 | 1 | 27 |
 | Rooftop PV | 5000 | 1 | 57 |
 | Solar availability | 2011-2025, 5000 | 16 | 3968 |

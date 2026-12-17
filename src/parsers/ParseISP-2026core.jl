@@ -1358,11 +1358,11 @@ function prepare_isp_build(::Val{2026}, request::NamedTuple, windows::AbstractVe
         full ? sort!(unique(vcat([w.financial_year_starts for w in windows]...))) : Int[]
     if full
         mkpath(root)
-        request.download_from_AEMO &&
-            download_isp2026_assets(outdir = root, data_root = root, include_traces = false)
+        manifest = _isp_selected_source_manifest(ISP26_SOURCE_MANIFEST, request)
+        request.download_from_AEMO && _download_isp_build_sources(Val(2026), root, manifest)
         prepare_isp2026_inputs(
             root;
-            manifest = _isp_selected_source_manifest(ISP26_SOURCE_MANIFEST, request),
+            manifest,
             add_trace_formats = request.add_trace_formats,
             remove_trace_formats = request.remove_trace_formats,
             download_from_AEMO = request.download_from_AEMO,

@@ -55,8 +55,18 @@ const ISP_FILE_TARGETS = ISPFileTarget[
         "2024 ISP Model",
         "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-model.zip?rev=3b35a0a57f564ec88098985782d2932c&sc_lang=en";
         filename="2024-isp-model.zip",
-        subdir=""),
-    ISPFileTarget(:isp24_timeslice,
+        subdir="zip"),
+    ISPFileTarget(:isp24_model_solar_traces,
+        "2024 ISP Solar traces",
+        "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-solar-traces.zip";
+        filename="2024-isp-solar-traces.zip",
+        subdir="zip/Traces"),
+    ISPFileTarget(:isp24_model_wind_traces,
+        "2024 ISP Wind traces",
+        "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-wind-traces.zip";
+        filename="2024-isp-wind-traces.zip",
+        subdir="zip/Traces"),
+    ISPFileTarget(:isp24_model_timeslice_traces,
         "2024 ISP Timeslice traces",
         "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-timeslice-traces.zip";
         filename="2024-isp-timeslice-traces.zip",
@@ -65,7 +75,7 @@ const ISP_FILE_TARGETS = ISPFileTarget[
         "2024 ISP generation and storage outlook",
         "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-generation-and-storage-outlook.zip?rev=986359059f934cc0bbbd94d0b5280e68&sc_lang=en";
         filename="2024-isp-generation-and-storage-outlook.zip",
-        subdir=""),
+        subdir="zip"),
     ISPFileTarget(:isp24_rez_boundaries_gis,
         "2024 Indicative REZ boundaries GIS data",
         "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/indicative-rez-boundaries-2024-gis-data.kml";
@@ -82,6 +92,17 @@ const ISP_FILE_TARGETS = ISPFileTarget[
 const ISP_FILE_LOOKUP = Dict(target.key => target for target in ISP_FILE_TARGETS)
 
 isp_file_targets() = copy(ISP_FILE_TARGETS)
+
+# The PLEXOS model package: AEMO's model zip and its solar, wind, and timeslice trace zips,
+# without the per-reference-year traces.
+const ISP24_MODEL_KEYS = (
+    :isp24_model,
+    :isp24_model_solar_traces,
+    :isp24_model_wind_traces,
+    :isp24_model_timeslice_traces,
+)
+# Model-package archives that 2024 builds read; standalone `download_ISP24_model` fetches all four.
+const ISP24_BUILD_MODEL_KEYS = (:isp24_model, :isp24_model_timeslice_traces)
 destination_filename(target::ISPFileTarget) =
     something(target.filename, last(split(split(target.url, '?'; limit = 2)[1], '/')))
 
@@ -164,6 +185,71 @@ function download_isp_files(
 
     return saved_paths
 end
+
+"""Download `targets` under `outdir`, reusing existing files and complete `manifest` sources
+under `data_root` unless `overwrite=true`; return the destination paths."""
+function download_isp_targets(
+    targets::AbstractVector{ISPFileTarget},
+    manifest::AbstractDict;
+    outdir::AbstractString,
+    overwrite::Bool,
+    data_root::AbstractString,
+    throttle_seconds::Union{Nothing,Real},
+    download_function::Function,
+)
+    options = default_file_download_options(
+        outdir = outdir,
+        confirm_overwrite = false,
+        skip_existing = (!overwrite),
+        throttle_seconds = throttle_seconds,
+    )
+    return download_isp_files(
+        targets;
+        options = options,
+        overwrite = overwrite,
+        data_root = data_root,
+        manifest = manifest,
+        download_function = download_function,
+    )
+end
+
+"""Download the 2024 ISP workbooks, outlook, and GIS file, and the 2019 workbook Generator
+commitment reads; return the destination paths. `download_ISP24_model` fetches the PLEXOS
+model package. Reuse existing files and complete manifest-backed sources unless
+`overwrite=true`."""
+download_isp2024_files(;
+    outdir::AbstractString = DEFAULT_FILES_OUTDIR,
+    overwrite::Bool = false,
+    data_root::AbstractString = outdir,
+    throttle_seconds::Union{Nothing,Real} = nothing,
+    download_function::Function = download_file,
+) = download_isp_targets(
+    filter(target -> !(target.key in ISP24_MODEL_KEYS), ISP_FILE_TARGETS),
+    ParseISP.ISP24_SOURCE_MANIFEST_BY_KEY;
+    outdir,
+    overwrite,
+    data_root,
+    throttle_seconds,
+    download_function,
+)
+
+"""Download the 2024 ISP PLEXOS model package (the model, solar, wind, and timeslice zips)
+into `downloadpath`; return the destination paths. Reuse existing files and complete
+manifest-backed sources unless `overwrite=true`."""
+download_isp2024_model(;
+    downloadpath::AbstractString = DEFAULT_FILES_OUTDIR,
+    overwrite::Bool = false,
+    throttle_seconds::Union{Nothing,Real} = nothing,
+    download_function::Function = download_file,
+) = download_isp_targets(
+    filter(target -> target.key in ISP24_MODEL_KEYS, ISP_FILE_TARGETS),
+    ParseISP.ISP24_SOURCE_MANIFEST_BY_KEY;
+    outdir = downloadpath,
+    overwrite,
+    data_root = downloadpath,
+    throttle_seconds,
+    download_function,
+)
 
 function download_isp_file(
     key::Symbol;

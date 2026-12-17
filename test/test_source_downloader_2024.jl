@@ -119,3 +119,80 @@ end
         @test read(destination, String) == kml
     end
 end
+
+@testset "2024 ISP model package download" begin
+    stub_download(requested) = (url, path; headers = nothing) -> begin
+        push!(requested, url)
+        mkpath(dirname(path))
+        write(path, "stub")
+        return path
+    end
+    model_urls = [
+        "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-model.zip?rev=3b35a0a57f564ec88098985782d2932c&sc_lang=en",
+        "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-solar-traces.zip",
+        "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-wind-traces.zip",
+        "https://www.aemo.com.au/-/media/files/major-publications/isp/2024/supporting-materials/2024-isp-timeslice-traces.zip",
+    ]
+    manifest_model_urls = [model_urls[1], model_urls[4]]
+
+    mktempdir() do root
+        requested_model = String[]
+        ParseISP.download_ISP24_model(;
+            downloadpath = root,
+            download_function = stub_download(requested_model),
+        )
+        @test Set(requested_model) == Set(model_urls)
+        @test isfile(joinpath(root, "zip", "2024-isp-model.zip"))
+        @test isfile(joinpath(root, "zip", "Traces", "2024-isp-timeslice-traces.zip"))
+    end
+
+    mktempdir() do root
+        # Even if a refreshed 2024 manifest lists the solar/wind model zips, builds include
+        # only `ISP24_BUILD_MODEL_KEYS`.
+        manifest_with_unread = vcat(
+            ParseISP.ISP24_SOURCE_MANIFEST,
+            [
+                ParseISP.ArchiveSourceManifestEntry(
+                    "isp24_model_solar_traces",
+                    model_urls[2],
+                    "zip/Traces/2024-isp-solar-traces.zip",
+                    "Traces",
+                    ["2024 ISP Solar traces/solar/A_RefYear4006.csv"],
+                ),
+                ParseISP.ArchiveSourceManifestEntry(
+                    "isp24_model_wind_traces",
+                    model_urls[3],
+                    "zip/Traces/2024-isp-wind-traces.zip",
+                    "Traces",
+                    ["2024 ISP Wind traces/wind/A_RefYear4006.csv"],
+                ),
+            ],
+        )
+        selected = ParseISP._isp_selected_source_manifest(
+            manifest_with_unread,
+            (; effective_tables = Set([:dem_load, :gen_pmax, :gen_inflow])),
+        )
+        @test !any(e -> e.key == "isp24_model_solar_traces", selected)
+        @test !any(e -> e.key == "isp24_model_wind_traces", selected)
+        requested_build = String[]
+        ParseISP._download_isp_build_sources(
+            Val(2024),
+            root,
+            selected;
+            download_function = stub_download(requested_build),
+        )
+        @test issubset(Set(manifest_model_urls), Set(requested_build))
+        @test !(model_urls[2] in requested_build)
+        @test !(model_urls[3] in requested_build)
+    end
+
+    mktempdir() do root
+        requested_assets = String[]
+        ParseISP.download_isp2024_assets(;
+            outdir = root,
+            download_function = stub_download(requested_assets),
+        )
+        @test !isempty(requested_assets)
+        @test isempty(intersect(requested_assets, model_urls))
+    end
+end

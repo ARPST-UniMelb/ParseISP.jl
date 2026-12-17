@@ -30,8 +30,9 @@ function setup_isp2026_archives(zip_command::AbstractString, root::AbstractStrin
     archives = (
         :isp26_outlook =>
             ["Core scenarios/2026 ISP - Step Change - Core.xlsx" => "outlook"],
-        :isp26_solar_traces => ["2026 ISP Solar traces/solar/sample.csv" => "solar"],
-        :isp26_wind_traces => ["2026 ISP Wind traces/wind/sample.csv" => "wind"],
+        :isp26_model_solar_traces =>
+            ["2026 ISP Solar traces/solar/sample.csv" => "solar"],
+        :isp26_model_wind_traces => ["2026 ISP Wind traces/wind/sample.csv" => "wind"],
     )
     manifest = ParseISP.ISPSourceManifestEntry[]
     for (key, entries) in archives
@@ -104,7 +105,7 @@ end
                 solar = "2026 ISP Solar traces/solar/Alpha_SAT_RefYear5000.csv"
                 manifest = ParseISP.ISPSourceManifestEntry[]
                 for (key, file) in
-                    (("isp26_wind_traces", wind), ("isp26_solar_traces", solar))
+                    (("isp26_model_wind_traces", wind), ("isp26_model_solar_traces", solar))
                     archive = "zip/Traces/$(key).zip"
                     write_isp2026_test_zip(
                         zip_command,
@@ -283,35 +284,100 @@ end
         @test target.subdir == "zip"
         @test ParseISP.ISP26_SOURCE_MANIFEST_BY_KEY["isp26_model"].url == expected_url
 
+        stub_download(requested) =
+            (url, path; headers = nothing) -> begin
+                push!(requested, url)
+                mkpath(dirname(path))
+                write(path, "stub")
+                return path
+            end
+        model_urls = [
+            "https://www.aemo.com.au/-/media/files/major-publications/isp/2026/isp-model/2026-isp-$(name).zip"
+            for name in
+            ("model", "solar-traces", "wind-traces", "hydro-traces", "timeslice-traces")
+        ]
+
         mktempdir() do root
-            requested_all = String[]
-            ParseISP.download_isp2026_assets(;
-                outdir = root,
-                include_traces = true,
-                download_function = (url, path; headers = nothing) -> begin
-                    push!(requested_all, url)
-                    mkpath(dirname(path))
-                    write(path, "stub")
-                    return path
-                end,
+            requested_model = String[]
+            ParseISP.download_ISP26_model(;
+                downloadpath = root,
+                download_function = stub_download(requested_model),
             )
-            @test expected_url in requested_all
+            @test Set(requested_model) == Set(model_urls)
             @test isfile(joinpath(root, "zip", "2026-isp-model.zip"))
+            @test isfile(joinpath(root, "zip", "Traces", "2026-isp-hydro-traces.zip"))
         end
 
         mktempdir() do root
-            requested_no_traces = String[]
+            requested_assets = String[]
             ParseISP.download_isp2026_assets(;
                 outdir = root,
-                include_traces = false,
-                download_function = (url, path; headers = nothing) -> begin
-                    push!(requested_no_traces, url)
-                    mkpath(dirname(path))
-                    write(path, "stub")
-                    return path
-                end,
+                download_function = stub_download(requested_assets),
             )
-            @test !(expected_url in requested_no_traces)
+            @test !isempty(requested_assets)
+            @test isempty(intersect(requested_assets, model_urls))
         end
+
+        # Repeat Parquet-only build must skip `isp26_model` even though `_isp_selected_source_manifest`
+        # drops unread trace families (`dnsp`, `rooftop PV`) before deleting the archive ZIP.
+        mktempdir() do root
+            zip_command = Sys.which("zip")
+            @assert zip_command !== nothing
+            xml = "2026 ISP Model/2026 ISP Step Change/Step Change.xml"
+            demand = "2026 ISP Model/2026 ISP Step Change/Traces/demand/CNSW_RefYear_5000_Step Change_POE10_OPSO_MODELLING.csv"
+            dnsp = "2026 ISP Model/2026 ISP Step Change/Traces/dnsp/CNSW_ESS_RefYear_5000_LV_C1.csv"
+            csv_body =
+                "Year,Month,Day," *
+                join(1:48, ",") *
+                "\n2026,7,1," *
+                join(fill(1.0, 48), ",") *
+                "\n"
+            archive_path = isp2026_target_path(root, :isp26_model)
+            write_isp2026_test_zip(
+                zip_command,
+                archive_path,
+                [xml => "<MasterDataSet/>", demand => csv_body, dnsp => csv_body],
+            )
+            unfiltered = ParseISP.ArchiveSourceManifestEntry(
+                "isp26_model",
+                expected_url,
+                "zip/2026-isp-model.zip",
+                "",
+                [xml, demand, dnsp],
+            )
+            selected = ParseISP._isp_selected_source_manifest(
+                [unfiltered],
+                (; effective_tables = Set([:dem_load, :gen_pmax, :gen_inflow])),
+            )
+            ParseISP._prepare_trace_sources(
+                root,
+                selected;
+                add_trace_formats = [:parquet],
+                remove_trace_formats = [:zip, :csv],
+                download_from_AEMO = false,
+            )
+            @test !isfile(archive_path)
+            @test isfile(joinpath(root, xml))
+            @test !ParseISP._trace_archive_parquet_present(unfiltered, root)
+            requested_repeat = String[]
+            ParseISP._download_isp_build_sources(
+                Val(2026),
+                root,
+                selected;
+                download_function = stub_download(requested_repeat),
+            )
+            @test !(expected_url in requested_repeat)
+            @test !(model_urls[2] in requested_repeat)
+        end
+
+        # `_isp_selected_source_manifest` keeps only `ISP26_BUILD_MODEL_KEYS`, omitting the
+        # unused `isp26_model_solar_traces` archive even when `:gen_pmax` is built.
+        selected_2026 = ParseISP._isp_selected_source_manifest(
+            ParseISP.ISP26_SOURCE_MANIFEST,
+            (; effective_tables = Set([:dem_load, :gen_pmax, :gen_inflow])),
+        )
+        @test !any(e -> e.key == "isp26_model_solar_traces", selected_2026)
+        @test any(e -> e.key == "isp26_model_wind_traces", selected_2026)
+        @test any(e -> e.key == "isp26_model_hydro_traces", selected_2026)
     end
 end

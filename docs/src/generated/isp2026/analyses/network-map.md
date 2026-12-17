@@ -29,7 +29,7 @@ download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads")
 
 ## Subregional boundaries and flow paths
 
-`download_isp2026_assets(; outdir = download_root, include_traces = false)` includes the subregional KMZ alongside the other 2026 reference assets.
+`download_isp2026_assets(; outdir = download_root)` includes the subregional KMZ alongside the other 2026 reference assets.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

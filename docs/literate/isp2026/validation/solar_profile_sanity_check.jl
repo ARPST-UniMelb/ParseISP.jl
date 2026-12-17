@@ -23,7 +23,8 @@ dataset_root = joinpath(working_directory, "data", "ISP26", "pisp-datasets")
 
 isdir(download_root) || error(
     "2026 ISP download root does not exist: $(download_root). Run " *
-    "download_isp2026_assets(; outdir = download_root) first.",
+    "download_isp2026_assets(; outdir = download_root) and " *
+    "download_ISP26_model(; downloadpath = download_root) first.",
 )
 
 ASSET = "Bungala_One"

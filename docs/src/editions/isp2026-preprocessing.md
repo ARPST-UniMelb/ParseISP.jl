@@ -3,7 +3,7 @@
 ParseISP builds a 2026 ISP dataset from four groups of AEMO material.
 The Inputs, Assumptions and Scenarios Report (IASR) workbooks list the existing and planned assets and their parameters.
 The Core outlook, published for each scenario, gives the capacity that AEMO's optimal development path builds and retires each year.
-The PLEXOS model of each scenario, published as the 2026 ISP Model archive, gives exact retirement dates and hydro inflows.
+The PLEXOS model of each scenario, published as the 2026 ISP Model archive, gives exact retirement dates, and the 2026 ISP Hydro traces archive gives hydro inflows.
 The ISP traces give demand and renewable output for each historical reference year, and the seasonal timeslice.
 Minimum up and down times for thermal generators come from the 2024 IASR workbook, and minimum up times also come from the 2019 IASR workbook.
 A few rules follow AEMO's published reports rather than a workbook.
@@ -57,10 +57,10 @@ Coordinated EV charging (`EVVPP`, TOU Dynamic in the EV workbook) is taken out o
 ### Weather and seasons
 
 The RefYear5000 traces give each planning year the weather of one historical year.
-ParseISP assembles demand, coordinated EV charging (`EVVPP`), rooftop solar, solar and wind from the ISP reference-year traces, and reads hydro inflow from the PLEXOS model archive, where AEMO publishes it only as RefYear5000.
+ParseISP assembles demand, coordinated EV charging (`EVVPP`), rooftop solar, solar, and wind from the ISP reference-year traces, and reads hydro inflow from the hydro trace archive, where AEMO publishes it only as RefYear5000.
 A build with another reference year reads the hydrological year that Table 1 of the 2026 ISP PLEXOS Model Instructions pairs with it from the RefYear5000 traces, and places it in every planning year.
 
-Some released natural inflow traces contain negative rates, for Poatina, Gordon, John Butters, Trevallyn, Mersey-Forth and Tumut.
+Some released natural inflow traces contain negative rates, for Tasmania and Tumut.
 The released model sets no storage loss rate, and no 2026 ISP document explains them.
 By default ParseISP nets each negative run against nearby positive inflow, conserving volume.
 `net_negative_hydro_inflow = false` keeps the source rates.

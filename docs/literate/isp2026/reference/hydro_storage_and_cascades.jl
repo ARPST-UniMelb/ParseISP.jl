@@ -22,7 +22,7 @@ download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads")
 
 SCENARIO = ParseISP.ISP26_ESS_STATIC_BASELINE_SCENARIO
 MODEL = ParseISP._isp_model_path(download_root, 2026, SCENARIO)
-TRACES = joinpath(dirname(MODEL), "Traces", "hydro")
+TRACES = joinpath(download_root, "Traces", "hydro")
 WORKBOOK = joinpath(download_root, "2026-isp-inputs-and-assumptions-workbook.xlsm")
 FIRST_FY, LAST_FY = 2026, 2050
 
@@ -146,6 +146,13 @@ for (collection, parent, child) in values(memberships)
 end
 nothing #hide
 
+# `Hydro Tas NS flexibility` is a PLEXOS-only head generator of `Hydro TAS` that the workbook does not list.
+# ParseISP builds no row for it, so it takes no water, and the tables below leave it out.
+
+UNBUILT = ParseISP.HYDRO2026_UNBUILT_HEAD_GENERATORS
+foreach(generator -> delete!(head, generator), UNBUILT)
+nothing #hide
+
 # Storages that feed pumped hydro or an `ESS` row are kept apart from conventional hydro: Shoalhaven,
 # Kidston and Wivenhoe through `_ISP_PHES_PLEXOS_PUMP_UNITS`, and Snowy 2.0 and Tumut 3 through
 # `HYDRO2026_ESS_TRACE_GENERATORS`.
@@ -166,7 +173,7 @@ region(s) = node[first(generators_of[s])] == "TAS" ? "Tasmania" : "Mainland"
 stations(s) = join(unique(station[g] for g in generators_of[s]), ", ")
 nothing #hide
 
-# The trace filenames spell some storages differently from the model, for example `LowerDerwent` for `Lower Derwent`.
+# The trace filenames spell some storages differently from the model, for example `Tasmania` for `Hydro TAS`.
 # The package's cascade table uses the trace spelling, so `to_model` maps it back.
 
 trace_name = Dict(
@@ -249,7 +256,8 @@ pairing
 
 @assert all(value_of[(s, "Min Volume")] == 0 for s in conventional) #hide
 aliases = reduce(vcat, [generators_of[s] for s in conventional])
-storage_energy = ParseISP._isp_read_model_hydro_storage_energy(MODEL, aliases)
+storage_energy =
+    ParseISP._isp_read_model_hydro_storage_energy(MODEL, aliases; unbuilt = UNBUILT)
 head_storages = sort(
     DataFrame([
         (
@@ -268,12 +276,13 @@ head_storages = sort(
 )
 head_storages
 
-# The sizes range from multi-year reservoirs (Gordon and Poatina, about 9,800 and 22,900 hours) to pondages and weirs holding a few hours (Murray 2 Pondage, Tumut 2, Kuranda Weir).
+# The sizes range from multi-year reservoirs (Dartmouth and Eildon, about 8,500 and 5,500 hours) to pondages and weirs holding a few hours (Murray 2 Pondage, Tumut 2, Kuranda Weir).
+# Hydro TAS holds the whole Tasmanian scheme, about 2,700 hours of its units' output.
 # Kareeya and Barron Gorge are labelled run-of-river, but only Kuranda Weir behaves like one: Koombooloomba Dam holds about 2,000 hours of Kareeya's output.
 
 # ## Stations limited by an annual energy limit
 #
-# Thirteen units have no head storage.
+# Twelve units have no head storage.
 # PLEXOS limits each one only by its `Max Energy Year`, so it can place the year's energy at any time within the financial year.
 # The file's `Year` is the year a financial year ends; ParseISP reads it with `_isp2026_hydro_annual_limits`.
 
@@ -308,10 +317,6 @@ annual_rows
 # Its footnote 244 adds:
 #
 # > These generators are fed from a very large storage (Rocky Valley Dam), which effectively means they have an annual energy supply from rain and snow that they can use flexibly throughout the year. Annual capacity factor constraints are therefore most appropriate to constrain the generation from these units.
-#
-# No 2026 ISP report names Lake Echo.
-# [Appendix A2.2 (pp. 219–220)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=219) only says that where the Tasmanian topology simplifies a cascade, the generators are operated "in a run-of-river-like fashion".
-# In the PLEXOS model Lake Echo, like the Kiewa units, has an annual limit and no head storage.
 #
 # For these units ParseISP writes the annual limit as a constant MW inflow for each financial year in `Generator_inflow_sched`, which keeps the annual energy but not PLEXOS's freedom to shift it within the year.
 
@@ -353,8 +358,8 @@ limit_rows = DataFrame([
 ])
 sort(limit_rows, :max_over_storage)
 
-# Large reservoirs (Gordon, Poatina, Dartmouth, Eildon) hold several times their largest year.
-# Pondages (Guthega, Trevallyn, Kuranda Weir) hold well under a day, so their annual limit is a budget, not a storage size.
+# Large reservoirs (Eildon, Dartmouth) hold several times their largest year, and Hydro TAS about 1.3 times.
+# Pondages (Guthega, Kuranda Weir) hold well under a day, so their annual limit is a budget, not a storage size.
 
 # ## Inflow above turbine capacity
 #
@@ -494,28 +499,23 @@ sort(pumps, :station)
 # [![IASR Figure 85: Hydro Tasmania scheme topology. Tungatinah (units 1 to 5) and Tarraleah (units 1 to 6) each take natural inflow and release into Lower Derwent, which feeds Liapootah, Wayatinah, Catagunya, Repulse and Meadowbank. Mersey Forth Upper feeds Fisher and Lemonthyme, which release into Mersey Forth Lower, feeding Cethana, Devils Gate and Wilmot. Great Lake feeds Poatina units 1 to 6, which release into Trevallyn, feeding Trevallyn units 1 to 4. Gordon, John Butters and Anthony Pieman (Tribute, Mackintosh, Bastyan, Reece) each take natural inflow with no downstream storage.](../../../assets/isp2026-hydro/iasr2025-fig85-tasmania.png)](../../../assets/isp2026-hydro/iasr2025-fig85-tasmania.png)
 #
 # *Figure 85, "Hydro Tasmania scheme topology", [2025 IASR, p. 220](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=220). © AEMO.*
+#
+# The released model does not draw this topology.
+# It gives the whole scheme one storage, `Hydro TAS`, fed by one trace, `MonthlyNaturalInflow_Tasmania`, and every Tasmanian unit draws on it at 3.6 MW per m³/s, so the model has no Tasmanian cascade.
 
-# ### Tasmanian traces are local inflow
+# ### The Tasmania trace is the scheme inflow
 #
 # The workbook gives the inflow of the whole Hydro Tasmania scheme in GWh for each hydrological year.
-# Converting each Tasmanian trace only at its own station falls short of that total by about 15%.
-# Adding the efficiency of every station below brings it within about 3%, which shows that the downstream traces do not already contain the upstream water.
-# Both columns are computed by the package: `own_station_GWh` from the released inflow as ParseISP reads it, and `with_cascades_GWh` after `ParseISP._isp2026_hydro_cascade_inflows`, the function the build applies (see [How ParseISP represents cascades](#How-ParseISP-represents-cascades)).
+# The Tasmania trace at 3.6 MW per m³/s is within about 1.5% of it in every year.
+# `trace_GWh` is computed from the released inflow as ParseISP reads it.
 # Each financial year is matched to its hydrological year by the package's `RefYear5000` hydro clock (see [Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000)).
 
 released = ParseISP._isp2026_hydro_inflows(download_root, [SCENARIO])
-cascaded = ParseISP._isp2026_hydro_cascade_inflows(released.gen, released.ess)
-tas_groups = Set(
-    group for (group, aliases) in merge(
-        ParseISP.HYDRO2026_TRACE_GENERATORS,
-        ParseISP.HYDRO2026_CASCADE_ONLY_GENERATORS,
-    ) if node[first(aliases)] == "TAS"
-)
-function fy_energy_gwh(daily, fy)
-    rows = daily[in(tas_groups).(daily.inflow_group), :]
+function fy_energy_gwh(rows, fy)
+    rows = rows[(rows.inflow_group .== "Tasmania"), :]
     rows = rows[ParseISP.financial_year_start_year.(rows.date) .== fy, :]
-    return sum(mean(g.equivalent_mw) for g in groupby(rows, :inflow_group)) * fy_hours(fy) /
-           1000
+    days = Dates.value.(diff(vcat(Date.(rows.date), Date(fy + 1, 7, 1))))
+    return sum(rows.equivalent_mw .* days) * 24 / 1000
 end
 
 specs =
@@ -533,20 +533,18 @@ workbook_gwh = Dict(
 tas_rows = DataFrame([
     begin
         hydro_year = strip(string(ParseISP._isp_hydro_clock_year(2026, fy)))
-        own = fy_energy_gwh(released.gen, fy)
-        cascade = fy_energy_gwh(cascaded.gen, fy)
+        trace = fy_energy_gwh(released.gen, fy)
         book = workbook_gwh[hydro_year]
         (
             financial_year = fy_label(fy),
             hydro_year = hydro_year,
             workbook_GWh = r(book, 0),
-            own_station_GWh = r(own, 0),
-            own_station_diff_pct = r(100 * (own / book - 1)),
-            with_cascades_GWh = r(cascade, 0),
-            with_cascades_diff_pct = r(100 * (cascade / book - 1)),
+            trace_GWh = r(trace, 0),
+            diff_pct = r(100 * (trace / book - 1)),
         )
     end for fy = FIRST_FY:LAST_FY
 ])
+@assert all(abs.(tas_rows.diff_pct) .< 1.5) #hide
 tas_rows
 
 # ## How ParseISP represents cascades
@@ -708,7 +706,7 @@ emax_rows = DataFrame([
 ])
 emax_rows
 
-# Trevallyn holds a copy of Great Lake (Poatina's storage) at its own efficiency, about 10,000 hours of its output.
+# Tumut 2 holds a copy of Tumut's storage at its own efficiency, about 117 hours of its output, and Murray 2 Pondage a copy of Geehi's, about 16 hours.
 
 # ## The 2024 ISP
 #
@@ -735,7 +733,7 @@ impossible = DataFrame([
 impossible
 
 # The four Trevallyn unit columns carry the same value, which looks like a station total copied onto each unit.
-# ParseISP does not use them, because Trevallyn takes its inflow trace, and it already leaves Trevallyn's `_summer` and `_winter` columns unused.
+# ParseISP does not use them, because Trevallyn's units take the Tasmania inflow trace, and it already leaves Trevallyn's `_summer` and `_winter` columns unused.
 #
 # Annual limits below 1% capacity factor:
 
@@ -753,3 +751,4 @@ low = DataFrame([
 unique(low, [:unit, :GWh])
 
 # No 2026 ISP report explains Lake Echo's limit of under 1 GWh in that hydrological year.
+# Lake Echo takes the Tasmania inflow trace, so ParseISP does not use the limit.
