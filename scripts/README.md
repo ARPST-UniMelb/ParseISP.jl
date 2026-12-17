@@ -99,7 +99,7 @@ julia --project=. scripts/generate_vre_rating_traces.jl 2026 data/ISP26/pisp-dow
 
 ## `audit_pipeline_regression_2024.jl`
 
-Builds seven fixed 2024 ISP cases with `build_ISP24_datasets` from the sliced AEMO sources in `test/data/isp2024/pisp-downloads` and compares every output table with the Arrow baseline in `test/data/isp2024/pisp-baselines/<case>/tables/`. The cases cover all three scenarios, the financial-year boundary, a September to October window, a window starting on 2024-07-01, POE 50, reference years 4006, 2011, 2012, 2013, and 2014, a build without traces, and the Kurri Kurri commissioning date. Rows are matched by asset name, so renumbered ids alone are not a difference. Any added, removed, or changed row, or changed column type, is printed and the script exits 1. Run it from a checkout with Git LFS files present, or from the manual **Regression audit** workflow:
+Builds six fixed 2024 ISP cases with `build_ISP24_datasets` from the sliced AEMO sources in `test/data/isp2024/pisp-downloads` and compares every output table with the Arrow baseline in `test/data/isp2024/pisp-baselines/<case>/tables/`. The cases cover all three scenarios, the financial-year boundary, a September to October window, a window starting on 2024-07-01, POE 50, reference years 4006, 2011, 2012, 2013, and 2014, and the Kurri Kurri commissioning date. Rows are matched by asset name, so renumbered ids alone are not a difference. Any added, removed, or changed row, or changed column type, is printed and the script exits 1. Run it from a checkout with Git LFS files present, or from the manual **Regression audit** workflow:
 
 ```sh
 julia --project=. scripts/audit_pipeline_regression_2024.jl check
@@ -128,13 +128,7 @@ julia --project=. scripts/audit_pipeline_regression_2026.jl \
   --data-root data/ISP26/pisp-downloads
 ```
 
-`--trace-formats` controls which trace formats the builder is asked to ensure exist (`add_trace_formats`), and defaults to `parquet` only. A checkout that has already converted its raw zip/csv trace archives to the Parquet cache and deleted the raw formats to save disk space needs nothing more; requesting `csv` or `zip` on such a checkout regenerates the deleted raw data from Parquet for every trace archive in the source manifest, which can add up to tens of gigabytes. Pass a comma-separated list to request more, for example on a machine with disk space to spare:
-
-```sh
-julia --project=. scripts/audit_pipeline_regression_2026.jl \
-  --data-root data/ISP26/pisp-downloads \
-  --trace-formats zip,csv,parquet
-```
+Every builder call leaves existing trace formats untouched (`remove_trace_formats = Symbol[]`) and verifies that no new source CSV files are written into the download root.
 
 The audit validates the five `Gas` static tables and decodes their CSV list columns against the runtime schema. It also checks the Demand-owned data-centre annual energy budget without averaging it as an hourly rate. Cold and repeat builds must give identical static tables.
 

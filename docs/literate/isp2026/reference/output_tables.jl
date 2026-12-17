@@ -575,7 +575,7 @@ end
 #     Scenario and planning dates are kept, and gas does not rotate with weather years.
 #     This fixed input makes weather cases comparable; it does not show that gas availability is weather-independent.
 #
-# Leaving `:Gas` out of `assets` (it is in the 2026 default) or setting `write_traces = false` omits the gas schedule; the static gas tables are always written.
+# Leaving `:Gas` out of `assets` (it is in the 2026 default) omits the gas schedule; the static gas tables are always written.
 # Each window starts with the budget in force and keeps dated changes, dropping consecutive equal values, and a [daily GJ budget](../analyses/winter-energy-limits.md#Gas:-a-daily-budget-that-is-lowest-in-winter) holds until the next row, even in hourly or half-hourly models.
 # The gas Parquet inputs omit 29 February 2048, so the 28 February value holds that day: Step Change Melbourne keeps 1,525,300 GJ until 1,528,050 GJ on 1 March.
 # The reader adds no missing day or interpolation; a supplied leap-day value takes effect normally.

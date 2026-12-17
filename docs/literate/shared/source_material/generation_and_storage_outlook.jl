@@ -7,7 +7,7 @@
 #
 # ## Where it is published
 #
-# The Core workbooks are in the `Core scenarios` folder of the 2026 ISP downloads, and the sensitivity workbooks are in `Sensitivities`.
+# The 2026 ISP outlook ZIP holds the Core workbooks in `Core scenarios` and the sensitivity workbooks in `Sensitivities`.
 # [2026 ISP: Source data](../../isp2026/reference/source-data.md#Generation-and-storage-outlook) lists the worksheets ParseISP reads, with their keys and units.
 # The [2024 ISP source data](../../isp2024/reference/source-data.md) page lists the 2024 ISP workbooks.
 #
@@ -15,4 +15,4 @@
 #
 # ParseISP reads the Core workbook rows of the optimal development path and writes the capacity, storage, and REZ tables it uses to condensed files under `Auxiliary/` in the downloads folder.
 # The outlook sets the installed capacity of solar, wind, and rooftop PV in each financial year, the new-entrant capacity beyond the units IASR names, the build year of each network upgrade, and the capacity each station retires.
-# The build does not read the sensitivity workbooks.
+# The build does not read the sensitivity workbooks and leaves them in the ZIP.

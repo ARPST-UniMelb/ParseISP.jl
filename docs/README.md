@@ -96,7 +96,6 @@ ParseISP.build_ISP24_datasets(
     write_arrow           = true,
     scenarios             = [1, 2, 3],
     overwrite             = false,
-    add_trace_formats     = [:parquet],
     remove_trace_formats  = [:zip, :csv],
     save_auxiliary_csv    = true,
 )
@@ -112,7 +111,6 @@ ParseISP.build_ISP26_datasets(
     write_arrow           = true,
     scenarios             = [1,2,3],
     overwrite             = false,
-    add_trace_formats     = [:parquet],
     remove_trace_formats  = [:zip, :csv],
     save_auxiliary_csv    = true,
 )
@@ -129,7 +127,6 @@ ParseISP.build_ISP26_datasets(
     scenarios             = [2],
     spatial_resolution    = :rez,
     overwrite             = false,
-    add_trace_formats     = [:parquet],
     remove_trace_formats  = [:zip, :csv],
 )
 ```

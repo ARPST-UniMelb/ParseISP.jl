@@ -127,9 +127,7 @@ end
         melbourne = filter(:id_goft => ==(ids["Melbourne"]), varying.gas_offtake_limit)
         @test (melbourne.date, melbourne.value, melbourne.scenario) ==
               ([window.dstart, DateTime(2028, 3, 2)], [9_000, 1_024_680], [2, 2])
-        @test ParseISP.resolve_output_selection([:Gas]; write_traces = true) ==
-              [:gas_offtake_limit]
-        @test isempty(ParseISP.resolve_output_selection([:Gas]; write_traces = false))
+        @test ParseISP.resolve_output_selection([:Gas]) == [:gas_offtake_limit]
 
         # Source rows are preserved: no leap-day insertion, and supplied leap-day values apply normally.
         for name in groups

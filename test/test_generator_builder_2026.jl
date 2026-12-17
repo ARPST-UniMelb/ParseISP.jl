@@ -1,6 +1,6 @@
 # Opt-in testsets build 2026 ISP datasets from released AEMO traces and
-# workbooks under one download root. They set add_trace_formats = [:parquet]
-# so zip/2026-isp-model.zip is not required.
+# workbooks under one download root (reusing existing Parquet caches without
+# requiring zip/2026-isp-model.zip).
 # WARNING: Do not pass remove_trace_formats. It deletes zip and csv files
 # under the download root.
 #
@@ -14,7 +14,7 @@ using CSV
 isdefined(@__MODULE__, :normalised_pipeline_fixture) ||
     include(joinpath(@__DIR__, "support", "normalised_pipeline_fixture.jl"))
 
-@testset "Capacity-only selection reads one POE" begin
+@testset "Non-POE asset selection reads one POE" begin
     options = (
         downloadpath = "unused",
         output_root = "unused",
@@ -29,98 +29,13 @@ isdefined(@__MODULE__, :normalised_pipeline_fixture) ||
         write_csv = false,
         write_arrow = false,
         download_from_AEMO = false,
-        add_trace_formats = [:parquet],
         remove_trace_formats = Symbol[],
         overwrite = false,
         save_auxiliary_csv = false,
-        write_traces = true,
     )
     @test first(ParseISP._isp_build_request(2026, options)).effective_poes == [10, 50]
-    for selection in ((write_traces = false,), (assets = [:Line],))
-        @test first(ParseISP._isp_build_request(2026, merge(options, selection))).effective_poes ==
-              [10]
-    end
-end
-
-@testset "Capacity projection needs no demand or availability profiles" begin
-    window = only(
-        ParseISP.resolve_isp_windows(
-            drange = [(Date(2028, 7, 1), Date(2028, 7, 1))],
-            scenarios = [1],
-            scenario_labels = Dict(1 => "Synthetic"),
-            tstep = 30,
-            schedule_bounds = (DateTime(2025, 1, 1), DateTime(2051, 1, 1)),
-        ),
-    )
-    ts = ParseISP.ParseISPtimeStatic()
-    ts.gen = DataFrame(
-        id_gen = [7, 8],
-        n = [1, 1],
-        capacity = [300.0, 50.0],
-        pmax = [300.0, 50.0],
-    )
-    prepared = (
-        ts = ts,
-        context = (edition = 2026,),
-        edition_inputs = (
-            rooftop_ids = DataFrame(subregion = ["TEST"], id_gen = [8]),
-            vre_retirements = Dict(),
-            schedule_static = ts,
-        ),
-    )
-    utility = (
-        aggregate_ids = DataFrame(
-            output_order = [1],
-            subregion = ["TEST"],
-            technology = [:wind],
-            id_gen = [7],
-        ),
-        existing_assets = DataFrame(
-            asset_key = ["EXISTING"],
-            subregion = ["TEST"],
-            technology = [:wind],
-            capacity_mw = [100.0],
-        ),
-        subregion_targets = DataFrame(
-            scenario = [1],
-            financial_year_start = [2028],
-            subregion = ["TEST"],
-            technology = [:wind],
-            capacity_mw = [245.0],
-        ),
-    )
-    weather = (
-        enabled = false,
-        capacity_enabled = true,
-        demand_profile = DataFrame(),
-        rooftop_capacity = DataFrame(
-            scenario = [1],
-            financial_year_start = [2028],
-            subregion = ["TEST"],
-            capacity_mw = [35.0],
-        ),
-        utility_vre = utility,
-    )
-    request = (
-        assets = [:Generator],
-        effective_poes = [10],
-        effective_tables = [:gen_capacity],
-        write_traces = false,
-        tstep = 30,
-    )
-    varying = ParseISP.ParseISPtimeVarying()
-    ParseISP.populate_isp_weather_window!(
-        varying,
-        prepared,
-        weather,
-        window,
-        2000,
-        10,
-        request,
-    )
-    @test Dict(row.id_gen => row.value for row in eachrow(varying.gen_capacity)) ==
-          Dict(7 => 245.0, 8 => 35.0)
-    @test all(==(window.dstart), varying.gen_capacity.date)
+    @test first(ParseISP._isp_build_request(2026, merge(options, (assets = [:Line],)))).effective_poes ==
+          [10]
 end
 
 @testset "Shared static materialisation keeps normalised rows" begin
@@ -162,7 +77,6 @@ end
             write_csv = true,
             write_arrow = false,
             download_from_AEMO = false,
-            add_trace_formats = [:parquet],
             scenarios = [1],
         )
         @test isfile(joinpath(output_root, "Generator.csv"))
@@ -221,7 +135,6 @@ end
             years = [2049],
             output_root = output_root,
             download_from_AEMO = false,
-            add_trace_formats = [:parquet],
             scenarios = [1],
             write_csv = true,
             write_arrow = false,

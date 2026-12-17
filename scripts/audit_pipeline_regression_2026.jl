@@ -2,22 +2,14 @@
 
 # Maintainer-facing released-source 2026 ISP builder audit.
 # This script requires an already-populated local source tree and never invokes
-# AEMO downloaders. Every builder call below explicitly disables downloading.
-#
-# Trace formats default to Parquet-only, matching a disk-constrained machine
-# that has already deleted the raw zip/csv formats after caching. Pass
-# --trace-formats zip,csv,parquet (or any subset) on a machine with room to
-# keep the raw formats too.
+# AEMO downloaders. Every builder call below disables downloading and leaves
+# existing trace formats intact (`remove_trace_formats = Symbol[]`).
 
 using DataFrames
 using ParseISP
 using Arrow, CSV, Dates
 
 const DEFAULT_DATA_ROOT = joinpath(@__DIR__, "..", "data", "ISP26", "pisp-downloads")
-# Parquet-only by default: a maintainer machine may have deliberately deleted
-# the raw zip/csv trace formats after caching to Parquet to save disk space.
-# Pass --trace-formats to request more (e.g. a cloud VM with room to spare).
-const DEFAULT_TRACE_FORMATS = [:parquet]
 const REQUIRED_INPUT_FILES = [
     "2026-isp-inputs-and-assumptions-workbook.xlsm",
     "2024-isp-inputs-and-assumptions-workbook.xlsx",
@@ -42,6 +34,7 @@ const EXPECTED_STATIC_TABLES = Set([
     "GasStorage",
     "GasBasin",
     "GasOfftake",
+    "Electrolyser",
 ])
 
 function table_inventory(root)
@@ -68,7 +61,13 @@ const EXPECTED_SCHEDULE_TABLES = Set([
     "Generator_pmax_sched",
     "Line_fwcap_sched",
     "Line_rvcap_sched",
+    "Line_n_tl_sched",
+    "Line_n_cir_sched",
     "GasOfftake_limit_sched",
+    "Demand_furnace_sched",
+    "Electrolyser_lmax_sched",
+    "Electrolyser_load_sched",
+    "Electrolyser_energy_sched",
 ])
 
 function require(condition::Bool, message::AbstractString)
@@ -77,12 +76,11 @@ end
 
 const CLI_USAGE =
     "usage: julia --project=. scripts/audit_pipeline_regression_2026.jl " *
-    "[--data-root PATH] [--trace-formats zip,csv,parquet] " *
+    "[--data-root PATH] " *
     "[--format arrow|csv] [--reference-root PATH] [--features true|false]"
 
 function parse_cli_args(args::Vector{String})
     data_root = abspath(DEFAULT_DATA_ROOT)
-    trace_formats = copy(DEFAULT_TRACE_FORMATS)
     format = :arrow
     reference_root = nothing
     features = false
@@ -91,8 +89,6 @@ function parse_cli_args(args::Vector{String})
         flag, value = pair
         if flag == "--data-root"
             data_root = abspath(value)
-        elseif flag == "--trace-formats"
-            trace_formats = Symbol.(split(value, ","))
         elseif flag == "--format"
             format = Symbol(value)
             format in (:arrow, :csv) || error(CLI_USAGE)
@@ -104,7 +100,7 @@ function parse_cli_args(args::Vector{String})
             error(CLI_USAGE)
         end
     end
-    return (; data_root, trace_formats, format, reference_root, features)
+    return (; data_root, format, reference_root, features)
 end
 
 function require_local_source_tree(root::AbstractString)
@@ -187,7 +183,6 @@ end
 
 function audit_full_builder(
     root::AbstractString;
-    add_trace_formats::AbstractVector{Symbol} = DEFAULT_TRACE_FORMATS,
     format::Symbol = :arrow,
     reference_root = nothing,
     features::Bool = false,
@@ -202,7 +197,6 @@ function audit_full_builder(
             reftrace = [2017],
             years = [2030],
             download_from_AEMO = false,
-            add_trace_formats = add_trace_formats,
             output_root = output_root,
             write_csv = format == :csv,
             write_arrow = format == :arrow,
@@ -294,7 +288,6 @@ function audit_full_builder(
             reftrace = [2017],
             years = [2030],
             download_from_AEMO = false,
-            add_trace_formats = add_trace_formats,
             output_root = output_root,
             write_csv = format == :csv,
             write_arrow = format == :arrow,
@@ -335,7 +328,6 @@ function audit_full_builder(
                     reftrace = [2017],
                     years = [2030, 2025],
                     download_from_AEMO = false,
-                    add_trace_formats = add_trace_formats,
                     output_root = failed_output_root,
                     write_csv = format == :csv,
                     write_arrow = format == :arrow,
@@ -357,7 +349,7 @@ function audit_full_builder(
         finally
             rm(failed_output_root; recursive = true, force = true)
         end
-        features && audit_range_features(root, result; add_trace_formats, format)
+        features && audit_range_features(root, result; format)
     finally
         rm(output_root; recursive = true, force = true)
     end
@@ -431,12 +423,18 @@ function compare_hourly_range(annual, ranged)
         ess_inflow = (:ess, nothing),
         line_fwcap = (:line, :fwcap),
         line_rvcap = (:line, :rvcap),
+        line_n_tl = (:line, :n_tl),
+        line_n_cir = (:line, :n_cir),
         der_pred = (:der, nothing),
         evvpp_load = (:evvpp, nothing),
         evvpp_energy = (:evvpp, :energy),
         evvpp_lmax = (:evvpp, :lmax),
         data_centre_energy = (nothing, nothing),
         gas_offtake_limit = (nothing, nothing),
+        dem_furnace = (:dem, nothing),
+        electrolyser_lmax = (:electrolyser, nothing),
+        electrolyser_load = (:electrolyser, nothing),
+        electrolyser_energy = (nothing, nothing),
     )
     annual_tv = annual.tv
     ranged_tv = ranged.tv
@@ -465,7 +463,7 @@ function compare_hourly_range(annual, ranged)
             value_field === nothing ? Dict{Int,Float64}() :
             Dict(
                 Int(row[foreign_key]) => Float64(row[value_field]) for
-                row in eachrow(static)
+                row in eachrow(static) if !ismissing(row[value_field])
             )
         expected_histories = schedule_histories(expected, foreign_key)
         actual_histories = schedule_histories(actual, foreign_key)
@@ -490,7 +488,7 @@ function compare_hourly_range(annual, ranged)
     println("RANGE_EQUIVALENCE_PASS 2030 overlap, all schedule tables")
 end
 
-function audit_range_features(root, annual; add_trace_formats, format)
+function audit_range_features(root, annual; format)
     println("CASE source-inflow annual-2030 reference")
     flush(stdout)
     mktempdir() do output
@@ -506,7 +504,6 @@ function audit_range_features(root, annual; add_trace_formats, format)
             net_negative_hydro_inflow = false,
             output_root = source_output,
             download_from_AEMO = false,
-            add_trace_formats = add_trace_formats,
             remove_trace_formats = Symbol[],
             save_auxiliary_csv = false,
             write_csv = format == :csv,
@@ -526,7 +523,6 @@ function audit_range_features(root, annual; add_trace_formats, format)
             net_negative_hydro_inflow = false,
             output_root = range_output,
             download_from_AEMO = false,
-            add_trace_formats = add_trace_formats,
             remove_trace_formats = Symbol[],
             save_auxiliary_csv = false,
             write_csv = format == :csv,
@@ -574,7 +570,6 @@ function main(args::Vector{String} = ARGS)
     )
     audit_full_builder(
         root;
-        add_trace_formats = options.trace_formats,
         format = options.format,
         reference_root = options.reference_root,
         features = options.features,

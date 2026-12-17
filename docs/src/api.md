@@ -23,17 +23,16 @@ Use this page for the complete public signatures and additional examples.
 | `scenarios` | `[1, 2, 3]` | Scenario IDs of the schedule rows; static tables cover every scenario |
 | `development_path` | `"CDP14"` (2024), `"CDP4 (ODP)"` (2026) | Development path, the edition's Optimal Development Path (ODP) by default |
 | `assets` | `:Bus`, `:Demand`, `:ESS`, `:Generator`, `:Line`, and `:DER`, plus `:Gas` and `:Electrolyser` in 2026 | [Table selection](#Table-selection,-reuse-and-publication) |
-| `write_traces` | `true` | Write trace-based schedules |
 | `generator_grouping` | `:identical` | [Finite thermal-unit grouping](#Finite-thermal-unit-grouping); `:none` keeps individual units |
 | `output_root` | `pisp-datasets` beside `downloadpath` | Dataset folder |
 | `write_csv`, `write_arrow` | `true`, `false` | Output formats; set both to `false` to compute without writing |
-| `add_trace_formats` | `[:zip, :csv, :parquet]` | Trace formats to create; keep `:parquet`, which the builders read |
-| `remove_trace_formats` | `Symbol[]` | Trace formats to delete once Parquet is created and validated |
+| `remove_trace_formats` | `Symbol[]` | Trace formats (`:zip`, `:csv`) to delete (`:zip` once extracted or already cached as Parquet; `:csv` once Parquet is created and verified); existing Parquet caches are reused without recreating missing raw files |
 | `overwrite` | `false` | `true` deletes `output_root` first |
 | `save_auxiliary_csv` | `false` | Also write the [auxiliary caches](#Auxiliary-persistence) as CSV |
 
 The 2024 builder also takes `buildout_filepath` (default `nothing`) and `sc_buildouts` (default empty) for [your own thermal and storage buildouts](#Buildout-rules).
 The 2026 builder also takes `net_negative_hydro_inflow`, `cascade_hydro_inflow`, and `reallocate_negative_demand` (each default `true`; see [Negative hydro inflow](#Negative-hydro-inflow), [Hydro cascades](#Hydro-cascades), and [Negative demand](#Negative-demand)) and `spatial_resolution` (default `:subregion`; see [REZ resolution](#REZ-resolution)).
+Keeping the API default (`remove_trace_formats = Symbol[]`) retains `.zip`, `.csv`, and `.parquet` on a fresh download and requires around 230 GB of disk space for the full 2026 ISP raw traces; pass `remove_trace_formats = [:zip, :csv]` to retain only Parquet traces, or remove `:zip` or `:csv` from that list to keep either raw format.
 
 ## 2024 ISP dataset construction
 
@@ -60,6 +59,7 @@ ParseISP.build_ISP24_datasets(
     write_csv = true,
     write_arrow = false,
     scenarios = [1, 2, 3],
+    remove_trace_formats = [:zip, :csv],
 )
 ```
 
@@ -80,8 +80,11 @@ ParseISP.build_ISP24_datasets(
     write_csv = true,
     write_arrow = false,
     scenarios = [1, 2, 3],
+    remove_trace_formats = [:zip, :csv],
 )
 ```
+
+Both examples delete each downloaded trace `.zip` once its files are extracted (or already cached as Parquet) and delete extracted `.csv` files once their verified Parquet copies are written; remove `:zip` or `:csv` from `remove_trace_formats` (or omit the keyword) to retain them.
 
 ## 2026 ISP dataset construction
 
@@ -108,7 +111,7 @@ In 2026 builds, `reallocate_negative_demand=true` (the default) sets negative su
 
 ### REZ resolution
 
-`spatial_resolution=:rez` writes a 2026 dataset with renewable energy zone (REZ) detail, by default to `pisp-datasets-rez` beside `downloadpath`. It needs `write_traces=true` and the Generator asset. Each REZ row stays on its subregion's Bus, and summing the rows on a Bus gives the `:subregion` row:
+`spatial_resolution=:rez` writes a 2026 dataset with renewable energy zone (REZ) detail, by default to `pisp-datasets-rez` beside `downloadpath`. It needs the Generator asset. Each REZ row stays on its subregion's Bus, and summing the rows on a Bus gives the `:subregion` row:
 
 - Each `LSPV_<subregion>` and `WIND_<subregion>` Generator becomes one row per named solar or wind station, built or not yet built, one `LSPV_<REZ>` or `WIND_<REZ>` row per REZ outlook, and the subregion row, which keeps the capacity left after them. Offshore REZs have fixed (`_WFX`) and floating (`_WFL`) rows, and `LSPV_Distributed_Resources_<subregion>` rows hold distributed solar. A built station row has its IASR capacity as static `pmax`; a station not yet built, REZ rows, and subregion rows have zero.
 - Each `STORAGE_<family>_<hours>H_<subregion>` ESS row gives the REZ part of its New Entrant storage to a `STORAGE_<family>_<hours>H_<REZ>` row and keeps the rest. A REZ takes its Core `Large-scale storage` capacity, less the named storage in it and the New Entrant storage that can only be built there. New Entrant ESS rows have static `capacity`, `pmax`, `lmax`, `emax` and `emax_nom` of 0, as REZ utility-VRE rows do, so static values and schedules both sum.
@@ -172,6 +175,7 @@ build_ISP26_datasets(
     years = [2030], reftrace = [2017],
     timeslice = "climate-timeslice.csv",
     output_root = "climate-timeslice-output",
+    remove_trace_formats = [:zip, :csv],
 )
 ```
 
@@ -192,7 +196,7 @@ prepared26 = (
     downloadpath = source26,
     poe = [10], reftrace = [2017], scenarios = [2],
     download_from_AEMO = false,
-    add_trace_formats = [:parquet], remove_trace_formats = Symbol[],
+    remove_trace_formats = Symbol[],
 )
 
 for step in (30, 60)
@@ -277,8 +281,7 @@ for grouping in (:none, :identical)
         years = [2030], generator_grouping = grouping,
         output_root = joinpath(outputs, "grouping-$(grouping)"),
         write_csv = false, write_arrow = true,
-        download_from_AEMO = false, add_trace_formats = [:parquet],
-        remove_trace_formats = Symbol[])
+        download_from_AEMO = false, remove_trace_formats = Symbol[])
     @show DataFrame(Arrow.Table(joinpath(outputs, "grouping-$(grouping)", "Generator.arrow")))
 end
 ```
@@ -286,16 +289,14 @@ end
 ## Table selection, reuse and publication
 
 `assets` defaults to all asset types. Both editions include `:Bus`, `:Demand`, `:ESS`, `:Generator`, `:Line`, and `:DER`. The 2026 ISP also includes `:Gas` and `:Electrolyser`. Buses have no schedules. The static catalogue and foreign-key universe remain complete for any selection.
-`write_traces=false` omits whole `dem_load`, `dem_load_modelling`, `dem_icl`, `evvpp_load`, `evvpp_lmax`, `gen_pmax`, `gen_inflow`, `ess_inflow`, and `der_pred` tables for selected families, including every row of the mixed Generator-pmax table.
-Selected count, Generator/ESS capacity, storage capability, and Line schedules remain available.
-Use `ParseISP.resolve_output_selection(assets; write_traces)` to inspect the selected schedule fields.
+Use `ParseISP.resolve_output_selection(assets)` to inspect the selected schedule fields.
 
 The builders produce demand schedules, EVVPP load and charging limits, and generator and storage inflows for each reference year. The regional Timeslice also determines generator and storage `pmax`, directional line limits, and line and circuit counts for each reference year.
 
 With `overwrite=false`, complete windows and reference years are skipped and existing files are reused. When needed, the builder reads schedules that are common to all reference years from a completed requested reference year in the same window. Other files, such as Demand files for other POEs, stay untouched, so POE runs can share one output root. If a write is interrupted, remove incomplete files before rerunning with `overwrite=false`.
 Static tables are recomputed on every call. With `overwrite=false`, existing static CSV and Arrow files are kept. If one holds other names or IDs than this build, the build stops before writing and asks for `overwrite=true`, because the schedules it adds would use IDs that file does not give.
 
-`output_root/Dataset.toml` records the options that decide what the files hold (edition, `development_path`, `scenarios`, `tstep`, `timeslice`, `write_traces`, `generator_grouping`, and each edition's own options) and lists the `reftrace`, `poe`, and schedule windows written. For `timeslice` and `buildout_filepath`, it records the file's SHA-256, so an edited file counts as another option. Each build checks the record first. Other options, or files without a record, stop the build before it writes, because the windows it resumes would hold other data. The build writes the record once its static tables pass their checks and adds each window as it finishes. A static-only build records fewer options, and no `scenarios` unless a 2024 manual buildout reads them; a full build into the same root adds the rest. Static tables cover every scenario, so builds of different `scenarios` give the same static tables and IDs; they still need separate output roots.
+`output_root/Dataset.toml` records the options that decide what the files hold (edition, `development_path`, `scenarios`, `tstep`, `timeslice`, `generator_grouping`, and each edition's own options) and lists the `reftrace`, `poe`, and schedule windows written. For `timeslice` and `buildout_filepath`, it records the file's SHA-256, so an edited file counts as another option. Each build checks the record first. Other options, or files without a record, stop the build before it writes, because the windows it resumes would hold other data. The build writes the record once its static tables pass their checks and adds each window as it finishes. A static-only build records fewer options, and no `scenarios` unless a 2024 manual buildout reads them; a full build into the same root adds the rest. Static tables cover every scenario, so builds of different `scenarios` give the same static tables and IDs; they still need separate output roots.
 
 `overwrite=true` starts fresh. Before building, it deletes the whole `output_root`, including reference years, windows, and POEs that the call does not request. Request every reference year, window, and POE the output root should hold in one call, for example `reftrace = [2017, 5000]` and `poe = [10, 50]`. `output_root` must not be `nothing` and must not contain or sit inside `downloadpath`.
 

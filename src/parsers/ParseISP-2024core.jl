@@ -553,24 +553,8 @@ function prepare_isp_build(::Val{2024}, request::NamedTuple, windows::AbstractVe
         ) : nothing
     root = abspath(normpath(request.downloadpath))
     full = !isempty(windows)
-    if full
-        manifest = _isp_selected_source_manifest(ISP24_SOURCE_MANIFEST, request)
-        request.download_from_AEMO && _download_isp_build_sources(Val(2024), root, manifest)
-        extract_downloads(;
-            data_root = root,
-            overwrite = false,
-            manifest,
-            add_trace_formats = request.add_trace_formats,
-            remove_trace_formats = request.remove_trace_formats,
-            download_from_AEMO = request.download_from_AEMO,
-            reference_years = _isp_reftrace_extraction_years(
-                2024,
-                root,
-                sort!(unique(vcat([w.calendar_years for w in windows]...))),
-                request,
-            ),
-        )
-    end
+    years = full ? sort!(unique(vcat([w.calendar_years for w in windows]...))) : Int[]
+    full && _prepare_isp_build_inputs(Val(2024), root, request, years)
     ensure_core_outlook_auxiliary(root, 2024; save_csv = request.save_auxiliary_csv)
     paths = isp2024_source_paths(root = root)
     prepared = _isp2024_prepared_build(
@@ -676,19 +660,17 @@ function prepare_isp_build(::Val{2024}, request::NamedTuple, windows::AbstractVe
     dsp = nothing
     ev = nothing
     hydro = nothing
-    if request.write_traces
-        if :DER in request.assets
-            dsp = _build_isp2024_dsp_inputs(edition_inputs.workbooks.inputs)
-            ev = _build_isp2024_ev_inputs(paths, edition_inputs.workbooks.inputs)
-        end
-        if :Generator in request.assets || :ESS in request.assets
-            hydro = read_isp2024_hydro_inflow_sources(
-                paths,
-                edition_inputs.workbooks.inputs;
-                scenarios = request.scenarios,
-                reference_years = request.reftrace,
-            )
-        end
+    if :DER in request.assets
+        dsp = _build_isp2024_dsp_inputs(edition_inputs.workbooks.inputs)
+        ev = _build_isp2024_ev_inputs(paths, edition_inputs.workbooks.inputs)
+    end
+    if :Generator in request.assets || :ESS in request.assets
+        hydro = read_isp2024_hydro_inflow_sources(
+            paths,
+            edition_inputs.workbooks.inputs;
+            scenarios = request.scenarios,
+            reference_years = request.reftrace,
+        )
     end
     return merge(
         prepared,
@@ -917,18 +899,16 @@ function prepare_isp_weather(
         )
     end
     if generator_selected
-        if request.write_traces
-            rooftop = _isp2024_normalized_profiles(
-                paths.traces_dir,
-                ISP24_DISTRIBUTED_PV_TRACE_SOURCE,
-                reference_year,
-                poe;
-                rooftop = true,
-                scenario_ids = request.scenarios,
-                target_years = window.calendar_years,
-                source_groups,
-            )
-        end
+        rooftop = _isp2024_normalized_profiles(
+            paths.traces_dir,
+            ISP24_DISTRIBUTED_PV_TRACE_SOURCE,
+            reference_year,
+            poe;
+            rooftop = true,
+            scenario_ids = request.scenarios,
+            target_years = window.calendar_years,
+            source_groups,
+        )
         config = ParseISPtimeConfig()
         config.problem = window.problem
         utility = _isp2024_normalized_utility_vre_inputs(
@@ -938,13 +918,11 @@ function prepare_isp_weather(
             edition_inputs.workbooks.inputs,
             reference_year,
             edition_inputs.core_outlooks;
-            read_profiles = request.write_traces,
             existing_capacity_by_fy = edition_inputs.vre_capacity_by_fy,
             stations = edition_inputs.vre_stations,
         )
     end
     return (
-        enabled = request.write_traces,
         capacity_enabled = generator_selected,
         demand_profile = demand,
         rooftop_profiles = rooftop,
@@ -967,7 +945,6 @@ function _isp2024_normalized_utility_vre_inputs(
     inputs_workbook::ISP2024InputsWorkbook,
     refyear::Integer,
     core_outlooks;
-    read_profiles::Bool = true,
     existing_capacity_by_fy::AbstractDict,
     stations::AbstractDataFrame,
 )
@@ -978,7 +955,6 @@ function _isp2024_normalized_utility_vre_inputs(
             paths.traces_dir;
             config...,
             refyear,
-            read_profiles,
             stations,
         ) for
         config in (_ISP24_UTILITY_VRE_CONFIG.solar, _ISP24_UTILITY_VRE_CONFIG.wind)

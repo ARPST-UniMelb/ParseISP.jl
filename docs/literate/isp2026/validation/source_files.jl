@@ -18,7 +18,7 @@ nothing #hide
 
 # ## Worksheets and folders
 #
-# Every worksheet that a 2026 ISP source spec selects is present in its workbook, and every scenario model and outlook folder is present.
+# Every worksheet that a 2026 ISP source spec selects is present in its workbook, and every scenario model folder and the Core outlook folder are present.
 
 worksheets(path) = XLSX.openxlsx(workbook -> Set(XLSX.sheetnames(workbook)), path)
 function selected_worksheets(workbook)
@@ -45,7 +45,6 @@ folders = [
     "2026 ISP Model/2026 ISP Slower Growth",
     "2026 ISP Model/2026 ISP Step Change",
     "Core scenarios",
-    "Sensitivities",
 ]
 all(isdir, joinpath.(download_root, folders)) || #hide
     error("a 2026 ISP model or outlook folder is missing") #hide

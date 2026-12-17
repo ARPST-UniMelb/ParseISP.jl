@@ -28,30 +28,27 @@ It builds a starter 2026 ISP dataset for the 2030 planning year in the Step Chan
 using ParseISP
 
 build_ISP26_datasets(
-    downloadpath = joinpath("data", "ISP26", "pisp-downloads"),
-    output_root  = joinpath("data", "ISP26", "pisp-datasets"),
-    scenarios    = [2],
-    reftrace     = [2017],
-    poe          = [10],
-    years        = [2030],
-    add_trace_formats = [:parquet], # Adds parquet files of traces
-    remove_trace_formats = [:zip, :csv] # Keeps only parquet files of traces (reduces storage from around 230 GB to 50 GB)
+    downloadpath         = joinpath("data", "ISP26", "pisp-downloads"),
+    output_root          = joinpath("data", "ISP26", "pisp-datasets"),
+    scenarios            = [2],
+    reftrace             = [2017],
+    poe                  = [10],
+    years                = [2030],
+    remove_trace_formats = [:zip, :csv],
 )
 ```
 
 Expect a long download on the first run, as `ParseISP` downloads AEMO's 2026 ISP files into `downloadpath` for reuse in future runs.
 Static asset tables are written to `output_root`, and schedules go in `output_root/ODP/ref<reftrace>/schedule-<year>/`.
 
-> [!NOTE]
-> By default, `build_ISP26_datasets` writes CSV outputs and keeps every downloaded trace file (`.zip`, `.csv`, and `.parquet`).
-> To save disk space, keep only the Parquet traces by passing `add_trace_formats = [:parquet], remove_trace_formats = [:zip, :csv]`, as `ParseISP` only uses the Parquet files during builds.
-> Leave `remove_trace_formats` unset if you want to keep the raw archives (`.zip` and `.csv`), or call
-[`ParseISP.export_trace_csvs`](https://arpst-unimelb.github.io/ParseISP.jl/stable/api/#Trace-Parquet-export) later to restore the CSV traces.
->
-> To further save disk space and speed up builds, you can write compressed Arrow outputs instead by passing `write_csv = false, write_arrow = true`.
->
-> `ParseISP.read_table` reads `.arrow`, `.parquet`, and `.csv` files with the same call.
-> To open `.arrow` and `.parquet` files directly in VS Code, install the [DBCode](https://github.com/dbcodeio/public) extension.
+> [!WARNING]
+> The call above sets `remove_trace_formats = [:zip, :csv]`, which deletes the downloaded trace `.zip` files and the `.csv` files extracted from them.
+> `ParseISP` always converts the traces to Parquet and reads only the Parquet copies during builds.
+> To keep the `.zip` or `.csv` files, remove `:zip` or `:csv` from `remove_trace_formats`, or leave the keyword out to keep both.
+> Keeping everything for the full 2026 ISP data takes around 230 GB of disk space.
+
+By default, `build_ISP26_datasets` writes CSV outputs; pass `write_csv = false, write_arrow = true` for smaller, faster compressed Arrow outputs.
+`ParseISP.read_table` reads `.arrow`, `.parquet`, and `.csv` files with the same call, and the [DBCode](https://github.com/dbcodeio/public) extension opens `.arrow` and `.parquet` files directly in VS Code.
 
 Once the build finishes, load any output table into a `DataFrame` with `ParseISP.read_table`:
 

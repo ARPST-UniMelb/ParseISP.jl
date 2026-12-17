@@ -203,13 +203,12 @@ function extract_zip_members(
 end
 
 """Extract top-level ZIPs from `src_dir` into `dest_root`, optionally skipping complete archives.
-`exclude` skips separately handled archives (such as traces); pass extra keywords to `extract_zip`."""
+Pass extra keywords to `extract_zip`."""
 function extract_all_zips(
     src_dir::AbstractString,
     dest_root::AbstractString;
     skip_existing::Bool = true,
     deletion_allowed::Function = _ -> false,
-    exclude::Function = _ -> false,
     kwargs...,
 )
     abs_src = normpath(src_dir)
@@ -218,8 +217,7 @@ function extract_all_zips(
     mkpath(abs_dest_root)
 
     zip_files = filter(
-        f ->
-            !startswith(basename(f), "._") && endswith(lowercase(f), ".zip") && !exclude(f),
+        f -> !startswith(basename(f), "._") && endswith(lowercase(f), ".zip"),
         sort(readdir(abs_src; join = true)),
     )
     isempty(zip_files) && return String[]

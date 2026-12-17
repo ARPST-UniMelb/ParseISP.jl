@@ -21,23 +21,14 @@ const FIXTURE = normpath(joinpath(@__DIR__, "..", "test", "data", "isp2024"))
 const SOURCES = joinpath(FIXTURE, "pisp-downloads")
 const BASELINE = joinpath(FIXTURE, "pisp-baselines")
 
-# id, reference year, POE, skip traces, scenarios, first day, last day
+# id, reference year, POE, scenarios, first day, last day
 const CASES = [
-    ("default_fy_splice", 2012, 10, false, [1, 2, 3], Date(2025, 6, 30), Date(2025, 7, 1)),
-    ("default_seasonal", 4006, 10, false, [1, 2, 3], Date(2024, 9, 30), Date(2024, 10, 1)),
-    ("fy2025_start", 2013, 10, false, [2], Date(2024, 7, 1), Date(2024, 7, 1)),
-    ("alternate_poe50", 4006, 50, false, [2], Date(2024, 9, 30), Date(2024, 10, 1)),
-    ("alternate_refyear2011", 2011, 10, false, [2], Date(2024, 9, 30), Date(2024, 10, 1)),
-    ("traces_disabled", 4006, 10, true, [2], Date(2024, 9, 30), Date(2024, 10, 1)),
-    (
-        "kurri_kurri_commissioning",
-        2014,
-        10,
-        false,
-        [2],
-        Date(2024, 12, 30),
-        Date(2024, 12, 31),
-    ),
+    ("default_fy_splice", 2012, 10, [1, 2, 3], Date(2025, 6, 30), Date(2025, 7, 1)),
+    ("default_seasonal", 4006, 10, [1, 2, 3], Date(2024, 9, 30), Date(2024, 10, 1)),
+    ("fy2025_start", 2013, 10, [2], Date(2024, 7, 1), Date(2024, 7, 1)),
+    ("alternate_poe50", 4006, 50, [2], Date(2024, 9, 30), Date(2024, 10, 1)),
+    ("alternate_refyear2011", 2011, 10, [2], Date(2024, 9, 30), Date(2024, 10, 1)),
+    ("kurri_kurri_commissioning", 2014, 10, [2], Date(2024, 12, 30), Date(2024, 12, 31)),
 ]
 
 # Sheets a 2024 build opens; a sheet missing here fails the build by name.
@@ -105,7 +96,7 @@ const PLEXOS_PROPERTIES = Set([
 # RefYear4006 per-year cache, cropped to its cases' days, which the build reuses. A trace keeps
 # its own cases' days plus one spare day on each side, or only its first row when no case
 # reads it.
-_case_days(c) = (c[6]-Day(1)):Day(1):(c[7]+Day(1))
+_case_days(c) = (c[5]-Day(1)):Day(1):(c[6]+Day(1))
 _kept_dates(reference_year) =
     Set(d for c in CASES if c[2] == reference_year for d in _case_days(c))
 const KEEP_YEARS = sort!(unique(year(d) for c in CASES for d in _case_days(c)))
@@ -306,7 +297,7 @@ function slice(source_root::AbstractString)
                 (;),
             ),
         ]
-        for scenario in c[5]
+        for scenario in c[4]
             push!(
                 sources,
                 (
@@ -363,7 +354,7 @@ function build_cases(output_root::AbstractString)
         # Builds write Parquet caches and auxiliary tables into their source root.
         root = joinpath(scratch, "pisp-downloads")
         cp(SOURCES, root)
-        for (id, reftrace, poe, skip_traces, scenarios, first_day, last_day) in CASES
+        for (id, reftrace, poe, scenarios, first_day, last_day) in CASES
             println("== $(id)")
             flush(stdout)
             built = joinpath(scratch, "out", id)
@@ -375,11 +366,9 @@ function build_cases(output_root::AbstractString)
                 poe = [poe],
                 drange = [(first_day, last_day)],
                 tstep = 60,
-                write_traces = !skip_traces,
                 write_csv = false,
                 write_arrow = true,
                 download_from_AEMO = false,
-                add_trace_formats = [:parquet],
             )
             tables = joinpath(output_root, id, "tables")
             mkpath(tables)

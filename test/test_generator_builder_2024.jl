@@ -208,7 +208,7 @@ end
     ParseISP.populate_isp_weather_window!(
         tv,
         manual_prepared,
-        (enabled = false, capacity_enabled = false),
+        (capacity_enabled = false,),
         (dstart = DateTime(2030), dend = DateTime(2030, 1, 2)),
         2017,
         10,
@@ -491,7 +491,6 @@ end
             write_csv = true,
             write_arrow = false,
             download_from_AEMO = false,
-            add_trace_formats = [:parquet],
         )
         generators = CSV.read(joinpath(output_root, "Generator.csv"), DataFrame)
         wind_vic = only(generators.id_gen[generators.name .== "WIND_VIC"])

@@ -5,7 +5,6 @@ include("scrappers/ParseISP-scrapper-report-core.jl")
 include("scrappers/ParseISP-scrapper-2024reports.jl")
 include("scrappers/ParseISP-scrapper-2026reports.jl")
 include("scrappers/ParseISP-scrapper-2026files.jl")
-include("scrappers/ParseISP-scrapper-2026-input-preparation.jl")
 include("scrappers/ParseISP-scrapper-build.jl")
 using .ISPdatabuilder:
     build_pipeline,
@@ -24,7 +23,6 @@ using .ISPFileDownloader:
 using .ISP2026FileDownloader:
     download_isp2026_files as download_isp2026_assets,
     download_isp2026_model as download_ISP26_model
-using .ISP2026InputPreparation: prepare_isp2026_inputs
 
 export build_pipeline,
     extract_downloads,

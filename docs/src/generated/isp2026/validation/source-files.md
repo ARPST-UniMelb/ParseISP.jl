@@ -30,7 +30,7 @@ SOURCE_ROWS = DataFrame(ParseISPDocUtils.source_spec_rows(2026))
 
 ## Worksheets and folders
 
-Every worksheet that a 2026 ISP source spec selects is present in its workbook, and every scenario model and outlook folder is present.
+Every worksheet that a 2026 ISP source spec selects is present in its workbook, and every scenario model folder and the Core outlook folder are present.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -76,7 +76,6 @@ folders = [
     "2026 ISP Model/2026 ISP Slower Growth",
     "2026 ISP Model/2026 ISP Step Change",
     "Core scenarios",
-    "Sensitivities",
 ]
 (frame -> rename(frame, Pair.(names(frame), ["Folder"])))(DataFrame(folder = folders))
 ````
@@ -91,7 +90,6 @@ folders = [
 | 2026 ISP Model/2026 ISP Slower Growth |
 | 2026 ISP Model/2026 ISP Step Change |
 | Core scenarios |
-| Sensitivities |
 
 
 ## Reference-year inventory
