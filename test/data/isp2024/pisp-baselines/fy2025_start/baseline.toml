@@ -1,0 +1,154 @@
+
+[tables.static__bus]
+arrow_eltypes = ["Int64", "String", "String", "Bool", "Float64", "Float64", "Int64", "Bool"]
+column_names = ["id_bus", "name", "alias", "active", "latitude", "longitude", "id_area", "ref"]
+columns = 8
+key_columns = ["id_bus"]
+rows = 12
+
+[tables.static__dem]
+arrow_eltypes = ["Int64", "String", "Float64", "Int64", "Bool", "Bool", "Float64", "Float64", "Bool", "Bool"]
+column_names = ["id_dem", "name", "load_", "id_bus", "active", "controllable", "voll", "price_cap", "contingency", "icl"]
+columns = 10
+key_columns = ["id_dem"]
+rows = 12
+
+[tables.static__der]
+arrow_eltypes = ["Int64", "String", "String", "Int64", "Bool", "Bool", "Float64", "Bool", "Float64", "Float64", "Int64"]
+column_names = ["id_der", "name", "tech", "id_dem", "active", "investment", "capacity", "reduct", "pred_max", "cost_red", "n"]
+columns = 11
+key_columns = ["id_der"]
+rows = 37
+
+[tables.static__ess]
+arrow_eltypes = ["Int64", "String", "String", "String", "String", "Float64", "Bool", "Bool", "Int64", "Float64", "Float64", "Float64", "Float64", "Float64", "Union{Missing, Float64}", "Union{Missing, Float64}", "Union{Missing, Float64}", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Bool", "Bool", "Bool", "Bool", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Int64", "Bool"]
+column_names = ["id_ess", "name", "alias", "tech", "type", "capacity", "investment", "active", "id_bus", "ch_eff", "dch_eff", "eini", "emin", "emax", "emax_nom", "emax_derating_ann", "emax_derating_const", "pmin", "pmax", "lmin", "lmax", "fullout", "partialout", "mttrfull", "mttrpart", "inertia", "powerfactor", "ffr", "pfr", "res2", "res3", "fr_db", "fr_ad", "fr_dt", "fr_frt", "fr_fr", "longitude", "latitude", "n", "contingency"]
+columns = 40
+key_columns = ["id_ess"]
+rows = 115
+
+[tables.static__gen]
+arrow_eltypes = ["Int64", "String", "String", "String", "SubArray{String, 1, Arrow.List{String, Int32, Vector{UInt8}}, Tuple{UnitRange{Int64}}, true}", "String", "String", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Int64", "Float64", "Float64", "Float64", "Float64", "Bool", "Bool", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Bool", "Bool", "Bool", "Bool", "Float64", "Float64", "Float64", "Int64", "Bool", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64"]
+column_names = ["id_gen", "name", "alias", "fuel", "fuel_backup", "tech", "type", "capacity", "forate", "fullout", "partialout", "derate", "mttrfull", "mttrpart", "id_bus", "pmin", "pmax", "rup", "rdw", "investment", "active", "cvar", "cfuel", "cvom", "cfom", "co2", "slope", "hrate", "aux", "pfrmax", "g", "inertia", "ffr", "pfr", "res2", "res3", "powerfactor", "latitude", "longitude", "n", "contingency", "down_time", "up_time", "last_state", "last_state_period", "last_state_output", "start_up_cost", "shut_down_cost", "start_up_time", "shut_down_time", "emax"]
+columns = 51
+key_columns = ["id_gen"]
+rows = 182
+
+[tables.static__line]
+arrow_eltypes = ["Int64", "String", "String", "String", "Float64", "Int64", "Int64", "Bool", "Bool", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Float64", "Int64", "String", "String", "Float64", "Int64", "Bool", "Union{Missing, Int64}", "Union{Missing, Int64}"]
+column_names = ["id_lin", "name", "alias", "tech", "capacity", "id_bus_from", "id_bus_to", "investment", "active", "r", "x", "rvcap", "fwcap", "fullout", "mttrfull", "voltage", "segments", "latitude", "longitude", "length", "n", "contingency", "n_tl", "n_cir"]
+columns = 24
+key_columns = ["id_lin"]
+rows = 54
+
+[tables.varying__dem_load]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_dem", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_dem", "scenario", "date"]
+rows = 288
+
+[tables.varying__der_pred]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_der", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_der", "scenario", "date"]
+rows = 313
+
+[tables.varying__ess_capacity]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_ess", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_ess", "scenario", "date"]
+rows = 80
+
+[tables.varying__ess_emax]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_ess", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_ess", "scenario", "date"]
+rows = 92
+
+[tables.varying__ess_inflow]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_ess", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_ess", "scenario", "date"]
+rows = 1
+
+[tables.varying__ess_lmax]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_ess", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_ess", "scenario", "date"]
+rows = 92
+
+[tables.varying__ess_n]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Int64"]
+column_names = ["id", "id_ess", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_ess", "scenario", "date"]
+rows = 45
+
+[tables.varying__ess_pmax]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_ess", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_ess", "scenario", "date"]
+rows = 115
+
+[tables.varying__gen_capacity]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_gen", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_gen", "scenario", "date"]
+rows = 182
+
+[tables.varying__gen_inflow]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_gen", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_gen", "scenario", "date"]
+rows = 30
+
+[tables.varying__gen_n]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Int64"]
+column_names = ["id", "id_gen", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_gen", "scenario", "date"]
+rows = 110
+
+[tables.varying__gen_pmax]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_gen", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_gen", "scenario", "date"]
+rows = 941
+
+[tables.varying__line_fwcap]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_lin", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_lin", "scenario", "date"]
+rows = 54
+
+[tables.varying__line_n_cir]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Int64"]
+column_names = ["id", "id_lin", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_lin", "scenario", "date"]
+rows = 50
+
+[tables.varying__line_n_tl]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Int64"]
+column_names = ["id", "id_lin", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_lin", "scenario", "date"]
+rows = 53
+
+[tables.varying__line_rvcap]
+arrow_eltypes = ["Int64", "Int64", "Int64", "DateTime", "Float64"]
+column_names = ["id", "id_lin", "scenario", "date", "value"]
+columns = 5
+key_columns = ["id_lin", "scenario", "date"]
+rows = 54
