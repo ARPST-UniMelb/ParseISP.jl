@@ -6,14 +6,18 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`GPG emissions reduction - BioM`. Factors projecting emissions reduction from GPG due to blending of biomethane into fuel gas.
+The `GPG emissions reduction - BioM` worksheet gives the factors for the biomethane that AEMO expects in the gas network.
+AEMO multiplies the emissions of each gas generator in [`Emissions intensity`](emissions-intensity.md) by the factor (`GPG emissions reduction - BioM!B4`).
+The factor is the share of the emissions that remains, so 0.46 for Green Energy Exports in FY2051–52 lowers them by 54%.
+Every region has the same factor, because AEMO calculates one ratio of natural gas to biomethane for the whole NEM (`GPG emissions reduction - BioM!B5`).
+`Kogan Gas` and `SA Hydrogen Turbine` have their own factors for hydrogen in [`H2 GPG_emissions reduction`](h2-gpg-emissions-reduction.md).
 
 
 ## How it is read
 
 ### Gas fired generation emissions reduction factor from biomethane
 
-Table set ranges: title `GPG emissions reduction - BioM!B2:B2`; notes `GPG emissions reduction - BioM!B3:B6`; table `GPG emissions reduction - BioM!B8:AH11`.
+The table is in `GPG emissions reduction - BioM!B8:AH11`, its title is in `B2`, and its notes are in `B3:B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -42,6 +46,12 @@ Gas fired generation emissions reduction factor from biomethane: 3 rows × 33 co
 | Step Change | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0.9958 | 0.9958 | 0.9958 |
 | Green Energy Exports | 1 | 1 | 1 | 1 | 0.9269 | 0.8522 | 0.8259 | 0.8126 | 0.7906 | 0.7555 | 0.7213 | 0.7016 | 0.6898 | 0.6766 | 0.6562 | 0.6291 | 0.6166 | 0.6102 | 0.601 | 0.5898 | 0.5826 | 0.5746 | 0.5694 | 0.5676 | 0.5597 | 0.5494 | 0.5099 | 0.4799 | 0.4807 | 0.4594 | 0.4146 | 0.4131 |
 
+
+## How ParseISP uses it
+
+For new gas generators, `Generator.co2` already includes the factor for Green Energy Exports in FY2051–52, so multiplying it by another factor counts the biomethane twice.
+For existing and planned gas generators, `Generator.co2` does not include a factor.
+[Operating cost](../../../tutorials/operating-cost.md#Other-generators,-years,-and-costs) shows how to get the emissions of another scenario or year.
 
 ## Where to go next
 

@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Reserves`. Minimum reserve levels for reliable regional supply.
+The `Reserves` worksheet gives the minimum firm capacity above the 10% POE maximum demand that each region needs in AEMO's capacity outlook model ([2025 ISP Methodology, p. 44](../../../../../../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=44)).
+A region can also use firm capacity of its neighbours, within the limits of the interconnectors (`Reserves!B3`).
+Each value is the summer peak rating of the largest unit in the region in FY2025–26 (`Reserves!B14`).
+AEMO can change the value for each year after its time-sequential modelling, so that the region meets the reliability standard (`Reserves!B6`).
 
 
 ## How it is read
 
 ### Initial regional reserve requirements (MW)
 
-Table set ranges: title `Reserves!B2:C2`; notes `Reserves!B3:C6`, `Reserves!B14:C14`; table `Reserves!B8:C13`.
+The table is in `Reserves!B8:C13`, its title is in `B2:C2`, and its notes are in `B3:C6` and `B14:C14`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

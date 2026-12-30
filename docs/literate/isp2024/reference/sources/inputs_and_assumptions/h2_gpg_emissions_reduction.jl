@@ -3,7 +3,10 @@
 #
 # ## What this is
 #
-# `H2 GPG_emissions reduction`.
+# The `H2 GPG_emissions reduction` worksheet gives the emissions factors of `Kogan Gas` and `SA Hydrogen Turbine`, which burn a blend of natural gas and hydrogen.
+# AEMO multiplies the emissions of these two generators in [`Emissions intensity`](emissions-intensity.md) by the factor (`H2 GPG_emissions reduction!B4`).
+# AEMO assumes zero greenhouse gas emissions from burning hydrogen (`H2 GPG_emissions reduction!B6`), so a factor of 1 represents natural gas alone and 0 represents hydrogen alone.
+# `Generator.co2` of both generators is for natural gas only, and [Operating cost](../../../tutorials/operating-cost.md#Other-generators,-years,-and-costs) shows how to apply the factor.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -20,7 +23,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Gas fired generation emissions reduction factor from hydrogen — Kogan Gas
 #
-# Table set ranges: title `H2 GPG_emissions reduction !B2:B2`; notes `H2 GPG_emissions reduction !B3:B7`; table `H2 GPG_emissions reduction !A8:AH11`.
+# The table is in `H2 GPG_emissions reduction !A8:AH11`, its title is in `B2`, and its notes are in `B3:B7`.
 
 h2_gpg_emissions_reduction_kogan_gas = parse_table_set(
     "H2 GPG_emissions reduction ",
@@ -33,7 +36,7 @@ show_table(h2_gpg_emissions_reduction_kogan_gas)
 
 # ### Gas fired generation emissions reduction factor from hydrogen — SA Hydrogen Turbine
 #
-# Table set ranges: title `H2 GPG_emissions reduction !B2:B2`; notes `H2 GPG_emissions reduction !B3:B7`; table `H2 GPG_emissions reduction !A15:AH18`.
+# The table is in `H2 GPG_emissions reduction !A15:AH18`, its title is in `B2`, and its notes are in `B3:B7`.
 
 h2_gpg_emissions_reduction_sa_hydrogen_turbine = parse_table_set(
     "H2 GPG_emissions reduction ",

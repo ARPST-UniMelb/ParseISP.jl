@@ -3,7 +3,12 @@
 #
 # ## What this is
 #
-# `Generator Reliability Settings`. Defines a generators' unplanned outage rate, mean time to repair after an outage, and the derating experienced during a partial outage.
+# The `Generator Reliability Settings` worksheet gives how much of the time generators and batteries have unplanned outages, how long a repair takes, and how much capacity is lost in a partial outage.
+# Full outages of more than five months are in a separate table, and the other rates do not include them (`Generator Reliability Settings!B21`).
+# The rates of existing generators are averages for each technology, so one station can differ from them (`Generator Reliability Settings!B4`).
+# From FY2028–29, brown and black coal have the same average, because few plants remain and AEMO protects their data (`Generator Reliability Settings!B59`).
+# All outage rates and derating factors are fractions although the headers say `%`, so 0.0533 is 5.33%.
+# Solar PV and wind have no outage rate, because their generation profiles include the outages (`Generator Reliability Settings!B88`).
 # [Generator reliability and retirement](../../../../shared/source-material/generator-reliability-and-retirement.md) explains the subject and how ParseISP uses it.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
@@ -21,7 +26,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Existing generator long-duration outages
 #
-# Table set ranges: title `Generator Reliability Settings!B9:M9`; notes none; table `Generator Reliability Settings!B10:M16`.
+# The table is in `Generator Reliability Settings!B10:M16`, and its title is in `B9:M9`.
 
 
 generator_reliability_settings_existing_generator_long_duration_outages = parse_table_set(
@@ -35,7 +40,7 @@ show_table(generator_reliability_settings_existing_generator_long_duration_outag
 
 # ### Existing generator outage rates and MTTR
 #
-# Table set ranges: title `Generator Reliability Settings!B21:M21`; notes `Generator Reliability Settings!B58:M60`; table `Generator Reliability Settings!B22:M57`.
+# The table is in `Generator Reliability Settings!B22:M57`, its title is in `B21:M21`, and its notes are in `B58:M60`.
 
 
 generator_reliability_settings_existing_generator_outage_rates_and_mttr = parse_table_set(
@@ -49,7 +54,7 @@ show_table(generator_reliability_settings_existing_generator_outage_rates_and_mt
 
 # ### New entrant reliability settings
 #
-# Table set ranges: title `Generator Reliability Settings!B62:H62`; notes `Generator Reliability Settings!B85:H90`; table `Generator Reliability Settings!B63:H84`.
+# The table is in `Generator Reliability Settings!B63:H84`, its title is in `B62:H62`, and its notes are in `B85:H90`.
 
 
 generator_reliability_settings_new_entrant_reliability_settings = parse_table_set(
@@ -63,7 +68,11 @@ show_table(generator_reliability_settings_new_entrant_reliability_settings)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `read_isp2026_generator_reliability_outage_rates`, `read_isp2026_generator_reliability_new_entrants`.
+# ParseISP writes the outage rates and the derating factor to `Generator.fullout`, `Generator.partialout`, and `Generator.derate`, and the repair times to `Generator.mttrfull` and `Generator.mttrpart`.
+# Existing and planned thermal and hydro generators have the rates of FY2025–26, and new thermal units have the new-entrant rates.
+# In `ESS.fullout` and `ESS.mttrfull`, existing and planned pumped hydro has the `Hydro` rates of FY2025–26.
+# New pumped hydro and all large-scale batteries, including the existing ones, have the new-entrant rates.
+# [Outages](../../../../../assumptions.md#Outages) explains what one set of rates for all years leaves out.
 
 # ## Where to go next
 #

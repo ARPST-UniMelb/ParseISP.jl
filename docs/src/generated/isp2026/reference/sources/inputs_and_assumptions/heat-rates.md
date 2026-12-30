@@ -6,14 +6,15 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Heat rates`. Efficiency of conversion of fuel to output for thermal generators.
+The `Heat rates` worksheet gives the average fuel use of thermal generators for each MWh generated, at the higher heating value (`Heat rates!B3`).
+At low output, most generators use more fuel per MWh, and [`Affine Heat rates`](affine-heat-rates.md) gives the values for that calculation (`Heat rates!B4`).
 
 
 ## How it is read
 
 ### Existing generator heat rates
 
-Table set ranges: title `Heat rates!B7:E7`; notes none; table `Heat rates!B8:E740`.
+The table is in `Heat rates!B8:E734`, its title is in `B7:E7`, and its notes are in `B735:E740`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -24,8 +25,8 @@ heat_rates_existing_generator_heat_rates = parse_table_set(
     "Heat rates",
     "Existing generator heat rates";
     title_range = "B7:E7",
-    note_ranges = String[],
-    table_range = "B8:E740",
+    note_ranges = ["B735:E740"],
+    table_range = "B8:E734",
 )
 show_table(heat_rates_existing_generator_heat_rates)
 ````
@@ -34,7 +35,7 @@ show_table(heat_rates_existing_generator_heat_rates)
 </details>
 ```
 
-Existing generator heat rates: 732 rows × 4 columns [Heat rates!B8:E740] (showing first 10 of 732 rows)
+Existing generator heat rates: 726 rows × 4 columns [Heat rates!B8:E734] (showing first 10 of 726 rows)
 
 | IASR ID | Power Station | Technology | Heat rate (GJ/MWh) |
 |:--|:--|:--|--:|
@@ -52,7 +53,7 @@ Existing generator heat rates: 732 rows × 4 columns [Heat rates!B8:E740] (showi
 
 ### New entrant heat rates
 
-Table set ranges: title `Heat rates!H7:I7`; notes `Heat rates!H30:I31`; table `Heat rates!H8:I29`.
+The table is in `Heat rates!H8:I29`, its title is in `H7:I7`, and its notes are in `H30:I31`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -88,6 +89,10 @@ New entrant heat rates: 21 rows × 2 columns [Heat rates!H8:I29] (showing first 
 | Battery Storage (8hrs storage) | 0 |
 | Large scale Solar PV | 0 |
 
+
+## How ParseISP uses it
+
+`Generator.hrate` contains these values, and [Generator gas consumption](../../output-tables.md#Generator-gas-consumption) shows how to calculate the fuel use from them.
 
 ## Where to go next
 

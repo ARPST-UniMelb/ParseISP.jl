@@ -1025,11 +1025,11 @@ end
     )
     trace[1, :20] = 1.001
     schema = ParseISP._utility_vre_profile_schema(trace, source)
-    profile = ParseISP._utility_vre_profile_row(schema, trace, 1, source, "Bomen", :solar)
+    profile = ParseISP._utility_vre_profile_row(schema, trace, 1, source)
     @test profile.values[20] == 1.001
     @test_throws ArgumentError begin
         trace[1, :20] = -0.1
-        ParseISP._utility_vre_profile_row(schema, trace, 1, source, "Bomen", :solar)
+        ParseISP._utility_vre_profile_row(schema, trace, 1, source)
     end
 end
 
@@ -1432,6 +1432,14 @@ end
     @test row.pmax == 265.0
     @test row.investment === true
     @test row.aux == 2.5 # the candidate technology's IASR auxiliary load
+    @test (row.tech, row.type, row.slope, row.inertia) ==
+          ("OCGT", "OCGT (large GT)", 0.6, 4.0)
+
+    ccs = DataFrames.DataFrame(asset)
+    ccs.technology .= "CCGT with CCS"
+    row = ParseISP._thermal_new_entrant_generator_row(ccs[1, :], 1)
+    @test (row.tech, row.type, row.slope, row.inertia) ==
+          ("CCGT", "CCGT with CCS", 0.4, 4.0)
 
     # Biomass takes the OCGT slope and inertia but keeps its source labels.
     biomass = DataFrames.DataFrame(asset)

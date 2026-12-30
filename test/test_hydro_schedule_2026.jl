@@ -2,6 +2,12 @@ using DataFrames
 using Dates
 using Test
 
+# The build passes `reference_year`; these tests default to the edition's synthetic one.
+_isp2026_generator_inflow(problems, ts, inputs; reference_year = 5000) =
+    ParseISP._isp_generator_hydro_inflow(ISP26(), problems, ts, inputs; reference_year)
+_isp2026_ess_inflow(problems, ts, inputs; reference_year = 5000) =
+    ParseISP._isp_ess_hydro_inflow(ISP26(), problems, ts, inputs; reference_year)
+
 function _isp2026_hydro_static_stub(rows = NamedTuple[]; ess_rows = NamedTuple[])
     ts = ParseISPtimeStatic()
     if !isempty(rows)
@@ -213,13 +219,13 @@ end
         ),
         seasonal_columns = String[],
     )
-    inputs = ParseISP._isp2026_bind_hydro_inflow_inputs(inputs, ts)
+    inputs = ParseISP._isp_bind_hydro_inflow_inputs(ISP26(), inputs, ts)
     problems = DataFrame(
         scenario = [1],
         dstart = [DateTime(2030, 1, 1)],
         dend = [DateTime(2030, 1, 1, 23)],
     )
-    rows = ParseISP.build_isp2026_generator_hydro_inflow(problems, ts, inputs)
+    rows = _isp2026_generator_inflow(problems, ts, inputs)
 
     @testset "a group's inflow splits across its units by capacity, whatever their static n" begin
         @test rows[rows.id_gen .== 1, :value] == [24.0]
@@ -248,11 +254,7 @@ end
                 ),
             ),
         )
-        @test_throws ArgumentError ParseISP.build_isp2026_generator_hydro_inflow(
-            problems,
-            ts,
-            orphaned,
-        )
+        @test_throws ArgumentError _isp2026_generator_inflow(problems, ts, orphaned)
     end
 
     @testset "a window that starts before the first inflow is rejected" begin
@@ -296,13 +298,13 @@ end
             equivalent_mw = [10.0 * 5.713],
         ),
     )
-    inputs = ParseISP._isp2026_bind_hydro_inflow_inputs(inputs, ts)
+    inputs = ParseISP._isp_bind_hydro_inflow_inputs(ISP26(), inputs, ts)
     problems = DataFrame(
         scenario = [1],
         dstart = [DateTime(2030, 1, 1)],
         dend = [DateTime(2030, 1, 1, 23)],
     )
-    rows = ParseISP.build_isp2026_ess_hydro_inflow(problems, ts, inputs)
+    rows = _isp2026_ess_inflow(problems, ts, inputs)
     # emax 40000:20000×5 gives unit 1 two sevenths of the total and each other unit one.
     @test sort(rows, :id_ess).value ≈ 10.0 * 5.713 .* [2, 1, 1, 1, 1, 1] ./ 7
 end
@@ -346,26 +348,24 @@ end
         annual = ParseISP._empty_hydro_annual_limits(),
         seasonal_columns = String[],
     )
-    inputs = ParseISP._isp2026_bind_hydro_inflow_inputs(inputs, ts)
+    inputs = ParseISP._isp_bind_hydro_inflow_inputs(ISP26(), inputs, ts)
     problems = DataFrame(
         scenario = [1],
         dstart = [DateTime(2030, 1, 1)],
         dend = [DateTime(2030, 1, 2, 23, 30)],
     )
-    rows = ParseISP.build_isp2026_generator_hydro_inflow(problems, ts, inputs)
+    rows = _isp2026_generator_inflow(problems, ts, inputs)
     # 40 m³/s × 2.5 MW per m³/s is 100 MW, split 150:50; a second coefficient would show.
     @test rows[rows.id_gen .== 1, :value] == [75.0, 15.0]
     @test rows[rows.id_gen .== 2, :value] == [25.0, 5.0]
 end
-
-_isp2026_hydro_clock = (_, start) -> ParseISP._isp_hydro_clock_year(2026, start)
 
 function _isp2026_hydro_library_stub(rows)
     inflows = _isp2026_hydro_inflow_sink()
     for (group, date, value) in rows
         push!(inflows, ("stub.csv", 2, 1, group, date, value))
     end
-    return ParseISP._hydro_year_library(inflows, _isp2026_hydro_clock)
+    return ParseISP._hydro_year_library(inflows, ISP26())
 end
 
 _isp2026_hydro_window(dstart, dend; tstep = 30) =
@@ -383,7 +383,7 @@ _isp2026_hydro_trace_dir(directory) = mkpath(joinpath(directory, "Traces", "hydr
         annual = ParseISP._isp2026_hydro_annual_limits(directory, [1]).annual
         # Row 2027 is FY2026-27, which holds the 2010-11 hydrological year.
         @test annual.financial_year_start == [2026, 2027]
-        @test ParseISP._isp_hydro_clock_year.(2026, annual.financial_year_start) ==
+        @test ParseISP._isp_hydro_clock_year.(Ref(ISP26()), annual.financial_year_start) ==
               [2011, 2012]
     end
 end
@@ -418,17 +418,60 @@ end
     end
 end
 
-@testset "2026 ISP nearest hydrological-year copy prefers the earlier one on a tie" begin
-    @test ParseISP._nearest_hydro_copy([2042, 2026], 2034) == 2026
-    @test ParseISP._nearest_hydro_copy([2026, 2042], 2035) == 2042
-    @test ParseISP._nearest_hydro_copy([2026, 2042], 2020) == 2026
-    # FY2035-36 and FY2040-41 both hold 2019-20; FY2041-42 holds the dry year.
-    years = (
-        financial_year_start = 2020:2045,
-        hydro_year = ParseISP._isp_hydro_clock_year.(2026, 2020:2045),
-    )
-    @test ParseISP._hydro_copies(years, 2020) == [2024, 2035, 2040]
-    @test ParseISP._hydro_copies(years, "2007 (Dry)") == [2025, 2041]
+@testset "2026 ISP inflow takes the climate factor of its area and financial year before netting" begin
+    mktempdir() do directory
+        trace_dir = _isp2026_hydro_trace_dir(directory)
+        for storage in ("Tasmania", "Tumut")
+            write(
+                joinpath(trace_dir, "MonthlyNaturalInflow_$(storage)_RefYear5000_Flat.csv"),
+                "Year,Month,Day,Inflows\n2030,5,1,10.0\n2030,7,1,-4.0\n2030,9,1,8.0\n",
+            )
+        end
+        write(
+            joinpath(trace_dir, "MaxEnergyYear_RefYear5000_Flat.csv"),
+            "Year,GO181-1,BARRON-1,DARTM1\n2031,100.0,100.0,100.0\n",
+        )
+        climate_scalars = Dict(
+            ("Tasmania", 1) => Dict(2029 => 0.5, 2030 => 0.75, 2031 => 0.6),
+            ("North Queensland", 1) => Dict(2031 => 1.0),
+            ("South QLD, NSW, VIC", 1) => Dict(2029 => 0.9, 2030 => 0.8, 2031 => 0.7),
+        )
+        read(; kwargs...) = ParseISP.read_isp2026_hydro_inflow_sources(
+            directory,
+            [1];
+            cascade_hydro_inflow = false,
+            climate_scalars,
+            kwargs...,
+        )
+        mw(table, group) = table[table.inflow_group .== group, :equivalent_mw]
+        tasmania = ParseISP._isp2026_hydro_efficiency("Tasmania")
+        tumut = ParseISP._isp2026_hydro_efficiency("Tumut")
+
+        scaled = read(; net_negative_hydro_inflow = false, reference_years = [5000, 2014])
+        # May lies in FY2029-30, July and September in FY2030-31.
+        @test mw(scaled.gen, "Tasmania") ≈ [5.0, -3.0, 6.0] .* tasmania
+        @test mw(scaled.gen, "Tumut") ≈ [9.0, -3.2, 6.4] .* tumut
+        # The limits are for FY2030-31 and take the 2031-32 factor, as AEMO's 2024 ISP limits do.
+        @test Dict(scaled.annual.constraint .=> scaled.annual.annual_energy_gwh) ==
+              Dict("GO181-1" => 60.0, "BARRON-1" => 100.0, "DARTM1" => 70.0)
+        # The library keeps the source rates, and a target year takes its own scalar.
+        @test mw(scaled.library.gen, "Tasmania") == [10.0, -4.0, 8.0] .* tasmania
+        target = ParseISP._reference_hydro_inflows(
+            ISP26(),
+            filter(:inflow_group => ==("Tasmania"), scaled.library.gen),
+            _isp2026_hydro_window(DateTime(2040, 9, 1), DateTime(2040, 9, 1, 23, 30)),
+            ParseISP._isp_hydro_clock_year(ISP26(), 2030);
+            net = false,
+            climate_scalars = Dict(("Tasmania", 1) => Dict(2039 => 1.0, 2040 => 0.25)),
+        )
+        @test last(target.equivalent_mw) ≈ 2.0 * tasmania
+        # Netting runs on the scaled rates, so it conserves the scaled volume.
+        weights =
+            Dates.value.(Day.([Date(2030, 7, 1) - Date(2030, 5, 1), Day(62), Day(62)]))
+        netted = read(; net_negative_hydro_inflow = true)
+        @test sum(mw(netted.gen, "Tasmania") .* weights) ≈
+              sum([5.0, -3.0, 6.0] .* weights) * tasmania
+    end
 end
 
 @testset "2026 ISP hydrological years move onto target years by calendar date" begin
@@ -475,17 +518,33 @@ end
         ("Tasmania", DateTime(2042, 7, 1), 20.0),
     ])
     window(year) = _isp2026_hydro_window(DateTime(year, 7, 1), DateTime(year, 7, 1, 23, 30))
-    # FY2034-35 lies eight years from both copies, so the earlier one is read.
-    tie = ParseISP._reference_hydro_inflows(library, window(2034), 2011; net = true)
-    @test tie.date == [DateTime(2034, 7, 1)]
-    @test tie.equivalent_mw == [10.0]
-    later = ParseISP._reference_hydro_inflows(library, window(2035), 2011; net = true)
-    @test later.equivalent_mw == [20.0]
+    # Every window reads the first copy, including one beside the second copy.
+    early = ParseISP._reference_hydro_inflows(
+        ISP26(),
+        library,
+        window(2034),
+        2011;
+        net = true,
+        climate_scalars = nothing,
+    )
+    @test early.date == [DateTime(2034, 7, 1)]
+    @test early.equivalent_mw == [10.0]
+    late = ParseISP._reference_hydro_inflows(
+        ISP26(),
+        library,
+        window(2043),
+        2011;
+        net = true,
+        climate_scalars = nothing,
+    )
+    @test late.equivalent_mw == [10.0]
     @test_throws ArgumentError ParseISP._reference_hydro_inflows(
+        ISP26(),
         library,
         window(2034),
         2020;
         net = true,
+        climate_scalars = nothing,
     )
 
     @testset "a window opening inside a source gap holds the year before's last row" begin
@@ -495,10 +554,12 @@ end
             ("Tasmania", DateTime(2027, 6, 30), 7.0),
         ])
         rows = ParseISP._reference_hydro_inflows(
+            ISP26(),
             gap,
             _isp2026_hydro_window(DateTime(2034, 7, 1), DateTime(2034, 8, 4, 23, 30)),
             2011;
             net = true,
+            climate_scalars = nothing,
         )
         @test rows.date == [DateTime(2034, 6, 30), DateTime(2034, 8, 4)]
         @test rows.equivalent_mw == [7.0, 5.0]
@@ -513,31 +574,61 @@ end
         ("Poatina", DateTime(2026, 7, 4), 100.0),
     ])
     window = _isp2026_hydro_window(DateTime(2034, 7, 1), DateTime(2034, 7, 3, 23, 30))
-    netted = ParseISP._reference_hydro_inflows(library, window, 2011; net = true)
+    netted = ParseISP._reference_hydro_inflows(
+        ISP26(),
+        library,
+        window,
+        2011;
+        net = true,
+        climate_scalars = nothing,
+    )
     # Only the window's three days balance the run; 4 July lies outside it.
     @test netted.equivalent_mw ≈ [7.5, 0.0, 4.5]
-    kept = ParseISP._reference_hydro_inflows(library, window, 2011; net = false)
+    kept = ParseISP._reference_hydro_inflows(
+        ISP26(),
+        library,
+        window,
+        2011;
+        net = false,
+        climate_scalars = nothing,
+    )
     @test kept.equivalent_mw == [10.0, -4.0, 6.0]
     # A window holding only negative inflow cannot be netted.
     @test_throws ArgumentError ParseISP._reference_hydro_inflows(
+        ISP26(),
         library,
         _isp2026_hydro_window(DateTime(2034, 7, 2), DateTime(2034, 7, 2, 23, 30)),
         2011;
         net = true,
+        climate_scalars = nothing,
     )
 end
 
 @testset "2026 ISP reference-year annual limits read one hydrological year" begin
     annual = ParseISP._empty_hydro_annual_limits()
-    for (start, energy) in ((2026, 8.76), (2027, 99.0), (2042, 17.52))
+    # FY2024-25 holds 2019-20 but precedes the sequence, whose first 2019-20 year is FY2035-36.
+    for (start, energy) in
+        ((2024, 1.0), (2026, 8.76), (2035, 2.0), (2040, 3.0), (2042, 17.52))
         push!(annual, ("stub.csv", 2, 1, "BOGONG1", start, energy))
     end
-    problems = _isp2026_hydro_window(DateTime(2034, 7, 1), DateTime(2035, 6, 30, 23, 30))
-    library = ParseISP._hydro_year_library(annual, _isp2026_hydro_clock)
-    limits = ParseISP._reference_hydro_annual(library, problems, 2011)
-    @test limits.financial_year_start == [2034]
-    # FY2034-35 lies eight years from both 2010-11 copies, so the earlier one is read.
+    problems = _isp2026_hydro_window(DateTime(2043, 7, 1), DateTime(2044, 6, 30, 23, 30))
+    library = ParseISP._hydro_year_library(annual, ISP26())
+    limits = ParseISP._reference_hydro_annual(
+        ISP26(),
+        library,
+        problems,
+        2011;
+        climate_scalars = nothing,
+    )
+    @test limits.financial_year_start == [2043]
     @test limits.annual_energy_gwh == [8.76]
+    @test ParseISP._reference_hydro_annual(
+        ISP26(),
+        library,
+        problems,
+        2020;
+        climate_scalars = nothing,
+    ).annual_energy_gwh == [2.0]
 end
 
 @testset "2026 ISP builders read the reference year's hydrological year" begin
@@ -563,33 +654,28 @@ end
             ess = ess_library,
             annual = ParseISP._hydro_year_library(
                 ParseISP._empty_hydro_annual_limits(),
-                _isp2026_hydro_clock,
+                ISP26(),
             ),
         ),
         net_negative_hydro_inflow = true,
+        climate_scalars = nothing,
     )
-    inputs = ParseISP._isp2026_bind_hydro_inflow_inputs(inputs, ts)
+    inputs = ParseISP._isp_bind_hydro_inflow_inputs(ISP26(), inputs, ts)
     problems = _isp2026_hydro_window(DateTime(2034, 7, 1), DateTime(2034, 7, 1, 23, 30))
-    generator = ParseISP.build_isp2026_generator_hydro_inflow(
-        problems,
-        ts,
-        inputs;
-        reference_year = 2011,
-    )
+    generator = _isp2026_generator_inflow(problems, ts, inputs; reference_year = 2011)
     @test generator.value == [10.0]
-    storage =
-        ParseISP.build_isp2026_ess_hydro_inflow(problems, ts, inputs; reference_year = 2011)
+    storage = _isp2026_ess_inflow(problems, ts, inputs; reference_year = 2011)
     @test storage.value == [1.0]
     # FY2030-31 holds 2014-15, but Table 1 gives reference year 2015 the 2006-07 dry year,
     # which this library lacks.
-    @test_throws ArgumentError ParseISP.build_isp2026_generator_hydro_inflow(
+    @test_throws ArgumentError _isp2026_generator_inflow(
         problems,
         ts,
         inputs;
         reference_year = 2015,
     )
     # Inputs loaded for reference year 5000 alone cannot serve another reference year.
-    @test_throws ArgumentError ParseISP.build_isp2026_generator_hydro_inflow(
+    @test_throws ArgumentError _isp2026_generator_inflow(
         problems,
         ts,
         merge(inputs, (library = nothing,));
@@ -908,7 +994,8 @@ end
         dstart = [DateTime(2030, 1, 1)],
         dend = [DateTime(2030, 1, 1, 23)],
     )
-    inputs(gen) = ParseISP._isp2026_bind_hydro_inflow_inputs(
+    inputs(gen) = ParseISP._isp_bind_hydro_inflow_inputs(
+        ISP26(),
         (
             gen = gen,
             ess = _isp2026_hydro_inflow_sink(),
@@ -917,15 +1004,11 @@ end
         ts,
     )
     murray = _isp2026_hydro_cascade_rows("Murray 2 Pondage", [Date(2030, 1, 1)], [4.0])
-    rows = ParseISP.build_isp2026_generator_hydro_inflow(problems, ts, inputs(murray))
+    rows = _isp2026_generator_inflow(problems, ts, inputs(murray))
     @test rows.value ≈ fill(4.0 * 2.493 / 4, 4)
     # Without cascades the group has no rows, so Murray 2 receives nothing, as before.
     @test isempty(
-        ParseISP.build_isp2026_generator_hydro_inflow(
-            problems,
-            ts,
-            inputs(_isp2026_hydro_inflow_sink()),
-        ),
+        _isp2026_generator_inflow(problems, ts, inputs(_isp2026_hydro_inflow_sink())),
     )
     # The cascade group is a complete released membership.
     @test_throws ArgumentError ParseISP._isp2026_hydro_require_complete_groups(

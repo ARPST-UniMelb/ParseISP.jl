@@ -6,32 +6,15 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Build Costs - PEM`.
+The `Build Costs - PEM` worksheet gives the capital cost of proton exchange membrane (PEM) electrolysers, in \$/kW and real 2023 dollars.
+The costs are overnight costs in low-cost zones (`Build Costs - PEM!B3`), and the cost in another place also needs its factor from [Costs Summary - PEM](costs-summary-pem.md).
 
 
 ## How it is read
 
-### Overview
-
-Text source ranges: title `Build Costs - PEM!B2:E2`; notes `Build Costs - PEM!B3:E3`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-build_costs_pem_overview_title = read_source_range("Build Costs - PEM", "B2:E2");
-build_costs_pem_overview_notes =
-    [read_source_range("Build Costs - PEM", cell_range) for cell_range in ["B3:E3"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Scenario mapping
 
-Table set ranges: title `Build Costs - PEM!N2:Q2`; notes none; table `Build Costs - PEM!N3:Q4`.
+The table is in `Build Costs - PEM!N3:Q4`, and its title is in `N2:Q2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -61,7 +44,7 @@ scenario mapping: 1 rows × 4 columns [Build Costs - PEM!N3:Q4]
 
 ### Capital cost projections (\$/kW), real 2023 dollars — Build cost (\$/kW)
 
-Table set ranges: title `Build Costs - PEM!B6:AJ6`; notes `Build Costs - PEM!B2:B3`; table `Build Costs - PEM!B7:AJ10`.
+The table is in `Build Costs - PEM!B7:AJ10`, its title is in `B6:AJ6`, and its notes are in `B2:B3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -90,22 +73,6 @@ Capital cost projections (\$/kW), real 2023 dollars — Build cost (\$/kW): 3 ro
 | Electrolysers - Proton Exchange Membrane | Step Change | Global NZE post 2050 | 3214.3158 | 2804.7739 | 2513.9243 | 2259.4309 | 2030.6007 | 1825.2951 | 1640.3062 | 1474.5647 | 1324.8627 | 1191.2002 | 1070.3693 | 962.37 | 865.0637 | 777.3811 | 698.2529 | 627.6791 | 564.5904 | 506.8482 | 455.5218 | 434.1358 | 417.027 | 398.8489 | 382.8094 | 368.9085 | 357.1462 | 345.3839 | 334.6909 | 317.5821 | 299.404 | 299.404 | 295.1268 | 295.1268 |
 | Electrolysers - Proton Exchange Membrane | Green Energy Exports | Global NZE by 2050 | 3214.3158 | 2804.7739 | 2513.9243 | 2199.5501 | 1923.6707 | 1683.0782 | 1472.4261 | 1288.5065 | 1127.0422 | 985.8946 | 862.9251 | 754.9258 | 660.8274 | 577.422 | 505.7789 | 442.6902 | 387.0866 | 337.8988 | 296.1961 | 272.6715 | 253.4241 | 239.5232 | 226.6916 | 215.9986 | 207.4442 | 196.7512 | 188.1968 | 179.6424 | 166.8108 | 166.8108 | 161.4643 | 161.4643 |
 
-
-### Formula helpers
-
-Source block: role `helper`; range `Build Costs - PEM!A6:A11`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-build_costs_pem_formula_helpers = read_source_range("Build Costs - PEM", "A6:A11");
-````
-
-```@raw html
-</details>
-```
 
 ## Where to go next
 

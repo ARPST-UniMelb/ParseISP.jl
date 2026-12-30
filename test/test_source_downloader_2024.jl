@@ -137,7 +137,8 @@ end
 
     mktempdir() do root
         requested_model = String[]
-        ParseISP.download_ISP24_model(;
+        ParseISP.download_model(
+            edition = ISP24(),
             downloadpath = root,
             download_function = stub_download(requested_model),
         )
@@ -176,7 +177,7 @@ end
         @test !any(e -> e.key == "isp24_model_wind_traces", selected)
         requested_build = String[]
         ParseISP._download_isp_build_sources(
-            Val(2024),
+            ISP24(),
             root,
             selected;
             download_function = stub_download(requested_build),
@@ -188,7 +189,8 @@ end
 
     mktempdir() do root
         requested_assets = String[]
-        ParseISP.download_isp2024_assets(;
+        ParseISP.download_assets(
+            edition = ISP24(),
             outdir = root,
             download_function = stub_download(requested_assets),
         )

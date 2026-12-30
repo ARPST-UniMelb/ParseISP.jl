@@ -1,5 +1,3 @@
-"""Source-independent Generator projection and fleet-event materialisation."""
-
 """Decode edition-supplied seasonal column blocks without changing their year or identity keys."""
 function _seasonal_rating_rows(
     cells,
@@ -54,7 +52,6 @@ function _seasonal_rating_rows(
     )
 end
 
-"""Index absolute seasonal MW by asset, rating year and state, retaining source provenance."""
 function _seasonal_rating_indexes(
     seasonal_ratings::DataFrame;
     key_column::Symbol = :asset_key,
@@ -178,11 +175,9 @@ end
 # Rooftop capacity differs by scenario in the source, but static rooftop capacity comes from
 # one scenario and the base financial year (`_ISP24_RTPV_STATIC_SCENARIO`,
 # `_ISP26_RTPV_STATIC_SCENARIO`), not from the first scheduled financial year.
-"""Set static `pmax` of each built row (`n` > 0) to its highest IASR rating in the financial
-year that starts in `fy_edition_start`, the edition's first scheduled financial year: Summer
-Peak and Summer Typical of that year, and Winter of `fy_edition_start`. A built row without a
-rating in that year, and every row not yet built (`n` = 0), keeps its nameplate `pmax`. `key`
-names the column holding the rating's asset key."""
+"""
+Set static `pmax` of each built row (`n` > 0) to its highest IASR rating in the edition's first scheduled financial year: Summer Peak, Summer Typical, and Winter of `fy_edition_start`. A row without a rating, or not yet built, keeps its nameplate `pmax`. `key` names the column holding the rating's asset key.
+"""
 function _current_seasonal_pmax!(
     rows::AbstractDataFrame,
     ratings,
@@ -340,6 +335,32 @@ function _validate_seasonal_region_keys(regions)
     return nothing
 end
 
+function _generator_seasonal_pmax_events(
+    assets::AbstractDataFrame,
+    regions::AbstractDict,
+    seasonal_ratings::DataFrame,
+    timeslice::DataFrame,
+    scenarios::AbstractVector{<:Integer},
+    schedule_start::DateTime,
+    schedule_end::DateTime;
+    key_column::Symbol = :asset_key,
+    source_label::Symbol = :seasonal_ratings,
+)::DataFrame
+    ratings = _seasonal_rating_indexes(seasonal_ratings; key_column, source_label)
+    _validate_seasonal_region_keys(regions)
+    rating_boundaries = [DateTime(y, 7, 1) for y = year(schedule_start):year(schedule_end)]
+    return _seasonal_pmax_events(
+        assets,
+        regions,
+        ratings,
+        timeslice,
+        scenarios,
+        schedule_start,
+        schedule_end,
+        rating_boundaries,
+    )
+end
+
 """Read the published percentage-point technology ratings as dimensionless seasonal factors."""
 function _technology_seasonal_rating_rows(cells, spec::XlsxSourceSpec)
     result = DataFrame(
@@ -410,114 +431,18 @@ function _thermal_candidate_seasonal_pmax_events(
     )
 end
 
+const _GENERATOR_OUTPUT_FIELDS = _schema_fields(MOD_GEN)
 const _GENERATOR_NORMALIZED_COLUMNS = (
     :output_order,
     :asset_key,
-    :name,
-    :alias,
-    :fuel,
-    :fuel_backup,
-    :tech,
-    :type,
-    :capacity,
-    :fullout,
-    :partialout,
-    :derate,
-    :mttrfull,
-    :mttrpart,
-    :id_bus,
-    :pmin,
-    :pmax,
-    :rup,
-    :rdw,
-    :investment,
-    :active,
-    :cvar,
-    :cfuel,
-    :cvom,
-    :fom_per_kw_year,
-    :co2,
-    :slope,
-    :hrate,
-    :aux,
-    :pfrmax,
-    :g,
-    :inertia,
-    :ffr,
-    :pfr,
-    :res2,
-    :res3,
-    :powerfactor,
-    :latitude,
-    :longitude,
-    :n,
-    :contingency,
-    :down_time,
-    :up_time,
-    :last_state,
-    :last_state_period,
-    :last_state_output,
-    :start_up_cost,
-    :shut_down_cost,
-    :start_up_time,
-    :shut_down_time,
+    (
+        field == :cfom ? :fom_per_kw_year : field for
+        (field, _) in _GENERATOR_OUTPUT_FIELDS if field ∉ (:id_gen, :forate, :emax)
+    )...,
 )
 
-const _GENERATOR_OUTPUT_FIELDS = (
-    (:id_gen, Int),
-    (:name, String),
-    (:alias, String),
-    (:fuel, String),
-    (:fuel_backup, Vector{String}),
-    (:tech, String),
-    (:type, String),
-    (:capacity, Float64),
-    (:forate, Float64),
-    (:fullout, Float64),
-    (:partialout, Float64),
-    (:derate, Float64),
-    (:mttrfull, Float64),
-    (:mttrpart, Float64),
-    (:id_bus, Int),
-    (:pmin, Float64),
-    (:pmax, Float64),
-    (:rup, Float64),
-    (:rdw, Float64),
-    (:investment, Bool),
-    (:active, Bool),
-    (:cvar, Float64),
-    (:cfuel, Float64),
-    (:cvom, Float64),
-    (:cfom, Float64),
-    (:co2, Float64),
-    (:slope, Float64),
-    (:hrate, Float64),
-    (:aux, Float64),
-    (:pfrmax, Float64),
-    (:g, Float64),
-    (:inertia, Float64),
-    (:ffr, Bool),
-    (:pfr, Bool),
-    (:res2, Bool),
-    (:res3, Bool),
-    (:powerfactor, Float64),
-    (:latitude, Float64),
-    (:longitude, Float64),
-    (:n, Int),
-    (:contingency, Bool),
-    (:down_time, Float64),
-    (:up_time, Float64),
-    (:last_state, Float64),
-    (:last_state_period, Float64),
-    (:last_state_output, Float64),
-    (:start_up_cost, Float64),
-    (:shut_down_cost, Float64),
-    (:start_up_time, Float64),
-    (:shut_down_time, Float64),
-    (:emax, Float64),
-)
-
-# Shared model defaults after an edition maps fuel and technology labels.
+# Shared model conventions for both editions, applied after an edition maps its fuel and
+# technology labels.
 # NOTE: GPST slope and inertia are package conventions shared with OCGT, not AEMO
 # inputs.
 #! format: off
@@ -632,8 +557,6 @@ function _generator_station_values(source, spec, value_column::AbstractString)
     return result
 end
 
-"""Return a station's `PROPERTIES_BY_STATION` entry as `(n, fuel, tech, type, latitude, longitude)`,
-or `nothing` when `stations` has no entry for it."""
 function _generator_station_properties(
     station,
     stations::AbstractDict = PROPERTIES_BY_STATION,
@@ -721,19 +644,15 @@ function _generator_pmin!(unknown::Vector{Symbol}, fuel, tech, pmin, capacity)
     return value
 end
 
-"""Return `value`, or the `_GENERATOR_DEFAULTS` fallback for `field` when `value` is
-missing. A filled field is pushed onto `unknown`."""
 function _generator_value_or_default!(unknown::Vector{Symbol}, field::Symbol, value)
     value === missing || return value
     push!(unknown, field)
     return getproperty(_GENERATOR_DEFAULTS, field)
 end
 
-"""Return the minimum up and down time, or the `_GENERATOR_DEFAULTS.up_time` fallback when
-`value` is missing. ParseISP uses one value for both, so a fill pushes both fields onto
-`unknown`."""
 function _generator_commitment_time!(unknown::Vector{Symbol}, value)
     value === missing || return value
+    # ParseISP uses one value for both times.
     append!(unknown, (:down_time, :up_time))
     return _GENERATOR_DEFAULTS.up_time
 end
@@ -781,9 +700,10 @@ function _generator_compatibility_values(fuel, tech, capacity, cvar)
     )
 end
 
-"""Return `(tech, type)` with standalone gas-fired steam units labelled `ST`/`GPST` and CCGT
-components `ST`/`CCGT-ST` or `GT`/`CCGT-GT`; other labels pass through unchanged.
-Call after numeric lookups, which key on the source labels."""
+"""Return `(tech, type)` with standalone gas-fired steam units labelled `ST`/`GPST`, CCGT
+components `ST`/`CCGT-ST` or `GT`/`CCGT-GT`, and the IASR OCGT size classes and
+`CCGT with CCS` kept as `type` under `tech` `OCGT` or `CCGT`; other labels pass through
+unchanged. Call after numeric lookups, which key on the source labels."""
 function _generator_physical_labels(tech, type; standalone_gas_steam = false)
     if type == "Gas-powered steam turbine" ||
        (standalone_gas_steam && tech == "CCGT - Steam Turbine")
@@ -792,11 +712,14 @@ function _generator_physical_labels(tech, type; standalone_gas_steam = false)
         return (tech = "ST", type = "CCGT-ST")
     elseif tech == "CCGT - Gas Turbine"
         return (tech = "GT", type = "CCGT-GT")
+    elseif type in ("OCGT (small GT)", "OCGT (large GT)")
+        return (tech = "OCGT", type)
+    elseif type == "CCGT with CCS"
+        return (tech = "CCGT", type)
     end
     return (; tech, type)
 end
 
-"""Build one normalized VRE Generator row using the shared fixed static conventions."""
 function build_vre_generator_row(
     output_order::Integer,
     asset_key::AbstractString,
@@ -864,7 +787,6 @@ function build_vre_generator_row(
     )
 end
 
-"""Build rooftop-PV Generator rows in Bus order; `capacity_mw` maps each bus name to static rooftop MW."""
 function build_rooftop_generator_rows(buses, capacity_mw::AbstractDict)::DataFrame
     bus_rows = buses isa AbstractDataFrame ? eachrow(buses) : buses
     for bus in bus_rows
@@ -908,32 +830,18 @@ function generator_output_dataframe(rows::DataFrame; require_complete::Bool = fa
             row in eachrow(ordered)
         ],
     )
-    for (field, _) in _GENERATOR_OUTPUT_FIELDS
-        haskey(values, field) ||
-            (values[field] = [_row_value(row, field) for row in eachrow(ordered)])
-    end
-    require_complete && _require_complete_values(
+    return _project_output_dataframe(
+        ordered,
         values,
         _GENERATOR_OUTPUT_FIELDS,
-        "normalized Generator output",
+        "Generator",
+        require_complete,
     )
-
-    return _project_output_dataframe(values, _GENERATOR_OUTPUT_FIELDS)
 end
 
-"""Append complete normalized Generator rows without renumbering existing rows."""
 function append_generator_output!(target::DataFrame, rows::DataFrame; ids::AbstractDict)
     projected = generator_output_dataframe(rows; require_complete = true)
-    if isempty(target) && names(projected) != names(target)
-        throw(
-            ArgumentError(
-                "Generator output columns $(names(projected)) do not match empty target columns $(names(target)); " *
-                "projected-only = $(setdiff(names(projected), names(target))), " *
-                "target-only = $(setdiff(names(target), names(projected)))",
-            ),
-        )
-    end
-    return _append_identity_output!(target, rows, projected, :id_gen, ids)
+    return _append_identity_output!(target, rows, projected, :id_gen, ids, "Generator")
 end
 
 function _validate_generator_event_foreign_keys(
@@ -972,7 +880,6 @@ function _append_generator_events!(
     return _append_identity_events!(target, ordered, generator_ids, :id_gen, value_type)
 end
 
-"""Append normalized unit-count events to `Generator_n_sched`."""
 function append_generator_n_events!(
     target::DataFrame,
     events::DataFrame,
@@ -990,7 +897,6 @@ function append_generator_n_events!(
     )
 end
 
-"""Append normalized absolute-capacity events to `Generator_pmax_sched`."""
 function append_generator_pmax_events!(
     target::DataFrame,
     events::DataFrame,
@@ -1080,6 +986,21 @@ _empty_utility_vre_existing_assets() = DataFrame(
     source_row = Union{Missing,Int}[],
 )
 
+function _push_utility_vre_asset!(assets, row, trace_key, capacity_mw; rez = row.rez)
+    push!(
+        assets,
+        (
+            row.asset_key,
+            row.subregion,
+            rez,
+            row.technology,
+            capacity_mw,
+            trace_key,
+            row.source_row,
+        ),
+    )
+end
+
 _empty_utility_vre_subregion_targets() = DataFrame(
     scenario = Int[],
     financial_year_start = Int[],
@@ -1138,9 +1059,7 @@ function _utility_vre_profile_row(
     schema::NamedTuple,
     table::DataFrame,
     row::Integer,
-    source_label::AbstractString,
-    trace_key::AbstractString,
-    technology::Symbol;
+    source_label::AbstractString;
     source_file::AbstractString = table[row, :source_file],
     source_row = _utility_vre_source_row(table, row),
 )
@@ -1179,8 +1098,6 @@ function _utility_vre_profile_row(
             values[index] = number
         end
         return (
-            trace_key = String(trace_key),
-            technology = technology,
             date = date,
             values = values,
             source_file = String(source_file),
@@ -1194,6 +1111,13 @@ function _utility_vre_profile_row(
             ),
         )
     end
+end
+
+function _push_utility_vre_profile!(profiles, key, technology, row)
+    push!(
+        profiles,
+        Any[key, technology, row.date, row.values..., row.source_file, row.source_row],
+    )
 end
 
 function _utility_vre_technology(value, label::AbstractString)
@@ -1465,7 +1389,6 @@ function _utility_vre_validate_normalized_inputs(
     return nothing
 end
 
-"""Existing utility-VRE rows still in service at the start of `financial_year_start`."""
 function _utility_vre_active_existing(
     existing_rows::AbstractDataFrame,
     scenario::Int,
@@ -1682,7 +1605,6 @@ function _rooftop_pv_capacity(targets::DataFrame, scenario, financial_year_start
     return only(rows.capacity_mw)
 end
 
-"""Return subregion rooftop-PV MW for one scenario/FY, used by scenario-independent `RTPV_<subregion>` static rows."""
 function rooftop_pv_static_capacity(
     targets::DataFrame,
     scenario::Integer,
@@ -1701,7 +1623,6 @@ function rooftop_pv_static_capacity(
     return Dict(String(row.subregion) => Float64(row.capacity_mw) for row in eachrow(rows))
 end
 
-"""Write Core `RTPV_<subregion>` MW per scenario/FY to `Generator_capacity_sched`."""
 function populate_rooftop_pv_capacity_schedule!(
     target::DataFrame,
     problems::DataFrame,
@@ -2010,10 +1931,8 @@ function _utility_vre_aggregate_window(
     return pieces
 end
 
-"""Return the Generator name prefix of utility `technology` (`:solar` or `:wind`)."""
 _utility_vre_prefix(technology::Symbol) = technology == :solar ? "LSPV" : "WIND"
 
-"""Return the static REZ-resolution key of one `_utility_vre_aggregate_window` piece."""
 _utility_vre_piece_key(kind::Symbol, key::AbstractString, technology::Symbol) =
     kind == :rez ? "$(_utility_vre_prefix(technology))_$(key)" : String(key)
 
@@ -2061,11 +1980,11 @@ function _utility_vre_piece_profiles(window_pieces, pieces::DataFrame, aggregate
     ]
 end
 
-"""Write utility solar/wind availability to `Generator_pmax_sched`, capacity-weighting existing/REZ profiles, giving MW the Core total leaves unresolved the average `fallback_average` profile, and clipping the derived onshore REZ residuals when existing plus REZ MW exceed the Core total.
-Each FY uses its own targets, without next-FY peak rescaling. `existing_retirements[(scenario, asset_key)]` excludes assets from FYs starting on/after retirement.
-`existing_capacity_by_fy[(scenario, asset_key, financial_year_start)]` is each active existing asset's MW in that FY.
-Default `tstep=30` keeps native half-hours; `tstep=60` averages adjacent pairs.
-With REZ-resolution `pieces` (`aggregate`, `asset_key`, `id_gen`), each aggregate's existing-asset, REZ and remainder profiles are written to their own rows instead of their sum."""
+"""
+Write utility solar/wind availability to `Generator_pmax_sched`, weighting existing and REZ profiles by MW.
+
+MW the Core total leaves unresolved take the average `fallback_average` profile. When existing plus REZ MW exceed the Core total, derived onshore REZ residuals are clipped. Each FY uses its own targets and existing MW (`existing_capacity_by_fy[(scenario, asset_key, financial_year_start)]`), without assets retired by its start (`existing_retirements[(scenario, asset_key)]`). `tstep=60` averages adjacent pairs. With REZ-resolution `pieces` (`aggregate`, `asset_key`, `id_gen`), each aggregate's existing-asset, REZ, and remainder profiles get their own rows instead of their sum.
+"""
 function populate_utility_vre_pmax_schedule!(
     target::DataFrame,
     problems::DataFrame,
@@ -2184,6 +2103,11 @@ function _core_outlook_fy_columns(table::DataFrame, label::AbstractString)
     return columns
 end
 
+_core_outlook_fy_starts(table::DataFrame, label::AbstractString) = [
+    parse(Int, first(split(String(column), "-"))) for
+    column in _core_outlook_fy_columns(table, label)
+]
+
 function _utility_vre_source_technology(value, source_label::AbstractString, row::Integer)
     text = _isp_optional_text(value)
     text === missing && throw(
@@ -2236,7 +2160,6 @@ function _utility_vre_aggregate_keys(aggregate_ids::DataFrame)
     return aggregate_keys
 end
 
-"""Normalize subregion outlook rows into the shared utility-VRE target contract."""
 function _utility_vre_subregion_targets(core_capacity, aggregate_keys)
     # Wind and Offshore wind are additive inputs to one shared wind schedule family.
     subregion_values =
@@ -2439,7 +2362,6 @@ function _utility_vre_rez_targets(
     return rez_targets
 end
 
-"""Return a Core outlook cell as non-negative finite MW."""
 function _core_outlook_mw(
     value,
     table::DataFrame,

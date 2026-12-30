@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Appliance Uptake Forecasts`. Residential appliance uptake forecasts, impacts relative to base year.
+The `Appliance Uptake Forecasts` worksheet gives the change in household electricity use since FY2024–25 that comes from the number, size, and use of appliances, so a negative value is a decrease (`Appliance Uptake Forecasts!B11`).
+The values leave out efficiency gains and the change from gas to electricity, which AEMO forecasts separately in [`Energy Efficiency`](energy-efficiency.md) and [`Electrification`](electrification.md) ([Electricity Demand Forecasting Methodology, pp. 78–79](../../../../../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=78)).
+AEMO uses the values to forecast the growth of demand, so the demand schedules already include their effect ([Growth, heating, and cooling](../../demand-components.md#Growth,-heating,-and-cooling)).
+The `WEM` rows are for Western Australia, which is not in the NEM, and in Accelerated Transition they are based on another scenario, Green Energy Exports (`Appliance Uptake Forecasts!B39`).
 
 
 ## How it is read
 
 ### Residential appliance uptake forecasts (TWh) — Slower Growth
 
-Table set ranges: title `Appliance Uptake Forecasts!B13:AG13`; notes `Appliance Uptake Forecasts!B3:B6`, `Appliance Uptake Forecasts!B8:B8`, `Appliance Uptake Forecasts!B10:B11`; table `Appliance Uptake Forecasts!B14:AG20`.
+The table is in `Appliance Uptake Forecasts!B14:AG20`, its title is in `B13:AG13`, and its notes are in `B3:B6`, `B8`, and `B10:B11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -48,7 +51,7 @@ Residential appliance uptake forecasts (TWh) — Slower Growth: 6 rows × 32 col
 
 ### Residential appliance uptake forecasts (TWh) — Step Change
 
-Table set ranges: title `Appliance Uptake Forecasts!B22:AG22`; notes `Appliance Uptake Forecasts!B3:B6`, `Appliance Uptake Forecasts!B8:B8`, `Appliance Uptake Forecasts!B10:B11`; table `Appliance Uptake Forecasts!B23:AG29`.
+The table is in `Appliance Uptake Forecasts!B23:AG29`, its title is in `B22:AG22`, and its notes are in `B3:B6`, `B8`, and `B10:B11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -81,9 +84,9 @@ Residential appliance uptake forecasts (TWh) — Step Change: 6 rows × 32 colum
 | WEM | 0 | -0.0027 | -0.0077 | -0.0142 | -0.0204 | -0.0256 | -0.029 | -0.0313 | -0.0327 | -0.0334 | -0.0339 | -0.0344 | -0.0349 | -0.0353 | -0.0358 | -0.0363 | -0.0368 | -0.0373 | -0.0379 | -0.0384 | -0.0389 | -0.0394 | -0.0399 | -0.0404 | -0.0409 | -0.0414 | -0.0419 | -0.0425 | -0.043 | -0.0435 | -0.0437 |
 
 
-### Residential appliance uptake forecasts (TWh) — Accelerated Transition; the WEM* row is qualified by the High-scenario note
+### Residential appliance uptake forecasts (TWh) — Accelerated Transition
 
-Table set ranges: title `Appliance Uptake Forecasts!B31:AG31`; notes `Appliance Uptake Forecasts!B3:B6`, `Appliance Uptake Forecasts!B8:B8`, `Appliance Uptake Forecasts!B10:B11`, `Appliance Uptake Forecasts!B38:B38`, `Appliance Uptake Forecasts!B39:B39`; table `Appliance Uptake Forecasts!B32:AG38`.
+The table is in `Appliance Uptake Forecasts!B32:AG38`, its title is in `B31:AG31`, and its notes are in `B3:B6`, `B8`, `B10:B11`, `B38`, and `B39`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -93,7 +96,7 @@ Table set ranges: title `Appliance Uptake Forecasts!B31:AG31`; notes `Appliance 
 appliance_uptake_forecasts_residential_appliance_uptake_accelerated_transition =
     parse_table_set(
         "Appliance Uptake Forecasts",
-        "Residential appliance uptake forecasts (TWh) — Accelerated Transition; the WEM* row is qualified by the High-scenario note";
+        "Residential appliance uptake forecasts (TWh) — Accelerated Transition";
         title_range = "B31:AG31",
         note_ranges = ["B3:B6", "B8:B8", "B10:B11", "B38:B38", "B39:B39"],
         table_range = "B32:AG38",
@@ -105,7 +108,7 @@ show_table(appliance_uptake_forecasts_residential_appliance_uptake_accelerated_t
 </details>
 ```
 
-Residential appliance uptake forecasts (TWh) — Accelerated Transition; the WEM* row is qualified by the High-scenario note: 6 rows × 32 columns [Appliance Uptake Forecasts!B32:AG38]
+Residential appliance uptake forecasts (TWh) — Accelerated Transition: 6 rows × 32 columns [Appliance Uptake Forecasts!B32:AG38]
 
 | Value 1 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 | 2054-55 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|

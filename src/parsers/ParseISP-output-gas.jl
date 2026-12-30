@@ -1,4 +1,3 @@
-"""Populate the four static gas tables using the shared persistent identity registry."""
 function populate_gas_outputs!(ts::ParseISPtimeStatic, gas, registry::StaticIDRegistry)
     basin_ids = Dict{String,Int}()
     for (field, id_field) in (

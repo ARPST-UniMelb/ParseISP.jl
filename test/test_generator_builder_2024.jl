@@ -124,7 +124,7 @@ isdefined(@__MODULE__, :utility_vre_pmax) ||
         ),
     )
     projected = ParseISP.prepare_isp_window_inputs(
-        Val(2024),
+        ISP24(),
         prepared,
         window,
         (assets = [:Generator, :DER], scenarios = [1]),
@@ -135,10 +135,12 @@ isdefined(@__MODULE__, :utility_vre_pmax) ||
     @test projected.generator.pmax_events.scenario == [1]
     @test projected.generator.pmax_events.value == [80.0]
     @test projected.generator.capacity_events.value == [100.0]
-    @test projected.storage.n_events.scenario == [1]
+    tv = ParseISP.ParseISPtimeVarying()
+    ParseISP._populate_isp_ess_lifecycle!(ISP24(), tv, prepared, window)
+    @test tv.ess_n.scenario == [1]
     @test projected.dsp.availability.value == [5.0]
     without_der = ParseISP.prepare_isp_window_inputs(
-        Val(2024),
+        ISP24(),
         prepared,
         window,
         (assets = [:Generator], scenarios = [1]),
@@ -178,7 +180,10 @@ end
         static_tables,
         histories = (;),
         edition_inputs = (manual_sources = manual,),
-        context = (edition = 2024, static_id_registry = ParseISP.StaticIDRegistry(2024)),
+        context = (
+            edition = ISP24(),
+            static_id_registry = ParseISP.StaticIDRegistry(ISP24()),
+        ),
         supplemental = (;),
     )
     result = ParseISP._materialize_isp_static(prepared, (;))
@@ -203,7 +208,7 @@ end
     manual_prepared = (
         ts = result.ts,
         edition_inputs = (manual_history = history,),
-        context = (edition = 2024,),
+        context = (edition = ISP24(),),
     )
     ParseISP.populate_isp_weather_window!(
         tv,
@@ -481,7 +486,8 @@ end
         @test_skip "Set PARSEISP_2024_INPUT_ROOT to a directory holding the released 2024 ISP downloads. Set PARSEISP_RUN_BUILDER_2024_INTEGRATION=1 to run this builder check against them. `build_pipeline` writes derived files under that root even when `download_from_AEMO=false`. Point it at a disposable copy unless writing into the shared cache is acceptable."
     else
         output_root = mktempdir()
-        ParseISP.build_ISP24_datasets(
+        ParseISP.build_datasets(
+            edition = ISP24(),
             downloadpath = input_root,
             poe = [10, 50],
             reftrace = [4006, 2017],
@@ -649,7 +655,7 @@ end
     )
     mktempdir() do root
         for scenario in keys(ParseISP.ISP24_SCENARIO_NAME_BY_ID)
-            path = ParseISP._isp_model_path(root, 2024, scenario)
+            path = ParseISP._isp_model_path(root, ISP24(), scenario)
             mkpath(dirname(path))
             write(path, model)
         end
@@ -752,7 +758,7 @@ end
         end
     end
     root = mktempdir()
-    path = ParseISP._isp_model_path(root, 2024, 2)
+    path = ParseISP._isp_model_path(root, ISP24(), 2)
     mkpath(dirname(path))
     write(path, join([lines; "</model>"], "\n"))
     units = ["QPS$i" for i = 1:5]
@@ -776,7 +782,7 @@ end
 
     capacity = ParseISP._isp_generator_unit_capacity(
         root,
-        2024,
+        ISP24(),
         Set(["QPS5", "MP2", "Engines", "Late"]),
         [1, 2],
         DateTime(2024, 7, 1),

@@ -26,7 +26,7 @@ end
         assets = collect(ParseISP._ISP_BUILD_ASSETS),
     )
         return ParseISP._isp_build_request(
-            2026,
+            ISP26(),
             (;
                 downloadpath = "unused",
                 poe = [10],

@@ -1,8 +1,9 @@
 #src # NOTE: Purpose: Introduce the Inputs and assumptions workbook and its worksheet references.
 # # 2026 ISP: Inputs and assumptions workbook
 #
-# The 2026 ISP inputs and assumptions workbook (`2026-isp-inputs-and-assumptions-workbook.xlsm`)
-# has 84 worksheets. The links below follow workbook order.
+# The 2026 ISP inputs and assumptions workbook (`2026-isp-inputs-and-assumptions-workbook.xlsm`) has 84 worksheets.
+# Its costs and prices are in real June 2025 dollars, unless a worksheet says otherwise (`Assumptions Summary!B4`).
+# The links below are in the order of the workbook.
 #
 # - [Disclaimer](disclaimer.md)
 # - [Change Log](change-log.md)

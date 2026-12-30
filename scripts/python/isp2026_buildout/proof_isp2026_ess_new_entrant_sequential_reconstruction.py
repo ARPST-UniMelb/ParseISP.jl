@@ -15,7 +15,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS — New Entrant installed-stock reconstruction proof
+# # 2026 ISP ESS — New Entrant installed-stock reconstruction proof
 #
 # The Core-minus-named matrix reports residual utility-scale ESS capacity.
 # Released AEMO PLEXOS data constrain ODP candidate availability and duration.

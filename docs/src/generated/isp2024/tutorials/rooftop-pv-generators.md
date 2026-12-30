@@ -4,14 +4,17 @@ EditURL = "../../../../literate/isp2024/tutorials/rooftop_pv_generators.jl"
 
 # 2024 ISP: Rooftop PV in the Generator tables
 
-Each of the 12 subregions has one rooftop PV generator, represented as `RTPV_<subregion>` in ParseISP output.
-Three output files describe it:
+Each of the 12 subregions has one row for rooftop PV in `Generator`, named `RTPV_<subregion>`.
+Three files give its capacity and output:
 
-| File | What the `RTPV` rows hold |
-|---|---|
-| `Generator.csv` | One static `capacity` and `pmax` per subregion (MW) |
-| `Generator_capacity_sched.csv` | Installed capacity for each scenario and financial year (MW) |
-| `Generator_pmax_sched.csv` | Available output for each scenario and schedule interval (MW) |
+| File | Values of each `RTPV` row | AEMO source |
+|---|---|---|
+| `Generator.csv` | One `capacity` and `pmax` for all scenarios and years (MW) | Core capacity outlook, Green Energy Exports, FY2023–24 |
+| `Generator_capacity_sched.csv` | Installed capacity for each scenario and financial year (MW) | Core capacity outlook of each scenario |
+| `Generator_pmax_sched.csv` | Available output for each scenario and schedule interval (MW) | `PV_TOT` trace of each scenario |
+
+The demand schedules contain the load before PV is subtracted, and the `RTPV` rows supply part of this load ([Demand](../../../editions/isp2024.md#Demand)).
+A model that combines the `RTPV` rows with a demand that is already reduced by PV, such as AEMO's `OPSO_MODELLING` trace, counts the same PV twice.
 
 Read [Capacity, unit count, and seasonal pmax](capacity-unit-count-and-seasonal-pmax.md) first for how the capacity and pmax schedules differ.
 
@@ -36,7 +39,7 @@ REFERENCE_YEAR = 2017
 YEAR = 2030
 
 isdir(dataset_root) || error(
-    "2024 ISP dataset root does not exist: $(dataset_root). Build one with build_ISP24_datasets.",
+    "2024 ISP dataset root does not exist: $(dataset_root). Build one with build_datasets(ISP24()).",
 )
 
 scenario_name(id) = ParseISP.ISP24_SCENARIO_NAME_BY_ID[id]
@@ -67,7 +70,7 @@ core = vcat(
         ParseISP.rooftop_pv_capacity_targets(
             filter(
                 :CDP => ==("CDP14"),
-                ParseISP._read_isp_core_outlook(Val(2024), download_root, :capacity, id),
+                ParseISP._read_isp_core_outlook(ISP24(), download_root, :capacity, id),
             ),
             ParseISP.ISP24_ROOFTOP_PV_CORE_TECHNOLOGY,
         ) for id = 1:3
@@ -77,9 +80,10 @@ core = vcat(
 
 ## The static rows in `Generator.csv`
 
-A static row has one value for all scenarios.
-The build takes it from one Core cell, Green Energy Exports in financial year 2023-24, and writes it to both `capacity` and `pmax`.
-Each `RTPV` row has `n = 1`.
+AEMO gives the capacity for each scenario and year, but a static row has only one value.
+ParseISP uses the Core capacity of FY2023–24 in Green Energy Exports for both `capacity` and `pmax`.
+FY2023–24 is the first year of the Core outlook, and Green Energy Exports has the most rooftop PV and PVNSG in every year of the schedules.
+Each row is the total of its subregion, so `n` is 1.
 
 ````julia
 static_sources = filter(
@@ -116,13 +120,16 @@ DataFrame(
 | RTPV_TAS | 306.167 | 306.167 |
 
 
-Financial year 2023-24 is before the scheduled period, which starts on 1 July 2024, so no schedule uses this cell.
-Use the schedules, not the static row, for the capacity of any scenario or year.
+The static values are for the year before the schedules start (1 July 2024), so they are not the capacity on any date of a schedule.
+For example, `RTPV_NQ` has 705 MW in its static row, and `Generator_capacity_sched` gives 1,137 MW on 1 January 2030 in Step Change.
 
 ## `Generator_capacity_sched.csv`
 
 The capacity schedule copies the Core value for each scenario, subregion, and financial year.
+The Core outlook gives the capacity on 1 July, the start of the financial year (`Capacity!A2`), and ParseISP applies it from that date.
+The inputs workbook gives almost the same values for 30 June, the end of the financial year (`Rooftop PV!B5`), so AEMO's two files do not agree on the date.
 A calendar-year schedule has two steps for each generator and scenario, on 1 January (the second half of the earlier financial year) and on 1 July.
+The rows for one subregion in the 2030 schedule are:
 
 ````julia
 capacity_sched = innerjoin(
@@ -159,17 +166,16 @@ DataFrame(
 | Green Energy Exports | 2030-07-01T00:00:00 | 2030-31 | 1476.675 |
 
 
-Every capacity row of every subregion equals its Core cell.
-
 ## `Generator_pmax_sched.csv`
 
-The pmax schedule is the `PV_TOT` trace itself, in MW.
-It is not the capacity multiplied by a normalised profile.
-The build reads `PV_TOT` from the demand folder of each subregion and scenario with the selected reference trace and the first requested POE.
+The pmax schedule is AEMO's `PV_TOT` trace in MW, and ParseISP does not calculate it from the capacity.
+A study that changes the rooftop PV capacity therefore also has to scale this schedule.
+`PV_TOT` is the same for POE10 and POE50, so one schedule for each reference trace is enough.
+The table compares the Step Change schedule for 2030 with the trace:
 
 ````julia
 EXAMPLE_SCENARIO = 2 # Step Change
-pv_tot = ParseISP._isp2024_normalized_profiles(
+pv_tot = ParseISP._isp2024_demand_profiles(
     joinpath(download_root, "Traces"),
     ParseISP.ISP24_DISTRIBUTED_PV_TRACE_SOURCE,
     REFERENCE_YEAR,
@@ -225,17 +231,9 @@ DataFrame(
 | SESA | 17520 | 5.0e-5 | 124.4 | 214.1 |
 
 
-In every subregion the Step Change schedule for 2030 matches the POE10 `PV_TOT` trace in every half-hour interval, to the four decimal places the schedule keeps.
-
-## Summary
-
-| Output | Source | Covers PVNSG |
-|---|---|---|
-| `Generator.csv` `capacity` and `pmax` | Core "Distributed PV", Green Energy Exports, 2023-24 | Yes |
-| `Generator_capacity_sched.csv` | Core "Distributed PV", each scenario and financial year | Yes |
-| `Generator_pmax_sched.csv` | `PV_TOT` trace in MW | Yes |
+The schedule matches the trace in every subregion and half-hour, and the small differences come from rounding to four decimal places.
 
 ## Where to go next
 
 - [2024 ISP: Source data](../reference/source-data.md) lists the Core outlook and the trace folders.
-- [2024 ISP: Reference trace 4006](../analyses/reference-trace-4006.md) shows how the rolling reference trace reuses historical weather years.
+- [2024 ISP: Solar and wind by reference year](../analyses/solar-and-wind-by-reference-year.md) shows how much solar and wind output changes between reference years.

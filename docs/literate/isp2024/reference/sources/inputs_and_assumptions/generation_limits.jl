@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Generation limits`. Generator operating limits — Coal minimum stable level (MW, existing generators).
+# The `Generation limits` worksheet gives the minimum stable level of each existing coal unit, from AEMO's analysis of past generation and operation (`Generation limits!B4`).
+# [`GPG Min Stable Level`](gpg-min-stable-level.md) gives the levels of gas units (`Generation limits!B5`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,23 +19,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Generator operating limits
-#
-# Text source ranges: title `Generation limits!B2:B2`; notes none.
-
-generation_limits_text_01_title = read_source_range("Generation limits", "B2:B2");
-
-# ### Source notes 2
-#
-# Text source ranges: title `Generation limits!B4:B4`; notes `Generation limits!B5:I5`.
-
-generation_limits_text_02_title = read_source_range("Generation limits", "B4:B4");
-generation_limits_text_02_notes =
-    [read_source_range("Generation limits", cell_range) for cell_range in ["B5:I5"]];
-
 # ### Coal minimum stable level
 #
-# Table set ranges: title `Generation limits!B7:B7`; notes none; table `Generation limits!B8:D52`.
+# The table is in `Generation limits!B8:D52`, and its title is in `B7`.
 
 generation_limits_table_01 = parse_table_set(
     "Generation limits",
@@ -47,7 +34,7 @@ show_table(generation_limits_table_01)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `coal_minimum_stable_generation`.
+# ParseISP writes the levels to `Generator.pmin`.
 
 # ## Where to go next
 #

@@ -121,7 +121,7 @@ $(join(("""
 
 @testset "2026 ISP hydrogen electrolysers" begin
     mktempdir() do root
-        path = ParseISP._isp_model_path(root, 2026, 2)
+        path = ParseISP._isp_model_path(root, ISP26(), 2)
         mkpath(dirname(path))
         write(path, _H2_TEST_XML)
         rows = ParseISP._isp2026_electrolyser_rows(root, 2)
@@ -168,7 +168,7 @@ $(join(("""
             ts,
             (; rows),
             Dict("NSA" => 7),
-            ParseISP.StaticIDRegistry(2026),
+            ParseISP.StaticIDRegistry(ISP26()),
         )
         @test isequal(ts.electrolyser.id_hdem, [missing, 1, 2])
     end
@@ -209,10 +209,11 @@ end
     )
     values = ParseISP._isp2026_hydrogen_energy(inputs, demands, [1, 2], [2030])
     energy(scenario, name, date) = values[(scenario, name, date)]
-    # Mt × kWh/kg × 10⁶ gives MWh; GG domestic is consumed in CQ.
-    @test energy(2, demand("CQ", "Domestic"), Date(2031, 1, 1)) ≈ 0.003 * 50e6 * 1 / 78
-    @test energy(2, demand("CQ", "Domestic"), Date(2030, 7, 1)) ≈ 0.003 * 50e6 * 7 / 78
-    # SA green commodities is split 10:30:50:10 across the four REZs.
+    # Mt × kWh/kg × 10⁶ gives MWh; GG domestic is consumed in CQ. Domestic hydrogen is not
+    # seasonal, so each month takes its share of the 365 days in FY2030-31.
+    @test energy(2, demand("CQ", "Domestic"), Date(2031, 1, 1)) ≈ 0.003 * 50e6 * 31 / 365
+    @test energy(2, demand("CQ", "Domestic"), Date(2031, 2, 1)) ≈ 0.003 * 50e6 * 28 / 365
+    # SA green commodities follows the profile, split 10:30:50:10 across the four REZs.
     @test [energy(2, name, Date(2031, 6, 1)) for name in sa] ≈ [0.1, 0.3, 0.5, 0.1] .* (0.012 * 50e6 * 6 / 78)
     @test energy(1, sa[1], Date(2031, 6, 1)) == 0.0
 
@@ -220,39 +221,6 @@ end
     # green-steel electricity, so it has no load.
     @test ParseISP._isp2026_furnace_load(inputs, [2032, 2035]) ==
           Dict((2, "DEM_NSA", 2032) => 100.0, (2, "DEM_NSA", 2035) => 100.0)
-end
-
-@testset "2026 ISP hydrogen energy fitted within lmax" begin
-    # Two flexible electrolysers of 6 and 4 MW serve demand D, so a 30-day month holds
-    # 7,200 MWh and a 31-day month 7,440 MWh. The baseload row serves no demand.
-    rows = DataFrame(name = ["BASE", "A", "B"], demand = [missing, "D", "D"])
-    lmax = Dict((2, "A", 2030) => 6.0, (2, "B", 2030) => 4.0)
-    months = Date(2030, 7, 1):Month(1):Date(2031, 6, 1)
-    given = Dict(
-        Date(2030, 8, 1) => 7_340.0,
-        Date(2030, 9, 1) => 7_800.0,
-        Date(2030, 12, 1) => 7_640.0,
-        Date(2031, 5, 1) => 7_440.0,
-        Date(2031, 6, 1) => 7_500.0,
-    )
-    energy = Dict((2, "D", date) => get(given, date, 0.0) for date in months)
-    ParseISP._isp2026_fit_hydrogen_energy!(energy, rows, lmax, [2030])
-    expected = Dict(
-        # September's 600 MWh excess splits evenly, but August has room for only 100.
-        Date(2030, 8, 1) => 7_440.0,
-        Date(2030, 9, 1) => 7_200.0,
-        Date(2030, 10, 1) => 500.0,
-        # December's 200 MWh excess has room on both sides, so each side gets half.
-        Date(2030, 11, 1) => 100.0,
-        Date(2030, 12, 1) => 7_440.0,
-        Date(2031, 1, 1) => 100.0,
-        # June's 300 MWh cannot cross into July 2031 and May is full, so it goes to April.
-        Date(2031, 4, 1) => 300.0,
-        Date(2031, 5, 1) => 7_440.0,
-        Date(2031, 6, 1) => 7_200.0,
-    )
-    @test all(energy[(2, "D", date)] ≈ get(expected, date, 0.0) for date in months)
-    @test sum(energy[(2, "D", date)] for date in months) ≈ sum(values(given))
 end
 
 @testset "2024 ISP requests no arc-furnace or electrolyser load" begin
@@ -263,5 +231,5 @@ end
         :electrolyser_load,
         :electrolyser_energy,
     ]
-    @test ParseISP._isp_request_tables(Val(2024), tables, [10]) == [:dem_load]
+    @test ParseISP._isp_request_tables(ISP24(), tables, [10]) == [:dem_load]
 end

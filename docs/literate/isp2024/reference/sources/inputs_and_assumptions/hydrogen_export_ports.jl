@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Hydrogen export ports`.
+# The `Hydrogen export ports` worksheet gives the candidate ports for hydrogen exports.
+# They apply to every scenario except Progressive Change (`Hydrogen export ports!B2`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,15 +19,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Source notes 1
-#
-# Text source ranges: title `Hydrogen export ports!B2:B2`; notes none.
-
-hydrogen_export_ports_text_01_title = read_source_range("Hydrogen export ports", "B2:B2");
-
 # ### Export Ports
 #
-# Table set ranges: title `Hydrogen export ports!B4:B4`; notes `Hydrogen export ports!B2:B2`, `Hydrogen export ports!B5:B7`, `Hydrogen export ports!B15:B15`; table `Hydrogen export ports!B9:C14`.
+# The table is in `Hydrogen export ports!B9:C14`, its title is in `B4`, and its notes are in `B2`, `B5:B7`, and `B15`.
 
 hydrogen_export_ports = parse_table_set(
     "Hydrogen export ports",
@@ -36,18 +31,6 @@ hydrogen_export_ports = parse_table_set(
     table_range = "B9:C14",
 )
 show_table(hydrogen_export_ports)
-
-# ### Candidate hydrogen export ports and REZs
-#
-# Text source ranges: title `Hydrogen export ports!F4:F4`; notes none.
-
-hydrogen_export_ports_text_03_title = read_source_range("Hydrogen export ports", "F4:F4");
-
-# ### Source notes 2
-#
-# Text source ranges: title `Hydrogen export ports!F50:F50`; notes none.
-
-hydrogen_export_ports_text_02_title = read_source_range("Hydrogen export ports", "F50:F50");
 
 # ## Where to go next
 #

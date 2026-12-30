@@ -3,7 +3,10 @@
 #
 # ## What this is
 #
-# `Electrification`. Electrification in all sectors excluding road transportation.
+# The `Electrification` worksheet gives the electricity that replaces other fuels, such as gas for heating, cooking, and industrial processes.
+# The values include transport (`Electrification!B4`), so adding the EV energy of the [`Battery & Plug-in EVs`](battery-plug-in-evs.md) worksheet counts road transport twice.
+# The demand traces already contain electrification ([2023 ISP Methodology, p. 15](../../../../../../../data/ISP24/pisp-reports/2023-isp-methodology.pdf#page=15)), so adding the values to the demand schedule counts it twice.
+# The `Electrification Alternatives` sensitivity is Step Change with slower and less widespread electrification of industry (`Electrification!B6`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,17 +21,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Electrification (TWh)
-#
-# Text source ranges: title `Electrification!B2:L2`; notes `Electrification!B3:B6`.
-
-electrification_text_01_title = read_source_range("Electrification", "B2:L2");
-electrification_text_01_notes =
-    [read_source_range("Electrification", cell_range) for cell_range in ["B3:B6"]];
-
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Electrification!B8:B8`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B9:F10`.
+# The table is in `Electrification!B9:F10`, its title is in `B8`, and its notes are in `B2:B6` and `K2:L2`.
 
 electrification_consultant_forecast_mapping = parse_table_set(
     "Electrification",
@@ -41,7 +36,7 @@ show_table(electrification_consultant_forecast_mapping)
 
 # ### Electrification (TWh) — Progressive Change
 #
-# Table set ranges: title `Electrification!B12:B12`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B13:AG18`.
+# The table is in `Electrification!B13:AG18`, its title is in `B12`, and its notes are in `B2:B6` and `K2:L2`.
 
 electrification_progressive_change = parse_table_set(
     "Electrification",
@@ -54,7 +49,7 @@ show_table(electrification_progressive_change)
 
 # ### Electrification (TWh) — Step Change
 #
-# Table set ranges: title `Electrification!B20:B20`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B21:AG26`.
+# The table is in `Electrification!B21:AG26`, its title is in `B20`, and its notes are in `B2:B6` and `K2:L2`.
 
 electrification_step_change = parse_table_set(
     "Electrification",
@@ -67,7 +62,7 @@ show_table(electrification_step_change)
 
 # ### Electrification (TWh) — Green Energy Exports
 #
-# Table set ranges: title `Electrification!B28:B28`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B29:AG34`.
+# The table is in `Electrification!B29:AG34`, its title is in `B28`, and its notes are in `B2:B6` and `K2:L2`.
 
 electrification_green_energy_exports = parse_table_set(
     "Electrification",
@@ -80,7 +75,7 @@ show_table(electrification_green_energy_exports)
 
 # ### Electrification (TWh) — Electrification Alternatives (Sensitivity)
 #
-# Table set ranges: title `Electrification!B36:B36`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B37:AG42`.
+# The table is in `Electrification!B37:AG42`, its title is in `B36`, and its notes are in `B2:B6` and `K2:L2`.
 
 electrification_alternatives_sensitivity = parse_table_set(
     "Electrification",

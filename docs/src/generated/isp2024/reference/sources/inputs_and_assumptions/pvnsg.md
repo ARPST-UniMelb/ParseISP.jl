@@ -6,49 +6,18 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`PVNSG`. PV non-scheduled generation (PVNSG) capacity and generation forecast.
+The `PVNSG` worksheet gives the capacity and annual generation of PV non-scheduled generation (PVNSG), the distributed PV systems between 100 kW and 30 MW.
+The [`Rooftop PV`](rooftop-pv.md) worksheet gives the smaller systems, and ParseISP's `RTPV_<subregion>` generators cover both ([Rooftop PV in the Generator tables](../../../tutorials/rooftop-pv-generators.md)).
+The capacity is at 30 June, the end of the financial year, and the energy is the generation of the whole year (`PVNSG!B5`).
+Using the capacity on 30 June to calculate the annual capacity factor therefore understates it when capacity grows during the year.
+The capacity already includes the loss of output as panels age ([2023 IASR, p. 69](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=69)), so reducing it again counts the ageing twice.
 
 
 ## How it is read
 
-### Overview
-
-Text source ranges: title `PVNSG!B2:B2`; notes `PVNSG!B3:B5`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-pvnsg_overview_title = read_source_range("PVNSG", "B2:B2");
-pvnsg_overview_notes = [read_source_range("PVNSG", cell_range) for cell_range in ["B3:B5"]];
-````
-
-```@raw html
-</details>
-```
-
-### Source note
-
-Text source ranges: title `PVNSG!P2:P2`; notes `PVNSG!Q2:Q2`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-pvnsg_source_note_title = read_source_range("PVNSG", "P2:P2");
-pvnsg_source_note_notes =
-    [read_source_range("PVNSG", cell_range) for cell_range in ["Q2:Q2"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Consultant forecast mapping
 
-Table set ranges: title `PVNSG!B6:B6`; notes `PVNSG!B2:B4`, `PVNSG!P2:Q2`; table `PVNSG!B7:E8`.
+The table is in `PVNSG!B7:E8`, its title is in `B6`, and its notes are in `B2:B4` and `P2:Q2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -76,27 +45,9 @@ consultant forecast mapping: 1 rows × 4 columns [PVNSG!B7:E8]
 | Consultant's scenario name | CSIRO Progressive Change | GEM Step Change | GEM Hydrogen Export |
 
 
-### Capacity overview
-
-Text source ranges: title `PVNSG!B10:B10`; notes `PVNSG!B11:B11`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-pvnsg_capacity_overview_title = read_source_range("PVNSG", "B10:B10");
-pvnsg_capacity_overview_notes =
-    [read_source_range("PVNSG", cell_range) for cell_range in ["B11:B11"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Capacity (MW) — Progressive Change
 
-Table set ranges: title `PVNSG!B13:B13`; notes `PVNSG!B2:B5`, `PVNSG!P2:Q2`, `PVNSG!B10:B11`; table `PVNSG!B14:AG19`.
+The table is in `PVNSG!B14:AG19`, its title is in `B13`, and its notes are in `B2:B5`, `P2:Q2`, and `B10:B11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -130,7 +81,7 @@ Capacity (MW) — Progressive Change: 5 rows × 32 columns [PVNSG!B14:AG19]
 
 ### Capacity (MW) — Step Change
 
-Table set ranges: title `PVNSG!B21:B21`; notes `PVNSG!B2:B5`, `PVNSG!P2:Q2`, `PVNSG!B10:B11`; table `PVNSG!B22:AG27`.
+The table is in `PVNSG!B22:AG27`, its title is in `B21`, and its notes are in `B2:B5`, `P2:Q2`, and `B10:B11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -164,7 +115,7 @@ Capacity (MW) — Step Change: 5 rows × 32 columns [PVNSG!B22:AG27]
 
 ### Capacity (MW) — Green Energy Exports
 
-Table set ranges: title `PVNSG!B29:B29`; notes `PVNSG!B2:B5`, `PVNSG!P2:Q2`, `PVNSG!B10:B11`; table `PVNSG!B30:AG35`.
+The table is in `PVNSG!B30:AG35`, its title is in `B29`, and its notes are in `B2:B5`, `P2:Q2`, and `B10:B11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -196,27 +147,9 @@ Capacity (MW) — Green Energy Exports: 5 rows × 32 columns [PVNSG!B30:AG35]
 | VIC | 489.618 | 604.8609 | 720.1038 | 845.13 | 1001.826 | 1180.931 | 1308.123 | 1491.194 | 1608.0909 | 1784.698 | 1969.074 | 2261.8601 | 2450.23 | 2622.447 | 2909.2219 | 3123.791 | 3228.4209 | 3468.8059 | 3924.2891 | 4172.9419 | 4423.3428 | 4668.041 | 4917.6602 | 5159.9771 | 5410.895 | 5671.8999 | 5946.0898 | 6208.6592 | 6456.8271 | 6719.106 | 6969.6069 |
 
 
-### Energy overview
-
-Text source ranges: title `PVNSG!B37:B37`; notes `PVNSG!B38:B38`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-pvnsg_energy_overview_title = read_source_range("PVNSG", "B37:B37");
-pvnsg_energy_overview_notes =
-    [read_source_range("PVNSG", cell_range) for cell_range in ["B38:B38"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Energy (GWh) — Progressive Change
 
-Table set ranges: title `PVNSG!B40:B40`; notes `PVNSG!B2:B5`, `PVNSG!P2:Q2`, `PVNSG!B37:B38`; table `PVNSG!B41:AG46`.
+The table is in `PVNSG!B41:AG46`, its title is in `B40`, and its notes are in `B2:B5`, `P2:Q2`, and `B37:B38`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -250,7 +183,7 @@ Energy (GWh) — Progressive Change: 5 rows × 32 columns [PVNSG!B41:AG46]
 
 ### Energy (GWh) — Step Change
 
-Table set ranges: title `PVNSG!B48:B48`; notes `PVNSG!B2:B5`, `PVNSG!P2:Q2`, `PVNSG!B37:B38`; table `PVNSG!B49:AG54`.
+The table is in `PVNSG!B49:AG54`, its title is in `B48`, and its notes are in `B2:B5`, `P2:Q2`, and `B37:B38`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -284,7 +217,7 @@ Energy (GWh) — Step Change: 5 rows × 32 columns [PVNSG!B49:AG54]
 
 ### Energy (GWh) — Green Energy Exports
 
-Table set ranges: title `PVNSG!B56:B56`; notes `PVNSG!B2:B5`, `PVNSG!P2:Q2`, `PVNSG!B37:B38`; table `PVNSG!B57:AG62`.
+The table is in `PVNSG!B57:AG62`, its title is in `B56`, and its notes are in `B2:B5`, `P2:Q2`, and `B37:B38`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

@@ -46,10 +46,12 @@ const WORKBOOK_SHEETS = Dict(
         "DSP",
         "Emissions intensity",
         "Existing Gen Data Summary",
+        "Financial parameters",
         "Flow Path Augmentation options",
         "GPG Min Stable Level",
         "Generation limits",
         "Generator Reliability Settings",
+        "Hydro Climate Factor",
         "Hydro Scheme Inflows",
         "Max Ramp Rates",
         "Maximum capacity",
@@ -317,9 +319,9 @@ function slice(source_root::AbstractString)
             )
         end
         for (family, read_source, key) in sources, y in unique(year.(days))
-            path = ParseISP._isp_reftrace_cache_path(SOURCES, 2024, family, y; key...)
+            path = ParseISP._isp_reftrace_cache_path(SOURCES, ISP24(), family, y; key...)
             entry = get!(synthetic, path) do
-                (ParseISP._compose_isp_reftrace(read_source, 2024, [y], family), Set{Date}())
+                (ParseISP._compose_isp_reftrace(read_source, ISP24(), [y], family), Set{Date}())
             end
             union!(entry[2], days)
         end
@@ -358,7 +360,8 @@ function build_cases(output_root::AbstractString)
             println("== $(id)")
             flush(stdout)
             built = joinpath(scratch, "out", id)
-            ParseISP.build_ISP24_datasets(
+            ParseISP.build_datasets(
+                edition = ISP24(),
                 downloadpath = root,
                 output_root = built,
                 scenarios = scenarios,

@@ -6,14 +6,28 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Auxiliary`. Auxiliary (self) load for each generator or generator class.
+The `Auxiliary` worksheet gives the auxiliary load of each generator, which is the electricity that a power station uses on site.
+The rates are a percentage of the electricity generated, and [Generator auxiliary load](../../output-tables.md#Generator-auxiliary-load) shows how to calculate the power that is left to meet demand.
 
+```@raw html
+<details class="source-code"><summary>Show source code</summary>
+```
+
+````julia
+using DataFrames
+using ParseISP
+
+````
+
+```@raw html
+</details>
+```
 
 ## How it is read
 
 ### Existing, committed, anticipated, and additional generators auxiliary load (% of generation)
 
-Table set ranges: title `Auxiliary!B5:E5`; notes `Auxiliary!B3:B3`, `Auxiliary!B733:E736`; table `Auxiliary!B6:E732`.
+The table is in `Auxiliary!B6:E732`, its title is in `B5:E5`, and its notes are in `B3` and `B733:E736`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -53,9 +67,65 @@ Existing, committed, anticipated, and additional generators auxiliary load (% of
 | ER02 | Eraring | Steam Sub Critical | 5.7918 |
 
 
+> "Auxiliary load values are averaged by technology and then applied uniformly across all assets of the same technology." (`Auxiliary!B734`)
+
+The next table gives the range of these rates by technology.
+
+```@raw html
+<details class="source-code"><summary>Show source code</summary>
+```
+
+````julia
+rates = ParseISP.read_isp2026_generator_auxiliary_load(
+    ParseISP.read_isp2026_inputs_workbook(workbook_path),
+)
+RATE = "Auxiliary load (% of generation)"
+rate_range = combine(
+    groupby(dropmissing(rates, ["Technology", RATE]), "Technology"),
+    nrow => "Units",
+    RATE => (values -> round(minimum(values); digits = 2)) => "Lowest (%)",
+    RATE => (values -> round(maximum(values); digits = 2)) => "Highest (%)",
+)
+rate_range
+````
+
+```@raw html
+</details>
+```
+
+| Technology | Units | Lowest (%) | Highest (%) |
+|:--|--:|--:|--:|
+| Steam Sub Critical | 38 | 5.79 | 8.37 |
+| Steam Super Critical | 6 | 6.67 | 6.67 |
+| Reciprocating engine | 18 | 0.77 | 1.0 |
+| OCGT (small GT) | 71 | 0.77 | 0.82 |
+| OCGT (large GT) | 24 | 0.82 | 0.82 |
+| CCGT - Gas Turbine | 10 | 1.84 | 1.84 |
+| CCGT - Steam Turbine | 11 | 1.84 | 5.0 |
+| CCGT | 3 | 1.84 | 1.84 |
+| Hydro | 99 | 0.65 | 0.65 |
+| Pumped Hydro (48hrs storage) | 4 | 0.65 | 0.65 |
+| Pumped Hydro (10hrs storage) | 5 | 0.54 | 0.65 |
+| Large scale Solar PV | 162 | 0.37 | 0.37 |
+| Wind | 114 | 0.89 | 0.89 |
+| Biomass | 2 | 5.0 | 5.0 |
+| Pumped Hydro (1wk storage) | 6 | 0.54 | 0.54 |
+| Battery storage (1hr storage) | 14 | 1.75 | 1.75 |
+| Battery storage (2hrs storage) | 81 | 1.75 | 1.75 |
+| Battery storage (4hrs storage) | 46 | 1.75 | 1.75 |
+| Battery storage (8hrs storage) | 11 | 1.75 | 1.75 |
+| Pumped Hydro (24hrs storage) | 1 | 0.54 | 0.54 |
+
+
+The rates differ within five technologies, although the note says that they are uniform.
+`Steam Sub Critical` units, for example, have 5.79% in NSW, 6.67% in QLD, and 8.37% in VIC.
+
 ### New entrant auxiliary load
 
-Table set ranges: title `Auxiliary!G5:H5`; notes `Auxiliary!B3:B3`, `Auxiliary!G28:H29`; table `Auxiliary!G6:H27`.
+[Battery auxiliary load](storage-properties.md#Battery-auxiliary-load) explains how AEMO uses the rates of batteries.
+AEMO's PLEXOS models give electrolysers no auxiliary load, so the 5% of `Alkaline Electrolyser` is not an additional load ([Electrolysers and arc furnaces](../../../../../editions/output-data-model.md#Electrolysers-and-arc-furnaces)).
+
+The table is in `Auxiliary!G6:H27`, its title is in `G5:H5`, and its notes are in `B3` and `G28:H29`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -69,14 +139,14 @@ auxiliary_new_entrant_auxiliary_load = parse_table_set(
     note_ranges = ["B3:B3", "G28:H29"],
     table_range = "G6:H27",
 )
-show_table(auxiliary_new_entrant_auxiliary_load)
+show_table(auxiliary_new_entrant_auxiliary_load; max_rows = 21)
 ````
 
 ```@raw html
 </details>
 ```
 
-New entrant auxiliary load: 21 rows × 2 columns [Auxiliary!G6:H27] (showing first 10 of 21 rows)
+New entrant auxiliary load: 21 rows × 2 columns [Auxiliary!G6:H27]
 
 | Generator | Auxiliary load (% of generation) |
 |:--|--:|
@@ -90,7 +160,24 @@ New entrant auxiliary load: 21 rows × 2 columns [Auxiliary!G6:H27] (showing fir
 | Battery storage (1hr storage) | 0.85 |
 | Battery storage (2hrs storage) | 0.95 |
 | Battery storage (4hrs storage) | 1.2 |
+| Battery storage (8hrs storage) | 1.75 |
+| Wind | 3 |
+| Wind - offshore (fixed) | 4 |
+| Wind - offshore (floating) | 4 |
+| Pumped Hydro (10hrs storage) | 1 |
+| Pumped Hydro (24hrs storage) | 1 |
+| Pumped Hydro (48hrs storage) | 1 |
+| Distributed Resources Solar | 2.9 |
+| Distributed Resources Batteries | 0.95 |
+| Alkaline Electrolyser | 5 |
+| BOTN - Cethana | 1 |
 
+
+## How ParseISP uses it
+
+ParseISP writes the rates to `Generator.aux`.
+Named thermal and hydro units have their own rate, and new thermal units have the new-entrant rate of their technology.
+The wind and utility-scale solar rows have the new-entrant rates too, although they also contain existing farms ([Wind and utility-scale solar](../../output-tables.md#Wind-and-utility-scale-solar)).
 
 ## Where to go next
 

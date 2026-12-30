@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS residual accounting — NQ medium Kidston proof
+# # 2026 ISP ESS residual accounting — NQ medium Kidston proof
 #
 # NQ medium Core power matches named Kidston, while Core energy exceeds the
 # IASR unit sum by **200 MWh**.
@@ -25,7 +25,7 @@
 # \mathrm{residual} = \mathrm{Core} - \mathrm{named}.
 # $$
 #
-# Scope: ISP 2026 · NQ · medium · Kidston Pumped Storage Hydro 1 & 2.
+# Scope: 2026 ISP · NQ · medium · Kidston Pumped Storage Hydro 1 & 2.
 # Core-reconciled scheme energy: 2000 MWh.
 #
 # Sources: Core `Storage Capacity` / `Storage Energy`; IASR `Maximum capacity`

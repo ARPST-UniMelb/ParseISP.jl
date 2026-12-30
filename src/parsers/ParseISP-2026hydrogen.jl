@@ -17,7 +17,8 @@ const _ISP26_HYDROGEN_DEMAND =
 const _ISP26_HYDROGEN_DOMESTIC_MERGE = Dict("GG" => "CQ", "MEL" => "WNV")
 # NOTE: The IASR gives SA green-commodities hydrogen per subregion, while PLEXOS consumes it
 # in REZs S1, S3, S5, and S7, split 10:30:50:10 in every non-zero month of all three
-# scenarios. We follow PLEXOS: no IASR or report source gives a REZ split.
+# scenarios. We follow PLEXOS. The 2026 ISP Consultation Summary Report (p. 32) gives the
+# same split, but only for Accelerated Transition, and prints S5 for Mid North SA (S3).
 const _ISP26_HYDROGEN_SA_REZ_SHARES =
     Dict("S1" => 0.1, "S3" => 0.3, "S5" => 0.5, "S7" => 0.1)
 
@@ -38,9 +39,10 @@ end
 
 """Read the 2026 IASR hydrogen and green-steel inputs: `hydrogen_mt[(scenario, subregion,
 use, financial year start)]` (Mt H2, `use` "Domestic" or "Green Commodities"),
-`green_steel_twh[(scenario, subregion, financial year start)]`, `monthly_share[(scenario,
-calendar month, financial year start)]`, Alkaline `kwh_per_kg[financial year start]`, and
-`balance_of_plant` (fraction of electrolyser capacity)."""
+`green_steel_twh[(scenario, subregion, financial year start)]`, green-commodities
+`monthly_share[(scenario, calendar month, financial year start)]`, Alkaline
+`kwh_per_kg[financial year start]`, and `balance_of_plant` (fraction of electrolyser
+capacity)."""
 function read_isp2026_hydrogen_inputs(sources::ISP2026InputsWorkbook)
     hydrogen_mt = Dict{Tuple{Int,String,String,Int},Float64}()
     for (use, id) in (
@@ -155,7 +157,7 @@ function _isp2026_electrolyser_rows(root::AbstractString, scenario::Integer)
     # hydrogen demand, with `Max Load` 0. We leave it out: it is not an IASR candidate.
     return filter(
         row -> row.type == "BASELOAD" || !ismissing(row.demand),
-        _isp2026_hydrogen_purchasers(_isp_model_path(root, 2026, scenario)),
+        _isp2026_hydrogen_purchasers(_isp_model_path(root, ISP26(), scenario)),
     )
 end
 
@@ -166,7 +168,7 @@ function _isp2026_electrolyser_lmax(root::AbstractString, rows, scenarios, finan
     lmax = Dict{Tuple{Int,String,Int},Float64}()
     for scenario in scenarios
         objects, records = _isp_read_model_properties(
-            _isp_model_path(root, 2026, scenario),
+            _isp_model_path(root, ISP26(), scenario),
             ("Max Load",);
             class_ids = (_ISP26_PLEXOS_PURCHASER_CLASS_ID,),
             object_label = "flexible electrolysers",
@@ -219,7 +221,8 @@ end
 
 """Return `(scenario, demand, month start) => MWh` for each hydrogen demand in `demands`,
 scenario in `scenarios`, and month of `financial_years`: the IASR hydrogen consumed there
-times the Alkaline electricity rate and the IASR monthly share."""
+times the Alkaline electricity rate, spread over each financial year by days in the month
+for domestic hydrogen and by the IASR monthly share for green commodities."""
 function _isp2026_hydrogen_energy(inputs, demands, scenarios, financial_years)
     months = Date(first(financial_years), 7, 1):Month(1):Date(last(financial_years)+1, 6, 1)
     energy = Dict(
@@ -228,74 +231,17 @@ function _isp2026_hydrogen_energy(inputs, demands, scenarios, financial_years)
     )
     for ((scenario, subregion, use, fy), mt) in inputs.hydrogen_mt
         scenario in scenarios && fy in financial_years && mt > 0 || continue
+        days = Dates.value(Date(fy + 1, 7, 1) - Date(fy, 7, 1))
         for (demand, share) in _isp2026_hydrogen_demands(subregion, use)
-            # NOTE: PLEXOS domestic `RHS Month` splits each financial year by days in the
-            # month, so it differs from the IASR monthly profile by -10.2% to +7.7% per
-            # month and -0.89% to +1.14% per financial year. We follow the IASR: the even
-            # daily split is a PLEXOS flattening simplification.
             mwh = mt * share * inputs.kwh_per_kg[fy] * 1e6
             for date = Date(fy, 7, 1):Month(1):Date(fy+1, 6, 1)
-                energy[(scenario, demand, date)] +=
-                    mwh * inputs.monthly_share[(scenario, month(date), fy)]
+                # NOTE: The IASR `Hydrogen monthly profiles` sheet covers commodity and
+                # exports hydrogen only, and states that domestic hydrogen is not seasonal.
+                month_fraction =
+                    use == "Domestic" ? daysinmonth(date) / days :
+                    inputs.monthly_share[(scenario, month(date), fy)]
+                energy[(scenario, demand, date)] += mwh * month_fraction
             end
-        end
-    end
-    return energy
-end
-
-"""Fit `energy` (see `_isp2026_hydrogen_energy`) within the electrolysers' `lmax`: cap each
-month above its hydrogen demand's summed `lmax` times the month's hours, and move the excess
-to the nearest months of the same financial year. Return `energy`."""
-function _isp2026_fit_hydrogen_energy!(energy, rows, lmax, financial_years)
-    # NOTE: With the IASR monthly profile, 635 of 12,408 non-zero 2026 demand-months across
-    # the three scenarios exceed the summed PLEXOS `Max Load` of their electrolysers, by up to
-    # 10%, while no financial year does. No source says how to fit them. Going from July to
-    # June, we move each excess to the months 1, 2, ... away in the same financial year, split
-    # evenly between the earlier and later month and capped by their spare `lmax`, so annual
-    # energy and the IASR shape elsewhere are kept.
-    members = Dict(
-        demand => rows.name[isequal.(rows.demand, demand)] for
-        demand in skipmissing(unique(rows.demand))
-    )
-    for scenario in unique(key[1] for key in keys(lmax)),
-        (demand, names) in members,
-        fy in financial_years
-
-        dates = Date(fy, 7, 1):Month(1):Date(fy+1, 6, 1)
-        mw = sum(lmax[(scenario, name, fy)] for name in names)
-        cap = [mw * 24 * daysinmonth(date) for date in dates]
-        values = [energy[(scenario, demand, date)] for date in dates]
-        for month in eachindex(values)
-            excess = values[month] - cap[month]
-            excess > 0 || continue
-            values[month] = cap[month]
-            distance = 0
-            while excess > 0
-                distance += 1
-                sides = filter(in(eachindex(values)), [month - distance, month + distance])
-                isempty(sides) && throw(
-                    ArgumentError(
-                        "2026 ISP hydrogen energy of $(demand) in scenario $(scenario) " *
-                        "exceeds its lmax in financial year $(fy).",
-                    ),
-                )
-                spare = [max(cap[side] - values[side], 0.0) for side in sides]
-                if sum(spare) < excess
-                    values[sides] .+= spare
-                    excess -= sum(spare)
-                    continue
-                end
-                if length(sides) == 1
-                    values[only(sides)] += excess
-                else
-                    earlier = clamp(excess / 2, excess - spare[2], spare[1])
-                    values[sides] .+= [earlier, excess - earlier]
-                end
-                excess = 0.0
-            end
-        end
-        for (date, value) in zip(dates, values)
-            energy[(scenario, demand, date)] = value
         end
     end
     return energy
@@ -346,7 +292,6 @@ function _isp2026_check_hydrogen_capacity(rows, lmax, core)
     return nothing
 end
 
-"""Return the 2026 electrolyser `rows` for the static tables."""
 function _isp2026_hydrogen_static_tables(root, scenarios)
     # The three 2026 ISP PLEXOS models have the same electrolysers.
     return (; rows = _isp2026_electrolyser_rows(root, first(scenarios)))
@@ -372,7 +317,6 @@ function _isp2026_electrolyser_schedules(
         scenarios,
         financial_years,
     )
-    _isp2026_fit_hydrogen_energy!(energy, rows, lmax, financial_years)
     events = _empty_identity_events(Float64)
     for (order, key) in
         enumerate(sort!(collect(keys(energy)); by = key -> (key[2], key[1], key[3])))

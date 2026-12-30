@@ -1,3 +1,18 @@
+"""Write `path` through a temporary file in its folder: `write(temporary)` writes and checks the
+file, which then replaces `path`. Return what `write` returns."""
+function _write_replacing(write, path)
+    mkpath(dirname(path))
+    temporary, io = mktemp(dirname(path); cleanup = false)
+    close(io)
+    try
+        result = write(temporary)
+        Base.Filesystem.rename(temporary, path)
+        return result
+    finally
+        isfile(temporary) && rm(temporary)
+    end
+end
+
 # Released archives use both `1:48` and `01:48`; accept either half-hour spelling.
 function _half_hour_trace_columns(observed::Vector{String}, label::AbstractString)
     unpadded = vcat(_TRACE_PARQUET_COLUMNS[1:3], string.(1:48))
@@ -22,12 +37,11 @@ _trace_archive_member(path) =
 filename declares, or `nothing` when the name is not that edition's."""
 function _isp_demand_trace_filename end
 
-const _ISP_EDITIONS = (2024, 2026)
+const _ISP_EDITIONS = (ISP24(), ISP26())
 
-"""Return the dimensions of a prepared demand trace file from whichever ISP edition names it."""
 function _demand_trace_filename(directory::AbstractString, filename::AbstractString)
     for edition in _ISP_EDITIONS
-        dimensions = _isp_demand_trace_filename(Val(edition), directory, filename)
+        dimensions = _isp_demand_trace_filename(edition, directory, filename)
         dimensions === nothing || return dimensions
     end
     throw(ArgumentError("Unrecognised prepared demand source: $(directory)/$(filename)."))
@@ -179,10 +193,7 @@ function _consolidate_demand_trace_csvs(
     )
     partitions = Iterators.flatten((new_partitions, (DataFrame(rg) for rg in retained)))
     output = _trace_parquet_path(directory)
-    mkpath(dirname(output))
-    temporary, io = mktemp(dirname(output))
-    close(io)
-    try
+    _write_replacing(output) do temporary
         Parquet2.writefile(
             temporary,
             Tables.partitioner(partitions);
@@ -210,9 +221,6 @@ function _consolidate_demand_trace_csvs(
         index == length(rowgroups) || error("Unexpected demand Parquet row groups.")
         isequal(ds.metadata, metadata) ||
             error("Demand CSV horizons changed during verification.")
-        Base.Filesystem.rename(temporary, output)
-    finally
-        isfile(temporary) && rm(temporary)
     end
     return output
 end
@@ -330,6 +338,22 @@ function _demand_trace_source_groups(ds; stats = nothing, kwargs...)
     return grouped
 end
 
+function _demand_trace_groups(directory, reference_year, poe, target_years, cache, stats)
+    dir = normpath(directory)
+    function read_groups()
+        ds = _demand_trace_parquet_dataset(_trace_parquet_path(dir), dir; stats)
+        try
+            groups =
+                _demand_trace_source_groups(ds; reference_year, poe, target_years, stats)
+            return (; metadata = ds.metadata, groups)
+        finally
+            close(ds)
+        end
+    end
+    (cache === nothing || poe === nothing) && return read_groups()
+    return get!(read_groups, cache, (dir, Int(reference_year), Int(poe)))
+end
+
 function _demand_trace_directories(traces_root::AbstractString, suffixes)
     isdir(traces_root) || return String[]
     directories = String[]
@@ -421,7 +445,6 @@ function _demand_trace_parquet_file(metadata, by_source, filename; stats = nothi
     return (; parquet_rows, trace, dates, origin, source_rows)
 end
 
-"""Canonical per-file Parquet cache path for a trace CSV source path."""
 function _source_trace_parquet_path(path::AbstractString)
     endswith(lowercase(path), ".csv") && return "$(path[1:(end - 4)]).parquet"
     return "$(path).parquet"
@@ -442,8 +465,8 @@ _source_trace_present(path::AbstractString) =
     _source_trace_parquet_present(path) ||
     _trace_in_consolidated_parquet(dirname(path), basename(path))
 
-"""Check for per-file source Parquet without reopening it.
-`_write_source_trace_parquet` publishes only after temporary write, round-trip verification and atomic `mv`; this check assumes that writer contract."""
+# Checks only that the file exists: `_write_source_trace_parquet` publishes it by an atomic rename
+# after a verified round trip.
 _source_trace_parquet_present(path::AbstractString) =
     isfile(_source_trace_parquet_path(path))
 
@@ -453,7 +476,6 @@ function _per_file_source_trace_parquet(path::AbstractString)
     return get(ds.metadata, "parseisp_source_trace", nothing) == "1"
 end
 
-"""Map a per-file trace cache filename back to its logical CSV source name."""
 function _source_trace_csv_filename(name::AbstractString)
     endswith(name, ".parquet") && return "$(chop(name; tail = 8)).csv"
     return name
@@ -536,10 +558,7 @@ end
 function _write_source_trace_parquet(table::AbstractDataFrame, path::AbstractString)
     isempty(table) && throw(ArgumentError("Empty source trace: $(path)."))
     output = _source_trace_parquet_path(path)
-    mkpath(dirname(output))
-    temporary, io = mktemp(dirname(output))
-    close(io)
-    try
+    _write_replacing(output) do temporary
         Parquet2.writefile(
             temporary,
             table;
@@ -551,17 +570,17 @@ function _write_source_trace_parquet(table::AbstractDataFrame, path::AbstractStr
         )
         isequal(table, DataFrame(Parquet2.Dataset(temporary; use_mmap = _use_mmap()))) ||
             error("Source trace Parquet round-trip failed: $(path).")
-        mv(temporary, output; force = true)
-    finally
-        isfile(temporary) && rm(temporary)
     end
     return output
 end
 
-function _validate_trace_formats(remove_trace_formats; add_trace_formats = nothing)
+_warn_deprecated_add_trace_formats(add_trace_formats) =
     add_trace_formats === nothing || @warn(
         "`add_trace_formats` is deprecated and ignored; Parquet traces are always created and reused, and `remove_trace_formats` controls `:zip` and `:csv` cleanup."
     )
+
+function _validate_trace_formats(remove_trace_formats; add_trace_formats = nothing)
+    _warn_deprecated_add_trace_formats(add_trace_formats)
     all(format -> format in (:zip, :csv), remove_trace_formats) ||
         throw(ArgumentError("remove_trace_formats may contain only :zip or :csv."))
     return nothing
@@ -581,7 +600,6 @@ _trace_archive_parquet_present(kind::Symbol, paths) =
     kind == :table ? all(_source_trace_parquet_present, paths) :
     _trace_parquet_sources_present(paths)
 
-"""Plan archive extraction from already-validated Parquet state and existing CSVs."""
 function _trace_archive_cache_plan(kind::Symbol, selected, paths)
     directories = unique(dirname.(paths))
     source_cached = Dict(path => false for path in paths)
@@ -970,10 +988,7 @@ function _write_trace_parquet(
     sort!(combined, [:Year, :site_id, :Month, :Day])
     partitions = groupby(combined, :Year; sort = true)
     output = _trace_parquet_path(directory)
-    mkpath(dirname(output))
-    temporary, io = mktemp(dirname(output))
-    close(io)
-    try
+    _write_replacing(output) do temporary
         Parquet2.writefile(
             temporary,
             Tables.partitioner(partitions);
@@ -984,9 +999,6 @@ function _write_trace_parquet(
         verified = _read_trace_parquet(temporary)
         isequal(verified, combined) ||
             error("Parquet round-trip verification failed for $(directory).")
-        mv(temporary, output; force = true)
-    finally
-        isfile(temporary) && rm(temporary)
     end
     return output
 end
@@ -1045,7 +1057,13 @@ function _trace_directory_from_parquet_path(path::AbstractString)
     return path[1:(end-length(".parquet"))]
 end
 
-"""Write one trace Parquet file's original CSVs back to disk, inverting `consolidate_trace_csvs`."""
+"""
+    ParseISP.export_trace_csvs(path; destination, overwrite=false)
+
+Restore CSVs from one ParseISP trace Parquet file and return their paths.
+
+`destination` defaults to `path` without `.parquet` for consolidated caches, or the containing directory for single-source caches. Existing targets raise an `ArgumentError` unless `overwrite=true`.
+"""
 function export_trace_csvs(
     path::AbstractString;
     destination::AbstractString = _per_file_source_trace_parquet(path) ? dirname(path) :
@@ -1101,7 +1119,15 @@ function export_trace_csvs(
     return targets
 end
 
-"""Export every trace Parquet file found under `root` back to CSV, failing fast and naming the offending file."""
+"""
+    ParseISP.export_all_trace_csvs(root; destination=nothing, overwrite=false)
+
+Export all `.parquet` files under `root` as ParseISP traces and return their CSV paths. Use a trace-only directory.
+
+`destination=nothing` restores CSVs in place. Another directory preserves the relative layout. `overwrite=false` rejects existing CSVs.
+
+A missing or empty trace tree raises an `ArgumentError`. Export stops at the first failure, names the file, and retains earlier writes.
+"""
 function export_all_trace_csvs(
     root::AbstractString;
     destination::Union{Nothing,AbstractString} = nothing,
@@ -1166,6 +1192,5 @@ end
 
 _trace_archive_parquet_present(::FileSourceManifestEntry, ::AbstractString) = false
 
-"""Check every directory in `paths` for consolidated demand/availability Parquet before archive extraction."""
 _trace_parquet_sources_present(paths) =
     all(isfile, unique(_trace_parquet_path.(dirname.(paths))))

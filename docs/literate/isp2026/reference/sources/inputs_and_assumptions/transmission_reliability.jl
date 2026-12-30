@@ -3,8 +3,10 @@
 #
 # ## What this is
 #
-# `Transmission Reliability`. Defines the outage rates modelled to key flowpaths in the ESOO.
-# [Network and transmission assumptions](../../../../shared/source-material/network-and-transmission.md) explains the subject and how ParseISP uses it.
+# The `Transmission Reliability` worksheet gives how much of the time four interconnectors have unplanned outages, and how long a repair takes.
+# The rates are fractions although the header says `%`, so 0.0453 is 4.53%, and the repair times are in hours ([2025 IASR, p. 196](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=196)).
+# AEMO applies these rates only in its reliability forecasts (`Transmission Reliability!B4`).
+# [Network and transmission assumptions](../../../../shared/source-material/network-and-transmission.md) gives an overview of flow paths, their limits, and upgrade options.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -21,9 +23,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Transmission unplanned outage rates
 #
-# Contains the verified header row 7 and data rows 8–13.
-#
-# Table set ranges: title `Transmission Reliability!B6:E6`; notes none; table `Transmission Reliability!B7:E13`.
+# The table is in `Transmission Reliability!B7:E13`, and its title is in `B6:E6`.
 
 
 transmission_reliability_transmission_unplanned_outage_rates = parse_table_set(
@@ -39,7 +39,10 @@ show_table(transmission_reliability_transmission_unplanned_outage_rates)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `read_isp2026_transmission_reliability`.
+# ParseISP writes the outage rate and the repair time of each credible contingency to `Line.fullout` and `Line.mttrfull`, without the reclassification events.
+# The QNI rate is on the `NNSW-SQ` line only, because AEMO models these outages for power transfer between regions, and `CNSW-NNSW` is within NSW ([2025 IASR, p. 196](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=196)).
+# Every other line has an outage rate of 0 and a repair time of 1 hour.
+# `Line.fullout` has one rate for all years, and AEMO sets the rate of Mortlake – South East (`WNV-SESA`) to 0% after Project EnergyConnect Stage 2.
 
 # ## Where to go next
 #

@@ -1,11 +1,13 @@
-#src # NOTE: Purpose: Compare the 2026 ISP REZ-resolution dataset (`pisp-datasets-rez`) against the standard 15-node subregion dataset (`pisp-datasets`), run `merge_rez_to_subregion` on `ref2017`/`schedule-2030` into `pisp-datasets-rez-merged`, and confirm that static tables and schedules agree.
+#src # NOTE: Purpose: Compare the 2026 ISP REZ-resolution dataset (`pisp-datasets-rez`) against the standard 15-node subregion dataset (`pisp-datasets`), run `merge_rez_to_subregion` on `ref2017`/`schedule-2045` into `pisp-datasets-rez-merged`, and confirm that static tables and schedules agree. In Step Change, 2045 is the first built year in which a New Entrant REZ storage row is above zero.
 # # 2026 ISP: REZ resolution and merging to subregions
 #
 # Building the 2026 ISP dataset with `spatial_resolution = :rez` writes `pisp-datasets-rez` beside `pisp-datasets`.
-# Utility-scale solar, wind, and split New Entrant storage keep their subregion Bus while expanding into station and renewable energy zone (REZ) rows that carry `id_rez`.
-# After external models modify those finer traces (for example, per-station or per-REZ derating), `merge_rez_to_subregion` aggregates the static and schedule tables back to the 15-node `:subregion` layout.
+# Utility-scale solar, wind, and split New Entrant storage keep their subregion bus, with separate rows for station or renewable energy zone (REZ) detail. The `id_rez` column identifies the REZ where applicable.
+# A study can apply derating by station or REZ, then use `merge_rez_to_subregion` to aggregate its static tables and schedules back to the 15-node `:subregion` layout.
 #
-# The tables below compare the 2030 `ref2017` schedules in `pisp-datasets-rez` against `pisp-datasets`, run `merge_rez_to_subregion` into `pisp-datasets-rez-merged`, and compare every static table and every POE10-coverage schedule table against `pisp-datasets`. `pisp-datasets-rez` is built for Step Change and POE10; `pisp-datasets` also carries the other two scenarios and five POE50/POE90 demand and EVVPP schedules. Static tables cover every scenario in both datasets.
+# The comparison uses the 2045 `ref2017` schedules. It compares the REZ rows with the standard rows, then compares the merged dataset, `pisp-datasets-rez-merged`, with `pisp-datasets`.
+# The REZ schedules cover Step Change and POE10. The standard dataset also includes the other two scenarios and five POE50 or POE90 demand and EVVPP schedules, so the comparison uses the shared schedule coverage.
+# The static tables cover every scenario in both datasets.
 
 using DataFrames
 using Dates
@@ -17,18 +19,18 @@ dataset_root = joinpath(working_directory, "data", "ISP26", "pisp-datasets")
 REZ_ROOT = joinpath(dirname(dataset_root), "pisp-datasets-rez")
 MERGED_ROOT = joinpath(dirname(dataset_root), "pisp-datasets-rez-merged")
 REFERENCE = "ref2017"
-YEAR = 2030
+YEAR = 2045
 schedule_tag = "schedule-$(YEAR)"
 SCENARIO = ParseISP.isp2026_scenario_id("Step Change")
 SAMPLE_DAY = Date(YEAR, 1, 15)
 
 isdir(dataset_root) || error(
     "2026 ISP standard dataset root does not exist: $(dataset_root). Build one with " *
-    "build_ISP26_datasets.",
+    "build_datasets(ISP26()).",
 )
 isdir(REZ_ROOT) || error(
     "2026 ISP REZ dataset root does not exist: $(REZ_ROOT). Build one with " *
-    "build_ISP26_datasets(; spatial_resolution = :rez).",
+    "build_datasets(ISP26(); spatial_resolution = :rez).",
 )
 
 std_sched_dir = joinpath(dataset_root, "ODP", REFERENCE, schedule_tag)
@@ -44,11 +46,14 @@ nothing #hide
 
 # ## Utility-scale solar and wind on one bus
 #
-# In `pisp-datasets-rez`, each subregion's `LSPV_<bus>` and `WIND_<bus>` aggregate expands into named stations, one row per REZ outlook target, and the original subregion row carrying the remaining non-REZ bus capacity.
-# A built station carries its IASR nameplate as static `capacity` and `pmax`, and a station not yet built carries `0.0`; REZ target rows and the subregion remainder carry `0.0` statically and place all time-varying availability in `Generator_pmax_sched.csv` and `Generator_capacity_sched.csv`.
-# Every row has static `n = 1`, because these rows grow in MW through their schedules, not in unit count.
+# In `pisp-datasets-rez`, each subregion's `LSPV_<bus>` and `WIND_<bus>` aggregate has rows for named stations, one row per REZ outlook target, and the original subregion row for remaining capacity outside the REZs.
+# A built station uses its IASR nameplate for static `capacity` and `pmax`. For a station yet to be built, both values are `0.0`.
+# REZ targets and the subregion remainder have static `capacity` and `pmax` of `0.0`.
+# `Generator_pmax_sched.csv` gives their available power, and `Generator_capacity_sched.csv` gives their installed capacity.
+# Every such row has static `n = 1`, since growth changes its scheduled MW.
 #
-# The table below groups North Queensland (`NQ`) utility-scale solar and wind rows in `pisp-datasets-rez` by row role and compares their static capacity and total Step Change energy on `2030-01-15` against the single `LSPV_NQ` and `WIND_NQ` rows in `pisp-datasets`.
+# For North Queensland (`NQ`), the table compares static capacity and the sum of half-hourly available energy on `2045-01-15` in Step Change.
+# It groups the utility-scale solar and wind rows in `pisp-datasets-rez` and compares them with the single `LSPV_NQ` and `WIND_NQ` rows in `pisp-datasets`.
 
 nq_id = only(filter(:name => ==("NQ"), bus)).id_bus
 std_gpmax = ParseISP.read_table(std_sched_dir, "Generator_pmax_sched")
@@ -121,7 +126,7 @@ end
                 "Rows",
                 "Static `n`",
                 "Static capacity (MW)",
-                "2030-01-15 energy (MWh)",
+                "$(SAMPLE_DAY) energy (MWh)",
             ],
         ),
     )
@@ -131,19 +136,26 @@ end
 
 # ## Split New Entrant storage and `id_rez`
 #
-# New Entrant utility storage parents (`STORAGE_<family>_<hours>H_<bus>`) whose REZ share is identified by Core `Large-scale storage` split that share into `STORAGE_<family>_<hours>H_<REZ>` child rows and keep the bus balance on the parent row.
-# All New Entrant storage rows carry `0.0` in static `capacity`, `pmax`, `lmax`, `emax`, and `emax_nom`, so their capacity lives in schedules and both static and schedule values add cleanly.
-# `Generator.id_rez` and `ESS.id_rez` appear only in `:rez` output, while `Electrolyser.csv` already carries `id_rez` in both resolutions.
+# The `Large-scale storage` rows on the Core workbook's `REZ Generation Capacity` sheet give total storage power in each REZ.
+# ParseISP subtracts the MW of named projects and New Entrant storage that can only be built in that REZ.
+# If any MW remain, exactly one New Entrant storage row with several possible locations must be eligible for that REZ.
+# ParseISP assigns those MW to `STORAGE_<family>_<hours>H_<REZ>`.
+# Once ParseISP has allocated the capacity of all eligible REZs, the balance stays on the subregion bus in `STORAGE_<family>_<hours>H_<bus>`.
+# These rows have static `capacity`, `pmax`, `lmax`, and `emax` of `0.0`. Their capacity comes from the schedules, so the split can be summed in both the static tables and the schedules.
+# `emax_nom` is `0.0` for batteries and empty for pumped hydro.
+# `Generator.id_rez` and `ESS.id_rez` appear only in `:rez` output, while `Electrolyser.csv` already includes `id_rez` in both resolutions.
+#
+# On `2045-01-01`, the scheduled `pmax` of `STORAGE_BESS_8H_CNSW` and its `N9a` child in `pisp-datasets-rez` adds up to the `pmax` of the single storage row in `pisp-datasets`.
 
-snw_parent = only(filter(:name => ==("STORAGE_BESS_8H_SNW"), rez_ess))
-snw_child = only(filter(:name => ==("STORAGE_BESS_8H_N9b"), rez_ess))
-snw_std = only(filter(:name => ==("STORAGE_BESS_8H_SNW"), std_ess))
+cnsw_parent = only(filter(:name => ==("STORAGE_BESS_8H_CNSW"), rez_ess))
+cnsw_child = only(filter(:name => ==("STORAGE_BESS_8H_N9a"), rez_ess))
+cnsw_std = only(filter(:name => ==("STORAGE_BESS_8H_CNSW"), std_ess))
 @assert :id_rez in propertynames(rez_gen) && !(:id_rez in propertynames(std_gen)) #hide
 @assert :id_rez in propertynames(rez_ess) && !(:id_rez in propertynames(std_ess)) #hide
 @assert :id_rez in propertynames(electrolyser) #hide
-@assert snw_parent.id_ess == snw_std.id_ess #hide
-@assert snw_child.id_rez == "N9b" #hide
-@assert snw_parent.pmax == 0.0 && snw_child.pmax == 0.0 && snw_std.pmax == 0.0 #hide
+@assert cnsw_parent.id_ess == cnsw_std.id_ess #hide
+@assert cnsw_child.id_rez == "N9a" #hide
+@assert cnsw_parent.pmax == 0.0 && cnsw_child.pmax == 0.0 && cnsw_std.pmax == 0.0 #hide
 
 std_epmax = ParseISP.read_table(std_sched_dir, "ESS_pmax_sched")
 rez_epmax = ParseISP.read_table(rez_sched_dir, "ESS_pmax_sched")
@@ -154,9 +166,10 @@ at_start(df, id) = only(
         df,
     ),
 ).value
-bus_mw = at_start(rez_epmax, snw_parent.id_ess)
-rez_mw = at_start(rez_epmax, snw_child.id_ess)
-std_mw = at_start(std_epmax, snw_std.id_ess)
+bus_mw = at_start(rez_epmax, cnsw_parent.id_ess)
+rez_mw = at_start(rez_epmax, cnsw_child.id_ess)
+std_mw = at_start(std_epmax, cnsw_std.id_ess)
+@assert min(bus_mw, rez_mw) > 0 #hide
 @assert abs((bus_mw + rez_mw) - std_mw) <= ParseISP._MW_MWH_TOLERANCE #hide
 
 (
@@ -166,8 +179,8 @@ std_mw = at_start(std_epmax, snw_std.id_ess)
             names(frame),
             [
                 "Scenario",
-                "STORAGE_BESS_8H_SNW (MW)",
-                "STORAGE_BESS_8H_N9b (MW)",
+                "STORAGE_BESS_8H_CNSW (MW)",
+                "STORAGE_BESS_8H_N9a (MW)",
                 "Standard parent (MW)",
             ],
         ),
@@ -175,16 +188,19 @@ std_mw = at_start(std_epmax, snw_std.id_ess)
 )(
     DataFrame(
         scenario = [ParseISP.isp2026_scenario_label(SCENARIO)],
-        bus_row = [round(bus_mw; digits = 4)],
-        n9b_row = [round(rez_mw; digits = 4)],
-        standard = [round(std_mw; digits = 4)],
+        bus_row = [string(round(bus_mw; digits = 4))],
+        n9a_row = [string(round(rez_mw; digits = 4))],
+        standard = [string(round(std_mw; digits = 4))],
     ),
 )
 
 # ## Merging REZ datasets back to subregions
 #
-# Calling `merge_rez_to_subregion` on `pisp-datasets-rez` for `reftrace = [2017]` and `schedules = [2030]` writes a merged 15-node dataset to `pisp-datasets-rez-merged`.
-# When the REZ traces are unmodified, every static table and the Step Change rows of every POE10-coverage schedule table in `pisp-datasets-rez-merged` match `pisp-datasets`: split `Generator` and `ESS` tables recover the standard IDs and columns (without `id_rez`), non-split static files are copied byte-for-byte, and non-split schedules match apart from their row numbers.
+# Calling `merge_rez_to_subregion` on `pisp-datasets-rez` for `reftrace = [2017]` and `schedules = [2045]` writes a merged 15-node dataset to `pisp-datasets-rez-merged`.
+# The example sets `overwrite = true`, which replaces matching files in that folder.
+# With unmodified traces, the merged `Generator` and `ESS` tables have the standard IDs and columns, without `id_rez`.
+# Their values and the Step Change schedules for the split assets agree with the standard dataset to within rounding.
+# The other static files match byte for byte. The other schedules in the comparison match after excluding row numbers.
 
 merged_path = merge_rez_to_subregion(
     REZ_ROOT,

@@ -31,7 +31,7 @@ register_source_specs!(
     ),
     XlsxSourceSpec(
         id = :rooftop_pv_capacity,
-        consumer = :read_isp2026_rooftop_pv_capacity,
+        consumer = nothing,
         edition = 2026,
         workbook = _ISP26_INPUTS_WORKBOOK,
         worksheet = "Rooftop PV",
@@ -44,7 +44,7 @@ register_source_specs!(
     ),
     XlsxSourceSpec(
         id = :rooftop_pv_energy,
-        consumer = :read_isp2026_rooftop_pv_energy,
+        consumer = nothing,
         edition = 2026,
         workbook = _ISP26_INPUTS_WORKBOOK,
         worksheet = "Rooftop PV",

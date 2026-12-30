@@ -6,34 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Hydrogen demand - Domestic`. Projections of domestic hydrogen demand.
+The `Hydrogen demand - Domestic` worksheet gives the projected additional domestic hydrogen consumption.
+The values leave out existing consumption (`Hydrogen demand - Domestic!B4`) and the hydrogen for green steel.
+AEMO assumes that electrolysers make all of this hydrogen (`Hydrogen demand - Domestic!B5`), so its electricity in TWh is the consumption in Mt multiplied by the rate in kWh/kg of [Other hydrogen assumptions](other-hydrogen-assumptions.md).
 
 
 ## How it is read
 
-### Source notes 1
-
-Text source ranges: title `Hydrogen demand - Domestic!B2:B2`; notes `Hydrogen demand - Domestic!B3:B6`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-hydrogen_demand_domestic_text_01_title =
-    read_source_range("Hydrogen demand - Domestic", "B2:B2");
-hydrogen_demand_domestic_text_01_notes = [
-    read_source_range("Hydrogen demand - Domestic", cell_range) for cell_range in ["B3:B6"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Total additional domestic hydrogen consumption per NEM ISP subregions, excluding for Green Steel (Mt of H2) — Consultant forecast mapping
 
-Table set ranges: title `Hydrogen demand - Domestic!B8:B8`; notes `Hydrogen demand - Domestic!B2:B4`; table `Hydrogen demand - Domestic!B9:E10`.
+The table is in `Hydrogen demand - Domestic!B9:E10`, its title is in `B8`, and its notes are in `B2:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -63,7 +45,7 @@ Total additional domestic hydrogen consumption per NEM ISP subregions, excluding
 
 ### Total additional domestic hydrogen consumption per NEM ISP subregions, excluding for Green Steel (Mt of H2) — Progressive Change
 
-Table set ranges: title `Hydrogen demand - Domestic!B12:B12`; notes `Hydrogen demand - Domestic!B2:B6`; table `Hydrogen demand - Domestic!B13:AI22`.
+The table is in `Hydrogen demand - Domestic!B13:AI22`, its title is in `B12`, and its notes are in `B2:B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -101,7 +83,7 @@ Total additional domestic hydrogen consumption per NEM ISP subregions, excluding
 
 ### Total additional domestic hydrogen consumption per NEM ISP subregions, excluding for Green Steel (Mt of H2) — Step Change
 
-Table set ranges: title `Hydrogen demand - Domestic!B25:B25`; notes `Hydrogen demand - Domestic!B2:B6`; table `Hydrogen demand - Domestic!B26:AI35`.
+The table is in `Hydrogen demand - Domestic!B26:AI35`, its title is in `B25`, and its notes are in `B2:B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -139,7 +121,7 @@ Total additional domestic hydrogen consumption per NEM ISP subregions, excluding
 
 ### Total additional domestic hydrogen consumption per NEM ISP subregions, excluding for Green Steel (Mt of H2) — Green Energy Exports
 
-Table set ranges: title `Hydrogen demand - Domestic!B38:B38`; notes `Hydrogen demand - Domestic!B2:B6`; table `Hydrogen demand - Domestic!B39:AI48`.
+The table is in `Hydrogen demand - Domestic!B39:AI48`, its title is in `B38`, and its notes are in `B2:B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -177,7 +159,7 @@ Total additional domestic hydrogen consumption per NEM ISP subregions, excluding
 
 ### Total additional domestic hydrogen consumption per NEM ISP subregions, excluding for Green Steel (Mt of H2) — Electrification Alternatives Sensitivity
 
-Table set ranges: title `Hydrogen demand - Domestic!B51:B51`; notes `Hydrogen demand - Domestic!B2:B6`; table `Hydrogen demand - Domestic!B52:AI61`.
+The table is in `Hydrogen demand - Domestic!B52:AI61`, its title is in `B51`, and its notes are in `B2:B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

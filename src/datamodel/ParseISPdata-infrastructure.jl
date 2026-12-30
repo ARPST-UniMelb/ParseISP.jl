@@ -20,6 +20,7 @@ MOD_DEMAND = OrderedDict{String, String}(
     "active"        => "BOOLEAN NOT NULL",
     "controllable"  => "BOOLEAN NOT NULL",
     "voll"          => "REAL NOT NULL",
+    "price_cap"     => "REAL NOT NULL",
     "contingency"   => "BOOLEAN NOT NULL",
     "icl"           => "BOOLEAN NOT NULL",
 )

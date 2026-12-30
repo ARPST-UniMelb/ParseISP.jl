@@ -6,7 +6,6 @@ const _ISP24_STATION_NAMES = Dict(
 )
 _isp2024_station_name(name) = get(_ISP24_STATION_NAMES, name, name)
 
-"""Read the five 2024 named-rating sections, preserving source DUIDs and station membership."""
 function read_isp2024_named_seasonal_ratings(inputs_workbook::ISP2024InputsWorkbook)
     sections = (
         :seasonal_ratings_existing_generators,
@@ -72,102 +71,6 @@ function _isp2024_seasonal_rating_year(value, state::Symbol)
     return start
 end
 
-"""Give each thermal unit its own DUID's ratings, and each station row its source members'
-summed MW divided by its represented unit count. `station_keys` resolves every source station
-to its canonical named inventory identity; non-Generator owners remain in the unfiltered source
-table for their own adapters."""
-function normalize_isp2024_generator_seasonal_ratings(
-    ratings::DataFrame,
-    generators::DataFrame,
-    station_keys::AbstractDict,
-)
-    owners = Dict(String(row.asset_key) => row for row in eachrow(generators))
-    canonical = String[]
-    for row in eachrow(ratings)
-        unit = String(row.asset_key)
-        haskey(owners, unit) && (push!(canonical, unit); continue)
-        haskey(station_keys, row.station) || throw(
-            ArgumentError(
-                "2024 seasonal station $(repr(row.station)) at source row $(row.source_row) has no inventory owner.",
-            ),
-        )
-        push!(canonical, String(station_keys[row.station]))
-    end
-    source = copy(ratings)
-    source.station_key = canonical
-    filter!(row -> haskey(owners, row.station_key), source)
-    result = DataFrame(
-        asset_key = String[],
-        rating_year = Int[],
-        state = Symbol[],
-        rating_mw = Float64[],
-        region = String[],
-        source_row = Int[],
-    )
-    for group in groupby(source, [:station_key, :rating_year, :state])
-        key = String(first(group.station_key))
-        allunique(group.asset_key) || throw(
-            ArgumentError(
-                "2024 Generator $(repr(key)) has repeated seasonal source members.",
-            ),
-        )
-        any(ismissing, group.rating_mw) && throw(
-            ArgumentError(
-                "2024 Generator $(repr(key)) has an incomplete source-member seasonal rating.",
-            ),
-        )
-        units = Int(owners[key].n)
-        units > 0 || throw(
-            ArgumentError("2024 named Generator $(repr(key)) has no represented units."),
-        )
-        push!(
-            result,
-            (
-                key,
-                Int(first(group.rating_year)),
-                first(group.state),
-                sum(group.rating_mw) / units,
-                only(unique(String.(group.region))),
-                minimum(group.source_row),
-            ),
-        )
-    end
-    return result
-end
-
-"""Build 2024 named Generator seasonal limits using its FY-Summer/calendar-Winter clock."""
-function build_isp2024_generator_seasonal_pmax_events(
-    generators::DataFrame,
-    seasonal_ratings::DataFrame,
-    timeslice::DataFrame,
-    scenarios::AbstractVector{<:Integer},
-    schedule_start::DateTime,
-    schedule_end::DateTime,
-)
-    ratings = _seasonal_rating_indexes(
-        seasonal_ratings;
-        source_label = :isp2024_generator_seasonal_ratings,
-    )
-    regions = Dict(
-        lowercase(String(first(group.asset_key))) =>
-            only(unique(String.(group.region))) for
-        group in groupby(seasonal_ratings, :asset_key)
-    )
-    _validate_seasonal_region_keys(regions)
-    rating_boundaries = [DateTime(y, 7, 1) for y = year(schedule_start):year(schedule_end)]
-    return _seasonal_pmax_events(
-        generators,
-        regions,
-        ratings,
-        timeslice,
-        scenarios,
-        schedule_start,
-        schedule_end,
-        rating_boundaries,
-    )
-end
-
-"""Read year-independent 2024 technology percentages from their owning seasonal table."""
 function read_isp2024_technology_seasonal_ratings(inputs_workbook::ISP2024InputsWorkbook)
     spec = source_spec(:seasonal_ratings_new_generation_technologies, 2024)
     return _technology_seasonal_rating_rows(read_xlsx_cells(inputs_workbook, spec), spec)
@@ -182,38 +85,11 @@ _isp2024_seasonal_source_name(station) = replace(
     "Lincoln Gap Wind Farm - Stage 2" => "Lincoln Gap Wind Farm - stage 2",
 )
 
-"""Return `Summary Mapping` station name => output station name."""
 _isp2024_output_station_names(sources) = Dict(
     String(name) => _isp2024_station_name(String(mapped)) for
     (name, mapped) in zip(sources.mapping_names, sources.mapping_mlf) if
     name isa AbstractString && mapped isa AbstractString
 )
-
-function _isp2024_seasonal_station_keys(ratings, sources, generator)
-    names = _isp2024_output_station_names(sources)
-    technologies = Dict(
-        String(row[1]) => String(row[2]) for row in eachrow(sources.summary_mapping) if
-        row[1] isa AbstractString && row[2] isa AbstractString
-    )
-    generators = Set(String.(generator.rows.name))
-    storage = Set(String.(generator.pumped_storage_stations.Generator))
-    result = Dict{String,String}()
-    for station in unique(String.(ratings.station))
-        source_name = _isp2024_seasonal_source_name(station)
-        key = names[source_name]
-        technology = lowercase(technologies[source_name])
-        key in generators ||
-            key in storage ||
-            any(label -> occursin(label, technology), ("wind", "solar", "battery")) ||
-            throw(
-                ArgumentError(
-                    "2024 seasonal station $(repr(station)) has no Generator, storage or VRE owner.",
-                ),
-            )
-        result[station] = key
-    end
-    return result
-end
 
 """Build the 2024 generator summary by stacking its three `Existing Gen Data Summary` tables (Existing generators, Committed generators, Anticipated projects; columns B:U) in worksheet order."""
 _build_isp2024_generator_summary(inputs_workbook::ISP2024InputsWorkbook) = reduce(
@@ -234,7 +110,6 @@ _build_isp2024_existing_and_committed_generators(inputs_workbook::ISP2024InputsW
         ],
     )
 
-"""Read the 2024 generator source tables and legacy 2019 minimum-up times."""
 function read_isp2024_generator_sources(
     inputs_workbook::ISP2024InputsWorkbook,
     isp2019_inputs_workbook::ISP2019InputsWorkbook,
@@ -325,12 +200,9 @@ function _isp2024_units_by_station(ratings::DataFrame, names::AbstractDict)
     return result
 end
 
-"""Replace each thermal station row with one row per `units_by_station` DUID, keyed `unit`.
-A unit's `cap` is its `unit_capacity` entry, else an equal share of the station's IASR
-capacity; its minimum load and ramp rates come from `commitment`, a unit without a ramp
-takes its station's, and a combined-cycle unit takes its gas or steam turbine type from
-`technology`. Other rows keep their station key,
-unit count and `cap = CAPACITY / n`."""
+"""
+Replace each thermal station row with one row per `units_by_station` DUID, keyed `unit`. A unit's `cap` is its `unit_capacity` entry, else an equal share of the station's IASR capacity. A unit without a ramp takes its station's, and a combined-cycle unit takes its gas or steam turbine type from `technology`.
+"""
 function _isp2024_thermal_units(
     stations::DataFrame,
     units_by_station::AbstractDict,
@@ -521,29 +393,15 @@ function normalize_isp2024_generator_rows(
     generator_units = generator_units[.!ismissing.(generator_units[!, :Generator]), :]
 
     station_names = generator_units[!, :Generator]
-    is_vre = (
-        occursin.("solar", station_names) .| occursin.("wind", station_names) .|
-        occursin.("Solar", station_names) .| occursin.("Wind", station_names) .|
-        occursin.("Wind", coalesce.(generator_units[!, Symbol("Technology type")], "")) .| occursin.(
-            "solar",
-            coalesce.(generator_units[!, Symbol("Technology type")], ""),
-        ) .| occursin.(
-            "Solar",
-            coalesce.(generator_units[!, Symbol("Technology type")], ""),
-        )
+    technology_types = coalesce.(generator_units[!, Symbol("Technology type")], "")
+    is_vre =
+        occursin.(r"solar|wind|Solar|Wind", station_names) .|
+        occursin.(r"Wind|solar|Solar", technology_types)
+    is_bess = occursin.(
+        r"Hornsdale Power Reserve|BESS|Storage|Battery|Renewable Energy Hub",
+        station_names,
     )
-
-    is_bess = (
-        occursin.("Hornsdale Power Reserve", generator_units[!, :Generator]) .|
-        occursin.("BESS", generator_units[!, :Generator]) .|
-        occursin.("Storage", generator_units[!, :Generator]) .|
-        occursin.("Battery", generator_units[!, :Generator]) .|
-        occursin.("Renewable Energy Hub", generator_units[!, :Generator])
-    )
-
-    vre_or_bess = is_vre .| is_bess
-
-    synchronous_units = generator_units[.!vre_or_bess, :]
+    synchronous_units = generator_units[.!(is_vre .| is_bess), :]
 
 
     sort!(synchronous_units, [Symbol("Fuel type"), :Generator]) #sort table
@@ -736,38 +594,24 @@ function normalize_isp2024_generator_rows(
         pmax = Float64.(generator_stations.cap),
         rup = [ramp.rup for ramp in ramps],
         rdw = [ramp.rdw for ramp in ramps],
-        investment = [value.investment for value in compatibility],
-        active = [value.active for value in compatibility],
         cvar = Float64.(generator_stations[!, Symbol("SRMC (\$/MWh)")]),
         cfuel = Float64.(generator_stations[!, Symbol("Fuel cost (\$/GJ)")]),
         cvom = Float64.(generator_stations[!, Symbol("VOM (\$/MWh sent-out)")]),
         fom_per_kw_year = Float64.(generator_stations[!, Symbol("FOM (\$/kW/annum)")]),
         co2 = Float64.(co2),
-        slope = [value.slope for value in compatibility],
         hrate = Float64.(generator_stations[!, Symbol("Heat rate (GJ/MWh HHV s.o.)")]),
         aux = Float64.(generator_stations[!, Symbol("Auxiliary load (%)")]),
-        pfrmax = [value.pfrmax for value in compatibility],
-        g = [value.g for value in compatibility],
-        inertia = [value.inertia for value in compatibility],
-        ffr = [value.ffr for value in compatibility],
-        pfr = [value.pfr for value in compatibility],
-        res2 = [value.res2 for value in compatibility],
-        res3 = [value.res3 for value in compatibility],
-        powerfactor = [value.powerfactor for value in compatibility],
         latitude = Float64.(generator_stations.lat),
         longitude = Float64.(generator_stations.lon),
         n = Int.(generator_stations.n),
-        contingency = [value.contingency for value in compatibility],
         down_time = min_up_time,
         up_time = min_up_time,
-        last_state = [value.last_state for value in compatibility],
-        last_state_period = [value.last_state_period for value in compatibility],
-        last_state_output = [value.last_state_output for value in compatibility],
-        start_up_cost = [value.start_up_cost for value in compatibility],
-        shut_down_cost = [value.shut_down_cost for value in compatibility],
-        start_up_time = [value.start_up_time for value in compatibility],
-        shut_down_time = [value.shut_down_time for value in compatibility],
     )
+    # The shared compatibility fields complete the row, in the output column order.
+    for field in propertynames(first(compatibility))
+        normalized_generators[!, field] = getproperty.(compatibility, field)
+    end
+    select!(normalized_generators, _GENERATOR_NORMALIZED_COLUMNS...)
 
     # Keep the two Murray units on their DUID-style aliases.
     for (name, alias) in (("Murray 1", "MURRAY1"), ("Murray 2", "MURRAY2"))
@@ -798,7 +642,6 @@ function normalize_isp2024_generator_rows(
     )
 end
 
-"""Collect each station's distinct DUIDs before station collapse."""
 _isp2024_generator_unit_sources(sync::AbstractDataFrame) = Dict(
     String(first(group.Generator)) =>
         sort!(unique(string.(collect(skipmissing(group.DUID))))) for
@@ -838,92 +681,4 @@ function _isp2024_generator_unit_evidence(
         )
     end
     return (unit_evidence = _generator_unit_evidence_frame(records), details = details)
-end
-
-"""Return the 2024 ISP generators that are not built yet. The IASR lists them as commissioning
-after 2020 or without a date, and gives existing generators a 2020 placeholder date."""
-_isp2024_future_generators(generator_stations::DataFrame) = [
-    String(row.unit) for row in eachrow(generator_stations) if begin
-        date = row[Symbol("Commissioning date")]
-        ismissing(date) || date > DateTime(2020, 1, 1, 1)
-    end
-]
-
-"""Build 2024 ISP generator commissioning events from the 2024 PLEXOS `Units` dates of the
-generators that are not built yet."""
-function _build_isp2024_generator_commissioning_events(
-    generator_stations::DataFrame,
-    root::AbstractString,
-)
-    # NOTE: The 2024 PLEXOS `Units` dates differ from the IASR `Commissioning date`
-    # for Kurri Kurri OCGT (2024-12-31 vs 2024-12-01) and Tallawarra B (2023-11-24 vs
-    # 2024-02-01), and give Kogan Gas 2026-07-01 where the IASR has no date.
-    generators = _isp2024_future_generators(generator_stations)
-    targets = Set(generators)
-    scenarios = sort!(collect(keys(ParseISP.ISP24_SCENARIO_NAME_BY_ID)))
-    dates = vcat(
-        (
-            _isp_read_model_commissioning_dates(
-                _isp_model_path(root, 2024, sc),
-                targets,
-                sc,
-            ) for sc in scenarios
-        )...,
-    )
-    events = _empty_identity_events()
-    output_order = 0
-    for gen in generators, sc in scenarios
-        row = findfirst((dates.scenario_id .== sc) .& (dates.name .== gen))
-        row === nothing && throw(
-            ArgumentError(
-                "2024 PLEXOS model for scenario $(sc) has no `Units` date for $(repr(gen)).",
-            ),
-        )
-        output_order += 1
-        push!(
-            events,
-            _identity_event(
-                output_order,
-                gen,
-                sc,
-                DateTime(dates.date[row]),
-                Int(dates.units[row]),
-                :commission,
-            ),
-        )
-    end
-    return events
-end
-
-"""Read exact 2024 PLEXOS retirement dates for the thermal units of the stations the IASR
-retires within the schedule. Each unit's count drops to zero on its own PLEXOS `Units` date,
-which can differ within a station: Hallett's AGLHALRE retires in 2050, the other twelve
-units in 2032."""
-# NOTE: The 2024 IASR `Retirement` sheet lists Hallett GT only as `AGLHAL`, twice, retiring in
-# 2032 (rows 78 and 79). The 2024 PLEXOS models retire AGLHAL01 to AGLHAL12 on 2032-07-01 and
-# AGLHALRE on 2050-07-01, and zero the `Rating` of the twelve, not AGLHALRE, from 2032.
-function _build_isp2024_generator_retirement_events(
-    root::AbstractString,
-    generators::DataFrame,
-    iasr::DataFrame,
-    scenarios::AbstractVector{<:Integer},
-)
-    stop = Date(last(_isp_schedule_bounds(Val(2024))))
-    retiring = Set(
-        String(row.Generator) for row in eachrow(iasr) if year(row.RETIRE) <= year(stop)
-    )
-    units = [
-        String(row.asset_key) for row in eachrow(generators) if
-        !_is_hydro_generator(row.fuel) && String(row.name) in retiring
-    ]
-    dates = vcat(
-        (
-            _isp_read_model_retirement_dates(
-                _isp_model_path(root, 2024, scenario),
-                Set(units),
-                scenario,
-            ) for scenario in scenarios
-        )...,
-    )
-    return _unit_retirement_events(eachrow(filter(:date => <(stop), dates)))
 end

@@ -11,7 +11,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS residual — named storage MW → Winter of the FY end year
+# # 2026 ISP ESS residual — named storage MW → Winter of the FY end year
 #
 # Residual: $\mathrm{residual} = \mathrm{Core} - \mathrm{named}$.
 #

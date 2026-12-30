@@ -6,32 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Fixed OPEX`. Fixed operating cost regardless of output for each generator or generator class.
+The `Fixed OPEX` worksheet gives the operating and maintenance cost that a generator or storage unit has each year regardless of its output, in \$/kW per year and real 2023 dollars.
+The costs of new technologies already include the `O&M costs` factor of [Locational Cost Factors](locational-cost-factors.md) (`Fixed OPEX!F29`), so multiplying them by it again counts it twice.
+Existing and planned wind farms, solar farms, batteries, and pumped hydro have the new-technology cost of a low-cost zone, wherever they are (`Fixed OPEX!B80`).
+For batteries, the cost includes extended warranties for a 20-year battery life (`Fixed OPEX!F31`).
 
 
 ## How it is read
 
-### Overview
-
-Text source ranges: title `Fixed OPEX!B2:B2`; notes `Fixed OPEX!B3:B3`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-fixed_opex_overview_title = read_source_range("Fixed OPEX", "B2:B2");
-fixed_opex_overview_notes =
-    [read_source_range("Fixed OPEX", cell_range) for cell_range in ["B3:B3"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Existing, committed, anticipated, and additional generators (\$/kW/year, real 2023 dollars)
 
-Table set ranges: title `Fixed OPEX!B5:D5`; notes `Fixed OPEX!B2:B3`, `Fixed OPEX!B78:D84`; table `Fixed OPEX!B6:D77`.
+The table is in `Fixed OPEX!B6:D77`, its title is in `B5:D5`, and its notes are in `B2:B3` and `B78:D84`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -71,7 +56,7 @@ existing, committed, anticipated, and additional generators (\$/kW/year, real 20
 
 ### New entrant technologies after applying locational cost factors (\$/kW sent out/year, real 2023 dollars)
 
-Table set ranges: title `Fixed OPEX!F5:U5`; notes `Fixed OPEX!B2:B3`, `Fixed OPEX!F27:U32`; table `Fixed OPEX!F6:U26`.
+The table is in `Fixed OPEX!F6:U26`, its title is in `F5:U5`, and its notes are in `B2:B3` and `F27:U32`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -108,6 +93,11 @@ new entrant technologies after applying locational cost factors (\$/kW sent out/
 | Battery storage (2hrs storage) | 10.7999 | 11.6639 | 12.6359 | 10.7999 | 12.0959 | 13.4999 | 10.7999 | 12.0959 | 13.3919 | 10.7999 | 11.7719 | 12.6359 | 10.7999 | 11.1239 | 11.3399 |
 | Battery storage (4hrs storage) | 17.3227 | 18.7085 | 20.2675 | 17.3227 | 19.4014 | 21.6533 | 17.3227 | 19.4014 | 21.4801 | 17.3227 | 18.8817 | 20.2675 | 17.3227 | 17.8423 | 18.1888 |
 
+
+## How ParseISP uses it
+
+ParseISP writes the costs of thermal and hydro generators to `Generator.cfom`, in \$/MW per year.
+New thermal units have the cost of their cost zone.
 
 ## Where to go next
 

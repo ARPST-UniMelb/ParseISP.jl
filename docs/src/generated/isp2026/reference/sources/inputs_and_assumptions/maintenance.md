@@ -6,14 +6,20 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Maintenance`. The percentage of time per year that a generator is expected to be out of service for maintenance. De-rating applied to generators under maintenance, staged construction or to track age-related degradation.
+The `Maintenance` worksheet gives the share of the year in which each type of generator is expected to be out of service for maintenance.
+Solar PV and wind have 0 because AEMO includes their maintenance in the generation profiles (`Maintenance!B26`), and new batteries have 0 because their outage rate includes it (`Maintenance!G31`).
+Existing hydro has 1 day per year, although a note says that it uses the rate of new pumped hydro, which is 11 days (`Maintenance!B27`).
+
+> "As for maintenance events, it is assumed that they are able to be distributed throughout the year such that they do not limit generating capacity at times when it is most required." ([2025 ISP Methodology, p. 31](../../../../../../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=31))
+
+AEMO's capacity outlook models therefore do not lower the capacity of generators for maintenance, but its time-sequential modelling includes maintenance outages.
 
 
 ## How it is read
 
 ### Existing generator maintenance rates: proportion of time out (%) and equivalent average days per year on planned outage
 
-Table set ranges: title `Maintenance!B5:D5`; notes `Maintenance!B2:B3`, `Maintenance!B24:D29`; table `Maintenance!B6:D23`.
+The table is in `Maintenance!B6:D23`, its title is in `B5:D5`, and its notes are in `B2:B3` and `B24:D29`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -52,7 +58,7 @@ Existing generator maintenance rates: proportion of time out (%) and equivalent 
 
 ### New entrant maintenance rates: proportion of time out (%) and equivalent average days per year on planned outage
 
-Table set ranges: title `Maintenance!G5:I5`; notes `Maintenance!B2:B3`, `Maintenance!G28:I32`; table `Maintenance!G6:I27`.
+The table is in `Maintenance!G6:I27`, its title is in `G5:I5`, and its notes are in `B2:B3` and `G28:I32`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

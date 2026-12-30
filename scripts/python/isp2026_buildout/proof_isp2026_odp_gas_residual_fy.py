@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ODP gas buildout — FY-boundary proof
+# # 2026 ISP ODP gas buildout — FY-boundary proof
 #
 # This is a focused companion to `proof_isp2026_odp_gas_residual.py`.
 #

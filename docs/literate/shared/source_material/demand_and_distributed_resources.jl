@@ -2,7 +2,7 @@
 # # Demand and distributed resources
 #
 # AEMO publishes half-hourly demand traces for each scenario, reference year, and probability of exceedance (POE).
-# Distributed resources sit behind the meter or in the distribution network, such as rooftop PV, PV non-scheduled generation (PVNSG), and customer batteries, and AEMO forecasts each as a separate component of demand.
+# Distributed resources, such as rooftop PV, PV non-scheduled generation (PVNSG), and customer batteries, are connected behind the meter or in the distribution network, and AEMO forecasts each of them separately.
 #
 # ## Where it is published
 #
@@ -15,5 +15,7 @@
 # ## How ParseISP uses it
 #
 # ParseISP builds the demand schedules from the half-hourly traces, not from the annual forecasts.
-# [2026 ISP: Demand schedules](../../../editions/isp2026-demand-schedules.md#Demand-components) gives each trace component and the schedule built from it.
+# [AEMO demand components](../../isp2026/reference/demand-components.md) describes each 2026 ISP trace component, and [ParseISP demand schedules](../../../editions/isp2026-demand-schedules.md) gives the schedule built from it.
 # Rooftop PV and PVNSG become one `RTPV_<subregion>` generator in each subregion, which [Rooftop PV in the Generator tables](../../isp2026/tutorials/rooftop-pv-generators.md) traces to its sources.
+# Customer batteries that a retailer or aggregator operates are in the `VPP_CER_<subregion>` rows of `ESS`, together with vehicle-to-grid EVs.
+# The 2026 ISP demand schedules already contain the charging and discharging of the other customer batteries, so adding `Embedded energy storages` as storage would count customer batteries twice ([Customer batteries and EVs in ParseISP outputs](../../../editions/isp2026-demand-schedules.md#Customer-batteries-and-EVs-in-ParseISP-outputs)).

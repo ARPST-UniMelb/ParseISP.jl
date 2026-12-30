@@ -2,6 +2,12 @@ using DataFrames
 using Dates
 using Test
 
+# The build passes `reference_year`; these tests default to the edition's synthetic one.
+_isp2024_generator_inflow(problems, ts, inputs; reference_year = 4006) =
+    ParseISP._isp_generator_hydro_inflow(ISP24(), problems, ts, inputs; reference_year)
+_isp2024_ess_inflow(problems, ts, inputs; reference_year = 4006) =
+    ParseISP._isp_ess_hydro_inflow(ISP24(), problems, ts, inputs; reference_year)
+
 function _hydro_step_assets(rows)
     assets = ParseISP._empty_hydro_assets()
     for (id_gen, capacity, group, constraint, snowy_group) in rows
@@ -24,6 +30,31 @@ function _hydro_step_assets(rows)
         )
     end
     return assets
+end
+
+# Read a `Hydro Climate Factor` sheet that holds `factors` by financial-year start for one area
+# in scenario 1, and 0.5 everywhere else, so that a wrong area, scenario, or year shows.
+function _hydro_step_climate_scalars(area, factors)
+    years = 2023:2053
+    labels = ["$(year)-$(lpad(mod(year + 1, 100), 2, '0'))" for year in years]
+    tables = Dict{Symbol,NamedTuple}()
+    for (spec, name) in zip(
+        ParseISP.ISP24_HYDRO_CLIMATE_FACTOR_SOURCES,
+        ("North Queensland", "South QLD, NSW, VIC", "Tasmania"),
+    )
+        row(scenario) = [
+            scenario == "Progressive Change" && name == area ? get(factors, year, 0.5) :
+            0.5 for year in years
+        ]
+        cells = Any[name "RCP" permutedims(labels)]
+        for scenario in ("Progressive Change", "Step Change", "Green Energy Exports")
+            cells = vcat(cells, Any[scenario 4.5 permutedims(row(scenario))])
+        end
+        tables[spec.id] = (cells = cells, title = nothing, notes = nothing)
+    end
+    return ParseISP.read_isp2024_hydro_climate_scalars(
+        ParseISP.ISP2024InputsWorkbook(tables),
+    )
 end
 
 _hydro_step_inflows(group, dates, values) = DataFrame(
@@ -294,11 +325,7 @@ end
             ]),
             :scenario => ByRow(_ -> 2) => :scenario,
         )
-        rows = ParseISP.build_isp2024_generator_hydro_inflow(
-            problems,
-            ParseISP.ParseISPtimeStatic(),
-            inputs,
-        )
+        rows = _isp2024_generator_inflow(problems, ParseISP.ParseISPtimeStatic(), inputs)
         first_unit = rows[rows.id_gen .== 1, :]
         second_unit = rows[rows.id_gen .== 2, :]
         @test first_unit.date ==
@@ -377,40 +404,62 @@ end
     end
     xml *= "</model>\n"
     plexos = mktempdir() do root
-        path = ParseISP._isp_model_path(root, 2024, 1)
+        path = ParseISP._isp_model_path(root, ISP24(), 1)
         mkpath(dirname(path))
         write(path, xml)
         ParseISP._isp2024_snowy_plexos_2023(root, [1])
     end
-    # PLEXOS holds 2022-23 in the rows dated 1 July 2029 and 2043, one year after Table 1;
-    # `Efficiency Incr` is 7.97904 (Murray) and 5.94864 (Tumut) MW per m³/s.
-    @test sort(collect(keys(plexos[1]))) == [2029, 2043]
-    @test plexos[1][2029][1] ≈ (10.0 * 7.97904 + 5.0 * 5.94864) / 1000
-    @test plexos[1][2043][1] ≈ 20.0 * 7.97904 / 1000
+    # PLEXOS holds Table 1's 2022-23 years, FY2028-29 and FY2042-43, in the rows dated a year
+    # later; `Efficiency Incr` is 7.97904 (Murray) and 5.94864 (Tumut) MW per m³/s.
+    @test sort(collect(keys(plexos[1]))) == [2028, 2042]
+    @test plexos[1][2028][1] ≈ (10.0 * 7.97904 + 5.0 * 5.94864) / 1000
+    @test plexos[1][2042][1] ≈ 20.0 * 7.97904 / 1000
 
     # Each block row's July average is its label in GW; the dry row's is 1 GW.
     block = Dict(
         [string(year) => fill(year * 744.0, 12) for year = 2011:2022]...,
         "Dry" => fill(744.0, 12),
     )
-    snowy = ParseISP.build_monthly_snowy(block, plexos; scenarios = [1])
+    # PLEXOS dates a 2022-23 copy one year after its Table 1 year, so the FY2028-29 copy holds
+    # the 2029-30 factor, and FY2040-41 takes the 2041-42 one.
+    climate_scalars = _hydro_step_climate_scalars(
+        "South QLD, NSW, VIC",
+        Dict(2028 => -0.1, 2029 => -0.2, 2040 => -0.6, 2041 => -0.7),
+    )
+    build(reference_year; climate_factor_hydro_inflow = true) =
+        ParseISP.build_monthly_snowy(
+            block,
+            plexos;
+            scenarios = [1],
+            reference_year,
+            climate_scalars,
+            climate_factor_hydro_inflow,
+        )
+    snowy = build(4006)
     @test nrow(snowy) == 28 * 12
     july(table, year) = only(table.value[table.date .== DateTime(year, 7, 1)])
-    @test july(snowy, 2024) == 2019.0
-    @test july(snowy, 2029) == 1.0
-    @test july(snowy, 2034) == 2015.0
-    @test july(snowy, 2043) == 1.0
-    @test july(snowy, 2028) ≈ plexos[1][2029][1]
-    @test july(snowy, 2042) ≈ plexos[1][2043][1]
+    # The block holds no factor, so each financial year's own applies (0.5 where not set above).
+    @test july(snowy, 2024) ≈ 2019.0 * 1.5
+    @test july(snowy, 2029) ≈ 0.8
+    @test july(snowy, 2034) ≈ 2015.0 * 1.5
+    @test july(snowy, 2043) ≈ 1.5
+    @test july(snowy, 2028) ≈ plexos[1][2028][1]
+    @test july(snowy, 2042) ≈ plexos[1][2042][1]
+
+    # Reference year 2023 reads the first copy, which keeps its published value in its own year.
+    fixed = build(2023)
+    @test july(fixed, 2028) ≈ plexos[1][2028][1]
+    @test july(fixed, 2040) ≈ plexos[1][2028][1] * 0.3 / 0.8
 
     # Reference year 2015 reads the dry year in every financial year.
-    single = ParseISP.build_monthly_snowy(
-        block,
-        plexos;
-        scenarios = [1],
-        hydro_year = _ -> ParseISP._isp_hydro_year_for_reference(2024, 2015),
-    )
-    @test all(==(1.0), single.value[month.(single.date) .== 7])
+    single = build(2015)
+    @test july(single, 2029) ≈ 0.8
+    @test july(single, 2040) ≈ 0.4
+
+    # Without the option, the block stays historical and the PLEXOS copy loses its factor.
+    unscaled = build(4006; climate_factor_hydro_inflow = false)
+    @test july(unscaled, 2024) == 2019.0
+    @test july(unscaled, 2028) ≈ plexos[1][2028][1] / 0.8
 end
 
 @testset "2024 ISP single reference years read their hydrological year" begin
@@ -418,16 +467,25 @@ end
     starts = [DateTime(2029, 7, 1), DateTime(2030, 7, 1), DateTime(2031, 7, 1)]
     gen = _hydro_step_inflows(trace, starts, [7.0, 8.0, 9.0])
     annual = ParseISP._empty_hydro_annual_limits()
-    clock = (_, year) -> ParseISP._isp_hydro_clock_year(2024, year)
+    # The trace holds each year's own factor, and FY2034-35 is the target year.
+    climate_scalars = _hydro_step_climate_scalars(
+        "Tasmania",
+        Dict(2029 => -0.3, 2030 => -0.2, 2034 => -0.6),
+    )
     snowy(value) = DataFrame(scenario = 1, date = [DateTime(2034, 7, 1)], value = [value])
     inputs = (
         gen,
         annual,
         snowy = Dict(4006 => snowy(0.004), 2015 => snowy(0.002), 2011 => snowy(0.003)),
-        library = (
-            gen = ParseISP._hydro_year_library(gen, clock),
-            annual = ParseISP._hydro_year_library(annual, clock),
+        library = map(
+            rows -> ParseISP._hydro_year_library(rows, ISP24()),
+            map(
+                rows ->
+                    ParseISP._scale_hydro_climate(/, ISP24(), rows, climate_scalars),
+                (; gen, annual),
+            ),
         ),
+        climate_scalars,
         assets = _hydro_step_assets([
             (1, 100.0, "SNOWY_SCHEME", missing, "TUMUT"),
             (2, 50.0, trace, missing, missing),
@@ -441,7 +499,7 @@ end
         ),
     )
     problems = _hydro_step_problems([(DateTime(2034, 7, 1), DateTime(2034, 7, 1, 23))])
-    build(reference_year) = ParseISP.build_isp2024_generator_hydro_inflow(
+    build(reference_year) = _isp2024_generator_inflow(
         problems,
         ParseISP.ParseISPtimeStatic(),
         inputs;
@@ -451,17 +509,17 @@ end
     # Reference year 2015 reads the trace's 2006-07 dry year, FY2029-30.
     dry = build(2015)
     @test dry[dry.id_gen .== 1, :value] ≈ [1.5]
-    @test dry[dry.id_gen .== 2, :value] == [7.0]
+    @test dry[dry.id_gen .== 2, :value] ≈ [7.0 / 0.7 * 0.4]
     # 2010-11 is FY2030-31 in Table 1.
     wet = build(2011)
     @test wet[wet.id_gen .== 1, :value] ≈ [2.25]
-    @test wet[wet.id_gen .== 2, :value] == [8.0]
+    @test wet[wet.id_gen .== 2, :value] ≈ [8.0 / 0.8 * 0.4]
     # Reference year 4006 reads the trace as dated; a window after the last row keeps it.
     rolling = build(4006)
     @test rolling[rolling.id_gen .== 1, :value] ≈ [3.0]
     @test rolling[rolling.id_gen .== 2, :value] == [9.0]
     # Tumut 3 takes the same Snowy table through its linked generator.
-    storage = ParseISP.build_isp2024_ess_hydro_inflow(
+    storage = _isp2024_ess_inflow(
         problems,
         ParseISP.ParseISPtimeStatic(),
         inputs;
@@ -470,12 +528,39 @@ end
     @test storage.value ≈ [1.5]
     # Inputs loaded without a reference year cannot serve it.
     @test_throws ArgumentError build(2012)
-    @test_throws ArgumentError ParseISP.build_isp2024_generator_hydro_inflow(
+    @test_throws ArgumentError _isp2024_generator_inflow(
         problems,
         ParseISP.ParseISPtimeStatic(),
         merge(inputs, (library = nothing,));
         reference_year = 2011,
     )
+end
+
+@testset "2024 ISP annual limits keep AEMO's value in their own year and move to a target year's factor" begin
+    annual = ParseISP._empty_hydro_annual_limits()
+    # FY2029-30 and FY2043-44 hold the dry year. AEMO's `MaxEnergyYear` limit holds the factor
+    # of the financial year after its own, so FY2029-30 holds -10% and FY2040-41 takes -20%.
+    push!(annual, ("stub.csv", 2, 1, "HT Annual Storage Constraint", 2029, 90.0))
+    push!(annual, ("stub.csv", 2, 1, "HT Annual Storage Constraint", 2043, 1.0))
+    climate_scalars = _hydro_step_climate_scalars(
+        "Tasmania",
+        Dict(2029 => -0.3, 2030 => -0.1, 2040 => -0.4, 2041 => -0.2),
+    )
+    library = ParseISP._hydro_year_library(
+        ParseISP._scale_hydro_climate(/, ISP24(), annual, climate_scalars),
+        ISP24(),
+    )
+    limit(year) = only(
+        ParseISP._reference_hydro_annual(
+            ISP24(),
+            library,
+            _hydro_step_problems([(DateTime(year, 7, 1), DateTime(year + 1, 6, 30, 23))]),
+            "2007 (Dry)";
+            climate_scalars,
+        ).annual_energy_gwh,
+    )
+    @test limit(2029) ≈ 90.0
+    @test limit(2040) ≈ 80.0
 end
 
 @testset "2024 hydro inflow shares follow installed capacity and station units, not seasonal ratings or static n" begin
@@ -498,10 +583,10 @@ end
             annual = ParseISP._empty_hydro_annual_limits(),
             snowy = Dict(4006 => _hydro_no_snowy()),
         )
-        inputs = ParseISP._isp2024_bind_hydro_inflow_inputs(sources, ts)
+        inputs = ParseISP._isp_bind_hydro_inflow_inputs(ISP24(), sources, ts)
         @test inputs.assets.total_capacity_mw ≈ [79.9, 231.2]
         problems = _hydro_step_problems([(DateTime(2025, 1, 1), DateTime(2025, 1, 1, 23))])
-        rows = ParseISP.build_isp2024_generator_hydro_inflow(problems, ts, inputs)
+        rows = _isp2024_generator_inflow(problems, ts, inputs)
         @test rows.id_gen == [111, 222]
         @test rows.value ≈ [79.9, 115.6]
     end

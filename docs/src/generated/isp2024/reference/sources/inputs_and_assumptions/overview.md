@@ -4,8 +4,9 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 # 2024 ISP: Inputs and assumptions workbook
 
-The 2024 ISP inputs and assumptions workbook (`2024-isp-inputs-and-assumptions-workbook.xlsx`)
-has 76 worksheets. The links below follow workbook order.
+The 2024 ISP inputs and assumptions workbook (`2024-isp-inputs-and-assumptions-workbook.xlsx`) has 76 worksheets.
+Its costs and prices are in real June 2023 dollars, unless a worksheet says otherwise (`Assumptions Summary!B4`).
+The links below are in the order of the workbook.
 
 - [Disclaimer](disclaimer.md)
 - [Change Log](change-log.md)

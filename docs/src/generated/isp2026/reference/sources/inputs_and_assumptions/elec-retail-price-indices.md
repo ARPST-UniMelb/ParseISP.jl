@@ -6,16 +6,16 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Elec. Retail Price Indices`. Provides residential electricity retail price indices relative to the base year.
+The `Elec. Retail Price Indices` worksheet gives the residential electricity price of the NEM as an index, with FY2024–25 equal to 1.
+The index is an average of the regions, weighted by household consumption (`Elec. Retail Price Indices!B13`).
+AEMO uses the indices to estimate how consumption responds to prices ([2025 IASR, p. 117](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=117)), so its demand forecasts already include this response.
 
 
 ## How it is read
 
 ### NEM residential electricity price index
 
-Provides residential retail price indices by ISP scenario.
-
-Table set ranges: title `Elec. Retail Price Indices!B8:AG8`; notes `Elec. Retail Price Indices!B3:B6`, `Elec. Retail Price Indices!B13:B13`; table `Elec. Retail Price Indices!B9:AG12`.
+The table is in `Elec. Retail Price Indices!B9:AG12`, its title is in `B8:AG8`, and its notes are in `B3:B6` and `B13`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

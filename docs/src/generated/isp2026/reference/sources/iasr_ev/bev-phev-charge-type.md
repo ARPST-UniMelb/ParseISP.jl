@@ -6,7 +6,10 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/iasr_ev/bev_phev
 
 ## What this is
 
-`BEV_PHEV_Charge_Type (%)`. The share of battery and plug-in hybrid electric vehicle charging by charge type, by scenario, region, vehicle type, and financial year.
+The `BEV_PHEV_Charge_Type (%)` worksheet divides the charging of battery and plug-in hybrid electric vehicles between charging types, such as Public and TOU Dynamic, by vehicle group, scenario, region, and financial year.
+The shares are fractions although the name of the worksheet says `%`, so 0.16 is 16%.
+The vehicle groups are residential vehicles, commercial vehicles, and buses and trucks.
+Motorcycles are in the residential group (`BEV_PHEV_Charge_Type (%)!B4`), and only this group has shares for Vehicle to Grid and Vehicle to Home.
 [Electric vehicles](../../../../shared/source-material/electric-vehicles.md) explains the subject and how ParseISP uses it.
 
 ```@raw html
@@ -44,14 +47,14 @@ ParseISPDocUtils.sheet_spec_table(
 </details>
 ```
 
-| Source spec | Cell range | Columns or description | Consumer |
-|:--|:--|:--|:--|
-| isp2026_ev_charge_type | B1:AG400 | 2025 IASR BEV/PHEV charge-type shares. | `_isp2026_ev_charging_shares` |
+| Source spec | Cell range | Columns or description |
+|:--|:--|:--|
+| isp2026_ev_charge_type | B1:AG400 | 2025 IASR BEV/PHEV charge-type shares. |
 
 
 ## How ParseISP uses it
 
-`schedule`. Read by `_isp2026_ev_charging_shares` when `build_ISP26_datasets` builds EV schedules.
+ParseISP multiplies the shares of TOU Dynamic charging by the electricity in [`BEV_PHEV_Consumption (GWh)`](bev-phev-consumption.md) to calculate `EVVPP_energy_sched`, the energy that coordinated EV charging needs in each financial year ([Coordinated EV charging (`EVVPP`) outputs](../../../../../editions/isp2026-demand-schedules.md#Coordinated-EV-charging-(EVVPP)-outputs)).
 
 ## Where to go next
 

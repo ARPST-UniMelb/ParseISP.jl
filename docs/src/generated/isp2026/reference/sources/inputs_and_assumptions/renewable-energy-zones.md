@@ -6,17 +6,19 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Renewable energy zones`. Renewable energy zones.
-[Renewable energy zones](../../../../shared/source-material/renewable-energy-zones.md) explains the subject and how ParseISP uses it.
+The `Renewable energy zones` worksheet lists the renewable energy zones (REZs) that AEMO considers for new wind and solar farms, with the subregion of each one.
+V3 and V4 are both called `Western Victoria`, so only the ID distinguishes them.
+AEMO's Core outlook and [`Build limits - REZs`](build-limits-rezs.md) divide two zones: Q8 into Q8a, Q8b, and Q8c, and N9 into N9a and N9b.
+The Victorian zones follow the 2025 Victorian Transmission Plan, and the five zones that the Victorian Government declared in May 2026 differ slightly (`Renewable energy zones!B59`).
+The workbook also contains a map of the REZs, and AEMO publishes the REZ boundaries as a KMZ file (`Renewable energy zones!B4`).
+[Renewable energy zones](../../../../shared/source-material/renewable-energy-zones.md) explains what a REZ is and lists the other worksheets about REZs.
 
 
 ## How it is read
 
 ### Candidate renewable energy zones
 
-Lists candidate REZ identifiers, names, NEM regions, and ISP sub-regions.
-
-Table set ranges: title `Renewable energy zones!B3:E3`; notes `Renewable energy zones!B4:E4`; table `Renewable energy zones!B6:E53`.
+The table is in `Renewable energy zones!B6:E53`, its title is in `B3:E3`, and its notes are in `B4:E4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -52,6 +54,13 @@ Candidate renewable energy zones: 47 rows × 4 columns [Renewable energy zones!B
 | Q9 | Banana | QLD | CQ |
 | Q10 | Collinsville | QLD | NQ |
 
+
+## How ParseISP uses it
+
+ParseISP uses the ISP subregion of each zone to choose the weather traces for the `Generator` rows `LSPV_<subregion>` and `WIND_<subregion>`.
+In `Generator_pmax_sched`, the trace of a zone applies to the capacity that AEMO's Core outlook has in that zone, except for named farms, which have their own traces.
+The worksheet lists N9 in CNSW, but ParseISP assigns N9b to SNW, where AEMO connects it (`Build limits - REZs!Q29`).
+With [`spatial_resolution = :rez`](../../../../../api.md#REZ-resolution), each zone has its own rows, and `Generator.id_rez` and `ESS.id_rez` give its ID.
 
 ## Where to go next
 

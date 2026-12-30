@@ -6,14 +6,14 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Summary Mapping`. Master look-up table for generator, storage, and electrolyser assets.
+The `Summary Mapping` worksheet lists the technology, location, status, and worksheet lookup keys of generators, storage, and new entrants.
 
 
 ## How it is read
 
-### Summary Mapping
+### Existing generators
 
-Table set ranges: title `Summary Mapping!B2:B2`; notes none; table `Summary Mapping!B4:AG258`.
+The table is in `Summary Mapping!B4:AG258`, and its title is in `B2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -22,7 +22,7 @@ Table set ranges: title `Summary Mapping!B2:B2`; notes none; table `Summary Mapp
 ````julia
 summary_mapping_table_01 = parse_table_set(
     "Summary Mapping",
-    "Summary Mapping";
+    "Existing generators";
     title_range = "B2:B2",
     note_ranges = String[],
     table_range = "B4:AG258",
@@ -35,7 +35,7 @@ show_table(summary_mapping_table_01)
 </details>
 ```
 
-Summary Mapping: 252 rows × 27 columns [Summary Mapping!B4:AG258] (showing first 10 of 252 rows)
+Existing generators: 252 rows × 27 columns [Summary Mapping!B4:AG258] (showing first 10 of 252 rows)
 
 | Existing generator | Technology type | Region | Sub-region | REZ location | Status | Regional build cost zone | Fuel type | Fuel cost mapping | Summer rating (MW) | Winter rating (MW) | Forced outage rate — Full outage (% of time) — Until 2022 | Forced outage rate — Full outage (% of time) — Post 2022 | Forced outage rate — Partial outage (% of time) — Until 2022 | Forced outage rate — Partial outage (% of time) — Post 2022 | Mean time to repair — Full outage — Until 2022 | Mean time to repair — Full outage — Post 2022 | Mean time to repair — Partial outage — Until 2022 | Mean time to repair — Partial outage — Post 2022 | Maintenance duration (%) | Minimum load (MW) | Maximum capacity factor (%) | FOM (\$/kW/annum) | VOM (\$/MWh sent-out) | Heat rate | MLF | Auxiliary load (%) |
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|
@@ -51,9 +51,9 @@ Summary Mapping: 252 rows × 27 columns [Summary Mapping!B4:AG258] (showing firs
 | Stanwell | Steam Sub Critical | QLD | CQ | N/A | Existing | N/A | Black Coal | Stanwell | Stanwell | Stanwell | Black Coal QLD | Black Coal QLD | Black Coal QLD | Black Coal QLD | Black Coal QLD | Black Coal QLD | Black Coal QLD | Black Coal QLD | Black Coal | STAN-1 | missing | Stanwell | Stanwell | Stanwell | Stanwell | Black Coal QLD |
 
 
-### Table 2
+### Committed generators
 
-Table set ranges: title none; notes none; table `Summary Mapping!B261:AG290`.
+The table is in `Summary Mapping!B261:AG290`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -62,7 +62,7 @@ Table set ranges: title none; notes none; table `Summary Mapping!B261:AG290`.
 ````julia
 summary_mapping_table_02 = parse_table_set(
     "Summary Mapping",
-    "table 2";
+    "Committed generators";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B261:AG290",
@@ -75,7 +75,7 @@ show_table(summary_mapping_table_02)
 </details>
 ```
 
-table 2: 27 rows × 25 columns [Summary Mapping!B261:AG290] (showing first 10 of 27 rows)
+Committed generators: 27 rows × 25 columns [Summary Mapping!B261:AG290] (showing first 10 of 27 rows)
 
 | Committed generator | Technology type | Region | Sub-region | REZ location | Status | Regional build cost zone | Fuel type | Fuel cost mapping | Summer rating (MW) | Winter rating (MW) | Forced outage rate — Full outage (% of time) — Until 2022 | Forced outage rate — Full outage (% of time) — Post 2022 | Forced outage rate — Partial outage (% of time) — Until 2022 | Forced outage rate — Partial outage (% of time) — Post 2022 | Mean time to repair — Full outage — Until 2022 | Mean time to repair — Full outage — Post 2022 | Mean time to repair — Partial outage — Until 2022 | Mean time to repair — Partial outage — Post 2022 | Maintenance duration (%) | FOM (\$/kW/annum) | VOM (\$/MWh sent-out) | Heat rate | MLF | Auxiliary load (%) |
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|
@@ -91,9 +91,9 @@ table 2: 27 rows × 25 columns [Summary Mapping!B261:AG290] (showing first 10 of
 | Sebastopol Solar Farm | Large scale Solar PV | NSW | SNSW | Wagga Wagga | Committed | N/A | Solar | Solar | Sebastopol Solar Farm | Sebastopol Solar Farm | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | All Large scale solar PV | All Large scale solar PV | missing | Sebastopol Solar Farm | Solar |
 
 
-### Table 3
+### Anticipated projects
 
-Table set ranges: title none; notes none; table `Summary Mapping!B293:AG311`.
+The table is in `Summary Mapping!B293:AG311`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -102,7 +102,7 @@ Table set ranges: title none; notes none; table `Summary Mapping!B293:AG311`.
 ````julia
 summary_mapping_table_03 = parse_table_set(
     "Summary Mapping",
-    "table 3";
+    "Anticipated projects";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B293:AG311",
@@ -115,7 +115,7 @@ show_table(summary_mapping_table_03)
 </details>
 ```
 
-table 3: 16 rows × 25 columns [Summary Mapping!B293:AG311] (showing first 10 of 16 rows)
+Anticipated projects: 16 rows × 25 columns [Summary Mapping!B293:AG311] (showing first 10 of 16 rows)
 
 | Anticipated projects | Technology type | Region | Sub-region | REZ location | Status | Regional build cost zone | Fuel type | Fuel cost mapping | Summer rating (MW) | Winter rating (MW) | Forced outage rate — Full outage (% of time) — Until 2022 | Forced outage rate — Full outage (% of time) — Post 2022 | Forced outage rate — Partial outage (% of time) — Until 2022 | Forced outage rate — Partial outage (% of time) — Post 2022 | Mean time to repair — Full outage — Until 2022 | Mean time to repair — Full outage — Post 2022 | Mean time to repair — Partial outage — Until 2022 | Mean time to repair — Partial outage — Post 2022 | Maintenance duration (%) | FOM (\$/kW/annum) | VOM (\$/MWh sent-out) | Heat rate | MLF | Auxiliary load (%) |
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|
@@ -131,9 +131,9 @@ table 3: 16 rows × 25 columns [Summary Mapping!B293:AG311] (showing first 10 of
 | Lockhart Hybrid Facility - Solar | Large scale Solar PV | NSW | SNSW | Wagga Wagga | Anticipated | N/A | Solar | Solar | Lockhart Hybrid Facility - Solar | Lockhart Hybrid Facility - Solar | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | Large scale Solar PV | All Large scale solar PV | All Large scale solar PV | missing | Lockhart Hybrid Facility - Solar | Solar |
 
 
-### Table 4
+### Batteries
 
-Table set ranges: title none; notes none; table `Summary Mapping!B314:AG370`.
+The table is in `Summary Mapping!B314:AG370`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -142,7 +142,7 @@ Table set ranges: title none; notes none; table `Summary Mapping!B314:AG370`.
 ````julia
 summary_mapping_table_04 = parse_table_set(
     "Summary Mapping",
-    "table 4";
+    "Batteries";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B314:AG370",
@@ -155,7 +155,7 @@ show_table(summary_mapping_table_04)
 </details>
 ```
 
-table 4: 54 rows × 24 columns [Summary Mapping!B314:AG370] (showing first 10 of 54 rows)
+Batteries: 54 rows × 24 columns [Summary Mapping!B314:AG370] (showing first 10 of 54 rows)
 
 | Batteries | Technology type | Region | Sub-region | REZ location | Status | Regional build cost zone | Fuel type | Fuel cost mapping | Summer rating (MW) | Winter rating (MW) | Forced outage rate — Full outage (% of time) — Until 2022 | Forced outage rate — Full outage (% of time) — Post 2022 | Forced outage rate — Partial outage (% of time) — Until 2022 | Forced outage rate — Partial outage (% of time) — Post 2022 | Mean time to repair — Full outage — Until 2022 | Mean time to repair — Full outage — Post 2022 | Mean time to repair — Partial outage — Until 2022 | Mean time to repair — Partial outage — Post 2022 | Maintenance duration (%) | FOM (\$/kW/annum) | VOM (\$/MWh sent-out) | MLF | Auxiliary load (%) |
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|
@@ -171,9 +171,9 @@ table 4: 54 rows × 24 columns [Summary Mapping!B314:AG370] (showing first 10 of
 | Capital Battery | Battery Storage | NSW | SNSW | Tumut | Committed | N/A | Battery | Battery | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | All Battery storage (2hrs storage) | All Battery storage (2hrs storage) | Capital Battery | Battery Storage |
 
 
-### Table 5
+### Additional projects
 
-Table set ranges: title none; notes none; table `Summary Mapping!B372:AG387`.
+The table is in `Summary Mapping!B372:AG387`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -182,7 +182,7 @@ Table set ranges: title none; notes none; table `Summary Mapping!B372:AG387`.
 ````julia
 summary_mapping_table_05 = parse_table_set(
     "Summary Mapping",
-    "table 5";
+    "Additional projects";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B372:AG387",
@@ -195,7 +195,7 @@ show_table(summary_mapping_table_05)
 </details>
 ```
 
-table 5: 13 rows × 25 columns [Summary Mapping!B372:AG387] (showing first 10 of 13 rows)
+Additional projects: 13 rows × 25 columns [Summary Mapping!B372:AG387] (showing first 10 of 13 rows)
 
 | Additional projects | Technology type | Region | Sub-region | REZ location | Status | Regional build cost zone | Fuel type | Fuel cost mapping | Summer rating (MW) | Winter rating (MW) | Forced outage rate — Full outage (% of time) — Until 2022 | Forced outage rate — Full outage (% of time) — Post 2022 | Forced outage rate — Partial outage (% of time) — Until 2022 | Forced outage rate — Partial outage (% of time) — Post 2022 | Mean time to repair — Full outage — Until 2022 | Mean time to repair — Full outage — Post 2022 | Mean time to repair — Partial outage — Until 2022 | Mean time to repair — Partial outage — Post 2022 | Maintenance duration (%) | FOM (\$/kW/annum) | VOM (\$/MWh sent-out) | Heat rate | MLF | Auxiliary load (%) |
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|
@@ -211,9 +211,9 @@ table 5: 13 rows × 25 columns [Summary Mapping!B372:AG387] (showing first 10 of
 | Limondale BESS | Battery Storage | NSW | SNSW | South West NSW | Additional projects | N/A | Battery | Battery | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | Battery Storage | All Battery storage (8hrs storage) | All Battery storage (8hrs storage) | missing | Limondale BESS | Battery Storage |
 
 
-### Table 6
+### New entrants
 
-Table set ranges: title none; notes none; table `Summary Mapping!B390:AG680`.
+The table is in `Summary Mapping!B390:AG680`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -222,7 +222,7 @@ Table set ranges: title none; notes none; table `Summary Mapping!B390:AG680`.
 ````julia
 summary_mapping_table_06 = parse_table_set(
     "Summary Mapping",
-    "table 6";
+    "New entrants";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B390:AG680",
@@ -235,7 +235,7 @@ show_table(summary_mapping_table_06)
 </details>
 ```
 
-table 6: 288 rows × 30 columns [Summary Mapping!B390:AG680] (showing first 10 of 288 rows)
+New entrants: 288 rows × 30 columns [Summary Mapping!B390:AG680] (showing first 10 of 288 rows)
 
 | New entrants | Technology type | Region | Sub-region | REZ location | Status | Regional build cost zone | Fuel type | Fuel cost mapping | Summer rating (MW) | Winter rating (MW) | Forced outage rate — Full outage (% of time) — Until 2022 | Forced outage rate — Full outage (% of time) — Post 2022 | Forced outage rate — Partial outage (% of time) — Until 2022 | Forced outage rate — Partial outage (% of time) — Post 2022 | Mean time to repair — Full outage — Until 2022 | Mean time to repair — Full outage — Post 2022 | Mean time to repair — Partial outage — Until 2022 | Mean time to repair — Partial outage — Post 2022 | Maintenance duration (%) | FOM (\$/kW/annum) | VOM (\$/MWh sent-out) | Heat rate | MLF | Auxiliary load (%) | Connection cost — Technology | Connection cost — REZ/Region | Build limit — Technology | Build limit — Region | Total lead time |
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|
@@ -253,7 +253,8 @@ table 6: 288 rows × 30 columns [Summary Mapping!B390:AG680] (showing first 10 o
 
 ## How ParseISP uses it
 
-`static`. Read by `summary_mapping`.
+ParseISP uses the worksheet for the fuel of each thermal station, the outage category of each station, and the subregion and storage duration of each named battery.
+It also uses the worksheet to match station names between the other worksheets ([Existing generation and storage](../../../../shared/source-material/existing-generation-and-storage.md)).
 
 ## Where to go next
 

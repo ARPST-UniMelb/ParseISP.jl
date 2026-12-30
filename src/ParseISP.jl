@@ -24,6 +24,10 @@ include("ParseISPsynthetic_traces.jl")
 include("ParseISPscrappers.jl")
 
 export build_pipeline,
+    build_datasets,
+    download_reports,
+    download_assets,
+    download_model,
     download_ISP24_reports,
     download_ISP26_reports,
     download_ISP24_model,

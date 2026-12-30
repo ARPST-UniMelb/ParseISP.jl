@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Heat rates`. Efficiency of conversion of fuel to output for thermal generators.
+# The `Heat rates` worksheet gives the average fuel use of thermal generators for each MWh generated, at the higher heating value (`Heat rates!B3`).
+# At low output, most generators use more fuel per MWh, and [`Affine Heat rates`](affine-heat-rates.md) gives the values for that calculation (`Heat rates!B4`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,21 +21,21 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Existing generator heat rates
 #
-# Table set ranges: title `Heat rates!B7:E7`; notes none; table `Heat rates!B8:E740`.
+# The table is in `Heat rates!B8:E734`, its title is in `B7:E7`, and its notes are in `B735:E740`.
 
 
 heat_rates_existing_generator_heat_rates = parse_table_set(
     "Heat rates",
     "Existing generator heat rates";
     title_range = "B7:E7",
-    note_ranges = String[],
-    table_range = "B8:E740",
+    note_ranges = ["B735:E740"],
+    table_range = "B8:E734",
 )
 show_table(heat_rates_existing_generator_heat_rates)
 
 # ### New entrant heat rates
 #
-# Table set ranges: title `Heat rates!H7:I7`; notes `Heat rates!H30:I31`; table `Heat rates!H8:I29`.
+# The table is in `Heat rates!H8:I29`, its title is in `H7:I7`, and its notes are in `H30:I31`.
 
 
 heat_rates_new_entrant_heat_rates = parse_table_set(
@@ -47,6 +48,10 @@ heat_rates_new_entrant_heat_rates = parse_table_set(
 show_table(heat_rates_new_entrant_heat_rates)
 
 
+# ## How ParseISP uses it
+#
+# `Generator.hrate` contains these values, and [Generator gas consumption](../../output-tables.md#Generator-gas-consumption) shows how to calculate the fuel use from them.
+#
 # ## Where to go next
 #
 # - [Inputs and assumptions workbook overview](overview.md)

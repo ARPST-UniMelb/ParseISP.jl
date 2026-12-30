@@ -6,12 +6,9 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-The `Disclaimer` sheet states the workbook's purpose, limitations, and conditions of use.
-It carries no data table.
-
-## How it is read
-
-No semantic data table is embedded in this worksheet.
+The `Disclaimer` worksheet gives the purpose, limitations, and conditions of use of the workbook.
+The workbook contains data from third parties, and AEMO does not guarantee that it is accurate or complete (`Disclaimer!B12:B17`).
+It is generally based on the information that AEMO had on 20 April 2026 (`B7`).
 
 ## Where to go next
 

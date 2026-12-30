@@ -4,10 +4,13 @@ EditURL = "../../../../literate/isp2026/analysis/negative_demand_reallocation.jl
 
 # 2026 ISP: South Australian negative demand
 
-AEMO's 2026 ISP `OPSO_MODELLING_PVLITE` traces contain negative load in South East South Australia (SESA).
-The comparison below uses Step Change, POE50, reference year 2017, and calendar year 2035 for Central South Australia (CSA), Northern South Australia (NSA), and South East South Australia (SESA).
-The sources are `SA_<subregion>_RefYear_2017_STEP_CHANGE_POE50_OPSO_MODELLING_PVLITE.csv` from AEMO's 2026 ISP subregional demand archives, read through ParseISP's converted Parquet files.
-[Demand schedules](../../../editions/isp2026-demand-schedules.md#ParseISP-demand-schedules) relates the demand outputs to AEMO's other trace components.
+In AEMO's `OPSO_MODELLING_PVLITE` traces, the demand of South East South Australia (SESA) is negative in some half-hours, and SESA is the only subregion where this happens ([Known issues in AEMO inputs](../reference/known-issues-in-aemo-inputs.md#Demand)).
+By default, ParseISP sets these values to zero and lowers the demand of Central South Australia (CSA) and Northern South Australia (NSA) by the same total, so the demand of the region does not change.
+
+This page shows the effect in calendar year 2035, for Step Change, POE50, and reference year 2017.
+In that year, SESA's demand is negative in 3,084 of the 17,520 half-hours.
+The traces are the files `SA_<subregion>_RefYear_2017_STEP_CHANGE_POE50_OPSO_MODELLING_PVLITE.csv` in AEMO's subregional demand archives.
+[ParseISP demand schedules](../../../editions/isp2026-demand-schedules.md#How-ParseISP-calculates-each-schedule) shows how ParseISP calculates the demand outputs from AEMO's traces.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -37,10 +40,10 @@ SCENARIO = ParseISP.isp2026_scenario_id("Step Change")
 
 ## Before and after reallocation
 
-The original values are the subregional modelling-demand traces, before separating coordinated EV charging (`EVVPP`).
-The adjusted values use the same function that prepares `Demand_load_modelling_poe50_sched.csv` with reallocation enabled.
-The figure shows three days centred on SESA's lowest half-hour in the selected year, without averaging or smoothing.
-Each panel has its own MW scale; the dates and before/after styles are shared.
+The dashed lines are AEMO's traces, and the solid lines are the demand in `Demand_load_modelling_poe50_sched.csv` after the reallocation.
+Both include coordinated EV charging (`EVVPP`).
+The figure shows the day with SESA's lowest half-hour of 2035, the day before, and the day after.
+The panels have different MW scales.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -134,8 +137,7 @@ plot(
 
 ![](negative-demand-reallocation-fig-1.png)
 
-The SA-total curves overlap even when the subregional curves differ.
-The changed subregional allocation can affect flows and scarcity within SA.
+The SA total is the same before and after, but its division between the subregions is not, so the flows and any unserved energy inside SA can change.
 
 ## Values at SESA's minimum
 
@@ -155,9 +157,9 @@ error_mw = maximum(sa_change)
 error_text = @sprintf("%.3g", error_mw)
 instant = Dates.format(times[lowest], "d U yyyy, HH:MM")
 Markdown.parse(
-    "At **$(instant) NEM standard time**, the half-hourly values are as follows. " *
-    "Across all $(length(times)) half-hours of $(YEAR), the largest absolute change in " *
-    "SA's total is **$(error_text) MW** (floating-point rounding).",
+    "SESA's demand is lowest at **$(instant) NEM standard time**, and the table gives " *
+    "the values of that half-hour. Over all $(length(times)) half-hours of $(YEAR), SA's " *
+    "total changes by at most **$(error_text) MW**, which is floating-point rounding.",
 )
 ````
 
@@ -165,7 +167,7 @@ Markdown.parse(
 </details>
 ```
 
-At **20 October 2035, 14:30 NEM standard time**, the half-hourly values are as follows. Across all 17520 half-hours of 2035, the largest absolute change in SA's total is **4.55e-13 MW** (floating-point rounding).
+SESA's demand is lowest at **20 October 2035, 14:30 NEM standard time**, and the table gives the values of that half-hour. Over all 17520 half-hours of 2035, SA's total changes by at most **4.55e-13 MW**, which is floating-point rounding.
 
 
 ```@raw html
@@ -200,8 +202,6 @@ At **20 October 2035, 14:30 NEM standard time**, the half-hourly values are as f
 | SA total | 2962.209 | 2962.209 | 0.000 |
 
 
-These curves show a transformation of the source traces, not a new dispatch simulation or a causal explanation of AEMO's negative values.
-
 ## Reallocation method
 
 With `reallocate_negative_demand = true` (the default), ParseISP sets negative subregional demand to zero and reduces positive demand in the same region proportionally.
@@ -215,12 +215,12 @@ d_s (1 - D/P) & d_s \geq 0
 \end{cases}
 ```
 
-The regional total remains ``P - D`` at every half-hour, separately for each scenario and POE.
-Half-hours without negative demand are unchanged.
-Reallocation fails if a region with negative demand has missing or duplicate subregions, missing values, or a negative regional total.
+The regional total stays ``P - D`` in each scenario and POE, and half-hours without negative demand do not change.
 
-ParseISP applies this step independently to `Demand_load` and `Demand_load_modelling`, after separating `EVVPP`; `EVVPP_load` and `Demand_icl` are unchanged.
-Their regional sums retain the [demand identities](../../../editions/isp2026-demand-schedules.md#ParseISP-demand-schedules), but a subregion's two demand values need not differ by its `EVVPP_load`.
+ParseISP adjusts `Demand_load` and `Demand_load_modelling` separately, after it subtracts `EVVPP` to calculate `Demand_load`.
+`EVVPP_load` and `Demand_icl` do not change.
+The regional sums therefore follow the same [demand equations](../../../editions/isp2026-demand-schedules.md#How-ParseISP-calculates-each-schedule) as before, but the two demand values of a subregion can differ by more or less than its `EVVPP_load`.
 
-Pass `reallocate_negative_demand = false` to `build_ISP26_datasets` to retain AEMO's subregional modelling demand and the unadjusted `EVVPP` split, including negative values.
-Use a separate `output_root` or `overwrite = true` when changing the option, because the builder reuses existing schedules by default.
+Pass `reallocate_negative_demand = false` to `build_datasets(ISP26())` to keep AEMO's values in `Demand_load_modelling`.
+Both demand schedules can then be negative in SESA.
+Changing `reallocate_negative_demand` stops a build into an existing `output_root` with an error, so a build with a different setting needs a separate `output_root`, or `overwrite = true`, which deletes the existing dataset.

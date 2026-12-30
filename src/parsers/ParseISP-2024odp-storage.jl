@@ -59,9 +59,6 @@ function _isp2024_storage_candidate_label(name::AbstractString)
     )
 end
 
-_isp2024_storage_model_nodes(path::AbstractString, selected) =
-    _isp_read_model_metadata(path, selected).nodes
-
 function _isp2024_storage_static_property(records, object_id, property, name)
     values = get(records, (object_id, property), NamedTuple[])
     all(row -> row.date_from === nothing && row.date_to === nothing, values) ||
@@ -84,7 +81,7 @@ function read_isp2024_new_entrant_storage_options(
         fy in financial_years
     ]
     for scenario in scenarios
-        path = _isp_model_path(root, 2024, scenario)
+        path = _isp_model_path(root, ISP24(), scenario)
         objects, records = _isp_read_model_properties(
             path,
             ("Max Power", "Capacity", "Max Units Built");
@@ -95,7 +92,7 @@ function read_isp2024_new_entrant_storage_options(
             _isp2024_storage_candidate_label(name) === nothing && return nothing
             return parse(Int, fields["object_id"]) => name
         end
-        nodes = _isp2024_storage_model_nodes(path, objects)
+        nodes = _isp_read_model_metadata(path, objects).nodes
         for (object_id, name) in sort!(collect(objects); by = last)
             label = _isp2024_storage_candidate_label(name)
             power = _isp2024_storage_static_property(records, object_id, "Max Power", name)
@@ -249,7 +246,7 @@ function _isp2024_core_storage_index(core_capacity::DataFrame, core_energy::Data
         seen = Set{Tuple{Int,String,String,Symbol}}()
         financial_years = _core_outlook_fy_columns(source, "2024 Core storage")
         for row in eachrow(source)
-            row.CDP == "CDP14" && haskey(categories, row[category_column]) || continue
+            row.CDP == _ISP24_ODP && haskey(categories, row[category_column]) || continue
             for financial_year in financial_years
                 key = (
                     Int(row.scenario_id),
@@ -277,10 +274,10 @@ function _isp2024_core_storage_index(core_capacity::DataFrame, core_energy::Data
     return values
 end
 
-"""Subtract explicitly dated, Core-compatible named MW/MWh from the 2024 CDP14 depth totals.
-`named_stock` has one row per Core pool, scenario and financial year; its `depth` and
-MW/MWh describe Core accounting rather than the physical ESS output. Separate Snowy 2.0
-and Borumba categories do not enter these depth totals. No named stock is inferred from `n`."""
+"""Subtract dated `named_stock` MW and MWh from the 2024 CDP14 Core depth totals through
+`build_new_entrant_storage_residuals`. `named_stock` has one row per scenario, financial year,
+and Core pool, and its `depth` and MW/MWh follow Core accounting, not the physical ESS rows.
+Snowy 2.0 and Borumba are separate Core categories outside these depth totals."""
 function build_isp2024_utility_storage_residuals(
     core_capacity::DataFrame,
     core_energy::DataFrame,
@@ -373,7 +370,7 @@ end
 
 function _isp2024_named_storage_models(root)
     models = [
-        _isp2024_named_storage_model(_isp_model_path(root, 2024, scenario)) for
+        _isp2024_named_storage_model(_isp_model_path(root, ISP24(), scenario)) for
         scenario = 1:3
     ]
     models[1] == models[2] == models[3] || throw(
@@ -464,7 +461,7 @@ function _isp2024_core_phes_factors(root, financial_years)
             vcat([_ISP_PHES_PLEXOS_PUMP_UNITS[station] for station in values(stations)]...),
         )
         objects, records = _isp_read_model_properties(
-            _isp_model_path(root, 2024, scenario),
+            _isp_model_path(root, ISP24(), scenario),
             ("Units", "Max Units Built"),
         ) do fields
             name = fields["name"]
@@ -499,12 +496,12 @@ function _isp2024_core_phes_factors(root, financial_years)
     return factors
 end
 
-"""Read source-native named Core accounting stock independently of physical ESS rows.
-Green Energy Exports has no shallow build option; its named-only Core series and exact
-fixed-battery model equality provide the shallow control. Candidate-free SNSW identifies
-scenario-specific NSW Winter/Hot Day accounting changes. In CNSW, an 8-hour-only control
-separates the named 4-hour aggregate, while dated Goulburn Units fixes named 8-hour stock.
-Named physical capacities, commissioning dates and energy are unchanged."""
+"""Return the named storage MW and MWh in each 2024 Core pool, apart from physical ESS rows.
+Green Energy Exports must have no shallow candidates, so its shallow Core series is named
+stock and the shallow reference. SNSW shallow must be candidate-free, and its difference from
+that reference must match a PLEXOS NSW Winter/Hot Day named-profile change. In CNSW medium,
+8-hour-only candidates let Core give named 4-hour stock, and Goulburn River's dated PLEXOS
+`Units` give named 8-hour stock."""
 function read_isp2024_named_utility_storage(
     root,
     inputs_workbook::ISP2024InputsWorkbook,
@@ -735,13 +732,13 @@ function build_isp2024_utility_storage_sources(
         if scenario ∉ capacity.scenario_id
             append!(
                 capacity,
-                _read_isp_core_outlook(Val(2024), root, :storage_capacity, scenario),
+                _read_isp_core_outlook(ISP24(), root, :storage_capacity, scenario),
             )
         end
         if scenario ∉ energy.scenario_id
             append!(
                 energy,
-                _read_isp_core_outlook(Val(2024), root, :storage_energy, scenario),
+                _read_isp_core_outlook(ISP24(), root, :storage_energy, scenario),
             )
         end
     end

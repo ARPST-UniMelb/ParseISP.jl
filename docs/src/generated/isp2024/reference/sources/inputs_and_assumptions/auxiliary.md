@@ -6,32 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Auxiliary`. Auxiliary (self) load for each generator or generator class.
+The `Auxiliary` worksheet gives the auxiliary load of each type of generator, which is the electricity that a power station uses on site.
+The worksheet labels the rates as a percentage of nameplate capacity, but AEMO's PLEXOS models apply them to the electricity generated ([Generator auxiliary load](../../../../isp2026/reference/output-tables.md#Generator-auxiliary-load)).
+Batteries have a rate of 0 because their round-trip efficiency already includes the auxiliary load (`Auxiliary!E31`).
 
 
 ## How it is read
 
-### Overview
-
-Text source ranges: title `Auxiliary!B2:B2`; notes `Auxiliary!B3:D4`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-auxiliary_overview_title = read_source_range("Auxiliary", "B2:B2");
-auxiliary_overview_notes =
-    [read_source_range("Auxiliary", cell_range) for cell_range in ["B3:D4"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Existing, committed, anticipated, and additional generators auxiliary load
 
-Table set ranges: title `Auxiliary!B7:C7`; notes `Auxiliary!B3:B4`, `Auxiliary!B21:C23`; table `Auxiliary!B8:C20`.
+The table is in `Auxiliary!B8:C20`, its title is in `B7:C7`, and its notes are in `B3:B4` and `B21:C23`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -47,7 +31,8 @@ auxiliary_existing_committed_anticipated_and_additional_generators_auxiliary_loa
         table_range = "B8:C20",
     )
 show_table(
-    auxiliary_existing_committed_anticipated_and_additional_generators_auxiliary_load,
+    auxiliary_existing_committed_anticipated_and_additional_generators_auxiliary_load;
+    max_rows = 12,
 )
 ````
 
@@ -55,7 +40,7 @@ show_table(
 </details>
 ```
 
-existing, committed, anticipated, and additional generators auxiliary load: 12 rows × 2 columns [Auxiliary!B8:C20] (showing first 10 of 12 rows)
+existing, committed, anticipated, and additional generators auxiliary load: 12 rows × 2 columns [Auxiliary!B8:C20]
 
 | Fuel/Technology type | Auxiliary load (% of nameplate capacity) |
 |:--|--:|
@@ -69,11 +54,13 @@ existing, committed, anticipated, and additional generators auxiliary load: 12 r
 | Liquid Fuel | 0.6699 |
 | Solar | 0.0175 |
 | Wind | 0.0698 |
+| Hydrogen-based gas turbines | 1.5 |
+| Battery Storage | 0 |
 
 
 ### New entrant auxiliary load
 
-Table set ranges: title `Auxiliary!E7:F7`; notes `Auxiliary!B3:B4`, `Auxiliary!E28:F32`; table `Auxiliary!E8:F27`.
+The table is in `Auxiliary!E8:F27`, its title is in `E7:F7`, and its notes are in `B3:B4` and `E28:F32`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -87,14 +74,14 @@ auxiliary_new_entrant_auxiliary_load = parse_table_set(
     note_ranges = ["B3:B4", "E28:F32"],
     table_range = "E8:F27",
 )
-show_table(auxiliary_new_entrant_auxiliary_load)
+show_table(auxiliary_new_entrant_auxiliary_load; max_rows = 19)
 ````
 
 ```@raw html
 </details>
 ```
 
-new entrant auxiliary load: 19 rows × 2 columns [Auxiliary!E8:F27] (showing first 10 of 19 rows)
+new entrant auxiliary load: 19 rows × 2 columns [Auxiliary!E8:F27]
 
 | Generator | Auxiliary load (% of nameplate capacity) |
 |:--|--:|
@@ -108,7 +95,21 @@ new entrant auxiliary load: 19 rows × 2 columns [Auxiliary!E8:F27] (showing fir
 | Battery storage (1hr storage) | 0 |
 | Battery storage (2hrs storage) | 0 |
 | Battery storage (4hrs storage) | 0 |
+| Battery Storage (8hrs storage) | 0 |
+| Wind | 0.0698 |
+| Wind - offshore (fixed) | 0.0698 |
+| Wind - offshore (floating) | 0.0698 |
+| Pumped Hydro (8hrs storage) | 0.5 |
+| Pumped Hydro (24hrs storage) | 0.5 |
+| Pumped Hydro (48hrs storage) | 0.5 |
+| BOTN - Cethana | 0.5 |
+| Hydrogen reciprocating engines | 4 |
 
+
+## How ParseISP uses it
+
+ParseISP writes the rates to `Generator.aux`.
+Existing and planned units have the rate of their fuel or technology type, and new thermal units have the new-entrant rate of their technology.
 
 ## Where to go next
 

@@ -1,5 +1,3 @@
-"""Shared New Entrant storage stock reconstruction and capability materialisation."""
-
 function _new_entrant_storage_year_mix(power, energy, candidates, context)
     durations = sort!(unique(Float64[c.duration_hours for c in candidates]))
     mix = _new_entrant_storage_duration_bounds(power, energy, durations)
@@ -287,10 +285,9 @@ end
 
 const _NEW_ENTRANT_STORAGE_POOL = [:scenario, :financial_year, :subregion, :depth]
 
-"""Subtract named storage from the Core depth outlook in each `(scenario, financial_year, subregion, depth)` pool.
-`core` has one row per pool with `source_power` (MW) and `source_energy` (MWh). `named` has at most one row per
-Core pool with `named_power` and `named_energy`; a pool without one has no named stock. Rows keep the `core` order.
-Named stock above Core by more than `_MW_MWH_TOLERANCE` stops the build rather than leave a negative residual."""
+"""
+Subtract named storage from the Core depth outlook in each `(scenario, financial_year, subregion, depth)` pool, in MW and MWh. `named` has at most one row per Core pool, and a pool without one has no named stock. Named stock above Core by more than `_MW_MWH_TOLERANCE` stops the build rather than leave a negative residual.
+"""
 function build_new_entrant_storage_residuals(core::DataFrame, named::DataFrame)::DataFrame
     _require_columns(
         core,
@@ -507,11 +504,11 @@ _new_entrant_storage_trajectory_schema() = DataFrame(
     duration_hours = Float64[],
 )
 
-"""Materialise `(asset_key, scenario, date, pmax, lmax, emax, subregion, depth, family, duration_hours)` from per-FY stock reconstruction; `family`/`duration_hours` select the source-property archetype.
-Emit separate `(family, duration)` rows for shallow BESS, medium BESS, medium PHES 10 h and deep PHES.
-Every FY must be identified, duration-aggregated or an explicitly marked edition allocation approximation; otherwise fail with a diagnostic, never fabricate allocations.
-Never mix BESS/PHES or durations: 4 h/8 h BESS cannot share a `STORAGE_MEDIUM_*` identity.
-Skip candidate-free, zero-residual pools with `allocation_status == :identified` and no duration."""
+"""
+Return the New Entrant storage trajectories from the per-FY `reconstruction`, one row per family, duration, and FY start. Each family and duration keeps one identity, its candidate key or `STORAGE_<FAMILY>_<d>H_<subregion>`, across the horizon.
+
+A row without a family must be `:identified` and is skipped. Other rows must be identified candidates, duration aggregates, or approximations with an operational energy factor, or the build stops.
+"""
 function _new_entrant_storage_trajectories_from_reconstruction(
     reconstruction::DataFrame,
 )::DataFrame
@@ -604,7 +601,6 @@ function _new_entrant_storage_trajectories_from_reconstruction(
     return isempty(rows) ? _new_entrant_storage_trajectory_schema() : DataFrame(rows)
 end
 
-"""Return the New Entrant storage key that aggregates `family` at `duration_hours` in `location`."""
 _new_entrant_storage_key(
     family,
     duration_hours,
@@ -705,14 +701,11 @@ function build_new_entrant_storage_ess_rows(
     return DataFrame(rows)
 end
 
-"""Split New Entrant storage `trajectories` by REZ for each scenario and FY-start date.
-`options` holds each candidate's `scenario`, `candidate_asset_key`, `subregion`, `family`,
-`duration_hours`, `available_from` and `rez` (`missing` on the bus). `core_rez` and `named_rez` map
-`(scenario, financial_year_start, rez)` to Core REZ storage MW and its named-asset share.
-A parent with one possible location goes there whole. Each Core REZ remainder after named storage
-and those parents goes to the REZ's sole remaining parent, and the rest stays on the parent's bus.
-Return `trajectories` with a `STORAGE_<FAMILY>_<d>H_<REZ>` child per split, `lmax`/`emax` in
-proportion to `pmax`, and `rez_ids` mapping each REZ-located key to its REZ."""
+"""
+Split New Entrant storage `trajectories` by REZ for each scenario and FY-start date. `core_rez` and `named_rez` map `(scenario, financial_year_start, rez)` to Core REZ storage MW and its named-asset share. An `options` row with `rez` `missing` is located on the subregion bus.
+
+A parent with one possible location goes there whole. Each Core REZ remainder after named storage and those parents goes to the REZ's sole remaining parent, and the rest stays on the parent's bus. Return `trajectories` with a `STORAGE_<FAMILY>_<d>H_<REZ>` child per split, and `rez_ids` mapping each REZ-located key to its REZ.
+"""
 function _new_entrant_storage_rez_trajectories(
     trajectories::DataFrame,
     options::DataFrame,

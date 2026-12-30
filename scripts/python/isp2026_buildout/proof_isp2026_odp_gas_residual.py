@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ODP gas buildout reconstruction — proof notebook
+# # 2026 ISP ODP gas buildout reconstruction — proof notebook
 #
 # This notebook proves the decomposition for one **ODP subregion + Core technology**:
 #
@@ -109,7 +109,7 @@ OPENING_CORE_FINANCIAL_YEAR = f"{MIN_REQUESTED_YEAR - 1}-{str(MIN_REQUESTED_YEAR
 
 
 def effective_commissioning_date(value) -> pd.Timestamp:
-    """Apply the ISP 2026 model boundary to a source commissioning date."""
+    """Apply the 2026 ISP model boundary to a source commissioning date."""
     if pd.isna(value):
         return pd.NaT
     return max(pd.Timestamp(value), ISP2026_MODEL_START)

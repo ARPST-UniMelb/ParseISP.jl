@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Min Up&Down Times`. Minimum Up and Down Times (Time-Sequential Model) — Existing generators (minimum up/down times, hours).
+# The `Min Up&Down Times` worksheet gives the hours that a gas unit must stay online after it starts, and offline after it stops, in AEMO's unit commitment model (`Min Up&Down Times!B3`).
+# Where the model has separate gas and steam turbines for a station, the minimum up time applies to the gas turbines only (`Min Up&Down Times!B4`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,17 +19,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Overview
-#
-# Text source ranges: title `Min Up&Down Times!B2:B2`; notes `Min Up&Down Times!B3:B5`.
-
-min_up_down_times_overview_title = read_source_range("Min Up&Down Times", "B2:B2");
-min_up_down_times_overview_notes =
-    [read_source_range("Min Up&Down Times", cell_range) for cell_range in ["B3:B5"]];
-
 # ### Existing minimum up and down times
 #
-# Table set ranges: title `Min Up&Down Times!B7:E7`; notes none; table `Min Up&Down Times!B8:E25`.
+# The table is in `Min Up&Down Times!B8:E25`, and its title is in `B7:E7`.
 
 min_up_down_times_existing_minimum_up_and_down_times = parse_table_set(
     "Min Up&Down Times",
@@ -41,7 +34,7 @@ show_table(min_up_down_times_existing_minimum_up_and_down_times)
 
 # ### New entrant minimum up and down times in hours
 #
-# Table set ranges: title `Min Up&Down Times!G7:H7`; notes `Min Up&Down Times!B2:B5`, `Min Up&Down Times!G13:H13`; table `Min Up&Down Times!G8:H12`.
+# The table is in `Min Up&Down Times!G8:H12`, its title is in `G7:H7`, and its notes are in `B2:B5` and `G13:H13`.
 
 min_up_down_times_new_entrant_minimum_up_and_down_times = parse_table_set(
     "Min Up&Down Times",
@@ -54,7 +47,8 @@ show_table(min_up_down_times_new_entrant_minimum_up_and_down_times)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `generator_minimum_up_down_times`.
+# ParseISP writes the time of each existing station to `Generator.up_time` and `Generator.down_time` of its units.
+# [Existing and planned projects](../../../../../editions/isp2024-preprocessing.md#Existing-and-planned-projects) gives the source of these columns for all other generators.
 
 # ## Where to go next
 #

@@ -1,5 +1,3 @@
-"""Shared thermal unit arithmetic and normalised Generator preparation."""
-
 _thermal_round_units_half_up(units::Real) =
     floor(Int, max(0.0, Float64(units)) + 0.5 + _RATIO_TOLERANCE)
 
@@ -27,15 +25,11 @@ function _thermal_unitize_increment(
     return (large = 0, small = 0)
 end
 
-"""Unitise each `(scenario_id, region, subregion, core_technology)` series of cumulative
-residual MW into whole units of its source candidates.
-`pool(row)` returns one residual row's candidates as `technology => candidate`, each with
-`unit_size_mw`, `asset_keys`, `source_rows`, and `max_units_built` (`Inf` without a source
-limit), plus `candidate_keys` when `candidate_identities` is given. A candidate with
-`max_units_built` 0 takes no units.
-Units never decrease and keep their source size, so represented MW differs from the
-residual by whole-unit rounding. A series that is zero in every year needs no pool, and rows
-with no cumulative units are omitted."""
+"""
+Unitise each `(scenario_id, region, subregion, core_technology)` series of cumulative residual MW into whole units of its source candidates.
+
+`pool(row)` returns one residual row's candidates as `technology => candidate`, each with `unit_size_mw`, `asset_keys`, `source_rows`, and `max_units_built` (`Inf` without a source limit), plus `candidate_keys` when `candidate_identities` is given. Units never decrease and keep their source size, so represented MW differs from the residual by whole-unit rounding. A series that is zero in every year needs no pool, and rows with no cumulative units are omitted.
+"""
 function _thermal_odp_integerisation_table(
     residual::DataFrame,
     pool::Function;
@@ -140,71 +134,10 @@ function _thermal_candidate_identity(candidate_keys, scenario, subregion, techno
     )
 end
 
-function _thermal_prepare_generator_events(
-    integerisation::DataFrame;
-    scenarios = nothing,
-    candidate_identities = nothing,
-    canonical_asset_keys = String[],
-)
-    isempty(integerisation) && return Dict{Tuple{Int,String},Any}(),
-    scenarios === nothing ? Int[] : sort!(Int.(collect(scenarios)))
-    _require_columns(
-        integerisation,
-        (
-            :scenario_id,
-            :subregion,
-            :candidate_technology,
-            :candidate_asset_keys,
-            :availability_date,
-            :cumulative_integer_units,
-            :core_source_row,
-        ),
-        "Thermal integerisation unit events",
-    )
-    valid_scenarios = scenarios === nothing ? nothing : Set(Int.(scenarios))
-    selected =
-        valid_scenarios === nothing ? integerisation :
-        filter(row -> Int(row.scenario_id) in valid_scenarios, integerisation)
-    ordered =
-        sort(selected, [:scenario_id, :subregion, :candidate_technology, :financial_year])
-    grouped_keys = Dict{Tuple{Int,String},Any}()
-    for group in groupby(ordered, [:scenario_id, :subregion, :candidate_technology])
-        candidate_sets = [
-            Set(filter(!isempty, split(String(value), '|'))) for
-            value in unique(group.candidate_asset_keys)
-        ]
-        all(==(first(candidate_sets)), candidate_sets) || throw(
-            ArgumentError(
-                "Thermal integerisation changes canonical candidate identity " *
-                "within one schedule group for $(group.subregion[1])/$(group.candidate_technology[1]).",
-            ),
-        )
-        key = (
-            Int(group.scenario_id[1]),
-            String(group.subregion[1]),
-            String(group.candidate_technology[1]),
-        )
-        candidate_keys = sort!(collect(first(candidate_sets)))
-        candidate_key =
-            candidate_identities === nothing ?
-            _thermal_candidate_identity(candidate_keys, key...) : candidate_identities[key]
-        candidate_key in candidate_keys || throw(
-            ArgumentError(
-                "Thermal integerisation candidate $(repr(candidate_key)) is absent from " *
-                "its source catalogue candidates for $(key).",
-            ),
-        )
-        # Core buckets can be coarser than candidate identity. Location-specific
-        # candidates stay at zero when the aggregate uses the generic candidate.
-        grouped_keys[(key[1], candidate_key)] = group
-    end
-    scenario_values =
-        valid_scenarios === nothing ? sort!(unique(Int.(selected.scenario_id))) :
-        sort!(collect(valid_scenarios))
-    return grouped_keys, scenario_values
-end
+_thermal_source_row(table, row_number) =
+    table !== nothing && row_number !== nothing && hasproperty(table, :source_row) ?
+    table[row_number, :source_row] : missing
 
-"""Build Core-FY unit-count events for explicitly identified thermal candidates."""
 function _thermal_generator_n_events(
     integerisation::DataFrame;
     precommission_date::DateTime,
@@ -212,12 +145,66 @@ function _thermal_generator_n_events(
     canonical_asset_keys::AbstractVector{<:AbstractString} = String[],
     candidate_identities = nothing,
 )::DataFrame
-    grouped_keys, scenario_values = _thermal_prepare_generator_events(
-        integerisation;
-        scenarios,
-        canonical_asset_keys,
-        candidate_identities,
-    )
+    grouped_keys = Dict{Tuple{Int,String},Any}()
+    if isempty(integerisation)
+        scenario_values = scenarios === nothing ? Int[] : sort!(Int.(collect(scenarios)))
+    else
+        _require_columns(
+            integerisation,
+            (
+                :scenario_id,
+                :subregion,
+                :candidate_technology,
+                :candidate_asset_keys,
+                :availability_date,
+                :cumulative_integer_units,
+                :core_source_row,
+            ),
+            "Thermal integerisation unit events",
+        )
+        valid_scenarios = scenarios === nothing ? nothing : Set(Int.(scenarios))
+        selected =
+            valid_scenarios === nothing ? integerisation :
+            filter(row -> Int(row.scenario_id) in valid_scenarios, integerisation)
+        ordered = sort(
+            selected,
+            [:scenario_id, :subregion, :candidate_technology, :financial_year],
+        )
+        for group in groupby(ordered, [:scenario_id, :subregion, :candidate_technology])
+            candidate_sets = [
+                Set(filter(!isempty, split(String(value), '|'))) for
+                value in unique(group.candidate_asset_keys)
+            ]
+            all(==(first(candidate_sets)), candidate_sets) || throw(
+                ArgumentError(
+                    "Thermal integerisation changes canonical candidate identity " *
+                    "within one schedule group for $(group.subregion[1])/$(group.candidate_technology[1]).",
+                ),
+            )
+            key = (
+                Int(group.scenario_id[1]),
+                String(group.subregion[1]),
+                String(group.candidate_technology[1]),
+            )
+            candidate_keys = sort!(collect(first(candidate_sets)))
+            candidate_key =
+                candidate_identities === nothing ?
+                _thermal_candidate_identity(candidate_keys, key...) :
+                candidate_identities[key]
+            candidate_key in candidate_keys || throw(
+                ArgumentError(
+                    "Thermal integerisation candidate $(repr(candidate_key)) is absent from " *
+                    "its source catalogue candidates for $(key).",
+                ),
+            )
+            # Core buckets can be coarser than candidate identity. Location-specific
+            # candidates stay at zero when the aggregate uses the generic candidate.
+            grouped_keys[(key[1], candidate_key)] = group
+        end
+        scenario_values =
+            valid_scenarios === nothing ? sort!(unique(Int.(selected.scenario_id))) :
+            sort!(collect(valid_scenarios))
+    end
     events = _empty_identity_events()
     output_order = 0
     candidate_keys = sort!(unique(String.(canonical_asset_keys)))
@@ -284,25 +271,21 @@ function _thermal_new_entrant_generator_row(
 )
     candidate_technology = String(asset.technology)
     fuel = String(asset.fuel)
-    generator_technology = _generator_technology_key(fuel, candidate_technology)
     unit_size_mw = _thermal_candidate_number(asset, :unit_size_mw)
     srmc = _thermal_candidate_number(asset, :new_entrant_srmc)
-    # Biomass takes the OCGT slope and inertia but keeps its source labels.
-    physical =
-        fuel == "Biomass" ? (tech = candidate_technology, type = candidate_technology) :
-        _generator_physical_labels(generator_technology, candidate_technology)
+    physical = _generator_physical_labels(candidate_technology, candidate_technology)
     ramps = _generator_ramps(asset.new_entrant_rup, asset.new_entrant_rdw)
     append!(unknown, ramps.unknown)
     row = build_vre_generator_row(
         output_order,
         asset_key,
         fuel,
-        generator_technology,
+        candidate_technology,
         unit_size_mw,
     )
     return merge(
         row,
-        _generator_compatibility_values(fuel, generator_technology, unit_size_mw, srmc),
+        _generator_compatibility_values(fuel, candidate_technology, unit_size_mw, srmc),
         (
             name = String(name),
             alias = String(asset_key),

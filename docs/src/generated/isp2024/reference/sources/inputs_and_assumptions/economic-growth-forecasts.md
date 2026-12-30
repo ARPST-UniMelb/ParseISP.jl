@@ -6,33 +6,15 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Economic Growth Forecasts`. Forecasts of Gross State Product (GSP) and Household Disposable Income (HDI).
+The `Economic Growth Forecasts` worksheet gives forecasts of Gross State Product (GSP) and Household Disposable Income (HDI), in real FY2022–23 dollars.
+AEMO uses them as an input to its demand forecasts ([2023 IASR, p. 72](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=72)), so the demand schedule already includes their effect.
 
 
 ## How it is read
 
-### Economic Growth Forecasts
-
-Text source ranges: title `Economic Growth Forecasts!B2:L2`; notes `Economic Growth Forecasts!B3:B5`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-economic_growth_forecasts_text_01_title =
-    read_source_range("Economic Growth Forecasts", "B2:L2");
-economic_growth_forecasts_text_01_notes =
-    [read_source_range("Economic Growth Forecasts", cell_range) for cell_range in ["B3:B5"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Consultant forecast mapping
 
-Table set ranges: title `Economic Growth Forecasts!B7:B7`; notes none; table `Economic Growth Forecasts!B8:E9`.
+The table is in `Economic Growth Forecasts!B8:E9`, and its title is in `B7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -60,26 +42,9 @@ Consultant forecast mapping: 1 rows × 4 columns [Economic Growth Forecasts!B8:E
 | Consultant's scenario name | Progressive Change | Step Change | Hydrogen Export |
 
 
-### Gross State Product ($ millions, real 2022-23)
-
-Text source ranges: title `Economic Growth Forecasts!B11:B11`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-economic_growth_forecasts_text_02_title =
-    read_source_range("Economic Growth Forecasts", "B11:B11");
-````
-
-```@raw html
-</details>
-```
-
 ### Gross State Product (\$ millions, real 2022-23) — Progressive Change
 
-Table set ranges: title `Economic Growth Forecasts!B13:B13`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B11:B11`; table `Economic Growth Forecasts!B14:AG19`.
+The table is in `Economic Growth Forecasts!B14:AG19`, its title is in `B13`, and its notes are in `B3:B5` and `B11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -113,7 +78,7 @@ Gross State Product (\$ millions, real 2022-23) — Progressive Change: 5 rows �
 
 ### Gross State Product (\$ millions, real 2022-23) — Step Change
 
-Table set ranges: title `Economic Growth Forecasts!B21:B21`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B11:B11`; table `Economic Growth Forecasts!B22:AG27`.
+The table is in `Economic Growth Forecasts!B22:AG27`, its title is in `B21`, and its notes are in `B3:B5` and `B11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -147,7 +112,7 @@ Gross State Product (\$ millions, real 2022-23) — Step Change: 5 rows × 32 co
 
 ### Gross State Product (\$ millions, real 2022-23) — Green Energy Exports
 
-Table set ranges: title `Economic Growth Forecasts!B29:B29`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B11:B11`; table `Economic Growth Forecasts!B30:AG35`.
+The table is in `Economic Growth Forecasts!B30:AG35`, its title is in `B29`, and its notes are in `B3:B5` and `B11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -179,26 +144,9 @@ Gross State Product (\$ millions, real 2022-23) — Green Energy Exports: 5 rows
 | VIC | 594648.7659 | 626694.7667 | 655911.0148 | 681922.4146 | 705850.8311 | 729066.0557 | 752647.4248 | 778153.5657 | 803293.0967 | 828105.5984 | 852868.4993 | 877016.129 | 900096.5096 | 923420.56 | 947697.7385 | 972196.7056 | 995622.7885 | 1018810.7143 | 1042204.2885 | 1065767.0599 | 1089362.4144 | 1113094.9829 | 1136703.6005 | 1160205.1089 | 1183783.9987 | 1207540.2328 | 1231374.6295 | 1255168.6104 | 1279369.9481 | 1304037.9201 | 1329181.5238 |
 
 
-### Household Disposable Income ($ millions, real 2022-23)
-
-Text source ranges: title `Economic Growth Forecasts!B37:B37`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-economic_growth_forecasts_text_03_title =
-    read_source_range("Economic Growth Forecasts", "B37:B37");
-````
-
-```@raw html
-</details>
-```
-
 ### Household Disposable Income (\$ millions, real 2022-23) — Progressive Change
 
-Table set ranges: title `Economic Growth Forecasts!B39:B39`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B37:B37`; table `Economic Growth Forecasts!B40:AG45`.
+The table is in `Economic Growth Forecasts!B40:AG45`, its title is in `B39`, and its notes are in `B3:B5` and `B37`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -232,7 +180,7 @@ Household Disposable Income (\$ millions, real 2022-23) — Progressive Change: 
 
 ### Household Disposable Income (\$ millions, real 2022-23) — Step Change
 
-Table set ranges: title `Economic Growth Forecasts!B47:B47`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B37:B37`; table `Economic Growth Forecasts!B48:AG53`.
+The table is in `Economic Growth Forecasts!B48:AG53`, its title is in `B47`, and its notes are in `B3:B5` and `B37`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -266,7 +214,7 @@ Household Disposable Income (\$ millions, real 2022-23) — Step Change: 5 rows 
 
 ### Household Disposable Income (\$ millions, real 2022-23) — Green Energy Exports
 
-Table set ranges: title `Economic Growth Forecasts!B55:B55`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B37:B37`; table `Economic Growth Forecasts!B56:AG61`.
+The table is in `Economic Growth Forecasts!B56:AG61`, its title is in `B55`, and its notes are in `B3:B5` and `B37`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

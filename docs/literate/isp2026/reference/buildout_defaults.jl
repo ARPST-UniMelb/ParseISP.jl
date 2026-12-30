@@ -1,8 +1,9 @@
 #src # NOTE: Purpose: Explain how the Core outlook determines new asset rows and build-out schedules.
 # # 2026 ISP: Build-out defaults
 #
-# ParseISP reconstructs new thermal generators, utility storage, and network augmentations from each scenario's optimal development path in the Core outlook.
-# The [preprocessing workflow](../../../editions/isp2026-preprocessing.md#New-entrants) places these steps in the whole build.
+# The `Capacity` and `Storage Capacity` worksheets of the Core outlook give the total MW of each technology in each subregion and financial year, including existing units.
+# This page explains how ParseISP turns the new capacity of the optimal development path into generators, batteries, and pumped hydro, and how it dates the network upgrades.
+# The [preprocessing workflow](../../../editions/isp2026-preprocessing.md#New-entrants) shows where these steps are in the whole build.
 
 using ParseISP
 using DataFrames
@@ -25,8 +26,9 @@ nothing #hide
 
 # ## Thermal generators
 #
-# For each scenario, subregion, Core technology, and financial year, `ParseISP.build_isp2026_thermal_odp_residual_table` subtracts the capacity of the named and fixed units in the inputs workbook's [Summary Mapping](sources/inputs_and_assumptions/summary-mapping.md) from the Core `Capacity` outlook.
-# The remaining capacity is built as new-entrant units of the candidate technology below, using the candidate's unit size from the [Maximum capacity](sources/inputs_and_assumptions/maximum-capacity.md) worksheet.
+# New thermal capacity is the Core `Capacity` outlook minus the units that the inputs workbook names ([Summary Mapping](sources/inputs_and_assumptions/summary-mapping.md)), for each scenario, subregion, technology, and financial year.
+# The first table below gives the cell ranges for the outlook and the unit sizes ([Maximum capacity](sources/inputs_and_assumptions/maximum-capacity.md)), and the second lists the candidate technology that ParseISP builds as whole units for each Core technology.
+# The inputs workbook gives no unit for new coal, and the development path builds no new coal in any scenario, so the two coal rows add no generators.
 
 @assert ParseISP._ISP26_ODP == "CDP4 (ODP)" #hide
 source_rows((:core_capacity_outlook, :new_entrant_maximum_capacity))
@@ -43,16 +45,25 @@ thermal_candidates = DataFrame([
 ])
 thermal_candidates
 
-# `ParseISP.build_isp2026_thermal_odp_integerisation_table` converts the cumulative remaining capacity of each financial year into whole units.
-# A technology with one unit size rounds half up.
-# `Flexible gas` has two sizes, so integer division takes as many large OCGT units as fit, and the small-unit remainder rounds half up.
-# `ParseISP.build_isp2026_thermal_odp_generator_n_events` writes the resulting unit counts by financial year to `Generator_n_sched`.
+# AEMO rounds new fossil-fuelled capacity to whole units between its two capacity outlook models, the single-stage model (SSLT) and the detailed model (DLT):
+#
+# > "These continuous MW builds are then converted into discrete builds of standard turbine size for use in subsequent models through a simple rounding process. If at least 50% of the notional generator size is built in the SSLT, then it is considered committed in the DLT." ([2025 ISP Methodology, p. 51](../../../../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=51))
+#
+# The new capacity in the published Core outlook is still not always a whole number of units, so ParseISP rounds it in the same way, and half a unit or more becomes a whole unit.
+# In each financial year, it rounds only the MW that the units already built do not cover.
+# `Flexible gas` has two unit sizes, so ParseISP first builds as many large OCGT units as fit, and then rounds the rest to small units.
+# In MEL in Step Change, for example, the Core outlook has 1,000.11 MW of new flexible gas in FY2034–35, and ParseISP builds three large units (265 MW each) and six small units (33.7 MW each), 997.2 MW in total.
+# `Generator_n_sched` gives the number of units from 1 July of each financial year.
 
 # ## Utility storage
 #
-# For each scenario, subregion, and storage depth, `ParseISP.build_isp2026_utility_storage_residuals` subtracts the named utility storage from the Core `Storage Capacity` and `Storage Energy` outlooks.
-# `ParseISP.build_isp2026_new_entrant_storage_reconstruction` then reconstructs each financial year's remaining power and energy from the new-entrant storage options allowed in that scenario and subregion.
-# Battery options take their properties from the `Battery storage (Nhrs storage)` rows of the [Storage properties](sources/inputs_and_assumptions/storage-properties.md) worksheet, and pumped-hydro options take theirs from the same worksheet's new-entrant pumped hydro table.
+# New storage is the Core `Storage Capacity` and `Storage Energy` minus the named utility storage, for each scenario, subregion, storage depth, and financial year.
+# AEMO's sources disagree on the energy of Kidston and Wivenhoe, the first year of Waratah Super Battery, and the storage depth of six other assets, and ParseISP uses the values of the Core outlook for this calculation ([Known issues in AEMO inputs](known-issues-in-aemo-inputs.md#Storage)).
+# ParseISP divides the new MW and MWh between the durations that AEMO's PLEXOS model can build there, so that both totals match the Core outlook.
+# In CSA in Step Change, for example, the new medium storage at the start of 2045 is 1,071 MW and 6,542 MWh.
+# AEMO's model can build 4-hour and 8-hour batteries there, and only 506.4 MW of 4-hour batteries and 564.6 MW of 8-hour batteries match both totals.
+#
+# Battery options take their properties from the `Battery storage (Nhrs storage)` rows of the [Storage properties](sources/inputs_and_assumptions/storage-properties.md) worksheet, and pumped-hydro options take theirs from the table of new-entrant pumped hydro in the same worksheet.
 
 source_rows((
     :core_storage_capacity_outlook,
@@ -62,11 +73,14 @@ source_rows((
 ))
 #-
 
-# `ParseISP.ISP26_NEW_ENTRANT_STORAGE_OPTIONS` lists the allowed options.
-# Each entry copies one storage option that the released 2026 ISP PLEXOS model of a scenario enables, with the date from which its `Max Units Built` turns positive.
-# An option with no start date has no `Max Units Built` in any released model and is available throughout.
-# The Core outlook sets how much new storage exists, and these options only choose which archetypes can hold it.
-# `depth` is the class that `ParseISP.storage_depth` gives the option's duration.
+# The table lists the storage options that AEMO's PLEXOS model of each scenario can build.
+# `available_from` is the date from which the model can build an option (`Max Units Built` above zero).
+# The options without a date have no `Max Units Built` in any of the three models, and ParseISP treats them as available in every year.
+# `depth` is AEMO's storage class: shallow is less than four hours, medium is four to 12 hours, and deep is more than 12 hours ([2026 Integrated System Plan, p. 84](../../../../../data/ISP26/pisp-reports/2026-integrated-system-plan.pdf#page=84)).
+#
+# When a scenario has several options with the same duration in a subregion, the subregional tables of the Core outlook do not say which one is built, so `ESS` combines them in one row.
+# `STORAGE_BESS_8H_CNSW`, for example, is the 8-hour battery storage of `CNSW Battery - 8h`, `N3 Battery - 8h`, and `N9a Battery - 8h`.
+# The row can therefore differ between scenarios: the new 8-hour batteries in CQ are in `CQ Battery - 8h` in Slower Growth, which has only this option, and in `STORAGE_BESS_8H_CQ` in the other two scenarios.
 
 scenario_labels = Dict(s.id => s.label for s in ParseISP.ISP26_SCENARIOS)
 storage_options = DataFrame([
@@ -83,23 +97,26 @@ storage_options = DataFrame([
 ])
 storage_options
 
-# New battery storage counts at its average capacity over its technical life, as [Domain concepts](../../../concepts.md#Named-BESS-and-generic-new-entrant-storage) explains.
+# `ESS_emax_sched` gives the average energy of a new battery over its technical life, which is less than its power × duration ([Named BESS and generic new-entrant storage](../../../concepts.md#Named-BESS-and-generic-new-entrant-storage)).
 
 # ## Network augmentations
 #
-# `ParseISP.build_isp2026_line_buildout_events` reads each scenario's Core `Timings` table and keeps the development-path rows whose option name matches a modelled augmentation in the inputs workbook's [Flow path augmentation options](sources/inputs_and_assumptions/flow-path-augmentation-options.md) worksheet.
-# Names are compared in upper case, with each run of punctuation and spaces replaced by an underscore.
-# Each matched augmentation line gets one build event per scenario in the financial year that AEMO's `StartFYE` names.
-# Core gives the financial year only, so the day comes from the scenario's PLEXOS model: the one step in that line's corridor `Max Flow` or `Min Flow` inside the financial year, or 1 July when the corridor has no other step that year.
-# Committed and anticipated options in the inputs workbook's project timing table, such as Project Marinus Stage 1, are built on their service date in every scenario instead, and are not investment candidates.
+# The `Timings` table of the Core outlook gives the financial year in which the development path builds each option (`StartFYE`, the year in which the financial year ends).
+# ParseISP uses it for the options in [Flow path augmentation options](sources/inputs_and_assumptions/flow-path-augmentation-options.md) that have a row in `Line`.
+# An option that does not raise a transfer limit, such as `CNSW-SNW Option 2d`, has no row.
+# The day comes from AEMO's PLEXOS model of the scenario: when the `Max Flow` or `Min Flow` of the corridor changes on a later day in that financial year, the option is built on that day, and otherwise on 1 July.
+# `CQ-NQ Option 4` in Accelerated Transition, for example, has `StartFYE` 2036, and the model raises the limits of the corridor on 1 December 2035, so `Line_fwcap_sched` and `Line_rvcap_sched` include the option from that day.
+#
+# Project Marinus Stage 1 and the New England REZ Network Infrastructure Project are among the options, but AEMO lists them as committed or anticipated projects ([Network capability](sources/inputs_and_assumptions/network-capability.md)).
+# ParseISP builds them on their service date in every scenario, and their `investment` is `false`.
 
 source_rows((:core_timings_1, :flow_path_augmentation_options))
 #-
 
-# Each scenario has its own `Timings` table in its own Core workbook; the table shows the Slower Growth one.
+# The table shows the range in the Slower Growth workbook, and the workbook of each other scenario has its own `Timings` table.
 
 # ## Other new capacity
 #
-# New solar and wind capacity, rooftop PV, and coordinated consumer storage also follow the Core outlook, as the [preprocessing workflow](../../../editions/isp2026-preprocessing.md#New-entrants) explains.
+# New solar and wind capacity, rooftop PV, and coordinated customer storage also follow the Core outlook, as the [preprocessing workflow](../../../editions/isp2026-preprocessing.md#New-entrants) explains.
 # [Rooftop PV in the Generator tables](../tutorials/rooftop-pv-generators.md) traces the rooftop PV rows to the Core outlook.
 # Field meanings and units are defined in the [output tables](output-tables.md).

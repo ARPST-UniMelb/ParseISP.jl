@@ -15,7 +15,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS — gross storage build and retirement from Core
+# # 2026 ISP ESS — gross storage build and retirement from Core
 #
 # Core `Storage Capacity` publishes installed utility-scale storage MW by CDP, subregion, depth, and FY. Core `Dispatchable Built` and `Dispatchable Retired` publish, on the same keys, cumulative MW built and cumulative MW retired. This proof tests four statements:
 #

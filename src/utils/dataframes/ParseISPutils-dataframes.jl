@@ -8,6 +8,17 @@ function parseif(list)
     return list
 end
 
+"""
+    ParseISP.read_xlsx_with_header(filepath, sheetname, range; makeunique=true)
+    ParseISP.read_xlsx_with_header(filepath, spec; worksheet=spec.worksheet,
+        cell_range=spec.cell_range, makeunique=true, validate_columns=false)
+    ParseISP.read_xlsx_with_header(workbook::XlsxWorkbook, spec;
+        makeunique=true, validate_columns=false)
+
+Return a `DataFrame` with column names from the first row. Specify a worksheet and range, an Excel source specification, or a loaded workbook and specification.
+
+`makeunique=true` suffixes duplicate names. With a specification, `validate_columns=true` rejects missing required columns.
+"""
 function read_xlsx_with_header(
     filepath::AbstractString,
     sheetname::AbstractString,
@@ -63,6 +74,12 @@ function validate_source_columns(table, spec::SourceSpec)
     return table
 end
 
+"""
+    ParseISP.read_xlsx_cells(filepath, spec; worksheet=spec.worksheet, cell_range=spec.cell_range)
+    ParseISP.read_xlsx_cells(workbook::XlsxWorkbook, spec; worksheet=spec.worksheet)
+
+Return the specified Excel cell matrix, including headers. File paths allow worksheet and range overrides. Loaded workbooks require the original worksheet and return the stored `spec.id` matrix.
+"""
 function read_xlsx_cells(
     filepath::AbstractString,
     spec::XlsxSourceSpec;
@@ -81,14 +98,7 @@ _xlsx_cells(cells) = map(v -> v isa AbstractString ? replace(v, "\r\n" => "\n") 
 """
     read_xlsx_sources(path, specs; tables = :used)
 
-Read each spec's cell range, title and notes from the workbook at `path`, opening
-it once. `tables = :used` reads the specs that name a `consumer`, and `tables = :all`
-reads every spec. Returns a `Dict` from spec id to `(cells, title, notes)`, where
-`cells` is the raw cell matrix, `title` is the title text (or `nothing` without a
-`title_range`), and `notes` holds the text of each note range.
-
-Wrap the result in an `XlsxWorkbook` subtype so the readers of that workbook can
-share one open.
+Read each spec's cell range, title and notes from the workbook at `path`, opening it once. `tables = :used` reads the specs that name a `consumer`, and `tables = :all` reads every spec. Returns a `Dict` from spec id to `(cells, title, notes)`. Wrap the result in an `XlsxWorkbook` subtype so the readers of that workbook can share one open.
 """
 function read_xlsx_sources(path::AbstractString, specs; tables::Symbol = :used)
     tables in (:used, :all) ||
@@ -106,7 +116,6 @@ function read_xlsx_sources(path::AbstractString, specs; tables::Symbol = :used)
     end
 end
 
-"""Read every `edition` spec of `workbook` from `path` in one open."""
 function _read_edition_workbook(edition::Integer, path::AbstractString, workbook; tables)
     isfile(path) || throw(ArgumentError("$(workbook) not found: $(path)."))
     specs = [
@@ -180,6 +189,13 @@ function read_xlsx_with_header(
     return validate_columns ? validate_source_columns(table, spec) : table
 end
 
+"""
+    ParseISP.read_csv_source(filepath, spec::CsvSourceSpec; validate_columns=false, kwargs...)
+
+Return a `DataFrame`, preferring matching Parquet traces over CSV. `validate_columns=true` rejects missing required columns.
+
+`CSV.read` receives `kwargs...`. Per-file Parquet caches accept a `types` mapping for conversions. Consolidated caches use their stored schema.
+"""
 function read_csv_source(
     filepath::AbstractString,
     spec::CsvSourceSpec;
@@ -190,25 +206,27 @@ function read_csv_source(
     return validate_columns ? validate_source_columns(table, spec) : table
 end
 
-"""Build an empty DataFrame with column types defined by a SQL-style schema."""
+function _schema_column_type(decl)
+    for (sql, jt) in SQL2JL
+        occursin(sql, decl) || continue
+        type = occursin("[]", decl) ? Vector{jt} : jt
+        if decl == "REAL" || (endswith(decl, " NULL") && !endswith(decl, " NOT NULL"))
+            return Union{Missing,type}
+        end
+        return type
+    end
+    error("Unknown type in schema: $decl")
+end
+
+_schema_fields(schema) =
+    Tuple((Symbol(col), _schema_column_type(decl)) for (col, decl) in schema)
+
 function schema_to_dataframe(schema::OrderedDict{String,String})
     names = Symbol[]
     cols = Vector{AbstractVector}()
     for (col, decl) in schema
-        jtype = nothing
-        for (sql, jt) in SQL2JL
-            if occursin(sql, decl)
-                jtype = jt
-                break
-            end
-        end
-        jtype === nothing && error("Unknown type in schema: $decl")
-        occursin("[]", decl) && (jtype = Vector{jtype})
-        (decl == "REAL" || (endswith(decl, " NULL") && !endswith(decl, " NOT NULL"))) &&
-            (jtype = Union{Missing,jtype})
-
         push!(names, Symbol(col))
-        push!(cols, Vector{jtype}())
+        push!(cols, Vector{_schema_column_type(decl)}())
     end
     return DataFrame(cols, names)
 end

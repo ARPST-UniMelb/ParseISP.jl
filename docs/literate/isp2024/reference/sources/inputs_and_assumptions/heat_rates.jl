@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Heat rates`. Efficiency of conversion of fuel to output for thermal generators.
+# The `Heat rates` worksheet gives the average fuel use of thermal generators for each MWh generated, at the higher heating value (`Heat rates!B3`).
+# At low output, most generators use more fuel per MWh, and [`Affine Heat rates`](affine-heat-rates.md) gives the values for that calculation (`Heat rates!B4`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,17 +19,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Overview
-#
-# Text source ranges: title `Heat rates!B2:B2`; notes `Heat rates!B3:C5`.
-
-heat_rates_overview_title = read_source_range("Heat rates", "B2:B2");
-heat_rates_overview_notes =
-    [read_source_range("Heat rates", cell_range) for cell_range in ["B3:C5"]];
-
 # ### Existing, committed, anticipated, and additional generators
 #
-# Table set ranges: title `Heat rates!B7:D7`; notes `Heat rates!B3:B4`, `Heat rates!B70:D73`; table `Heat rates!B8:D69`.
+# The table is in `Heat rates!B8:D69`, its title is in `B7:D7`, and its notes are in `B3:B4` and `B70:D73`.
 
 heat_rates_existing_committed_anticipated_and_additional_generators = parse_table_set(
     "Heat rates",
@@ -41,7 +34,7 @@ show_table(heat_rates_existing_committed_anticipated_and_additional_generators)
 
 # ### New entrant heat rates
 #
-# Table set ranges: title `Heat rates!F7:G7`; notes `Heat rates!B3:B4`, `Heat rates!F15:G16`; table `Heat rates!F8:G14`.
+# The table is in `Heat rates!F8:G14`, its title is in `F7:G7`, and its notes are in `B3:B4` and `F15:G16`.
 
 heat_rates_new_entrant_heat_rates = parse_table_set(
     "Heat rates",
@@ -52,6 +45,10 @@ heat_rates_new_entrant_heat_rates = parse_table_set(
 )
 show_table(heat_rates_new_entrant_heat_rates)
 
+# ## How ParseISP uses it
+#
+# `Generator.hrate` contains these values, and [Generator gas consumption](../../../../isp2026/reference/output-tables.md#Generator-gas-consumption) shows how to calculate the fuel use from them.
+#
 # ## Where to go next
 #
 # - [2024 ISP source data index](../../source-data.md)

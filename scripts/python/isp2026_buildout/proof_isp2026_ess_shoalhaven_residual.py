@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS residual accounting - Shoalhaven proof and generic rule
+# # 2026 ISP ESS residual accounting - Shoalhaven proof and generic rule
 #
 # The FY2026-27 CNSW deep residual compares Core storage with named Shoalhaven
 # storage. Scheme-level energy is counted once; unit-level IASR energy rows do
@@ -26,7 +26,7 @@
 # \mathrm{residual} = \mathrm{Core} - \mathrm{named}.
 # $$
 #
-# Scope of the worked example: ISP 2026, CNSW, deep utility-scale storage,
+# Scope of the worked example: 2026 ISP, CNSW, deep utility-scale storage,
 # FY2026-27, where Shoalhaven is the named deep-storage scheme in the bucket.
 
 # %%

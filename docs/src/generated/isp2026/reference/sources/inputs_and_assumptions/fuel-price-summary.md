@@ -6,16 +6,16 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Fuel Price Summary`. Summary (calculated) of generator fuel costs.
+The `Fuel Price Summary` worksheet gives the fuel price of each generator in one scenario, calculated from AEMO's price forecasts, in real June 2025 dollars per GJ.
+The published workbook selects Step Change (`Fuel Price Summary!C7`), and [Coal and Biomass price](coal-and-biomass-price.md) and [Gas, Liquid fuel, H2 price](gas-liquid-fuel-h2-price.md) give the prices of all scenarios.
+The prices of gas generators already include the biomethane that AEMO assumes in the gas network, so blending it again counts it twice.
 
 
 ## How it is read
 
 ### Fuel-price scenario selection
 
-Records the workbook scenario selected for gas and coal/biomass prices.
-
-Table set ranges: title none; notes `Fuel Price Summary!B2:C3`; table `Fuel Price Summary!B7:C9`.
+The table is in `Fuel Price Summary!B7:C9`, and its notes are in `B2:C3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -45,11 +45,9 @@ Fuel-price scenario selection: 2 rows × 2 columns [Fuel Price Summary!B7:C9]
 | Coal price scenario | Step Change |
 
 
-### mapping from ISP scenarios to gas and coal and biomass price scenarios
+### Price scenarios of each ISP scenario
 
-Maps workbook scenarios to the gas and coal/biomass price scenarios.
-
-Table set ranges: title none; notes none; table `Fuel Price Summary!H7:U9`.
+The table is in `Fuel Price Summary!H7:U9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -58,7 +56,7 @@ Table set ranges: title none; notes none; table `Fuel Price Summary!H7:U9`.
 ````julia
 fuel_price_summary_consultant_scenario_mapping = parse_table_set(
     "Fuel Price Summary",
-    "mapping from ISP scenarios to gas and coal and biomass price scenarios";
+    "Price scenarios of each ISP scenario";
     title_range = nothing,
     note_ranges = String[],
     table_range = "H7:U9",
@@ -76,7 +74,7 @@ show_table(fuel_price_summary_consultant_scenario_mapping)
 </details>
 ```
 
-mapping from ISP scenarios to gas and coal and biomass price scenarios: 2 rows × 4 columns [Fuel Price Summary!H7:U9]
+Price scenarios of each ISP scenario: 2 rows × 4 columns [Fuel Price Summary!H7:U9]
 
 | Consultant mapping field | Step Change | Slower Growth | Accelerated Transition |
 |:--|:--|:--|:--|
@@ -86,7 +84,7 @@ mapping from ISP scenarios to gas and coal and biomass price scenarios: 2 rows �
 
 ### Existing generator fuel prices
 
-Table set ranges: title `Fuel Price Summary!B11:AK11`; notes none; table `Fuel Price Summary!B12:AK738`.
+The table is in `Fuel Price Summary!B12:AK738`, and its title is in `B11:AK11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -125,7 +123,7 @@ Existing generator fuel prices: 726 rows × 36 columns [Fuel Price Summary!B12:A
 
 ### New entrant fuel prices
 
-Table set ranges: title `Fuel Price Summary!B743:AK743`; notes none; table `Fuel Price Summary!B744:AK1268`.
+The table is in `Fuel Price Summary!B744:AK1268`, and its title is in `B743:AK743`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -161,6 +159,11 @@ New entrant fuel prices: 524 rows × 36 columns [Fuel Price Summary!B744:AK1268]
 | MEL SAT - Distributed Resources | New Entrant | VIC | Solar | Not Applicable | Solar | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | SEV SAT - Distributed Resources | New Entrant | VIC | Solar | Not Applicable | Solar | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
+
+## How ParseISP uses it
+
+ParseISP writes the price of FY2025–26 to `Generator.cfuel` and uses it in `Generator.cvar`.
+Both columns have one value for all scenarios and years, and [Operating cost](../../../tutorials/operating-cost.md#Other-generators,-years,-and-costs) shows how to get the price of another scenario or year.
 
 ## Where to go next
 

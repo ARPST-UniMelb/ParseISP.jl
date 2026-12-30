@@ -3,8 +3,10 @@
 #
 # ## What this is
 #
-# The `Battery & Plug-in EVs` sheet gives battery and plug-in electric vehicle uptake and
-# energy consumption for driving purposes, by region and scenario.
+# The `Battery & Plug-in EVs` worksheet gives the number of battery and plug-in hybrid electric vehicles in use, and the electricity that they use for driving.
+# The electricity is the total of all charging types, and [`BEV_PHEV_Charge_Type (%)`](../iasr_ev/bev-phev-charge-type.md) gives the share of each type.
+# The electricity does not include network losses, which AEMO's half-hourly `EV` trace includes ([Network losses](../../demand-components.md#Network-losses)).
+# The `WEM` rows are for Western Australia, which is not in the NEM.
 # [Electric vehicles](../../../../shared/source-material/electric-vehicles.md) explains the subject and how ParseISP uses it.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
@@ -22,7 +24,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Battery & Plug-in EVs!B7:E7`; notes `Battery & Plug-in EVs!L2:M2`, `Battery & Plug-in EVs!B3:B4`; table `Battery & Plug-in EVs!B8:E9`.
+# The table is in `Battery & Plug-in EVs!B8:E9`, its title is in `B7:E7`, and its notes are in `L2:M2` and `B3:B4`.
 
 
 battery_and_plug_in_evs_consultant_forecast_mapping = parse_table_set(
@@ -36,7 +38,7 @@ show_table(battery_and_plug_in_evs_consultant_forecast_mapping)
 
 # ### BEV and PHEV energy
 #
-# Table set ranges: title `Battery & Plug-in EVs!B11:AH11`; notes `Battery & Plug-in EVs!B12:AH12`; table `Battery & Plug-in EVs!B14:AH62`.
+# The table is in `Battery & Plug-in EVs!B14:AH62`, its title is in `B11:AH11`, and its notes are in `B12:AH12`.
 
 
 battery_and_plug_in_evs_bev_and_phev_energy = parse_table_set(
@@ -50,7 +52,7 @@ show_table(battery_and_plug_in_evs_bev_and_phev_energy)
 
 # ### BEV and PHEV uptake
 #
-# Table set ranges: title `Battery & Plug-in EVs!B64:AH64`; notes `Battery & Plug-in EVs!B65:AH65`; table `Battery & Plug-in EVs!B67:AH115`.
+# The table is in `Battery & Plug-in EVs!B67:AH115`, its title is in `B64:AH64`, and its notes are in `B65:AH65`.
 
 
 battery_and_plug_in_evs_bev_and_phev_uptake = parse_table_set(
@@ -64,7 +66,10 @@ show_table(battery_and_plug_in_evs_bev_and_phev_uptake)
 
 # ## How ParseISP uses it
 #
-# `schedule`. Read by `read_isp2026_ev_subregional_energy`.
+# ParseISP divides AEMO's regional traces of EV charging on static profiles (`EV`) and coordinated EV charging (`EVVPP`) between the subregions of each region in proportion to the electricity in this worksheet ([EV charging by subregion](../../ev-charging-by-subregion.md)).
+# The result for `EV` goes to the `DEM_<subregion>_EV` rows of `DER_pred_sched`.
+# The result for `EVVPP` goes to `EVVPP_load_poe<poe>_sched`, and ParseISP subtracts it from AEMO's demand to calculate `Demand_load_poe<poe>_sched`.
+# `EVVPP_energy_sched` and `EVVPP_lmax_sched` use the same shares.
 
 # ## Where to go next
 #

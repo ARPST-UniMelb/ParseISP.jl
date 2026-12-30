@@ -1,180 +1,167 @@
 # Output data model
 
-A ParseISP build writes static asset tables and time-varying schedule tables, as CSV, Arrow, or both.
+ParseISP writes two kinds of table:
 
-Static tables give the identity and fixed attributes of buses, demand nodes, distributed energy resources, generators, storage, and lines.
-Schedule tables give the quantities that change with scenario and time, keyed by the asset identifier, `scenario`, and `date`.
-[Domain concepts](../concepts.md) explains how the two relate.
-The [2026 ISP preprocessing workflow](isp2026-preprocessing.md) and the [2026 ISP pipeline map](../maintainers/isp2026-pipeline.md) show which source feeds each table.
-This page describes the 2026 ISP build; the [2024 ISP overview](isp2024.md#Output-conventions) lists where the 2024 ISP build differs.
+- **A static table** has one row for each asset, such as a generator or a line.
+- **A schedule** gives the values that change over time, by scenario and date.
 
-## Demand VOLL convention
+In every schedule, a value applies until the next row of the same asset and scenario.
+Each file starts with the values at the start of its period, so it can be read without the earlier files.
+An asset without a row on the first date has its static value until its first row.
+[Reading schedules](../generated/isp2026/tutorials/reading-schedules.md) shows how to fill in the dates between rows.
 
-`Demand.voll` is the NEM market price cap (MPC) in the first year of the edition's schedules, a package convention that no ISP workbook gives.
-The AEMC uses MPC for the cap once called VoLL ([reliability terminology](https://www.aemc.gov.au/media/60555)), and for 1 July 2026 to 30 June 2027 it is [\$23,200/MWh](https://www.aemc.gov.au/sites/default/files/2026-02/Schedule%20of%20reliability%20settings%20-%202026-27%20financial%20year.pdf).
+[Output tables](../generated/isp2026/reference/output-tables.md) lists every table and column, and the sections below cover the ones that are easy to misread.
+This page describes the 2026 ISP. The [2024 ISP overview](isp2024.md#Output-conventions) gives the differences of the 2024 ISP.
 
-## Reference-node buses and interconnector losses
+## Energy for a day, month, or year
 
-`Bus.ref` is true on each region's reference-node bus, SQ, SNW, MEL, CSA, and TAS, from the regional reference nodes table on the inputs workbook's `Network representation` sheet.
-Each region's demand-side participation (DSP) `DER` rows sit on this bus.
+Most schedules give a load, a limit, an inflow, or a number of units, which applies at every time step.
+Four schedules give the energy for a whole period instead:
 
-AEMO publishes the inter-regional loss estimate (`ICL`) per region only, so `Demand_icl_poe<poe>_sched` covers the demand rows on the `ref` buses, and `Demand.icl` is true on those rows.
+| Schedule | Each value is the energy for | Unit |
+| --- | --- | --- |
+| `GasOfftake_limit_sched` | One day | GJ |
+| `Electrolyser_energy_sched` | One calendar month | MWh |
+| `EVVPP_energy_sched` | One financial year | MWh |
+| `DataCentre_energy_sched` | One financial year | TWh |
 
-## Demand and coordinated EV charging
+These values also apply until the next row, but fill them forward by day, month, or financial year, and not by half-hour.
+For example, domestic hydrogen in Tasmania needs 8,891 MWh in July 2030 in Step Change.
+The schedule has no row for August, so August needs another 8,891 MWh.
 
-The build writes `Demand_load_poe<poe>_sched`, `Demand_load_modelling_poe<poe>_sched`, and `Demand_icl_poe<poe>_sched`, and the coordinated EV charging (`EVVPP`) table with its load, energy, and power schedules.
-`EVVPP.lmax` and `EVVPP.energy` are nominal zeros, like `Demand.load_`, and the schedules give the values.
-[2026 ISP: Demand schedules](isp2026-demand-schedules.md) defines each schedule and lists which combination a model reads.
+Each value is for the whole period, even when the file covers only part of it.
+The row on 1 January 2042 gives the energy for all of FY2041–42, not for the six months that remain.
+
+## Value of lost load
+
+`Demand.voll` is the cost of load shedding in \$/MWh.
+ParseISP sets it to the value of customer reliability (VCR) that AEMO uses for the NEM region of each demand row, because AEMO values load shedding with the VCR:
+
+> "VCRs are used in cost benefit analysis to quantify market benefits arising from changes in involuntary load shedding when comparing investment options." ([2025 Inputs, Assumptions and Scenarios Report, p. 158](../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=158))
+
+The inputs workbook gives the VCR of each region in real 2025 dollars, from \$19,296/MWh in TAS to \$36,356/MWh in VIC ([`Financial parameters`](../generated/isp2026/reference/sources/inputs_and_assumptions/financial-parameters.md)).
+AEMO's 2026 ISP PLEXOS models use the same values, rounded to 1 \$/MWh, as the `VoLL` of each region.
+
+`Demand.price_cap` is the NEM market price cap for FY2026–27, [\$23,200/MWh](https://www.aemc.gov.au/sites/default/files/2026-02/Schedule%20of%20reliability%20settings%20-%202026-27%20financial%20year.pdf), which is the same in every region.
+The AEMC once called this cap VoLL ([reliability terminology](https://www.aemc.gov.au/media/60555)).
+The cap is lower than the VCR of every region except TAS, so a model that uses the cap as the cost of load shedding sheds load at a lower price than AEMO's models do in the other four regions.
+AEMO's PLEXOS models leave the `Price Cap` of each region at the PLEXOS default, 1E+30 \$/MWh, which is no cap in practice.
+
+## Reference nodes
+
+AEMO gives demand-side participation and interconnector losses for each region, and not for each subregion.
+ParseISP places both on the bus that contains the region's reference node, which is SQ, SNW, MEL, CSA, or TAS ([Regional reference nodes](isp2026-demand-schedules.md#Regional-reference-nodes)).
+`Bus.ref` is `true` for these five buses, and `Demand.icl` is `true` for their demand rows.
+
+## Line transfer limits
+
+On a Hot Day in 2030, up to 5,325 MW can flow from South East Victoria (SEV) to Greater Melbourne and Geelong (MEL), and up to 7,100 MW can flow the other way.
+The −1,775 MW in [`Network capability!M60`](../generated/isp2026/reference/sources/inputs_and_assumptions/network-capability.md#Committed-project-transfer-capability-uplift) is the [reduction in the limit towards Melbourne](../generated/isp2026/reference/known-issues-in-aemo-inputs.md#Network) from 7,100 to 5,325 MW.
+
+The workbook and [ParseISP's line schedules](../generated/isp2026/tutorials/reading-schedules.md#Line-transfer-limits) give both limits as non-negative values in MW.
+If flow is positive from `id_bus_from` to `id_bus_to`, the bounds are ``-\mathrm{rvcap} \leq \mathrm{flow} \leq \mathrm{fwcap}``, or −7,100 to +5,325 MW in this example.
+
+## Demand
+
+[ParseISP demand schedules](isp2026-demand-schedules.md#Choosing-demand-schedules) shows which schedules each kind of model reads.
+The static columns `Demand.load_`, `EVVPP.lmax`, and `EVVPP.energy` are always zero, because the values are in the schedules.
 
 ## Annual data-centre energy
 
-With `assets = [:Demand]` (also selected by default), the 2026 ISP build writes `DataCentre_energy_sched.csv` and/or `.arrow` alongside the other schedules in `ODP/ref<reftrace>/schedule-<tag>/`.
-The source is the Inputs and Assumptions workbook's [`Data Centre Forecasts`](../generated/isp2026/reference/sources/inputs_and_assumptions/data-centre-forecasts.md) sheet.
-The columns are `id,id_area,scenario,date,value`; `id_area` uses the same NEM region IDs as `Bus.id_area`.
-No static DataCentre table is required.
-`value` retains the source's **TWh per financial year**, unlike the MWh used by storage and EV energy schedules.
-The forecast is independent of weather reference year and demand POE and has no POE filename suffix.
-The [Electricity Demand Forecasting Methodology, p. 9](../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=9) lists data centres as a business segment of the consumption forecast, so the 2026 demand schedules already include this load.
-This schedule reports it separately and is not added to or subtracted from demand; adding it to the demand schedules would count it twice.
-
-Each output window is independently usable: its first row for each area/scenario is at the resolved window start, carrying the annual budget already in force.
-The date may therefore be in any month.
-Subsequent rows contain only changed values at financial-year boundaries inside the window; equal consecutive values are coalesced.
-A boundary exactly at the window start determines the seed once, and an internal `Problem` boundary does not require another seed when the value is unchanged.
-Historical events before the window are not included, and separate windows each receive their own initial seed.
-
-For a slice from 15 March to 10 September 2027, the March seed carries the full FY 2026–27 budget, followed by the FY 2027–28 budget at 1 July if its value differs.
-An August–September slice needs only an August seed carrying the applicable budget.
-Partial-year slices do not prorate annual totals.
-When consecutive financial years have the same budget, the absence of a July change row does not combine their budgets: determine the financial year from the query timestamp.
-Forward-filled values remain annual-budget parameters; summing them across time steps does not give consumed energy.
-Deriving interval consumption or average MW requires an additional load-shape assumption.
-
-The reader retains FY 2025–26 to 2054–55, while ordinary model exports follow the 2026 ISP horizon, 1 July 2026 to 30 June 2050, and the requested scenarios/windows.
-Missing required budgets fail with source context rather than using zero or a static default.
+`DataCentre_energy_sched` gives AEMO's forecast of the electricity use of data centres in each NEM region, in TWh per financial year ([`Data Centre Forecasts`](../generated/isp2026/reference/sources/inputs_and_assumptions/data-centre-forecasts.md)).
+AEMO forecasts data centres as part of business demand ([Electricity Demand Forecasting Methodology, p. 9](../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=9)), so the demand schedules already contain this energy.
+The forecast shows how much of the demand comes from data centres.
+[What the remainder contains](../generated/isp2026/reference/demand-components.md#What-the-remainder-contains) lists the other loads in the same part of AEMO's demand, and [Other demand-side outputs](isp2026-demand-schedules.md#Other-demand-side-outputs) shows which ParseISP outputs are already in the demand schedules.
 
 ## Electrolysers and arc furnaces
 
-With `assets = [:Electrolyser]` (also selected by default), the 2026 ISP build writes the static `Electrolyser` table and three schedules.
-`Electrolyser` has one row per electrolyser in the 2026 ISP PLEXOS models: 26 `BASELOAD`, 27 `DOMESTIC`, and 24 `COMMODITIES`.
-`id_rez` gives the electrolyser's renewable energy zone (REZ), `id_bus` the node it draws from, and `id_hdem` the hydrogen demand a flexible electrolyser serves.
-Each REZ with electrolysers has exactly one `BASELOAD` row, so for baseload `id_ely` and `id_rez` map one to one.
-Several REZs share one bus; [Fixed demand by bus](../generated/isp2026/tutorials/fixed-demand-by-bus.md#Electrolyser-baseload-by-REZ) sums the baseload per bus and shows the REZs on each bus.
-Several flexible electrolysers can serve one hydrogen demand, and one demand can span several buses.
+Electrolysers in the 2026 ISP have two loads:
 
-| Schedule | Key | Value | Source |
-| --- | --- | --- | --- |
-| `Electrolyser_lmax_sched` | `id_ely`, flexible rows | Maximum load, MW per financial year | PLEXOS `Max Load`. Summed per subregion and use, it is at least the Core `Electrolyzer Capacity`, and up to 0.74 MW larger in Slower Growth domestic FY2029-30 to FY2031-32. Core has no REZ split |
-| `Electrolyser_load_sched` | `id_ely`, baseload rows | Fixed load, MW per financial year | IASR balance of plant, 5.4% of the REZ's flexible `lmax` |
-| `Electrolyser_energy_sched` | `id_hdem` | Electricity to consume in the calendar month, MWh | IASR hydrogen (Mt) × Alkaline electrolyser rate (kWh/kg) × IASR monthly profile, then fitted within `lmax` (below) |
+- **The flexible load** makes the hydrogen. AEMO models it as "additional flexible demand that has to meet energy consumption targets over a specified time period" ([2025 ISP Methodology, p. 14](../../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=14)), and the period is a calendar month.
+- **The baseload** runs the rest of the plant. The inputs workbook describes it as "assumed continuous load in addition to the hydrogen electricity demand" ([`Other hydrogen assumptions!B33`](../generated/isp2026/reference/sources/inputs_and_assumptions/other-hydrogen-assumptions.md)).
+
+`Electrolyser.type` is `DOMESTIC` or `COMMODITIES` for the flexible rows, and `BASELOAD` for the baseload rows.
+
+| Schedule | Value | Use |
+| --- | --- | --- |
+| `Electrolyser_energy_sched` | Electricity for each hydrogen demand (`id_hdem`) in a calendar month, in MWh: hydrogen (Mt) × electricity rate (kWh/kg) | The flexible electrolysers with the same `id_hdem` use this energy together, at times that the model chooses |
+| `Electrolyser_lmax_sched` | Maximum load of each flexible electrolyser, in MW: `Max Load` in AEMO's PLEXOS models | Power limit of each flexible electrolyser |
+| `Electrolyser_load_sched` | Baseload of each renewable energy zone (REZ), in MW: 5.4% of the maximum load of its flexible electrolysers | Add it to demand in every half-hour, as in [Fixed demand by bus](../generated/isp2026/tutorials/fixed-demand-by-bus.md) |
 
 !!! note "Baseload is not part of the monthly energy"
     `Electrolyser_load_sched` does not count toward `Electrolyser_energy_sched`.
-    Only the flexible electrolysers, within `Electrolyser_lmax_sched`, deliver the monthly energy; the baseload is an extra load on top.
+    Only the flexible electrolysers, within `Electrolyser_lmax_sched`, deliver the monthly energy; the baseload is an additional load.
+    Do not also add the 5% auxiliary load that the [`Auxiliary`](../generated/isp2026/reference/sources/inputs_and_assumptions/auxiliary.md#New-entrant-auxiliary-load) sheet gives for `Alkaline Electrolyser`; the 2026 ISP PLEXOS models give electrolysers no auxiliary load.
 
-`Electrolyser_load_sched` is only the fixed (baseload) part of electrolyser load.
-It is a constant demand: each MW value holds until the next row of the same `id_ely`, and [Fixed demand by bus](../generated/isp2026/tutorials/fixed-demand-by-bus.md) expands it to half-hours and adds it to the demand schedules.
-The flexible part is not a fixed series: a model dispatches each flexible electrolyser within its `Electrolyser_lmax_sched`, so that the electrolysers sharing an `id_hdem` together consume that month's `Electrolyser_energy_sched`.
-The 2026 ISP PLEXOS models apply the same split, with baseload as a `Fixed Load` and each hydrogen demand as a monthly energy constraint.
+The hydrogen demands follow the subregions and REZs of the PLEXOS models, which differ from the inputs workbook in two places ([Known issues in AEMO inputs](../generated/isp2026/reference/known-issues-in-aemo-inputs.md#Demand)).
 
-The hydrogen demands follow the PLEXOS models, which differ from the IASR in three places:
+Arc furnaces that make green steel are a separate, constant load.
+`Demand_furnace_sched` gives it in MW for each subregion, and no demand schedule contains it.
 
-- The IASR gives domestic hydrogen for GG and MEL, but no electrolyser serves them. Their hydrogen is in the CQ and WNV domestic demands, as in PLEXOS.
-- SA green-commodities hydrogen is consumed in REZs S1, S3, S5, and S7, split 10:30:50:10 as in PLEXOS. The IASR gives no REZ split.
-- The monthly values follow the IASR monthly profile, [fitted within `lmax`](#Fitting-monthly-energy-within-lmax). PLEXOS instead splits each financial year by the days in each month, so its monthly domestic energy differs by −10.2% to +7.7% per month and −0.89% to +1.14% per financial year.
+### Monthly hydrogen energy
 
-IASR export hydrogen is zero in every 2026 scenario, so no hydrogen demand serves export.
-Per financial year, `Electrolyser_energy_sched` plus the baseload energy is 0.007% to 1.41% below the Core `Electrolyzer Load` in all three scenarios.
+> "Domestic hydrogen is not assumed to be seasonal, as there is minimal use in residential and commercial sectors." (2026 inputs workbook, [`Hydrogen monthly profiles`](../generated/isp2026/reference/sources/inputs_and_assumptions/hydrogen-monthly-profiles.md))
 
-With `assets = [:Demand]`, the build also writes `Demand_furnace_sched`: the IASR electricity of arc furnaces for green steel as MW per financial year, keyed on the `id_dem` of each subregion with green-steel electricity.
-The 2026 ISP PLEXOS models represent each arc furnace as a fixed load at its subregion's node; it is not an electrolyser and has no hydrogen demand.
-No POE applies.
+`Electrolyser_energy_sched` therefore divides the hydrogen of each financial year between the months in two ways:
 
-Like `DataCentre_energy_sched`, each window's first row carries the value in force at the window start, and later rows give changes only.
+| Hydrogen | Share of the financial year in each month |
+| --- | --- |
+| Domestic | Days in the month ÷ days in the financial year |
+| Green commodities | The monthly profile in the same sheet |
 
-### Fitting monthly energy within `lmax`
+## Gas and steam generators
 
-With the IASR monthly profile, some months need more energy than the hydrogen demand's electrolysers can supply.
-In 635 of the 12,408 non-zero demand-months across the three scenarios from FY2026-27 to FY2049-50, a month's energy divided by its hours exceeds the summed `lmax` of the demand's electrolysers, by up to 10%, mostly in February, November, and September.
-No financial year's energy exceeds the summed `lmax` × the year's hours.
-PLEXOS's own monthly values never exceed its `Max Load`, because they are almost flat across the year.
+For each row of `Generator`, `tech` names the machine, and `type` names the kind of plant.
 
-After applying the IASR profile, ParseISP fits each hydrogen demand's months within its `lmax`, one month at a time from July to June:
+| Plant | Row | `tech` | `type` |
+| --- | --- | --- | --- |
+| Combined cycle, listed by turbine | Gas turbine | `GT` | `CCGT-GT` |
+| | Steam turbine | `ST` | `CCGT-ST` |
+| Combined cycle, listed as one plant | Whole plant | `CCGT` | `CCGT` or `CCGT with CCS` |
+| Open-cycle gas turbine | Gas turbine | `OCGT` | `OCGT (small GT)` or `OCGT (large GT)` |
+| Gas-fired steam turbine | Steam turbine | `ST` | `GPST` |
 
-1. A month above the summed `lmax` × its hours is capped at that value.
-2. The excess moves to the months 1, 2, … away within the same financial year, split evenly between the earlier and later month, each capped at its spare `lmax` × hours; whatever one side cannot take goes to the other.
+AEMO lists six combined-cycle stations by turbine: Condamine A, Darling Downs, Osborne, Pelican Point, Tamar Valley, and Townsville.
+The rows of each station have the same `Generator.name`.
 
-Each financial year's energy is unchanged, and months that already fit keep their IASR value unless they receive excess.
-No AEMO source gives this rule, and it assumes hydrogen can move between months, which the PLEXOS monthly equality constraint does not allow.
+Newport and Torrens Island B are the gas-fired steam turbines.
+The `Technology Type` column of the 2026 [`Summary Mapping`](../generated/isp2026/reference/sources/inputs_and_assumptions/summary-mapping.md) sheet calls them `CCGT - Steam Turbine`, but neither station has a gas turbine, and other columns of the same sheet call them `Gas-powered steam turbine`.
 
-## Gas and steam generator labels
+## Installed and available capacity
 
-`Generator.fuel` is `Gas` for natural gas, from the `Fuel type` column of the inputs workbook's Summary Mapping sheet.
+`Generator_capacity_sched` and `ESS_capacity_sched` give installed capacity.
+`ESS_capacity_sched` has no rows for coordinated customer storage (`VPP_CER_<subregion>`), and `ESS_pmax_sched` gives the power of this storage on each date.
+`Generator_pmax_sched` and `ESS_pmax_sched` give the power that is available on each date, after seasonal ratings and weather.
+`ESS_lmax_sched` gives the charging power of storage, which does not change with the season.
 
-A gas turbine (GT) burns gas and drives its generator directly, and a steam turbine (ST) runs on steam from a boiler or a heat-recovery steam generator.
-A combined-cycle gas turbine (CCGT) plant raises that steam from the exhaust of its gas turbines, so it always has a gas-turbine stage and a steam-turbine stage.
-`Generator.tech` names the technology of the equipment in a row, and `Generator.type` names its plant configuration.
+A `Generator` row can contain several identical units, and its schedules give the MW of one unit.
+For the power of the whole row, multiply by the number of units in `Generator_n_sched`, as [Capacity, unit count, and seasonal pmax](../generated/isp2026/tutorials/capacity-unit-count-and-seasonal-pmax.md) shows.
 
-| Generator row | Equipment in the row | `tech` | `type` |
-|---|---|---|---|
-| Gas-powered steam turbine, such as Newport and Torrens Island B | Gas-fired boiler driving a steam turbine | `ST` | `GPST` |
-| Gas-turbine stage of a combined cycle | Gas turbine whose exhaust raises steam for the steam stage | `GT` | `CCGT-GT` |
-| Steam-turbine stage of a combined cycle | Steam turbine driven by gas-turbine exhaust heat | `ST` | `CCGT-ST` |
-| Whole combined-cycle plant | Both stages | `CCGT` | Plant type, such as `CCGT` or `CCGT with CCS` |
-| Other generators, such as OCGT and coal | As published | Edition technology label | Edition type label |
-
-### Combined-cycle stages
-
-The inputs workbook publishes six combined-cycle stations as separate gas-turbine and steam-turbine stages.
-
-| Station | Gas-turbine stages | Steam-turbine stage |
-|---|---|---|
-| Condamine A | `CPSA_GT1`, `CPSA_GT2` | `CPSA_ST` |
-| Darling Downs | `DDPS1_GT1`, `DDPS1_GT2`, `DDPS1_GT3` | `DDPS1_ST` |
-| Osborne | `OsborneGT` | `OsborneST` |
-| Pelican Point | `PPCCGTGT1`, `PPCCGTGT2` | `PPCCGTST` |
-| Tamar Valley Combined Cycle | `TVCC201_GT` | `TVCC201_ST` |
-| Townsville Power Station | `YABULU` | `YABULU2` |
-
-Each stage is its own row with its own capacity, outage, and operating values, and no `Generator` field links a steam-turbine stage to its gas turbines.
-Swanbank E, Tallawarra, Yarwun Cogen, and new-entrant CCGT candidates are published as whole plants and written as `CCGT` rows.
-
-### Newport and Torrens Island B
-
-The 2026 workbook's Summary Mapping sheet labels Newport (`NPS`) and Torrens Island B (`TORRB1` to `TORRB4`) `CCGT - Steam Turbine`.
-These units have no gas turbine, and the same workbook's maintenance category names them `Gas-powered steam turbine`, so ParseISP writes them as `tech = ST` and `type = GPST`.
-
-## Capacity schedules and nullable ESS fields
-
-`Generator_capacity_sched` and `ESS_capacity_sched` give installed power capability in MW, never null.
-`Generator_pmax_sched`, `ESS_pmax_sched`, and `ESS_lmax_sched` give the operating limit after any weather conditioning.
-
-The `ESS` columns `emax_nom`, `emax_derating_ann` (fraction per year), and `emax_derating_const` (lifetime-average fraction) are filled only for generic New Entrant BESS rows, as [Domain concepts](../concepts.md#Named-BESS-and-generic-new-entrant-storage) explains.
-Other rows write an empty CSV field or an Arrow null, not zero.
-Booleans are `true` and `false` in CSV and Arrow.
+The columns for battery degradation, `ESS.emax_nom`, `ESS.emax_derating_ann`, and `ESS.emax_derating_const`, have values only for [new batteries that are not named projects](../concepts.md#Named-BESS-and-generic-new-entrant-storage).
+For all other storage, the three columns are empty, not zero.
 
 ## Hydro inflow schedules
 
-`Generator_inflow_sched` and `ESS_inflow_sched` are step schedules.
-Each row gives a value and the date it takes effect, and that value holds until the next row for the same asset and scenario.
-A source row is written at its own timestamp, every half-hour or hour for a half-hourly trace, the 1st of each month for a monthly trace, and 1 July for an annual energy limit.
-A gap in a source trace holds the previous value.
-Each problem window, such as 1 January to 30 June or 1 July to 31 December, starts with a row carrying the value in force at its first timestamp, so one schedule file can be read without earlier files.
+`Generator_inflow_sched` and `ESS_inflow_sched` give water as power, in MW for one unit.
+Multiply by the number of units and the hours to get [energy](../generated/isp2026/analyses/hydro-inflow-by-financial-year.md).
 
-`value` is a rate in MW for one unit of the asset (`Generator.n` or `ESS.n`), not an energy.
-The [energy over an interval](../generated/isp2026/analyses/hydro-inflow-by-financial-year.md) is `value` times the interval's duration in hours, in MWh.
+AEMO models hydro generators with one of two methods ([2025 ISP Methodology, p. 32](../../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=32)), so the MW have two meanings:
 
-Several ISP input types are converted into this one MW-equivalent rate:
+| AEMO's method | AEMO's input | Value (MW) |
+| --- | --- | --- |
+| "Storage management": the model decides when to use the water in each storage | Natural inflow trace, in m³/s | Water flowing into the storage: flow × `Efficiency Incr` in AEMO's PLEXOS model (MW per m³/s), divided between the units of the storage by capacity, or by `emax` in `ESS` |
+| "Energy constraints", which "place maximum annual, monthly or seasonal energy limits on individual generators" | Annual energy limit (`MaxEnergyYear`), in GWh | Average power that uses the whole limit: limit × 1,000 ÷ hours in the financial year |
 
-| ISP input | Source unit | Conversion to `value` (MW) |
-|---|---|---|
-| Natural inflow trace (half-hourly or monthly) | m³/s | flow × released `Efficiency Incr` (MW per m³/s), split across the storage's units by capacity (ESS: by `emax`) |
-| Annual energy limit (`MaxEnergyYear`) | GWh per financial year | GWh × 1000 ÷ hours in that financial year: the average power that uses exactly the limit |
+[Hydro storage and cascades](../generated/isp2026/reference/hydro-storage-and-cascades.md) gives the method of each station.
 
-The second row is an average power standing in for an energy budget, not a physical inflow.
-A financial year runs from 1 July to 30 June and has 8,760 hours, or 8,784 when it contains 29 February, so a whole year of the row's value adds up to the published limit.
-A calendar-year schedule overlaps two financial years and so carries two limits, each written as its own row; a consumer that budgets energy by calendar year has to apportion them itself.
+- **Stations with both inputs:** AEMO publishes an inflow trace and an annual limit for some stations, and ParseISP uses only the trace.
+- **Annual limits:** treat the limit as an energy budget for the financial year, and not as a limit on the power in each hour. A calendar year overlaps two financial years, so its schedule contains two limits.
+- **Gaps:** a gap in an inflow trace takes the previous value.
+- **Historical reference years:** with a historical `reftrace`, the same [hydrological year](isp2026-preprocessing.md#Weather-and-seasons) repeats in every financial year.
 
-By default, 2026 builds net negative natural inflow rates against nearby positive inflow, conserving volume, and `net_negative_hydro_inflow = false` keeps them ([details](../api.md#negative-hydro-inflow)).
-By default, a 2026 storage below others also receives their natural inflow, and `cascade_hydro_inflow = false` keeps each storage's own trace ([details](../api.md#hydro-cascades)).
-At a 60-minute schedule timestep, a half-hourly trace takes the mean of each adjacent pair of half-hours, at the start of the hour.
+By default, the 2026 ISP inflow differs from AEMO's traces in two ways:
+
+- **Negative inflow:** ParseISP offsets negative values with the positive inflow around them ([Negative hydro inflow](../api.md#Negative-hydro-inflow)).
+- **Cascades:** Murray 2, Upper Tumut 2, and Tumut 3 also receive the inflow of the stations above them ([Hydro cascades](../api.md#Hydro-cascades)). A model that passes water from one station to the next needs `cascade_hydro_inflow = false`, so that it does not count the water twice.
+
+AEMO applied a climate factor to the hydro inflow of the 2024 ISP and removed it for the 2026 ISP, and ParseISP follows each edition by default ([Hydro climate factor](../api.md#Hydro-climate-factor)).

@@ -3,7 +3,13 @@
 #
 # ## What this is
 #
-# `BEV_PHEV_Profile_kW (Weekend)`. The weekend charging profile for battery and plug-in hybrid electric vehicles, in kW, by scenario, region, vehicle type, charge type, and interval.
+# The `BEV_PHEV_Profile_kW (Weekend)` worksheet gives the average half-hourly charging of battery and plug-in hybrid electric vehicles on a weekend, in kW per vehicle, by region, vehicle type, and charging type.
+# The averages include the vehicles that do not charge on that day, so they are much lower than the power of a charger ([2025 IASR, p. 96](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=96)).
+# The worksheet has one set of profiles for all scenarios and years, and AEMO describes them as indicative and for a weekend in January 2040 in Step Change (`BEV_PHEV_Profile_kW (Weekend)!B3`).
+# The Vehicle to Grid and Vehicle to Home profiles contain only the charging for driving, not the energy that the vehicles later discharge (`BEV_PHEV_Profile_kW (Weekend)!B4`).
+# TOU Dynamic charging has no profile here, because AEMO places it in periods of low demand when it creates the demand traces (`BEV_PHEV_Profile_kW (Weekend)!B5`).
+# Vehicle to Grid charging also has no fixed hours (`BEV_PHEV_Profile_kW (Weekend)!B5`), so it can be at other hours than its profiles show.
+# [EV charging trace](../../known-issues-in-aemo-inputs.md#EV-charging-trace) compares these profiles with AEMO's half-hourly `EV` trace.
 # [Electric vehicles](../../../../shared/source-material/electric-vehicles.md) explains the subject and how ParseISP uses it.
 
 using DataFrames
@@ -22,10 +28,6 @@ ParseISPDocUtils.sheet_spec_table(
     "BEV_PHEV_Profile_kW (Weekend)",
 )
 #-
-
-# ## How ParseISP uses it
-#
-# `schedule`. Read by `_isp2026_ev_profiles` when `build_ISP26_datasets` builds EV schedules.
 
 # ## Where to go next
 #

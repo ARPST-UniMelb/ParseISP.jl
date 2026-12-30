@@ -1,7 +1,6 @@
 """Common abstraction for one semantic ParseISP source definition."""
 abstract type SourceSpec end
 
-"""Expected column metadata for a source table."""
 struct ColumnSpec
     name::String
     required::Bool
@@ -29,12 +28,8 @@ function ColumnSpec(;
     )
 end
 
-"""Excel workbook source location and expected table schema.
-
-`title_range` is the table's title cell range. `note_ranges` holds associated workbook text: notes, footnotes, sources, qualifications and contextual headings such as scenario, section or group labels, including sub-table titles when `cell_range` spans several tables.
-Notes may reuse cells from their own table, such as year headers needed to interpret an annotation. The description states that column relationship; flattened note strings do not preserve empty-cell positions.
-`consumer` names the ParseISP reader that uses the source, or `nothing` when the
-spec only documents the table.
+"""
+Excel workbook source location and expected table schema. `title_range` is the table's title cell range. `note_ranges` holds associated text: notes, footnotes, sources, and contextual headings. Notes may reuse their own table's cells. Flattened notes lose empty-cell positions, so `description` states which column each note concerns. `consumer` names the ParseISP reader that uses the source, or `nothing` when the spec only documents the table.
 """
 struct XlsxSourceSpec <: SourceSpec
     id::Symbol
@@ -131,6 +126,11 @@ function resolve_source_pattern(pattern::AbstractString; replacements...)
     return resolved
 end
 
+"""
+    ParseISP.source_path(root, spec; replacements...)
+
+Return the normalised workbook or CSV path under `root`. Replace placeholders by keyword, e.g. `scenario="Step Change"` for `{scenario}`. Unresolved placeholders raise an `ArgumentError`. The file need not exist.
+"""
 source_path(root::AbstractString, spec::XlsxSourceSpec; replacements...) =
     normpath(root, resolve_source_pattern(spec.workbook; replacements...))
 
@@ -224,11 +224,21 @@ function register_source_specs!(specs::SourceSpec...)
     return nothing
 end
 
+"""
+    ParseISP.source_specs(edition::Integer)
+
+Return source specifications for an edition year (e.g. `2026`) in ID order, or an empty vector for unregistered years.
+"""
 function source_specs(edition::Integer)
     specs = SourceSpec[spec for spec in SOURCE_SPECS if spec.edition == Int(edition)]
     return sort!(specs; by = spec -> string(spec.id))
 end
 
+"""
+    ParseISP.source_spec(id, edition::Integer)
+
+Look up a source by name or symbol and edition year, e.g. `ParseISP.source_spec(:network_capability, 2024)`. Unknown pairs raise a `KeyError`.
+"""
 function source_spec(id, edition::Integer)
     source_id = Symbol(id)
     matches = filter(spec -> spec.id == source_id, source_specs(edition))

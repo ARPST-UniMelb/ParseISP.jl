@@ -6,14 +6,19 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Connection cost`. Cost to connect different generation technologies.
+The `Connection cost` worksheet gives the cost of connecting a new project to the grid, in \$/kW, in addition to its [build cost](build-costs.md) (`Connection cost!B3`).
+The costs are those of Step Change in FY2025–26, in real 2025 dollars, and [Connection cost forecasts](connection-cost-forecasts.md) gives the other scenarios and years.
+They leave out system strength, which [Power System Security](power-system-security.md) gives in \$/kW (`Connection cost!B60`).
+In [New Entrant Data Summary](new-entrant-data-summary.md), AEMO also multiplies the connection cost by the [locational cost factor](locational-cost-factors.md) of the technology.
 
 
 ## How it is read
 
 ### Initial connection costs (\$/kW), Wind and solar connection costs
 
-Table set ranges: title `Connection cost!B6:J6`; notes `Connection cost!B2:B4`, `Connection cost!B58:J61`; table `Connection cost!B7:J57`.
+Five offshore zones have `-` instead of a cost, because the build cost of offshore wind already includes the connection (`Connection cost!B61`).
+
+The table is in `Connection cost!B7:J57`, its title is in `B6:J6`, and its notes are in `B2:B4` and `B58:J61`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -50,9 +55,12 @@ Initial connection costs (\$/kW), Wind and solar connection costs: 50 rows × 8 
 | N9a | Hunter-Central Coast | NSW | 330 | 400 | 5 | 55.0917 | 137.7293 |
 
 
-### Initial other-generation regional connection costs (\$/kW) by region. Row 64 records table note markers by technology column (C/E: 2; G/H/N: 3).
+### Connection costs of other generation by region (\$/kW)
 
-Table set ranges: title `Connection cost!B62:R62`; notes `Connection cost!B2:B4`, `Connection cost!B64:R64`, `Connection cost!B70:R73`; table `Connection cost!B63:R69`.
+The row `Table Note Number` contains the numbers of AEMO's notes, and not costs.
+Distributed resources solar and batteries are mid-scale projects (`Connection cost!B73`).
+
+The table is in `Connection cost!B63:R69`, its title is in `B62:R62`, and its notes are in `B2:B4`, `B64:R64`, and `B70:R73`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -61,7 +69,7 @@ Table set ranges: title `Connection cost!B62:R62`; notes `Connection cost!B2:B4`
 ````julia
 connection_cost_other_generation_regional_connection_costs = parse_table_set(
     "Connection cost",
-    "Initial other-generation regional connection costs (\$/kW) by region. Row 64 records table note markers by technology column (C/E: 2; G/H/N: 3).";
+    "Connection costs of other generation by region (\$/kW)";
     title_range = "B62:R62",
     note_ranges = ["B2:B4", "B64:R64", "B70:R73"],
     table_range = "B63:R69",
@@ -73,7 +81,7 @@ show_table(connection_cost_other_generation_regional_connection_costs)
 </details>
 ```
 
-Initial other-generation regional connection costs (\$/kW) by region. Row 64 records table note markers by technology column (C/E: 2; G/H/N: 3).: 6 rows × 17 columns [Connection cost!B63:R69]
+Connection costs of other generation by region (\$/kW): 6 rows × 17 columns [Connection cost!B63:R69]
 
 | Region | CCGT | CCGT with CCS | OCGT (small GT) | OCGT (large GT) | Distributed resources solar | Distributed resources batteries | Biomass | Battery storage (1hr storage) | Battery storage (2hrs storage) | Battery storage (4hrs storage) | Battery Storage (8hrs storage) | Pumped Hydro (10hrs storage) | Pumped Hydro (24hrs storage) | Pumped Hydro (48hrs storage) | Alkaline Electrolyser | BOTN - Cethana |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|

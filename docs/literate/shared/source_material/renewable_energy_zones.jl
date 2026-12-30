@@ -2,7 +2,7 @@
 # # Renewable energy zones
 #
 # A [renewable energy zone (REZ)](../../isp2026/analyses/rez-weather-points.md) is an area with good wind or solar resource where AEMO plans new generation and the network to connect it.
-# AEMO gives each REZ an identifier, a name, a NEM region, and an ISP subregion, and sets [build limits and connection costs](../../isp2024/analyses/rez-resource-versus-connection-cost.md) for it.
+# AEMO gives each REZ an identifier, a name, a NEM region, and an ISP subregion, and sets build limits and connection costs for it.
 #
 # ## Where it is published
 #
@@ -14,4 +14,4 @@
 # ## How ParseISP uses it
 #
 # ParseISP maps each REZ to its ISP subregion and adds its solar and wind capacity to that subregion's `LSPV_<subregion>` and `WIND_<subregion>` rows.
-# A REZ identifier can keep its code across editions while its name or boundary changes, so each edition reads its own zone table.
+# Some REZ IDs name a different zone in the 2024 ISP, so a comparison of the two editions needs the table in [New in 2026 ISP](../../../editions/isp2026-new.md#Renewable-energy-zones).

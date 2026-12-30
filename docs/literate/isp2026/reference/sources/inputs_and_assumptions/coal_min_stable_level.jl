@@ -3,8 +3,14 @@
 #
 # ## What this is
 #
-# `Coal Min Stable Level`. Coal generator minimum stable levels.
-# [Generator operating assumptions](../../../../shared/source-material/generator-operation.md) explains the subject and how ParseISP uses it.
+# The `Coal Min Stable Level` worksheet gives three minimum stable levels for each coal unit (`Coal Min Stable Level!B4:B6`):
+#
+# - `IASR 2023 (Backcasting)`: the level in the previous report, for models of past years.
+# - `Typical Lowest Band`: the power that a unit typically offers at its lowest price, when the risk of negative prices is not material.
+# - `Minimum Continuous Operating Level`: the lowest power that a unit could offer continuously as the risk of negative prices grows.
+#
+# The levels do not cover two-shifting, in which a unit goes offline and comes back within 12 hours (`Coal Min Stable Level!B8` and `B61`).
+# The output of a coal unit can therefore also be zero for some hours.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -21,7 +27,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Coal generator minimum stable levels
 #
-# Table set ranges: title `Coal Min Stable Level!B2:G2`; notes `Coal Min Stable Level!B3:G8`, `Coal Min Stable Level!B10:G10`, `Coal Min Stable Level!B58:G63`; table `Coal Min Stable Level!B12:G57`.
+# The table is in `Coal Min Stable Level!B12:G57`, its title is in `B2:G2`, and its notes are in `B3:G8`, `B10:G10`, and `B58:G63`.
 
 
 coal_min_stable_level_coal_generator_minimum_stable_levels = parse_table_set(
@@ -36,7 +42,8 @@ show_table(coal_min_stable_level_coal_generator_minimum_stable_levels)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `read_isp2026_coal_minimum_stable_level`.
+# ParseISP writes the `Minimum Continuous Operating Level`, the lowest of the three, to `Generator.pmin`.
+# [Generator operating assumptions](../../../../shared/source-material/generator-operation.md) compares it with the `Typical Lowest Band`.
 
 # ## Where to go next
 #

@@ -212,12 +212,27 @@ function write_network_workbook(path)
         ],
     )
 
+    representation_rows = Any[
+        Any["Flow path", "Line representation"],
+        (
+            Any[label, "Placeholder (1 circuit)"] for
+            label in sort!(collect(keys(ParseISP._ISP26_LINE_KEYS_BY_FLOW_PATH)))
+        )...,
+    ]
+
     XLSX.openxlsx(path, mode = "w") do workbook
         capability_sheet =
             write_network_sheet!(workbook, "Network capability", 8, 2, capability_rows)
         write_network_capacity_revision_rows!(capability_sheet)
         write_network_sheet!(workbook, "Transmission Reliability", 7, 2, reliability_rows)
         write_network_sheet!(workbook, "Flow path augmentation options", 11, 2, option_rows)
+        write_network_sheet!(
+            workbook,
+            "Network representation",
+            5,
+            2,
+            representation_rows,
+        )
     end
     #! format: on
     return path
@@ -228,20 +243,20 @@ end
         workbook = write_network_workbook(joinpath(directory, "inputs.xlsm"))
 
         sources = _isp2026_test_sources(workbook)
-        capability = ParseISP.read_isp2026_network_capability(sources)
+        network_sources = ParseISP.read_isp2026_network_sources(sources)
+        capability = network_sources.capability
         @test capability.source_row == collect(8:25)
         @test capability[!, Symbol("Flow path")][1:2] == ["CQ-NQ", "Unknown corridor"]
         @test capability[1, Symbol("Forward constraint")] == "Forward constraint"
         @test capability[1, Symbol("Reverse constraint")] == "Reverse constraint"
         @test ismissing(capability[2, :Notes])
 
-        uplift = ParseISP.read_isp2026_network_capability_uplift(sources)
+        uplift = network_sources.uplift
         @test uplift.source_row == collect(53:60)
         @test uplift[3, Symbol("HumeLink forward (MW)")] == 331
         @test uplift[3, Symbol("Western Renewables Link reverse (MW)")] == 342
 
-        committed_projects =
-            ParseISP.read_isp2026_network_capability_committed_projects(sources)
+        committed_projects = network_sources.committed_projects
         @test committed_projects.source_row == collect(140:148)
         @test committed_projects[5, Symbol("Service date")] == Date(2026, 5, 1)
 

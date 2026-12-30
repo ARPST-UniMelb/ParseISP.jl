@@ -6,32 +6,15 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Heat rates`. Efficiency of conversion of fuel to output for thermal generators.
+The `Heat rates` worksheet gives the average fuel use of thermal generators for each MWh generated, at the higher heating value (`Heat rates!B3`).
+At low output, most generators use more fuel per MWh, and [`Affine Heat rates`](affine-heat-rates.md) gives the values for that calculation (`Heat rates!B4`).
 
 
 ## How it is read
 
-### Overview
-
-Text source ranges: title `Heat rates!B2:B2`; notes `Heat rates!B3:C5`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-heat_rates_overview_title = read_source_range("Heat rates", "B2:B2");
-heat_rates_overview_notes =
-    [read_source_range("Heat rates", cell_range) for cell_range in ["B3:C5"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Existing, committed, anticipated, and additional generators
 
-Table set ranges: title `Heat rates!B7:D7`; notes `Heat rates!B3:B4`, `Heat rates!B70:D73`; table `Heat rates!B8:D69`.
+The table is in `Heat rates!B8:D69`, its title is in `B7:D7`, and its notes are in `B3:B4` and `B70:D73`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -70,7 +53,7 @@ existing, committed, anticipated, and additional generators: 61 rows × 3 column
 
 ### New entrant heat rates
 
-Table set ranges: title `Heat rates!F7:G7`; notes `Heat rates!B3:B4`, `Heat rates!F15:G16`; table `Heat rates!F8:G14`.
+The table is in `Heat rates!F8:G14`, its title is in `F7:G7`, and its notes are in `B3:B4` and `F15:G16`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -102,6 +85,10 @@ new entrant heat rates: 6 rows × 2 columns [Heat rates!F8:G14]
 | Biomass | 17.37 |
 | Hydrogen reciprocating engines | 11.7031 |
 
+
+## How ParseISP uses it
+
+`Generator.hrate` contains these values, and [Generator gas consumption](../../../../isp2026/reference/output-tables.md#Generator-gas-consumption) shows how to calculate the fuel use from them.
 
 ## Where to go next
 

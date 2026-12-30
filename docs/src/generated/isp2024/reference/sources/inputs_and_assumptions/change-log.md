@@ -6,14 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Change Log`. Records changes made across workbook releases.
+The `Change Log` worksheet lists what AEMO changed in each version of the workbook since February 2019.
+The version number is only in the first row of its changes, and version 6, for the final 2024 ISP, starts in `Change Log!B424`.
+An entry can be out of date, because a later version can change the same values again.
 
 
 ## How it is read
 
 ### Version history
 
-Table set ranges: title `Change Log!B2:D2`; notes none; table `Change Log!B3:D442`.
+The table is in `Change Log!B3:D442`, and its title is in `B2:D2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

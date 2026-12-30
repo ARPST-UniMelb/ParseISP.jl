@@ -15,7 +15,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS — named IASR depth vs Core booking depth
+# # 2026 ISP ESS — named IASR depth vs Core booking depth
 #
 # A station-level `technology_depth → core_accounting_depth` map reconciles
 # per-depth named residuals with the utility-scale aggregate.

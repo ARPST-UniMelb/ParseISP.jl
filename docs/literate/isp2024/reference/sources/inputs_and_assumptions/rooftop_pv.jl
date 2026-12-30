@@ -3,7 +3,12 @@
 #
 # ## What this is
 #
-# `Rooftop PV`. Rooftop PV capacity and generation forecast.
+# The `Rooftop PV` worksheet gives the capacity and annual generation of rooftop PV, the systems below 100 kW.
+# It excludes PV non-scheduled generation (PVNSG), which the [`PVNSG`](pvnsg.md) worksheet gives.
+# ParseISP's `RTPV_<subregion>` generators cover both ([Rooftop PV in the Generator tables](../../../tutorials/rooftop-pv-generators.md)).
+# The capacity is at 30 June, the end of the financial year, and the energy is the generation of the whole year (`Rooftop PV!B5`).
+# Using the capacity on 30 June to calculate the annual capacity factor therefore understates it when capacity grows during the year.
+# The capacity already includes the loss of output as panels age ([2023 IASR, p. 69](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=69)), so reducing it again counts the ageing twice.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,25 +23,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Overview
-#
-# Text source ranges: title `Rooftop PV!B2:B2`; notes `Rooftop PV!B3:B5`.
-
-rooftop_pv_overview_title = read_source_range("Rooftop PV", "B2:B2");
-rooftop_pv_overview_notes =
-    [read_source_range("Rooftop PV", cell_range) for cell_range in ["B3:B5"]];
-
-# ### Source note
-#
-# Text source ranges: title `Rooftop PV!K2:K2`; notes `Rooftop PV!L2:L2`.
-
-rooftop_pv_source_note_title = read_source_range("Rooftop PV", "K2:K2");
-rooftop_pv_source_note_notes =
-    [read_source_range("Rooftop PV", cell_range) for cell_range in ["L2:L2"]];
-
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Rooftop PV!B6:B6`; notes `Rooftop PV!B2:B4`, `Rooftop PV!K2:L2`; table `Rooftop PV!B7:E8`.
+# The table is in `Rooftop PV!B7:E8`, its title is in `B6`, and its notes are in `B2:B4` and `K2:L2`.
 
 rooftop_pv_consultant_forecast_mapping = parse_table_set(
     "Rooftop PV",
@@ -47,17 +36,9 @@ rooftop_pv_consultant_forecast_mapping = parse_table_set(
 )
 show_table(rooftop_pv_consultant_forecast_mapping)
 
-# ### Capacity overview
-#
-# Text source ranges: title `Rooftop PV!B10:B10`; notes `Rooftop PV!B11:B11`.
-
-rooftop_pv_capacity_overview_title = read_source_range("Rooftop PV", "B10:B10");
-rooftop_pv_capacity_overview_notes =
-    [read_source_range("Rooftop PV", cell_range) for cell_range in ["B11:B11"]];
-
 # ### Rooftop PV (Capacity, MW) — Progressive Change
 #
-# Table set ranges: title `Rooftop PV!B13:B13`; notes `Rooftop PV!B2:B5`, `Rooftop PV!K2:L2`, `Rooftop PV!B10:B11`; table `Rooftop PV!B14:AG19`.
+# The table is in `Rooftop PV!B14:AG19`, its title is in `B13`, and its notes are in `B2:B5`, `K2:L2`, and `B10:B11`.
 
 rooftop_pv_capacity_progressive_change = parse_table_set(
     "Rooftop PV",
@@ -70,7 +51,7 @@ show_table(rooftop_pv_capacity_progressive_change)
 
 # ### Rooftop PV (Capacity, MW) — Step Change
 #
-# Table set ranges: title `Rooftop PV!B21:B21`; notes `Rooftop PV!B2:B5`, `Rooftop PV!K2:L2`, `Rooftop PV!B10:B11`; table `Rooftop PV!B22:AG27`.
+# The table is in `Rooftop PV!B22:AG27`, its title is in `B21`, and its notes are in `B2:B5`, `K2:L2`, and `B10:B11`.
 
 rooftop_pv_capacity_step_change = parse_table_set(
     "Rooftop PV",
@@ -83,7 +64,7 @@ show_table(rooftop_pv_capacity_step_change)
 
 # ### Rooftop PV (Capacity, MW) — Green Energy Exports
 #
-# Table set ranges: title `Rooftop PV!B29:B29`; notes `Rooftop PV!B2:B5`, `Rooftop PV!K2:L2`, `Rooftop PV!B10:B11`; table `Rooftop PV!B30:AG35`.
+# The table is in `Rooftop PV!B30:AG35`, its title is in `B29`, and its notes are in `B2:B5`, `K2:L2`, and `B10:B11`.
 
 rooftop_pv_capacity_green_energy_exports = parse_table_set(
     "Rooftop PV",
@@ -94,17 +75,9 @@ rooftop_pv_capacity_green_energy_exports = parse_table_set(
 )
 show_table(rooftop_pv_capacity_green_energy_exports)
 
-# ### Energy overview
-#
-# Text source ranges: title `Rooftop PV!B37:B37`; notes `Rooftop PV!B38:B38`.
-
-rooftop_pv_energy_overview_title = read_source_range("Rooftop PV", "B37:B37");
-rooftop_pv_energy_overview_notes =
-    [read_source_range("Rooftop PV", cell_range) for cell_range in ["B38:B38"]];
-
 # ### Rooftop PV (Energy, GWh) — Progressive Change
 #
-# Table set ranges: title `Rooftop PV!B40:B40`; notes `Rooftop PV!B2:B5`, `Rooftop PV!K2:L2`, `Rooftop PV!B37:B38`; table `Rooftop PV!B41:AG46`.
+# The table is in `Rooftop PV!B41:AG46`, its title is in `B40`, and its notes are in `B2:B5`, `K2:L2`, and `B37:B38`.
 
 rooftop_pv_energy_progressive_change = parse_table_set(
     "Rooftop PV",
@@ -117,7 +90,7 @@ show_table(rooftop_pv_energy_progressive_change)
 
 # ### Rooftop PV (Energy, GWh) — Step Change
 #
-# Table set ranges: title `Rooftop PV!B48:B48`; notes `Rooftop PV!B2:B5`, `Rooftop PV!K2:L2`, `Rooftop PV!B37:B38`; table `Rooftop PV!B49:AG54`.
+# The table is in `Rooftop PV!B49:AG54`, its title is in `B48`, and its notes are in `B2:B5`, `K2:L2`, and `B37:B38`.
 
 rooftop_pv_energy_step_change = parse_table_set(
     "Rooftop PV",
@@ -130,7 +103,7 @@ show_table(rooftop_pv_energy_step_change)
 
 # ### Rooftop PV (Energy, GWh) — Green Energy Exports
 #
-# Table set ranges: title `Rooftop PV!B56:B56`; notes `Rooftop PV!B2:B5`, `Rooftop PV!K2:L2`, `Rooftop PV!B37:B38`; table `Rooftop PV!B57:AG62`.
+# The table is in `Rooftop PV!B57:AG62`, its title is in `B56`, and its notes are in `B2:B5`, `K2:L2`, and `B37:B38`.
 
 rooftop_pv_energy_green_energy_exports = parse_table_set(
     "Rooftop PV",

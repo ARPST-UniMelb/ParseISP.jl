@@ -3,7 +3,10 @@
 #
 # ## What this is
 #
-# `Fuel cell EVs`. Fuel cell electric vehicles uptake.
+# The `Fuel cell EVs` worksheet gives the number of fuel cell electric vehicles (FCEVs) in use.
+# These vehicles run on hydrogen, so the electricity in [`Battery & Plug-in EVs`](battery-plug-in-evs.md) does not include them.
+# [`FCEV_Numbers`](../iasr_ev/fcev-numbers.md) gives the numbers by vehicle type.
+# The `WEM` rows are for Western Australia, which is not in the NEM.
 # [Electric vehicles](../../../../shared/source-material/electric-vehicles.md) explains the subject and how ParseISP uses it.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
@@ -21,7 +24,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Fuel cell EVs!B7:E7`; notes none; table `Fuel cell EVs!B8:E9`.
+# The table is in `Fuel cell EVs!B8:E9`, and its title is in `B7:E7`.
 
 
 fuel_cell_evs_consultant_forecast_mapping = parse_table_set(
@@ -35,7 +38,7 @@ show_table(fuel_cell_evs_consultant_forecast_mapping)
 
 # ### Fuel-cell EV uptake
 #
-# Table set ranges: title `Fuel cell EVs!B11:AH11`; notes `Fuel cell EVs!B12:AH12`; table `Fuel cell EVs!B14:AH62`.
+# The table is in `Fuel cell EVs!B14:AH62`, its title is in `B11:AH11`, and its notes are in `B12:AH12`.
 
 
 fuel_cell_evs_fuel_cell_ev_uptake = parse_table_set(

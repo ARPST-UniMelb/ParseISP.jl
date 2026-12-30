@@ -3,7 +3,10 @@
 #
 # ## What this is
 #
-# `Lead time and project life`. Modelled limitations impacting build timings within the expansion modelling.
+# The `Lead time and project life` worksheet gives the shortest time before a new project of each technology can operate (`Lead time and project life!B3`), and the length of its life.
+# The total lead time is the sum of the development, lead, and construction times, rounded to whole years (`Lead time and project life!B32`).
+# Onshore wind, batteries, and large-scale solar PV have a development time of 0 because of the existing development activity in these technologies (`Lead time and project life!B29`).
+# The economic life is the time in which a project pays off its build cost, and the technical life is the time before it needs a refurbishment or retires (`Lead time and project life!B33:B34`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -20,7 +23,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Development, construction and total lead times, and economic and technical lives by technology (years)
 #
-# Table set ranges: title `Lead time and project life!B2:B2`; notes `Lead time and project life!B3:B5`, `Lead time and project life!B27:B34`; table `Lead time and project life!B7:H26`.
+# The table is in `Lead time and project life!B7:H26`, its title is in `B2`, and its notes are in `B3:B5` and `B27:B34`.
 
 lead_time_and_project_life = parse_table_set(
     "Lead time and project life",
@@ -30,17 +33,6 @@ lead_time_and_project_life = parse_table_set(
     table_range = "B7:H26",
 )
 show_table(lead_time_and_project_life)
-
-# ### Source notes 1
-#
-# Text source ranges: title `Lead time and project life!B31:B31`; notes `Lead time and project life!B32:B34`.
-
-lead_time_and_project_life_text_01_title =
-    read_source_range("Lead time and project life", "B31:B31");
-lead_time_and_project_life_text_01_notes = [
-    read_source_range("Lead time and project life", cell_range) for
-    cell_range in ["B32:B34"]
-];
 
 # ## Where to go next
 #

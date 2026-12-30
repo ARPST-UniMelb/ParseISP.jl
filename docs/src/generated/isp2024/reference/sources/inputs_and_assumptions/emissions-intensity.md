@@ -6,30 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Emissions intensity`. Existing, Committed, Anticipated, Additional generators (Scope 1 emissions intensity, kg/MWh as-generated).
+The `Emissions intensity` worksheet gives the Scope 1 emissions of each generator, in kg CO₂-e for each MWh generated.
+The values of gas generators do not include the biomethane that AEMO expects in the gas network (`Emissions intensity!B78`).
+AEMO's ISP model multiplies them by the factor of each scenario and year in [`GPG emissions reduction - BioM`](gpg-emissions-reduction-biom.md).
+`Kogan Gas` and `SA Hydrogen Turbine` have their own factors for hydrogen in [`H2 GPG_emissions reduction`](h2-gpg-emissions-reduction.md) (`Emissions intensity!B79`).
 
 
 ## How it is read
 
-### Overview
-
-Text source ranges: title `Emissions intensity!B2:B2`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-emissions_intensity_overview_title = read_source_range("Emissions intensity", "B2:B2");
-````
-
-```@raw html
-</details>
-```
-
 ### Existing emissions intensity
 
-Table set ranges: title `Emissions intensity!B4:D4`; notes `Emissions intensity!B5:D5`, `Emissions intensity!B74:D79`; table `Emissions intensity!B7:D73`.
+The table is in `Emissions intensity!B7:D73`, its title is in `B4:D4`, and its notes are in `B5:D5` and `B74:D79`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -68,7 +55,7 @@ existing emissions intensity: 66 rows × 3 columns [Emissions intensity!B7:D73] 
 
 ### New entrant emissions intensity
 
-Table set ranges: title `Emissions intensity!F4:I4`; notes `Emissions intensity!F5:I5`, `Emissions intensity!F27:I27`; table `Emissions intensity!F7:G26`.
+The table is in `Emissions intensity!F7:G26`, its title is in `F4:I4`, and its notes are in `F5:I5` and `F27:I27`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -107,7 +94,9 @@ new entrant emissions intensity: 19 rows × 2 columns [Emissions intensity!F7:G2
 
 ## How ParseISP uses it
 
-`static`. Read by `generator_emissions_intensity`.
+ParseISP writes the values to `Generator.co2`.
+For new gas generators, `Generator.co2` also includes AEMO's biomethane factor for Green Energy Exports in FY2051–52.
+[Operating cost](../../../tutorials/operating-cost.md#Other-generators,-years,-and-costs) lists the generators whose `co2` needs a correction, and shows how to get the emissions of another scenario or year.
 
 ## Where to go next
 

@@ -80,13 +80,13 @@ function track_navigation(registry_pages, track, overview_title, overview_path)
     return navigation
 end
 
-function shared_source_pages(registry_pages)
+function shared_pages(registry_pages, data_layer)
     pages = sort(
         filter(
             page ->
                 is_published(page) &&
                 page.track == "shared" &&
-                page.data_layer == "source-data",
+                page.data_layer == data_layer,
             registry_pages,
         );
         by = page -> (page.nav_order, page.id),
@@ -97,7 +97,7 @@ end
 function shared_lifecycle_navigation(registry_pages)
     #! format: off
     source_pages = Any["AEMO ISP source material" => "editions/source-material.md"]
-    append!(source_pages, shared_source_pages(registry_pages))
+    append!(source_pages, shared_pages(registry_pages, "source-data"))
     push!(source_pages, "Trace coverage" => "editions/trace-coverage.md")
     push!(
         source_pages,
@@ -110,6 +110,7 @@ function shared_lifecycle_navigation(registry_pages)
             "Domain concepts" => "concepts.md",
             "Output data model" => "editions/output-data-model.md",
             "Assumptions and scope" => "assumptions.md",
+            shared_pages(registry_pages, "pisp-dataset")...,
         ],
     ]
     #! format: on
@@ -150,10 +151,10 @@ function registry_navigation(registry_pages)
         only(entry for entry in isp2026_navigation if entry.first == "Reference and inputs")
     insert!(
         reference.second,
-        2,
-        "Demand schedules" => "editions/isp2026-demand-schedules.md",
+        3,
+        "ParseISP demand schedules" => "editions/isp2026-demand-schedules.md",
     )
-    insert!(reference.second, 3, "Demand reductions in DER" => "editions/isp2026-der.md")
+    insert!(reference.second, 4, "Demand reductions in DER" => "editions/isp2026-der.md")
     push!(navigation, "2026 ISP" => isp2026_navigation)
     # The latest edition comes first; earlier editions sit under "Older editions".
     push!(

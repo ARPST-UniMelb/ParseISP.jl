@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Data Centre Forecasts`. Forecast of electricity consumption from data centre growth.
+# The `Data Centre Forecasts` worksheet gives the annual electricity consumption of existing and new data centres.
+# AEMO forecasts data centres as part of business demand ([Electricity Demand Forecasting Methodology, p. 9](../../../../../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=9)), so the demand schedules already contain this energy.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +21,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Data Centre Forecasts!B6:E6`; notes `Data Centre Forecasts!B3:B4`; table `Data Centre Forecasts!B7:E8`.
+# The table is in `Data Centre Forecasts!B7:E8`, its title is in `B6:E6`, and its notes are in `B3:B4`.
 
 
 data_centre_forecasts_consultant_forecast_mapping = parse_table_set(
@@ -34,7 +35,7 @@ show_table(data_centre_forecasts_consultant_forecast_mapping)
 
 # ### Data-centre demand (TWh) — Slower Growth
 #
-# Table set ranges: title `Data Centre Forecasts!B10:AF10`; notes `Data Centre Forecasts!B3:B4`; table `Data Centre Forecasts!B11:AF16`.
+# The table is in `Data Centre Forecasts!B11:AF16`, its title is in `B10:AF10`, and its notes are in `B3:B4`.
 
 
 data_centre_forecasts_data_centre_demand_slower_growth = parse_table_set(
@@ -48,7 +49,7 @@ show_table(data_centre_forecasts_data_centre_demand_slower_growth)
 
 # ### Data-centre demand (TWh) — Step Change
 #
-# Table set ranges: title `Data Centre Forecasts!B18:AF18`; notes `Data Centre Forecasts!B3:B4`; table `Data Centre Forecasts!B19:AF24`.
+# The table is in `Data Centre Forecasts!B19:AF24`, its title is in `B18:AF18`, and its notes are in `B3:B4`.
 
 
 data_centre_forecasts_data_centre_demand_step_change = parse_table_set(
@@ -62,7 +63,7 @@ show_table(data_centre_forecasts_data_centre_demand_step_change)
 
 # ### Data-centre demand (TWh) — Accelerated Transition
 #
-# Table set ranges: title `Data Centre Forecasts!B26:AF26`; notes `Data Centre Forecasts!B3:B4`; table `Data Centre Forecasts!B27:AF32`.
+# The table is in `Data Centre Forecasts!B27:AF32`, its title is in `B26:AF26`, and its notes are in `B3:B4`.
 
 
 data_centre_forecasts_data_centre_demand_accelerated_transition = parse_table_set(
@@ -74,6 +75,11 @@ data_centre_forecasts_data_centre_demand_accelerated_transition = parse_table_se
 )
 show_table(data_centre_forecasts_data_centre_demand_accelerated_transition)
 
+
+# ## How ParseISP uses it
+#
+# ParseISP writes the values to `DataCentre_energy_sched`, in TWh per financial year for each region.
+# The schedule shows how much of the demand comes from data centres ([Annual data-centre energy](../../../../../editions/output-data-model.md#Annual-data-centre-energy)).
 
 # ## Where to go next
 #

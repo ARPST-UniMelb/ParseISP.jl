@@ -3,7 +3,10 @@
 #
 # ## What this is
 #
-# `Reserves`. Minimum reserve levels for reliable regional supply.
+# The `Reserves` worksheet gives the minimum firm capacity above the 10% POE maximum demand that each region needs in AEMO's capacity outlook model ([2023 ISP Methodology, p. 44](../../../../../../../data/ISP24/pisp-reports/2023-isp-methodology.pdf#page=44)).
+# A region can also use firm capacity of its neighbours, within the limits of the interconnectors (`Reserves!B3`).
+# Each value is the summer peak rating of the largest unit in the region in FY2023–24 (`Reserves!B14`).
+# AEMO can change the value for each year after its time-sequential modelling, so that the region meets the reliability standard (`Reserves!B6`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -20,7 +23,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Initial regional reserve
 #
-# Table set ranges: title `Reserves!B2:B2`; notes `Reserves!B3:B6`, `Reserves!B14:B14`; table `Reserves!B8:C13`.
+# The table is in `Reserves!B8:C13`, its title is in `B2`, and its notes are in `B3:B6` and `B14`.
 
 reserves_initial_regional_reserve = parse_table_set(
     "Reserves",

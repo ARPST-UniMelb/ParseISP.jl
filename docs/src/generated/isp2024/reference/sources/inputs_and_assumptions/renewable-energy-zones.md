@@ -6,14 +6,18 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Renewable Energy Zones`. Candidate Renewable Energy Zones (identifiers, names, NEM/NTNDP zones, ISP subregions and regional cost-zone mappings).
+The `Renewable Energy Zones` worksheet lists the renewable energy zones (REZs) that AEMO considers for new wind and solar farms, with the subregion and the cost zone of each one.
+The cost zone selects the factor in [Locational Cost Factors](locational-cost-factors.md) that multiplies the build cost.
+The digit after a cost zone is the number of a note (`Renewable Energy Zones!B53:B59`), so `Low1` is the cost zone `Low`.
+Offshore zones have the cost zone `Low`, because their build cost is already for an offshore place (`Renewable Energy Zones!B58`).
+The workbook also contains maps of the REZs and of the cost zones, and AEMO publishes the REZ boundaries as a KMZ file (`Renewable Energy Zones!B5`).
 
 
 ## How it is read
 
 ### Candidate renewable energy zones
 
-Table set ranges: title `Renewable Energy Zones!B2:B2`; notes `Renewable Energy Zones!B3:B5`; table `Renewable Energy Zones!B7:G50`.
+The table is in `Renewable Energy Zones!B7:G50`, its title is in `B2`, and its notes are in `B3:B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -50,65 +54,10 @@ candidate renewable energy zones: 43 rows × 6 columns [Renewable Energy Zones!B
 | N1 | North West NSW | NSW | NNS | NNSW | Medium |
 
 
-### Rez map
-
-Text source ranges: title `Renewable Energy Zones!I2:I2`; notes `Renewable Energy Zones!I41:O47`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-renewable_energy_zones_rez_map_title = read_source_range("Renewable Energy Zones", "I2:I2");
-renewable_energy_zones_rez_map_notes =
-    [read_source_range("Renewable Energy Zones", cell_range) for cell_range in ["I41:O47"]];
-````
-
-```@raw html
-</details>
-```
-
-### Regional cost zone map
-
-Text source ranges: title `Renewable Energy Zones!Q2:Q2`; notes `Renewable Energy Zones!Q41:W45`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-renewable_energy_zones_regional_cost_zone_map_title =
-    read_source_range("Renewable Energy Zones", "Q2:Q2");
-renewable_energy_zones_regional_cost_zone_map_notes =
-    [read_source_range("Renewable Energy Zones", cell_range) for cell_range in ["Q41:W45"]];
-````
-
-```@raw html
-</details>
-```
-
-### Rez notes
-
-Text source ranges: title `Renewable Energy Zones!B52:B52`; notes `Renewable Energy Zones!B53:B59`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-renewable_energy_zones_rez_notes_title =
-    read_source_range("Renewable Energy Zones", "B52:B52");
-renewable_energy_zones_rez_notes_notes =
-    [read_source_range("Renewable Energy Zones", cell_range) for cell_range in ["B53:B59"]];
-````
-
-```@raw html
-</details>
-```
-
 ## How ParseISP uses it
 
-`schedule`. Read by `renewable_energy_zones`.
+ParseISP uses the ISP subregion of each zone to choose the weather traces for the `Generator` rows `LSPV_<subregion>` and `WIND_<subregion>`.
+In `Generator_pmax_sched`, the trace of a zone applies to the capacity that AEMO's Core outlook has in that zone, except for named farms, which have their own traces.
 
 ## Where to go next
 

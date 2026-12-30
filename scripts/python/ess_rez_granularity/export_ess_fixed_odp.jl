@@ -47,7 +47,7 @@ function export_fixed_ess2024(root, output)
                 [
                     filter(
                         :CDP => ==("CDP14"),
-                        ParseISP._read_isp_core_outlook(Val(2024), root, kind, scenario),
+                        ParseISP._read_isp_core_outlook(ISP24(), root, kind, scenario),
                     ) for scenario = 1:3
                 ]...,
             ) for kind in (:capacity, :storage_capacity, :storage_energy, :rez_capacity)
@@ -55,7 +55,7 @@ function export_fixed_ess2024(root, output)
     )
     prepared = ParseISP._isp2024_prepared_build(
         ParseISP.isp2024_source_paths(root = root);
-        id_registry = ParseISP.StaticIDRegistry(2024),
+        id_registry = ParseISP.StaticIDRegistry(ISP24()),
         core_outlooks = outlooks,
         scenarios = [1, 2, 3],
     )
@@ -80,13 +80,13 @@ end
 
 function export_fixed_ess2026(root, output)
     println("2026: reading the adopted production inputs, without writing source caches")
-    outlooks = ParseISP._read_core_outlooks(root, 2026)
+    outlooks = ParseISP._read_core_outlooks(root, ISP26())
     sources = ParseISP._isp2026_prepare_static_sources(root; core_outlooks = outlooks)
     tables = ParseISP._isp2026_prepare_static_tables(
         root,
         sources;
         scenarios = [1, 2, 3],
-        static_id_registry = ParseISP.StaticIDRegistry(2026),
+        static_id_registry = ParseISP.StaticIDRegistry(ISP26()),
         cascade_hydro_inflow = true,
     )
     export_fixed_ess_rows(
@@ -193,8 +193,10 @@ function export_ess_fixed_odp()
     source_files = [
         "src/parsers/ParseISP-2024core.jl",
         "src/parsers/ParseISP-2026core.jl",
+        "src/parsers/ParseISP-2026core-static.jl",
         "src/parsers/ParseISP-new-entrant-storage.jl",
         "src/parsers/ParseISP-2024odp-storage.jl",
+        "src/parsers/ParseISP-2026storage.jl",
         "src/parsers/ParseISP-2026odp-storage.jl",
         "src/parameters/ess2026ISP.jl",
     ]

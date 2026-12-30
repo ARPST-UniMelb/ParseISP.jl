@@ -4,20 +4,18 @@ EditURL = "../../../../literate/shared/source_material/hydro_inflows_and_energy_
 
 # Hydro inflows and energy constraints
 
-A hydro generator's output is limited by the water that reaches its storage.
-AEMO publishes the natural inflows to each scheme and annual energy limits for some stations.
-The [2023 IASR, pp. 97–98](../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=97) names the inputs workbook as the source of monthly, annual, and seasonal inflows.
+AEMO publishes the inflows, releases, or outflows of the major hydro schemes, and annual energy limits for some stations.
+The inputs and assumptions workbook "provides the annual and seasonal variation in hydro inflows for key hydro schemes" ([2025 IASR, p. 127](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=127)), and the PLEXOS models read the inflow from traces.
 
 ## Where it is published
 
-The [`Hydro Scheme Inflows`](../../isp2026/reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md) worksheet of the inputs and assumptions workbook gives the inflows of the major schemes for each historical reference year.
-The inflow traces and annual energy limits (`MaxEnergyYear`) are published inside each scenario's `Traces/hydro` folder in the 2024 ISP PLEXOS model archive, and in a separate `2026-isp-hydro-traces.zip` archive shared by all three scenarios in the 2026 ISP.
+The [`Hydro Scheme Inflows`](../../isp2026/reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md) worksheet of the inputs and assumptions workbook gives the monthly inflows or releases of the major schemes in historical reference years.
+The inflow traces and the annual energy limits (`MaxEnergyYear`) are in `2026-isp-hydro-traces.zip`, which the three scenarios share.
 The [2024 ISP source data](../../isp2024/reference/source-data.md) page lists the 2024 ISP sources.
 
 ## How ParseISP uses it
 
-ParseISP writes inflows and energy limits as MW rates in `Generator_inflow_sched` and `ESS_inflow_sched`.
-The [output data model](../../../editions/output-data-model.md#Hydro-inflow-schedules) gives the unit of each schedule and how each ISP input is converted, and each edition's overview lists its own conversions.
-Package mappings fill in values that no AEMO table gives in ready form, and [AEMO ISP source coverage and ownership](coverage-and-ownership.md) lists each one.
-Each edition's preprocessing workflow names the ones its build uses.
-[2026 ISP: Hydro storage, energy limits and cascades](../../isp2026/reference/hydro-storage-and-cascades.md) describes where each 2026 station's energy limit comes from, how the PLEXOS model connects stations through water, and how ParseISP represents those cascades.
+`Generator_inflow_sched` and `ESS_inflow_sched` give the inflows and the energy limits in MW.
+In the 2026 ISP, the values come from the hydro traces, and not from `Hydro Scheme Inflows`.
+The [output data model](../../../editions/output-data-model.md#Hydro-inflow-schedules) explains what the MW mean for each kind of input, and the [2024 ISP overview](../../../editions/isp2024.md#Hydro-inflow) gives the conversions of the 2024 ISP.
+[2026 ISP: Hydro storage, energy limits, and cascades](../../isp2026/reference/hydro-storage-and-cascades.md) describes where each 2026 station's energy limit comes from, how the PLEXOS model connects stations through water, and how ParseISP represents those cascades.

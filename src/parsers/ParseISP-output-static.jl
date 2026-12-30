@@ -1,5 +1,3 @@
-"""Shared static Bus and Demand output processors."""
-
 function _static_output_value_valid(value, value_type)
     if value_type <: AbstractVector
         return value isa AbstractVector &&
@@ -42,7 +40,6 @@ function _validate_static_output_table(table::DataFrame, schema, label::Abstract
     return nothing
 end
 
-"""Validate static output schemas, finite numeric values, unit counts and foreign keys."""
 function validate_static_outputs(ts::ParseISPtimeStatic)::Nothing
     for (table, schema, label, id_field) in (
         (ts.bus, MOD_BUS, "Bus", :id_bus),
@@ -156,7 +153,13 @@ function _require_complete_values(values, fields, label::AbstractString)
     return nothing
 end
 
-function _project_output_dataframe(values, fields)
+function _project_output_dataframe(ordered, values, fields, label, require_complete)
+    for (field, _) in fields
+        haskey(values, field) && continue
+        values[field] =
+            hasproperty(ordered, field) ? ordered[!, field] : fill(missing, nrow(ordered))
+    end
+    require_complete && _require_complete_values(values, fields, "normalized $label output")
     return DataFrame(
         [field => _typed_column(values[field], type) for (field, type) in fields];
         makeunique = false,
@@ -169,7 +172,17 @@ function _append_identity_output!(
     projected,
     id_field::Symbol,
     ids::AbstractDict,
+    label::AbstractString,
 )
+    if isempty(target) && names(projected) != names(target)
+        throw(
+            ArgumentError(
+                "$label output columns $(names(projected)) do not match empty target columns $(names(target)); " *
+                "projected-only = $(setdiff(names(projected), names(target))), " *
+                "target-only = $(setdiff(names(target), names(projected)))",
+            ),
+        )
+    end
     for (offset, row) in enumerate(eachrow(sort(rows, :output_order)))
         id = Int(ids[string(row.asset_key)])
         projected[offset, id_field] = id
@@ -272,7 +285,6 @@ _static_sort_generator_rows(rows, bus_rows, bus_ids) = _static_sort_rows(
 _static_sort_ess_rows(rows, bus_rows, bus_ids) =
     _static_sort_rows(rows, bus_rows, bus_ids; asset = "ESS", fields = (:tech, :type))
 
-"""Return the static ID identity rows: `universe` plus the `rows` it lacks."""
 _static_identity_rows(rows, universe) =
     unique(vcat(universe, rows; cols = :union), :asset_key)
 
@@ -337,20 +349,31 @@ function _unit_retirement_events(rows)
     return events
 end
 
-function _append_identity_events!(target, ordered, ids, id_field::Symbol, value_type)
+function _append_identity_events!(
+    target,
+    ordered,
+    ids,
+    id_field::Symbol,
+    value_type,
+    field = :value,
+)
     names = (:id, id_field, :scenario, :date, :value)
     next_id = _next_schedule_id(target)
-    for (offset, row) in enumerate(eachrow(ordered))
+    rows = ordered isa AbstractDataFrame ? eachrow(ordered) : ordered
+    for row in rows
+        value = row[field]
+        field != :value && ismissing(value) && continue
         push!(
             target,
             NamedTuple{names}((
-                next_id + offset - 1,
+                next_id,
                 Int(ids[string(row.asset_key)]),
                 Int(row.scenario),
                 DateTime(row.date),
-                value_type(row.value),
+                value_type(value),
             )),
         )
+        next_id += 1
     end
     return nothing
 end
@@ -393,7 +416,6 @@ end
 
 # NOTE: DSP Bid Quantity is a Region property in the 2024 and 2026 ISP PLEXOS models. ParseISP
 # puts each region's DSP on that region's reference-node Bus.
-"""Return each region's reference-node Bus in Bus order."""
 function reference_bus_allocations(bus::AbstractDataFrame)::DataFrame
     region_by_area = Dict(id => String(region) for (region, id) in pairs(AREA_ID_BY_NAME))
     rows = bus[Bool.(bus.ref), :]
@@ -447,10 +469,32 @@ function populate_bus_output!(
     return bus_ids
 end
 
-"""Build Demand identity rows for ordered Bus names and an edition-specific VOLL."""
-function build_demand_identity_rows(bus_names; voll_per_mwh::Real)::DataFrame
+"""Read each NEM region's value of customer reliability (VCR) in \$/MWh, keyed by area ID."""
+function read_value_of_customer_reliability(
+    workbook::XlsxWorkbook,
+    edition::Integer,
+)::Dict{Int,Float64}
+    spec = source_spec(:financial_parameters_value_of_customer_reliability, edition)
+    cells = read_xlsx_cells(workbook, spec)
+    area_ids = Dict(name => AREA_ID_BY_NAME[Symbol(code)] for (code, name) in NAME_BY_AREA)
+    return Dict(
+        area_ids[region] => Float64(value) for
+        (region, value) in zip(cells[1, 2:end], cells[2, 2:end])
+    )
+end
+
+# NOTE: `voll` is the VCR of the Bus's NEM region. The 2024 and 2026 ISP PLEXOS models use the
+# same values, rounded to 1 $/MWh, as `VoLL` of each Region.
+# NOTE: `price_cap` is the NEM market price cap. These models leave `Price Cap` of each Region
+# at the PLEXOS default, 1E+30, which is no cap in practice.
+"""Build one Demand identity row per Bus row, in the same order."""
+function build_demand_identity_rows(
+    bus_rows::DataFrame;
+    voll_by_area::AbstractDict{<:Integer,<:Real},
+    price_cap_per_mwh::Real,
+)::DataFrame
     convention = _DEMAND_STATIC_CONVENTION
-    names = String.(collect(bus_names))
+    names = String.(bus_rows.name)
     n = length(names)
     return DataFrame(
         output_order = 1:n,
@@ -459,7 +503,8 @@ function build_demand_identity_rows(bus_names; voll_per_mwh::Real)::DataFrame
         load_mw = fill(convention.load_mw, n),
         active = fill(convention.active, n),
         controllable = fill(convention.controllable, n),
-        voll_per_mwh = fill(Float64(voll_per_mwh), n),
+        voll_per_mwh = Float64[voll_by_area[id] for id in bus_rows.id_area],
+        price_cap_per_mwh = fill(Float64(price_cap_per_mwh), n),
         contingency = fill(convention.contingency, n),
         icl = fill(false, n),
         source_row = Union{Missing,Int}[missing for _ = 1:n],
@@ -497,6 +542,7 @@ function populate_demand_output!(
                 Bool(row.active),
                 Bool(row.controllable),
                 Float64(row.voll_per_mwh),
+                Float64(row.price_cap_per_mwh),
                 Bool(row.contingency),
                 Bool(row.icl),
             ],

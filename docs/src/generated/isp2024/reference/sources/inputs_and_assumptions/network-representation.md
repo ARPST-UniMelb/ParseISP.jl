@@ -6,14 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Network representation`. Description of how the network is modelled in the capacity expansion models.
+The `Network representation` worksheet describes the network of AEMO's capacity outlook model.
+It gives the lines that cross each boundary between subregions, the reference node of each subregion, and the load and generation that belong to the subregion.
+The limits in [Network Capability](network-capability.md) apply between the reference nodes of two subregions (`Network representation!B34`).
 
 
 ## How it is read
 
 ### Sub-regional flow-path representation
 
-Table set ranges: title `Network representation!B2:B2`; notes none; table `Network representation!B3:C17`.
+The table is in `Network representation!B3:C17`, and its title is in `B2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -50,26 +52,11 @@ sub-regional flow-path representation: 14 rows × 2 columns [Network representat
 | SNSW – CSA | Buronga  - Bundy 330 kV (2 circuits) |
 
 
-### Sub-regional representation visual
-
-Text source ranges: title `Network representation!E2:E2`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-network_representation_sub_regional_representation_visual_title =
-    read_source_range("Network representation", "E2:E2");
-````
-
-```@raw html
-</details>
-```
-
 ### Sub-regional reference nodes
 
-Table set ranges: title `Network representation!B20:B20`; notes `Network representation!B34:D34`; table `Network representation!B21:D33`.
+The table is in `Network representation!B21:D33`, its title is in `B20`, and its notes are in `B34:D34`.
+
+The table abbreviates CSA as `SA` and SESA as `CESA`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -108,7 +95,7 @@ sub-regional reference nodes: 12 rows × 3 columns [Network representation!B21:D
 
 ### Regional topology representation
 
-Table set ranges: title `Network representation!B37:B37`; notes `Network representation!B38:D38`; table `Network representation!B39:D49`.
+The table is in `Network representation!B39:D49`, its title is in `B37`, and its notes are in `B38:D38`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -145,7 +132,7 @@ regional topology representation: 8 rows × 3 columns [Network representation!B3
 
 ### Regional reference nodes
 
-Table set ranges: title `Network representation!B52:B52`; notes `Network representation!B59:D59`; table `Network representation!B53:D58`.
+The table is in `Network representation!B53:D58`, its title is in `B52`, and its notes are in `B59:D59`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -179,7 +166,7 @@ regional reference nodes: 5 rows × 3 columns [Network representation!B53:D58]
 
 ### Sub-regional load and generation representation
 
-Table set ranges: title `Network representation!B62:B62`; notes none; table `Network representation!B63:D75`.
+The table is in `Network representation!B63:D75`, and its title is in `B62`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -215,6 +202,11 @@ sub-regional load and generation representation: 12 rows × 3 columns [Network r
 | Victoria (VIC) | Thomastown 66 kV | All load and generation within Victoria |
 | South Australia (CSA) | Torrens Island 66 kV | All load and generation within South Australia except in SESA sub-region. |
 
+
+## How ParseISP uses it
+
+Each subregion is a row of `Bus`, and `Bus.ref` is `true` for the subregions in the table `Regional reference nodes`.
+`Line.n_tl` and `Line.n_cir` count the lines and circuits that the first table lists for each flow path ([Line and circuit counts](../../output-tables.md#Line-and-circuit-counts)).
 
 ## Where to go next
 

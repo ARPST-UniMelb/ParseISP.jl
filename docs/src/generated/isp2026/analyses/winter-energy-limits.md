@@ -4,18 +4,22 @@ EditURL = "../../../../literate/isp2026/analysis/winter_energy_limits.jl"
 
 # 2026 ISP: A winter week with little wind and sun
 
-In winter the sun is weaker and wind can stay low for days, while demand stays about as high as in summer.
-Batteries and pumped hydro can discharge quickly, but a week of demand above wind and sun needs more energy than they hold.
-Gas generators can fill the gap, but each group of them shares a daily gas budget.
-Each section below shows one of these limits for this 2026 ISP case:
+In winter the sun is weaker and wind can stay low for days, while daily demand is about as high as in summer.
+AEMO describes the risk of such periods:
+
+> "Long dark and still conditions typically can last for hours or a whole day and are problematic for system operability when they persist for multiple days. These weather conditions are most likely to occur during winter and cause longer VRE lulls when lower solar generation coincides with still wind conditions." ([2026 ISP Appendix A4, p. 32](../../../../../data/ISP26/pisp-reports/a4-system-operability.pdf#page=32))
+
+In the 2040 winter week when wind and solar fall furthest short of demand, batteries and pumped hydro have enough power for the peak shortfall, but not enough energy for the whole week, even if they start it full.
+Gas generators can supply part of the remaining energy, but each group of them shares a daily gas budget.
+The comparison uses these inputs:
 
 - Year: 2040, from the `schedule-2040` folder.
 - Scenario: Step Change.
 - Demand: `Demand_load_modelling_poe10_sched.csv`, AEMO's modelling demand for a 10% chance that the year's peak demand is exceeded ([POE](../../../concepts.md)), before rooftop PV and including coordinated EV charging.
-- Weather: reference year 2017, repeated in every planning year.
+- Weather: reference year 2017, repeated in every financial year.
 
-Available wind and solar is the most these generators can produce in each half-hour.
-It is not what a model dispatches, and the storage and gas figures show capability, not operation.
+Available wind and solar is the most that these generators can produce in each half-hour.
+The storage and gas figures also show the most that the assets can supply, and a model can dispatch less.
 
 !!! tip "Run this study yourself"
     Click **Show source code** above any figure or table to view or copy the Julia code behind it.
@@ -24,7 +28,7 @@ It is not what a model dispatches, and the storage and gas figures show capabili
     ```julia
     using ParseISP
 
-    build_ISP26_datasets(
+    build_datasets(ISP26();
         downloadpath         = joinpath("data", "ISP26", "pisp-downloads"),
         output_root          = joinpath("data", "ISP26", "pisp-datasets"),
         scenarios            = [2],
@@ -64,7 +68,7 @@ MONTH_TICKS =
     ([Date(YEAR, month, 1) for month = 1:12], [Dates.monthabbr(month) for month = 1:12])
 
 isdir(dataset_root) || error(
-    "2026 ISP dataset root does not exist: $(dataset_root). Build one with build_ISP26_datasets.",
+    "2026 ISP dataset root does not exist: $(dataset_root). Build one with build_datasets(ISP26()).",
 )
 
 function schedule_table(year, table)
@@ -96,19 +100,20 @@ gas_offtake = ParseISP.read_table(dataset_root, "GasOfftake")
 </details>
 ```
 
-## Wind and sun against demand through the year
+## Wind, sun, and demand through the year
 
-The `WIND_*`, `LSPV_*`, and `RTPV_*` Generator rows each hold all wind, utility solar, or rooftop PV in one subregion.
-Each row's `Generator_pmax_sched.csv` value is its subregion's available MW.
-For each half-hour ``t``, summing the 15 subregions gives NEM demand ``D_t`` and available wind and solar ``V_t``.
-Residual demand is the demand that available wind and solar cannot meet, which storage, hydro, gas, coal, and demand response must supply.
-The surplus is available wind and solar that demand cannot use:
+Each subregion has one `WIND_*`, one `LSPV_*`, and one `RTPV_*` row in `Generator`, for its wind, utility solar, and rooftop PV.
+`Generator_pmax_sched.csv` gives the available MW of each row.
+For each half-hour ``t``, the sums over the 15 subregions are NEM demand ``D_t`` and available wind and solar ``V_t``.
+Residual demand is the part of demand that wind and solar cannot meet, so storage, hydro, gas, coal, and demand response have to supply it.
+The surplus is the wind and solar above demand:
 
 ```math
 \mathrm{residual}_t = \max(D_t - V_t,\ 0), \qquad \mathrm{surplus}_t = \max(V_t - D_t,\ 0)
 ```
 
-A day can have a surplus at midday and residual demand at night, so a day's residual demand can exceed its demand minus its wind and solar.
+A day can have both a surplus at midday and residual demand at night.
+The residual demand of such a day is larger than its total demand minus its total wind and solar.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -189,9 +194,9 @@ year_plot
 
 ![](winter-energy-limits-fig-1.png)
 
-On average, available wind and solar exceed daily demand in every month except May, June, and July.
-In winter the solar layers shrink and wind varies from week to week, so on many days demand sits above all available wind and sun.
-The table gives each month's average of the daily totals.
+On average, available wind and solar are higher than demand in every month except May, June, and July.
+From June to August there is less solar, and wind changes from week to week, so on more than half of the days demand is higher than all the available wind and solar.
+The table gives the average day of each month:
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -229,8 +234,9 @@ select(monthly, :Month, Not(:month, :Month))
 | Dec | 870 | 1176 | 100 | 406 |
 
 
-In most months the surplus is larger, and storage can move it into the night.
-In May, June, and July the residual demand is larger, and in June it is more than twice the surplus, so there is little to store.
+In nine months the surplus is larger than the residual demand, and storage can move part of it into the night.
+In May, June, and July the residual demand is larger, so the surplus cannot cover it, even if storage had no losses.
+In June the residual demand is more than twice the surplus.
 
 ## The winter week with the largest energy gap
 
@@ -358,14 +364,14 @@ week_plot
 
 ![](winter-energy-limits-fig-2.png)
 
-This demand is before rooftop PV, and each day it peaks around midday.
-Overnight, wind is the only one of the three, and every night it falls below half of demand.
-The grey area is the residual demand.
+Rooftop PV is not subtracted from this demand, which is highest around midday on each day.
+At night, wind is the only one of the three sources, and on every night of the week it falls below half of demand.
+On 16 and 17 June there is no surplus at all, so storage cannot charge from wind and solar even at midday.
 
 ## Storage: enough power, not enough energy
 
 An `ESS` row's discharge limit is `n × pmax` (MW) and the energy it can hold is `n × emax` (MWh).
-The `VPP_CER_*` rows are home batteries coordinated in virtual power plants.
+The `VPP_CER_*` rows are coordinated customer storage: customer batteries in virtual power plants and vehicle-to-grid EVs.
 Other `BESS` rows are utility batteries, and `PS` rows are pumped hydro.
 
 ```@raw html
@@ -374,7 +380,7 @@ Other `BESS` rows are utility batteries, and `PS` rows are pumped hydro.
 
 ````julia
 storage_class(row) =
-    startswith(row.name, "VPP_CER_") ? "Home batteries in VPPs" :
+    startswith(row.name, "VPP_CER_") ? "Coordinated customer storage" :
     row.tech == "PS" ? "Pumped hydro" : "Utility batteries"
 storage = select(ess, :id_ess, AsTable([:name, :tech]) => ByRow(storage_class) => :class)
 for (column, table) in
@@ -389,7 +395,7 @@ storage_by_class = combine(
 )
 storage_by_class = storage_by_class[
     indexin(
-        ["Pumped hydro", "Utility batteries", "Home batteries in VPPs"],
+        ["Pumped hydro", "Utility batteries", "Coordinated customer storage"],
         storage_by_class.class,
     ),
     :,
@@ -418,7 +424,7 @@ DataFrame(
 |:--|--:|--:|--:|
 | Pumped hydro | 7.9 | 482 | 61.2 |
 | Utility batteries | 34.5 | 115 | 3.3 |
-| Home batteries in VPPs | 12.4 | 36 | 2.9 |
+| Coordinated customer storage | 12.4 | 36 | 2.9 |
 | Total | 54.9 | 633 | 11.5 |
 
 
@@ -479,26 +485,29 @@ Storage has enough power when its total discharge limit is at least the peak hal
 \sum n \times p_{\max} \ \ge\ \max_t \mathrm{residual}_t
 ```
 
-In this week storage can discharge 54.9 GW against a peak of 33.4 GW, so power is not the limit.
+Across the NEM in the selected week, storage can discharge up to 54.9 GW and residual demand peaks at 33.4 GW, so total power is not the limit.
 
-Energy is the limit.
-Storage that starts the week full holds ``E = \sum n \times e_{\max}``, and it can also shift the week's surplus into half-hours with residual demand.
-Even without losses, the energy left for hydro, gas, coal, and demand response is at least:
+The energy panel assumes that storage starts the week full, with ``E = \sum n \times e_{\max}``, and shifts the entire week's surplus to half-hours with residual demand.
+With no storage losses or transmission limits, the minimum energy that hydro, gas, coal, and demand response must supply is
 
 ```math
 \sum_t \mathrm{residual}_t\,\Delta t - \Bigl(E + \sum_t \mathrm{surplus}_t\,\Delta t\Bigr) = G - E
 ```
 
-In this week ``G - E`` is 1,858 − 633 = 1,225 GWh, an average of 7.3 GW over all 168 hours.
-The energy panel splits the week's residual demand into these three parts.
-Hydro reservoirs have a similar energy limit set by inflows, described in [Hydro storage, energy limits and cascades](../reference/hydro-storage-and-cascades.md).
+For the selected week, ``G - E`` is 1,858 − 633 = 1,225 GWh, an average of 7.3 GW over all 168 hours.
+Storage losses and transmission limits can increase the amount that other sources must supply.
+Hydro reservoirs have a similar energy limit set by inflows, described in [Hydro storage, energy limits, and cascades](../reference/hydro-storage-and-cascades.md).
 
-## Gas: a daily budget that is lowest in winter
+## Gas: a daily budget for each group of generators
 
-`GasOfftake.csv` assigns gas generators to 11 groups, and `GasOfftake_limit_sched.csv` gives each group a daily gas budget in GJ that its members share.
-The groups overlap, so a generator can belong to a local group, such as Melbourne, and to a wider group, such as Southern, and must respect both budgets.
-Budgets therefore cannot be added across groups.
-The budgets are the same for every reference year and POE.
+Generators can use only the gas that other customers leave:
+
+> "The daily gas fuel limit for gas-powered generation in each zone is calculated as the total supply capacity (including supply, storage and infrastructure capacity limitations) minus the forecast consumption from residential, commercial and industrial demand in that zone." ([2025 IASR, p. 206](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=206))
+
+`GasOfftake.csv` groups gas generators by supply zone, and `GasOfftake_limit_sched.csv` gives the daily gas budget in GJ for each of the 11 groups.
+The groups overlap. For example, every generator in the Melbourne group also belongs to the Southern group, so its gas use counts towards both budgets.
+Adding the budgets of all groups therefore counts some gas more than once.
+The daily budgets are the same for every reference year and POE, so a reference year with little wind has no more gas than any other.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -540,10 +549,13 @@ budget_plot
 
 ![](winter-energy-limits-fig-4.png)
 
-The Southern and Melbourne budgets are highest from January to March and in November, and fall through winter to their lowest in August.
+On average, the Southern and Melbourne budgets are highest from January to March and lowest in August.
+A week like the selected one would have less gas in August: the Southern budget is 1,155 TJ on 9 August, and 1,745 TJ on 13 June.
 
-A generator at full output for one hour burns `hrate × n × pmax` GJ, using its average heat rate `hrate` (GJ/MWh), unit count `n`, and per-unit `pmax` (MW) on that day.
+A generator at full output for one hour burns `hrate × n × pmax` GJ, where `hrate` is its average heat rate (GJ/MWh), `n` its unit count, and `pmax` its power per unit (MW).
+The table uses the values of 13 June, the first day of the selected week.
 Dividing a group's budget by the sum over its members gives the hours per day that all members could run at full output.
+Gladstone, the eleventh group, is not in the table, because its members are New Entrants that have no units in 2040.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -670,8 +682,8 @@ trend_plot
 
 ![](winter-energy-limits-fig-6.png)
 
-Storage energy grows and the worst winter week's energy gap shrinks from year to year, but the gap stays more than twice the storage energy.
-A still winter week is therefore a multi-day energy problem.
-Batteries hold about three hours at full discharge and pumped hydro about two and a half days, so across the week gas budgets, hydro inflows, and the remaining coal set how much energy is available.
+From 2030 to 2045, storage energy grows and the energy gap of the worst winter week shrinks, but the gap stays more than twice the storage energy.
+At full discharge in 2040, batteries are empty after about three hours and pumped hydro after about two and a half days.
+For the rest of the week, the available energy depends on the gas budgets, hydro inflows, and the remaining coal.
 
 [Reading schedules](../tutorials/reading-schedules.md) explains the step schedules this page reads, and [Capacity, unit count, and seasonal pmax](../tutorials/capacity-unit-count-and-seasonal-pmax.md) explains `n × pmax`.

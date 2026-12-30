@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS residual accounting — NQ shallow named-lifecycle proof
+# # 2026 ISP ESS residual accounting — NQ shallow named-lifecycle proof
 #
 # The published NQ shallow Core stock in FY2027-28 and FY2028-29 is fully
 # explained by named 2 h batteries commissioned before the next 1 July. The

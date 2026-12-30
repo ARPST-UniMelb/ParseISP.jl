@@ -16,5 +16,6 @@ register_source_specs!(
         note_ranges = ["B13:B14", "B19:B21"],
         description = "Financial parameters, Value of customer reliability (VCR)",
         source_family = :inputs_and_assumptions,
+        consumer = :read_value_of_customer_reliability,
     ),
 )

@@ -3,7 +3,16 @@
 #
 # ## What this is
 #
-# `Energy Policy Targets`. Target renewable settings for NEM-wide, Queensland, New South Wales, Victoria, South Australia and Tasmania energy policy targets.
+# The `Energy Policy Targets` worksheet gives the federal and state targets for renewable generation, generation capacity, and storage in the 2026 ISP.
+# A target for a calendar year is for the financial year that ends in that year, so a 2030 target is for FY2029–30 (`Energy Policy Targets!B3`).
+# The shares are fractions, so 0.82 is 82%.
+# The shares of the Powering Australia Plan and the VRET count all renewable generation, including hydro, biomass, and distributed PV, although the VRET heading says VRE (`D29`, `D30`, `D288`, and `D289`).
+# Between the years in the tables, AEMO interpolates the targets of TAS and VIC (`D241`, `D273`, `D299`, and `D315`).
+#
+# Some policies have no table:
+#
+# - **Awarded projects:** AEMO's model includes the projects with a NSW long-term energy services agreement (`D158`) and the projects of the VRET auctions (`D293`).
+# - **Landholder payments:** AEMO adds a cost for each km of new transmission, \$200,000 in NSW, paid over 20 years in real 2022 dollars (`D201`), and \$230,000 in QLD, paid once in 2023 dollars (`D207`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +29,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Powering Australia Plan renewable generation share target (82%) for FY2029-30
 #
-# Table set ranges: title `Energy Policy Targets!C15:E15`; notes `Energy Policy Targets!B4:B5`, `Energy Policy Targets!D16:E17`, `Energy Policy Targets!D22:E30`; table `Energy Policy Targets!D19:E20`.
+# The table is in `Energy Policy Targets!D19:E20`, its title is in `C15:E15`, and its notes are in `B4:B5`, `D16:E17`, and `D22:E30`.
 
 
 energy_policy_targets_powering_australia_plan_2030_target = parse_table_set(
@@ -34,7 +43,7 @@ show_table(energy_policy_targets_powering_australia_plan_2030_target)
 
 # ### Capacity Investment Scheme minimum generation capacity targets (MW) by jurisdiction for 2030
 #
-# Table set ranges: title `Energy Policy Targets!D55:F55`; notes `Energy Policy Targets!B4:B5`, `Energy Policy Targets!C32:F32`, `Energy Policy Targets!D33:F54`; table `Energy Policy Targets!D56:F62`.
+# The table is in `Energy Policy Targets!D56:F62`, its title is in `D55:F55`, and its notes are in `B4:B5`, `C32:F32`, and `D33:F54`.
 
 
 energy_policy_targets_capacity_investment_scheme_generation_target = parse_table_set(
@@ -46,9 +55,11 @@ energy_policy_targets_capacity_investment_scheme_generation_target = parse_table
 )
 show_table(energy_policy_targets_capacity_investment_scheme_generation_target)
 
+# Only new solar and wind farms count toward these targets (`Energy Policy Targets!D51`), and in NSW only 1.1 GW of this capacity can also count toward the Electricity Infrastructure Roadmap (`D37`).
+
 # ### Capacity Investment Scheme minimum clean dispatchable capacity targets for 2030: power (MW) and energy (MWh) by jurisdiction
 #
-# Table set ranges: title `Energy Policy Targets!D88:G88`; notes `Energy Policy Targets!B4:B5`, `Energy Policy Targets!C65:G65`, `Energy Policy Targets!D66:G87`; table `Energy Policy Targets!D89:G93`.
+# The table is in `Energy Policy Targets!D89:G93`, its title is in `D88:G88`, and its notes are in `B4:B5`, `C65:G65`, and `D66:G87`.
 
 
 energy_policy_targets_capacity_investment_scheme_clean_dispatchable_capacity_target =
@@ -63,9 +74,11 @@ show_table(
     energy_policy_targets_capacity_investment_scheme_clean_dispatchable_capacity_target,
 )
 
+# Only new pumped hydro, solar thermal, and batteries of at least 2 hours count toward these targets (`Energy Policy Targets!D84`).
+
 # ### Large-scale Renewable Energy Target annual generation target (GWh)
 #
-# Table set ranges: title `Energy Policy Targets!D108:E108`; notes `Energy Policy Targets!B4:B5`, `Energy Policy Targets!C96:E96`, `Energy Policy Targets!D97:E107`; table `Energy Policy Targets!D109:E110`.
+# The table is in `Energy Policy Targets!D109:E110`, its title is in `D108:E108`, and its notes are in `B4:B5`, `C96:E96`, and `D97:E107`.
 
 
 energy_policy_targets_large_scale_renewable_energy_target = parse_table_set(
@@ -77,9 +90,15 @@ energy_policy_targets_large_scale_renewable_energy_target = parse_table_set(
 )
 show_table(energy_policy_targets_large_scale_renewable_energy_target)
 
+# The target is the same in every year until 2030 (`Energy Policy Targets!D97`).
+
 # ### NSW Electricity Infrastructure Roadmap
 #
-# Three physical tables share the Roadmap policy context; each is read as its own table set.
+# For the two targets in GWh, AEMO uses the legislated values (`NSW EIR`) in Slower Growth, and the trajectories of the NSW Consumer Trustee (`NSW IIO`) in the other two scenarios (`Energy Policy Targets!D117`).
+# The storage target of 2,000 MW applies in every scenario.
+# AEMO applies the generation target to installed capacity multiplied by average capacity factors, so curtailed energy also counts (`D128`).
+# Projects that were already existing, committed, or anticipated in November 2019 do not count (`D118` and `D127`).
+# Batteries of 8 hours and pumped hydro of 10 hours or more count toward the storage targets, and Snowy 2.0 does not (`D116` and `D142`).
 
 
 energy_policy_targets_nsw_electricity_infrastructure_roadmap = [
@@ -107,69 +126,9 @@ energy_policy_targets_nsw_electricity_infrastructure_roadmap = [
 ]
 show_table(energy_policy_targets_nsw_electricity_infrastructure_roadmap)
 
-# ### Long-term energy services agreements
-#
-# Text-only source: title `C157:E157`; notes `D158:E159`.
-
-
-energy_policy_targets_long_term_energy_services_agreements_title =
-    read_source_range("Energy Policy Targets", "C157:E157")
-energy_policy_targets_long_term_energy_services_agreements_notes =
-    [read_source_range("Energy Policy Targets", cell_range) for cell_range in ["D158:E159"]]
-
-# ### NSW Renewable Fuels Scheme
-#
-# Text-only source: title `C195:E195`; notes `D196:E197`.
-
-
-energy_policy_targets_nsw_renewable_fuels_scheme_title =
-    read_source_range("Energy Policy Targets", "C195:E195")
-energy_policy_targets_nsw_renewable_fuels_scheme_notes =
-    [read_source_range("Energy Policy Targets", cell_range) for cell_range in ["D196:E197"]]
-
-# ### NSW electricity landholder payment scheme
-#
-# Text-only source: title `C200:E200`; notes `D201:E202`.
-
-
-energy_policy_targets_nsw_electricity_landholder_payment_scheme_title =
-    read_source_range("Energy Policy Targets", "C200:E200")
-energy_policy_targets_nsw_electricity_landholder_payment_scheme_notes =
-    [read_source_range("Energy Policy Targets", cell_range) for cell_range in ["D201:E202"]]
-
-# ### Queensland landholder payment scheme
-#
-# Text-only source: title `C206:E206`; notes `D207:E209`.
-
-
-energy_policy_targets_queensland_landholder_payment_scheme_title =
-    read_source_range("Energy Policy Targets", "C206:E206")
-energy_policy_targets_queensland_landholder_payment_scheme_notes =
-    [read_source_range("Energy Policy Targets", cell_range) for cell_range in ["D207:E209"]]
-
-# ### Tasmanian landholder payment scheme
-#
-# Text-only source: title `C262:E262`; notes `D263:E267`.
-
-
-energy_policy_targets_tasmanian_landholder_payment_scheme_title =
-    read_source_range("Energy Policy Targets", "C262:E262")
-energy_policy_targets_tasmanian_landholder_payment_scheme_notes =
-    [read_source_range("Energy Policy Targets", cell_range) for cell_range in ["D263:E267"]]
-
-# ### VRET auctions
-#
-# Text-only source: title `D291:E291`; notes `D292:E295`.
-
-
-energy_policy_targets_vret_auctions_title =
-    read_source_range("Energy Policy Targets", "D291:E291")
-energy_policy_targets_vret_auctions_notes =
-    [read_source_range("Energy Policy Targets", cell_range) for cell_range in ["D292:E295"]]
-
 # ### New South Wales REZ Access Scheme maximum connection limits (GW) by technology and REZ, with access-rights duration (years)
 #
-# Table set ranges: title `Energy Policy Targets!D176:I176`; notes `Energy Policy Targets!B4:B5`, `Energy Policy Targets!D162:I174`, `Energy Policy Targets!D180:I185`; table `Energy Policy Targets!D177:I179`.
+# The table is in `Energy Policy Targets!D177:I179`, its title is in `D176:I176`, and its notes are in `B4:B5`, `D162:I174`, and `D180:I185`.
 
 
 energy_policy_targets_rez_access_scheme = parse_table_set(
@@ -181,9 +140,12 @@ energy_policy_targets_rez_access_scheme = parse_table_set(
 )
 show_table(energy_policy_targets_rez_access_scheme)
 
+# The limits apply only to new projects, and only until the access rights end (`Energy Policy Targets!D173` and `D174`).
+# Network expansion beyond the projects in the last column raises the limits ([2025 IASR, p. 36](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=36)).
+
 # ### New South Wales Roadmap Tender 7 (SNW Firming) firm capacity target (MW) by financial year
 #
-# Table set ranges: title `Energy Policy Targets!C187:F187`; notes `Energy Policy Targets!B4:B5`, `Energy Policy Targets!D188:F190`; table `Energy Policy Targets!D192:E193`.
+# The table is in `Energy Policy Targets!D192:E193`, its title is in `C187:F187`, and its notes are in `B4:B5` and `D188:F190`.
 
 
 energy_policy_targets_nsw_roadmap_tender_7_firming = parse_table_set(
@@ -195,9 +157,11 @@ energy_policy_targets_nsw_roadmap_tender_7_firming = parse_table_set(
 )
 show_table(energy_policy_targets_nsw_roadmap_tender_7_firming)
 
+# Only new batteries of any duration, gas generators, and biomass count toward this target (`Energy Policy Targets!D188` and `D189`).
+
 # ### South Australia net renewable energy generation target (100%) by financial year
 #
-# Table set ranges: title `Energy Policy Targets!C213:E213`; notes `Energy Policy Targets!B4:B5`, `Energy Policy Targets!D214:E215`, `Energy Policy Targets!D220:E220`; table `Energy Policy Targets!D217:E218`.
+# The table is in `Energy Policy Targets!D217:E218`, its title is in `C213:E213`, and its notes are in `B4:B5`, `D214:E215`, and `D220:E220`.
 
 
 energy_policy_targets_south_australia_net_renewable_energy_generation_target =
@@ -210,9 +174,11 @@ energy_policy_targets_south_australia_net_renewable_energy_generation_target =
     )
 show_table(energy_policy_targets_south_australia_net_renewable_energy_generation_target)
 
+# AEMO models this target as net exports from SA that are greater than its fossil-fuel generation (`Energy Policy Targets!D215`).
+
 # ### South Australia Firm Energy Reliability Mechanism firm energy target (MW) by financial year
 #
-# Table set ranges: title `Energy Policy Targets!C223:E223`; notes `Energy Policy Targets!B4:B5`, `Energy Policy Targets!D224:E226`, `Energy Policy Targets!D235:E235`; table `Energy Policy Targets!D228:E233`.
+# The table is in `Energy Policy Targets!D228:E233`, its title is in `C223:E223`, and its notes are in `B4:B5`, `D224:E226`, and `D235:E235`.
 
 
 energy_policy_targets_firm_energy_reliability_mechanism = parse_table_set(
@@ -224,9 +190,13 @@ energy_policy_targets_firm_energy_reliability_mechanism = parse_table_set(
 )
 show_table(energy_policy_targets_firm_energy_reliability_mechanism)
 
+# This target is for capacity that can run for at least 8 hours at its rated output (`Energy Policy Targets!D225`).
+# ElectraNet advises that at most 1 GW of additional utility-scale batteries can be connected in the CSA subregion (`D235`).
+
 # ### Tasmania Renewable Energy Target
 #
-# Two physical target tables are read separately.
+# The target counts all renewable generation in TAS that is connected to the NEM, including customer PV and non-scheduled generation (`Energy Policy Targets!D240`).
+# The two tables give the same targets by calendar year and by financial year.
 
 
 energy_policy_targets_tasmania_renewable_energy_target = [
@@ -249,7 +219,7 @@ show_table(energy_policy_targets_tasmania_renewable_energy_target)
 
 # ### Victorian Renewable Energy Target (VRET) minimum VRE share of generation (%) by calendar year
 #
-# Table set ranges: title `Energy Policy Targets!D276:E276`; notes `Energy Policy Targets!B3:B3`, `Energy Policy Targets!B4:B5`, `Energy Policy Targets!D272:E274`, `Energy Policy Targets!D282:E289`, `Energy Policy Targets!D291:E295`; table `Energy Policy Targets!D277:E280`.
+# The table is in `Energy Policy Targets!D277:E280`, its title is in `D276:E276`, and its notes are in `B3`, `B4:B5`, `D272:E274`, `D282:E289`, and `D291:E295`.
 
 
 energy_policy_targets_victorian_renewable_energy_target = parse_table_set(
@@ -263,7 +233,7 @@ show_table(energy_policy_targets_victorian_renewable_energy_target)
 
 # ### Victorian Energy Storage Target storage capacity (GW) by calendar year
 #
-# Table set ranges: title `Energy Policy Targets!C297:E297`; notes `Energy Policy Targets!B3:B3`, `Energy Policy Targets!B4:B5`, `Energy Policy Targets!D298:E300`, `Energy Policy Targets!D306:E310`; table `Energy Policy Targets!D302:E304`.
+# The table is in `Energy Policy Targets!D302:E304`, its title is in `C297:E297`, and its notes are in `B3`, `B4:B5`, `D298:E300`, and `D306:E310`.
 
 
 energy_policy_targets_victorian_energy_storage_target = parse_table_set(
@@ -275,9 +245,11 @@ energy_policy_targets_victorian_energy_storage_target = parse_table_set(
 )
 show_table(energy_policy_targets_victorian_energy_storage_target)
 
+# Existing storage and coordinated customer batteries count toward this target, and other customer batteries do not (`Energy Policy Targets!D298` and `D310`).
+
 # ### Victorian Offshore Wind Target generation capacity (GW) by calendar year
 #
-# Table set ranges: title `Energy Policy Targets!C313:E313`; notes `Energy Policy Targets!B3:B3`, `Energy Policy Targets!B4:B5`, `Energy Policy Targets!D314:E316`, `Energy Policy Targets!D323:E327`; table `Energy Policy Targets!D318:E321`.
+# The table is in `Energy Policy Targets!D318:E321`, its title is in `C313:E313`, and its notes are in `B3`, `B4:B5`, `D314:E316`, and `D323:E327`.
 
 
 energy_policy_targets_victorian_offshore_wind_target = parse_table_set(

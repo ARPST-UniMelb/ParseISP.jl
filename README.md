@@ -11,23 +11,30 @@
 ## Installation
 
 1. Install Julia 1.11 or newer from [julialang.org/downloads](https://julialang.org/downloads/).
-2. Create a folder for your study and install `ParseISP` into it:
+2. Create a folder for your study and start Julia in it:
 
 ```sh
 mkdir isp-study
 cd isp-study
-julia --project=. -e 'using Pkg; Pkg.add(url = "https://github.com/ARPST-UniMelb/ParseISP.jl")'
+julia --project=.
+```
+
+3. Install `ParseISP` in that Julia session:
+
+```julia
+using Pkg
+Pkg.add(url = "https://github.com/ARPST-UniMelb/ParseISP.jl")
 ```
 
 ## Quickstart
 
-Start Julia from your study folder with `julia --project=.`, then run the code below.
+In the same Julia session, or in a new one started from your study folder with `julia --project=.`, run the code below.
 It builds a starter 2026 ISP dataset for the 2030 planning year in the Step Change scenario, using the 2017 weather year and 10% probability of exceedance (POE) demand:
 
 ```julia
 using ParseISP
 
-build_ISP26_datasets(
+build_datasets(ISP26();
     downloadpath         = joinpath("data", "ISP26", "pisp-downloads"),
     output_root          = joinpath("data", "ISP26", "pisp-datasets"),
     scenarios            = [2],
@@ -63,7 +70,7 @@ For date windows (`drange`) and REZ resolution, see [Builder options](https://ar
 ## Other tools
 
 - To read a table from `2026-isp-inputs-and-assumptions-workbook.xlsm` into a `DataFrame` without building a dataset, see [Reading inputs workbook tables](https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2026/tutorials/reading-workbook-tables/).
-- To download AEMO's 2026 ISP report PDFs, run `download_ISP26_reports(outdir = joinpath("data", "ISP26", "pisp-reports"))`. [AEMO ISP source material](https://arpst-unimelb.github.io/ParseISP.jl/stable/editions/source-material/) describes each report.
+- To download AEMO's 2026 ISP report PDFs, run `download_reports(ISP26(); outdir = joinpath("data", "ISP26", "pisp-reports"))`. [2026 ISP: Source data](https://arpst-unimelb.github.io/ParseISP.jl/stable/generated/isp2026/reference/source-data/#Reports) lists the reports.
 
 ## Further reading
 
@@ -76,7 +83,7 @@ For date windows (`drange`) and REZ resolution, see [Builder options](https://ar
 | [AEMO ISP source material](https://arpst-unimelb.github.io/ParseISP.jl/stable/editions/source-material/) | AEMO publications and how ParseISP uses them |
 | [Assumptions and scope](https://arpst-unimelb.github.io/ParseISP.jl/stable/assumptions/) | Modelling boundaries to review before a study |
 | [API reference](https://arpst-unimelb.github.io/ParseISP.jl/stable/api/) | Builders, options, and helpers |
-| [2024 ISP](https://arpst-unimelb.github.io/ParseISP.jl/stable/editions/isp2024/) | The earlier edition, built with `build_ISP24_datasets` |
+| [2024 ISP](https://arpst-unimelb.github.io/ParseISP.jl/stable/editions/isp2024/) | The earlier edition, built with `build_datasets(ISP24())` |
 | [Contributing](https://arpst-unimelb.github.io/ParseISP.jl/stable/contributing/) | Development checkout, tests, and building the documentation |
 
 ## Feedback

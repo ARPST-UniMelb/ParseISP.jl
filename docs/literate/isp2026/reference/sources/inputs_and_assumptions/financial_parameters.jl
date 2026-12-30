@@ -3,7 +3,11 @@
 #
 # ## What this is
 #
-# `Financial parameters`. Financial parameters (discount rate, weighted average cost of capital, value of customer reliability, and value of emissions reductions) used during cost benefit analysis.
+# The `Financial parameters` worksheet gives the discount rate, the weighted average cost of capital (WACC), the value of customer reliability (VCR), and the value of emissions reduction (VER) that AEMO uses in its cost-benefit analysis.
+# The rates are before tax and in real terms ([2025 IASR, pp. 157–158](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=157)), and they are fractions, so 0.07 is 7%.
+# AEMO uses the WACC of each technology to turn its capital cost into annual payments (`Financial parameters!B11`), and one discount rate to calculate present values (`B3`).
+# `Demand.voll` is the VCR of each region ([Value of lost load](../../../../../editions/output-data-model.md#Value-of-lost-load)).
+# The VER is in real 2025 dollars ([2025 IASR, p. 159](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=159)).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +24,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Discount rate (%)
 #
-# Table set ranges: title `Financial parameters!B2:F2`; notes `Financial parameters!B3:F4`; table `Financial parameters!B6:F7`.
+# The table is in `Financial parameters!B6:F7`, its title is in `B2:F2`, and its notes are in `B3:F4`.
 
 
 financial_parameters_discount_rate = parse_table_set(
@@ -32,14 +36,14 @@ financial_parameters_discount_rate = parse_table_set(
 )
 show_table(financial_parameters_discount_rate)
 
-# ### Weighted Average Cost of Capital (WACC); column C contains note markers and lettered assumptions appear in B40:B41
+# ### Weighted average cost of capital (WACC)
 #
-# Table set ranges: title `Financial parameters!B10:F10`; notes `Financial parameters!B11:F11`, `Financial parameters!C13:C13`, `Financial parameters!B39:F41`; table `Financial parameters!B13:F38`.
+# The table is in `Financial parameters!B13:F38`, its title is in `B10:F10`, and its notes are in `B11:F11`, `C13`, and `B39:F41`.
 
 
 financial_parameters_weighted_average_cost_of_capital = parse_table_set(
     "Financial parameters",
-    "Weighted Average Cost of Capital (WACC); column C contains note markers and lettered assumptions appear in B40:B41";
+    "Weighted average cost of capital (WACC)";
     title_range = "B10:F10",
     note_ranges = ["B11:F11", "C13:C13", "B39:F41"],
     table_range = "B13:F38",
@@ -48,7 +52,7 @@ show_table(financial_parameters_weighted_average_cost_of_capital)
 
 # ### Value of Customer Reliability (\$/MWh, real 2025)
 #
-# Table set ranges: title `Financial parameters!B43:G43`; notes `Financial parameters!B44:G45`, `Financial parameters!B49:G51`; table `Financial parameters!B47:G48`.
+# The table is in `Financial parameters!B47:G48`, its title is in `B43:G43`, and its notes are in `B44:G45` and `B49:G51`.
 
 
 financial_parameters_value_of_customer_reliability = parse_table_set(
@@ -62,7 +66,7 @@ show_table(financial_parameters_value_of_customer_reliability)
 
 # ### Value of emissions reduction (\$/tonne CO2-e)
 #
-# Table set ranges: title `Financial parameters!B54:C54`; notes `Financial parameters!B55:C55`, `Financial parameters!B89:C90`; table `Financial parameters!B57:C88`.
+# The table is in `Financial parameters!B57:C88`, its title is in `B54:C54`, and its notes are in `B55:C55` and `B89:C90`.
 
 
 financial_parameters_value_of_emissions_reduction = parse_table_set(

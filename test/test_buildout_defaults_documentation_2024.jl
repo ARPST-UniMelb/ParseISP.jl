@@ -50,7 +50,7 @@ write_sheets(path, sheets::Pair...) = XLSX.writetable(
 )
 
 # Apply a manual buildout workbook to fresh NQ structures.
-function apply_buildouts(path; id_registry = ParseISP.StaticIDRegistry(2024), kwargs...)
+function apply_buildouts(path; id_registry = ParseISP.StaticIDRegistry(ISP24()), kwargs...)
     ts, tv = initialise_buildout_structures()
     ParseISP.add_buildouts!(ts, tv, path; id_registry, kwargs...)
     return ts, tv
@@ -153,8 +153,8 @@ end
 @testset "Buildout identities survive omission and conflicting sheets fail" begin
     mktempdir() do root
         path = joinpath(root, "buildouts.xlsx")
-        registry = ParseISP.StaticIDRegistry(2024)
-        for table in ParseISP._static_id_tables(2024)
+        registry = ParseISP.StaticIDRegistry(ISP24())
+        for table in ParseISP._static_id_tables(ISP24())
             ParseISP.static_ids!(registry, table, ["reserved source"])
         end
         fixture = buildout_fixture()

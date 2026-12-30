@@ -3,7 +3,11 @@
 #
 # ## What this is
 #
-# `Power System Security`. Reflect power system constraints to reflect [secure operating limits](../../../analyses/low-demand-and-synchronous-units.md#Units-AEMO-keeps-online).
+# The `Power System Security` worksheet gives the minimum number of synchronous units that [AEMO's market modelling keeps online](../../../analyses/low-demand-and-synchronous-units.md#Units-AEMO-keeps-online) in each region, and two costs of system strength.
+# In the tables of units, the QLD, NSW, and VIC columns count coal units, and the SA column counts gas units.
+# The 2 in `TAS2` is a note number, and AEMO applies no minimum in Tasmania (`Power System Security!B92`).
+# The numbers are planning assumptions and not operational advice (`Power System Security!B91`).
+# A lower number does not close units, and only allows AEMO's model to retire them ([2025 IASR, p. 200](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=200)).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +24,10 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Coal-retirement minimum-fault-level costs
 #
-# Table set ranges: title `Power System Security!B4:D4`; notes none; table `Power System Security!B5:D49`.
+# The table is in `Power System Security!B5:D49`, and its title is in `B4:D4`.
+#
+# AEMO adds this cost to the [retirement cost](retirement.md) of the coal unit, to replace the fault current that the unit provides ([2025 IASR, p. 199](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=199)).
+# AEMO uses the cost of synchronous condensers as an upper bound, because it expects a mixture of technologies to replace the fault current.
 
 
 power_system_security_coal_retirement_minimum_fault_level_costs = parse_table_set(
@@ -34,7 +41,9 @@ show_table(power_system_security_coal_retirement_minimum_fault_level_costs)
 
 # ### Efficient system-strength costs
 #
-# Table set ranges: title `Power System Security!B52:AE52`; notes `Power System Security!B55:AE56`; table `Power System Security!B53:AE54`.
+# The table is in `Power System Security!B53:AE54`, its title is in `B52:AE52`, and its notes are in `B55:AE56`.
+#
+# AEMO adds this cost to the [connection cost](connection-cost.md) of new inverter-based resources (IBR), such as wind and solar farms, in a REZ ([2025 IASR, p. 199](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=199)).
 
 
 power_system_security_efficient_system_strength_costs = parse_table_set(
@@ -46,15 +55,15 @@ power_system_security_efficient_system_strength_costs = parse_table_set(
 )
 show_table(power_system_security_efficient_system_strength_costs)
 
-# ### Synchronous unit commitment — all scenarios except for the Accelerated Transition scenario; TAS2 (column F) has no constraints per note 2
+# ### Synchronous unit commitment — all scenarios except Accelerated Transition
 #
-# Table set ranges: title `Power System Security!B58:G58`; notes `Power System Security!B59:G59`, `Power System Security!F60:F60`, `Power System Security!B90:G94`; table `Power System Security!B60:G72`.
+# The table is in `Power System Security!B60:G72`, its title is in `B58:G58`, and its notes are in `B59:G59`, `F60`, and `B90:G94`.
 
 
 power_system_security_synchronous_unit_commitment_all_scenarios_except_accelerated_transition =
     parse_table_set(
         "Power System Security",
-        "Synchronous unit commitment — all scenarios except for the Accelerated Transition scenario; TAS2 (column F) has no constraints per note 2";
+        "Synchronous unit commitment — all scenarios except Accelerated Transition";
         title_range = "B58:G58",
         note_ranges = ["B59:G59", "F60:F60", "B90:G94"],
         table_range = "B60:G72",
@@ -63,14 +72,14 @@ show_table(
     power_system_security_synchronous_unit_commitment_all_scenarios_except_accelerated_transition,
 )
 
-# ### Synchronous unit commitment — Accelerated Transition; TAS2 (column F) has no constraints per note 2
+# ### Synchronous unit commitment — Accelerated Transition
 #
-# Table set ranges: title `Power System Security!B74:G74`; notes `Power System Security!B75:G75`, `Power System Security!F76:F76`, `Power System Security!B90:G94`; table `Power System Security!B76:G88`.
+# The table is in `Power System Security!B76:G88`, its title is in `B74:G74`, and its notes are in `B75:G75`, `F76`, and `B90:G94`.
 
 
 power_system_security_synchronous_unit_commitment_accelerated_transition = parse_table_set(
     "Power System Security",
-    "Synchronous unit commitment — Accelerated Transition; TAS2 (column F) has no constraints per note 2";
+    "Synchronous unit commitment — Accelerated Transition";
     title_range = "B74:G74",
     note_ranges = ["B75:G75", "F76:F76", "B90:G94"],
     table_range = "B76:G88",

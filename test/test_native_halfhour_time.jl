@@ -26,7 +26,7 @@ using Dates
 
     @testset "problem-table fill uses the edition's scenario labels" begin
         for (edition, label) in
-            ((2024, "Green_Energy_Exports"), (2026, "Accelerated_Transition"))
+            ((ISP24(), "Green_Energy_Exports"), (ISP26(), "Accelerated_Transition"))
             tc = ParseISP.ParseISPtimeConfig()
             ParseISP.fill_problem_table_year(tc, 2030; edition)
             @test tc.problem.name[3] == "$(label)_2030_H1"
@@ -43,8 +43,9 @@ using Dates
     end
 
     @testset "edge years keep only their scheduled half" begin
-        for (edition, first_year, last_year) in ((2024, 2024, 2052), (2026, 2026, 2050))
-            bounds = ParseISP._isp_schedule_bounds(Val(edition))
+        for (edition, first_year, last_year) in
+            ((ISP24(), 2024, 2052), (ISP26(), 2026, 2050))
+            bounds = ParseISP._isp_schedule_bounds(edition)
             for tstep in (30, 60)
                 opening = only(
                     resolve(years = [first_year], schedule_bounds = bounds, tstep = tstep),
@@ -68,7 +69,7 @@ using Dates
                 schedule_bounds = bounds,
             )
         end
-        bounds = ParseISP._isp_schedule_bounds(Val(2026))
+        bounds = ParseISP._isp_schedule_bounds(ISP26())
 
         ranged = only(
             resolve(

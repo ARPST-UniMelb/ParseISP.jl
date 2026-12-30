@@ -4,10 +4,7 @@ EditURL = "../../../../literate/isp2024/reference/source_data.jl"
 
 # 2024 ISP: Source data
 
-2024 ISP source material is organised across the inputs and assumptions workbook, the electric-vehicle workbook, generation and storage outlooks,
-scenario models, and trace collections.
-The 2024 parser also reads unit minimum up times from the 2019 inputs and assumptions workbook.
-This reference lists the files, selections, keys, fields, and units used to describe those sources.
+This page lists the files that ParseISP can read for the 2024 ISP, and the worksheet and cell range of each table in the workbooks.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -40,7 +37,7 @@ function source_group(row)
 end
 
 function source_selection(row)
-    row.source_format == "csv" && return row.workbook_or_pattern
+    row.source_format == "csv" && return ""
     selection =
         isempty(row.cell_range) ? row.worksheet : "$(row.worksheet)!$(row.cell_range)"
     return selection
@@ -97,23 +94,28 @@ end
 
 ## How to read the tables
 
-The 2024 PLEXOS Model Instructions describe the scenario models and the demand, hydro, load-subtracter, solar, timeslice, and wind traces supplied with the release
-([p. 5](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=5) and [p. 7](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=7)).
-The tables below identify the file or pattern, the selected worksheet or folder, and the keys, fields, and units recorded for each source.
-A source without declared fields is shown with its description.
+The first column is the ID of each table in ParseISP, written as words, and [2024 ISP: Reading inputs workbook tables](../tutorials/reading-workbook-tables.md) shows how to read a table of the inputs workbook by its ID.
+The last column gives the column names and units, or a short description.
+The lists also contain tables that a build does not use, such as the change log of the inputs workbook.
 
 ## Inputs and assumptions workbook
 
-The workbook covers generation, storage, reliability, retirement, network,
-renewable energy zones, hydro, demand-side participation, and supporting mappings.
-See the [workbook overview](sources/inputs_and_assumptions/overview.md) for every worksheet in workbook order.
+The [workbook overview](sources/inputs_and_assumptions/overview.md) lists every worksheet, with a page for each one.
+Some minimum up times come from AEMO's 2019 inputs and assumptions workbook ([Existing and planned projects](../../../editions/isp2024-preprocessing.md#Existing-and-planned-projects)).
+The table also lists the optional build-out workbook ([Build-out defaults](buildout-defaults.md)).
+ParseISP also prepares Parquet files in `Auxiliary` from the Core outlook ([Files that ParseISP prepares](../../shared/source-material/coverage-and-ownership.md#Files-that-ParseISP-prepares)).
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
 ```
 
 ````julia
-inputs_rows = filter(row -> row.group == "Inputs and assumptions workbook", source_rows)
+inputs_rows = filter(
+    row ->
+        row.group == "Inputs and assumptions workbook" &&
+        !startswith(row.path, "Auxiliary/"),
+    source_rows,
+)
 reader_table(inputs_rows)
 ````
 
@@ -143,7 +145,6 @@ reader_table(inputs_rows)
 | Assumptions Summary Worksheet Descriptions | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Assumptions Summary!B34:E107` | Assumptions Summary, worksheet descriptions |
 | Auxiliary Existing Committed Anticipated And Additional Generators Auxiliary Load | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Auxiliary!B8:C20` | Auxiliary, existing, committed, anticipated, and additional generators auxiliary load |
 | Auxiliary New Entrant Auxiliary Load | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Auxiliary!E8:F27` | Auxiliary, new entrant auxiliary load |
-| Auxiliary REZ Generation Capacity | `Auxiliary/2024 ISP - {scenario} - Core_REZCAP.xlsx` — `REZ Generation Capacity!A1:AG2238` | CDP, REZ, Technology |
 | Battery And Plug In EVs Consultant Forecast Mapping | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Battery & Plug-in EVs!B8:E9` | Battery & Plug-in EVs, Consultant forecast mapping |
 | Battery And Plug In EVs Energy Green Energy Exports | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Battery & Plug-in EVs!B31:AH36` | Battery & Plug-in EVs, Aggregated BEV and PHEV (Energy, GWh) — Green Energy Exports |
 | Battery And Plug In EVs Energy Progressive Change | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Battery & Plug-in EVs!B15:AH20` | Battery & Plug-in EVs, Aggregated BEV and PHEV (Energy, GWh) — Progressive Change |
@@ -205,7 +206,6 @@ reader_table(inputs_rows)
 | Committed Generator Maximum Capacity | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Maximum capacity!F8:I35` | Maximum capacity, Generator nameplate capacity — Committed projects (installed capacity, MW; commissioning date) |
 | Committed Generator Summary | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Existing Gen Data Summary!B268:U297` | Existing Gen Data Summary, Generator Summary - Existing, Committed and Anticipated generators — Committed generators (records used to construct generator assets) |
 | Committed Generators | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Existing Gen Data Summary!B268:K297` | Existing Gen Data Summary, Generator Summary - Existing, Committed and Anticipated generators — Committed generators, columns B:K (used to allocate installed solar and wind capacity) |
-| Condensed Capacity Outlook | `Auxiliary/CapacityOutlook2024_Condensed.xlsx` — `CapacityOutlook!A1:G14356` | Scenario, Subregion, Technology, date, value. value=MW |
 | Connection Cost Other Generation Regional | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Connection cost!B59:Q64` | Connection cost, Initial connection costs (\$/kW) — Other generation - regional connection costs derived from connection voltage1 (\$/kW) |
 | Connection Cost Wind And Solar | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Connection cost!B7:I51` | Connection cost, Initial connection costs (\$/kW) — Connection Costs for Wind and Solar |
 | Connection Costs Forecast Progressive Change Non REZ | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Connection Costs forecast!B143:AM145` | Connection Costs forecast, Progressive Change Scenario — Non-REZ connection costs |
@@ -364,7 +364,7 @@ reader_table(inputs_rows)
 | Generator Reliability Settings Existing Long Duration Outages | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Generator Reliability Settings!B10:D14` | Generator Reliability Settings, existing long-duration outages |
 | Generator Reliability Settings Full Outage Rate Forecast | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Generator Reliability Settings!B51:L56` | Generator Reliability Settings, Outage rate projections — Existing generators Full Outage Rate Forecast (%) |
 | Generator Reliability Settings Partial Outage Rate Forecast | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Generator Reliability Settings!B59:L64` | Generator Reliability Settings, Outage rate projections — Existing generators Partial Outage Rate Forecast (%) |
-| Generator Retirements | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Retirement!B9:D460` | Retirement, Expected closure years (calendar year; generator units used in ISP 2024 modelling) |
+| Generator Retirements | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Retirement!B9:D460` | Retirement, Expected closure years (calendar year; generator units used in 2024 ISP modelling) |
 | Gpg Emissions Reduction Biom Factor | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `GPG emissions reduction - BioM!B8:AH11` | GPG emissions reduction - BioM, Gas fired generation emissions reduction factor from biomethane |
 | Gpg Min Stable Level New Entrant Minimum Stable Levels | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `GPG Min Stable Level!G9:H12` | GPG Min Stable Level, new entrant minimum stable levels (% of nameplate) |
 | Gpg Minimum Stable Generation | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `GPG Min Stable Level!B9:E34` | GPG Min Stable Level, Minimum Stable Level (Time-Sequential Model) — Existing generators (minimum stable level, MW; existing CCGT and gas-fired steam turbine units) |
@@ -501,8 +501,6 @@ reader_table(inputs_rows)
 | Transmission Reliability | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Transmission Reliability!B7:G11` | Transmission Reliability, Transmission outage rates (outage-rate and repair-time assumptions for four inter-regional lines in Reliability Forecast modelling) |
 | Variable Opex Existing Committed Anticipated And Additional Generators | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Variable OPEX!B6:D77` | Variable OPEX, existing, committed, anticipated, and additional generators (\$/MWh sent out, real 2023 dollars) |
 | Variable Opex New Entrant Variable Opex | `2024-isp-inputs-and-assumptions-workbook.xlsx` — `Variable OPEX!F6:U26` | Variable OPEX, new entrant technologies after applying locational cost factors (\$/MWh sent out, real 2023 dollars) |
-| Vpp Capacity Outlook | `Auxiliary/StorageCapacityOutlook_2024_ISP.xlsx` — `{scenario}!A1:AG1769` | Scenario-specific coordinated CER storage capacity outlook. |
-| Vpp Energy Outlook | `Auxiliary/StorageEnergyOutlook_2024_ISP.xlsx` — `{scenario}!A1:AG1769` | Scenario-specific coordinated CER storage energy outlook. |
 
 
 ## Electric-vehicle workbook
@@ -533,7 +531,9 @@ reader_table(vehicle_rows)
 
 ## Generation and storage outlook
 
-Core outlook workbooks provide generation capacity, storage power, storage energy, and renewable-energy-zone capacity tables.
+AEMO publishes one Core workbook for each scenario, and separate workbooks for its sensitivities.
+Each workbook gives the capacity of generators and storage in several candidate development paths (CDPs), and a build uses only the rows of the optimal development path, `CDP14`, from the Core workbooks ([2024 ISP Cost-Benefit Analysis, p. 124](../../../../../data/ISP24/pisp-reports/a6-cost-benefit-analysis.pdf#page=124)).
+[Generation and storage outlook](../../shared/source-material/generation-and-storage-outlook.md) explains the tables.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -563,10 +563,11 @@ reader_table(outlook_rows)
 
 ## Model and trace files
 
-Scenario models and trace collections provide demand, hydro, load-subtractor, solar, timeslice, and wind time series ([2024 ISP PLEXOS Model Instructions, p. 7](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=7)).
-Each demand folder holds `*_OPSO_MODELLING_PVLITE.csv`, modelling demand before the embedded-PV reduction, and `*_PV_TOT.csv`, rooftop PV plus PVNSG.
-Demand filenames carry `POE10` or `POE50`.
-The traces cover reference years 2011 to 2023 and the rolling composite `RefYear4006`, which repeats a sequence of 14 historical weather years ([p. 5](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=5)).
+AEMO publishes a PLEXOS model and its traces for each scenario ([2024 ISP PLEXOS Model Instructions, p. 7](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=7)), and the traces of the historical reference years in separate archives.
+Each `demand_<subregion>_<scenario>` folder contains the demand traces of one subregion and scenario, for POE10 and POE50.
+ParseISP reads two kinds of file from each folder: `*_OPSO_MODELLING_PVLITE.csv` is demand before rooftop PV and small non-scheduled PV (PVNSG) are subtracted, and `*_PV_TOT.csv` is the combined generation of both.
+The traces cover reference years 2011 to 2023 and the rolling `RefYear4006`, which repeats a sequence of 14 historical weather years ([p. 5](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=5)).
+[Trace coverage](../../../editions/trace-coverage.md) describes the content and the time step of each kind of trace.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -583,22 +584,22 @@ reader_table(trace_rows)
 
 | Source | File and selection | Keys | Fields and units, or description |
 |:--|:--|:--|:--|
-| Distributed PV Demand Trace | `demand_{subregion}_{scenario}/{subregion}_RefYear_{reference_year}_{scenario_code}_POE{poe}_PV_TOT.csv` — `demand_{subregion}_{scenario}/{subregion}_RefYear_{reference_year}_{scenario_code}_POE{poe}_PV_TOT.csv` | Year, Month, Day | Year, Month, Day |
-| Existing Solar Trace | `solar_{reference_year}/{generator_file}` — `solar_{reference_year}/{generator_file}` | Year, Month, Day | Year, Month, Day |
-| Existing Wind Trace | `wind_{reference_year}/{generator_file}` — `wind_{reference_year}/{generator_file}` | Year, Month, Day | Year, Month, Day |
-| Hydro Annual Energy Limit Trace | `2024 ISP {scenario}/Traces/hydro/{file_name}_{hydro_scenario}.csv` — `2024 ISP {scenario}/Traces/hydro/{file_name}_{hydro_scenario}.csv` | Year | Year |
-| Hydro Natural Inflow Trace | `2024 ISP {scenario}/Traces/hydro/{file_name}_{hydro_scenario}.csv` — `2024 ISP {scenario}/Traces/hydro/{file_name}_{hydro_scenario}.csv` | Year, Month, Day | Year, Month, Day, Inflows |
-| Operational Demand Trace | `demand_{subregion}_{scenario}/{subregion}_RefYear_{reference_year}_{scenario_code}_POE{poe}_OPSO_MODELLING_PVLITE.csv` — `demand_{subregion}_{scenario}/{subregion}_RefYear_{reference_year}_{scenario_code}_POE{poe}_OPSO_MODELLING_PVLITE.csv` | Year, Month, Day | Year, Month, Day |
-| Reference Year Trace | `Traces/{technology}_{reference_year}/{trace_file}` — `Traces/{technology}_{reference_year}/{trace_file}` | Year, Month, Day | Year, Month, Day |
-| REZ Solar Trace | `solar_{reference_year}/{rez_trace_file}` — `solar_{reference_year}/{rez_trace_file}` | Year, Month, Day | Year, Month, Day |
-| REZ Wind Trace | `wind_{reference_year}/{rez_trace_file}` — `wind_{reference_year}/{rez_trace_file}` | Year, Month, Day | Year, Month, Day |
-| Timeslice Trace | `timeslice/timeslice_RefYear4006.csv` — `timeslice/timeslice_RefYear4006.csv` | DATETIME, NAME | DATETIME, NAME, TIMESLICE |
+| Distributed PV Demand Trace | `demand_{subregion}_{scenario}/{subregion}_RefYear_{reference_year}_{scenario_code}_POE{poe}_PV_TOT.csv` | Year, Month, Day | Year, Month, Day |
+| Existing Solar Trace | `solar_{reference_year}/{generator_file}` | Year, Month, Day | Year, Month, Day |
+| Existing Wind Trace | `wind_{reference_year}/{generator_file}` | Year, Month, Day | Year, Month, Day |
+| Hydro Annual Energy Limit Trace | `2024 ISP {scenario}/Traces/hydro/{file_name}_{hydro_scenario}.csv` | Year | Year |
+| Hydro Natural Inflow Trace | `2024 ISP {scenario}/Traces/hydro/{file_name}_{hydro_scenario}.csv` | Year, Month, Day | Year, Month, Day, Inflows |
+| Operational Demand Trace | `demand_{subregion}_{scenario}/{subregion}_RefYear_{reference_year}_{scenario_code}_POE{poe}_OPSO_MODELLING_PVLITE.csv` | Year, Month, Day | Year, Month, Day |
+| Reference Year Trace | `Traces/{technology}_{reference_year}/{trace_file}` | Year, Month, Day | Year, Month, Day |
+| REZ Solar Trace | `solar_{reference_year}/{rez_trace_file}` | Year, Month, Day | Year, Month, Day |
+| REZ Wind Trace | `wind_{reference_year}/{rez_trace_file}` | Year, Month, Day | Year, Month, Day |
+| Timeslice Trace | `timeslice/timeslice_RefYear4006.csv` | DATETIME, NAME | DATETIME, NAME, TIMESLICE |
 
 
 ## Reports
 
-ParseISP downloads these reports, in this order, with `ParseISP.download_ISP24_reports`.
-Each row links the downloaded PDF and the AEMO publication.
+`ParseISP.download_reports(ISP24())` downloads these reports.
+Each row has a link to the downloaded PDF and a link to AEMO's publication.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

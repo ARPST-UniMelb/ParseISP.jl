@@ -1,5 +1,3 @@
-"""Shared Line timing readers, outputs and capacity schedules."""
-
 const _REDUCED_NETWORK_LINE_CONVENTION = (
     investment = false,
     active = true,
@@ -84,6 +82,15 @@ _empty_line_rows() = DataFrame(
     source_row = Union{Missing,Int}[],
 )
 
+_empty_line_buildout_events() = DataFrame(
+    line_key = String[],
+    scenario = Int[],
+    cdp = String[],
+    date = DateTime[],
+    built = Bool[],
+    source_row = Union{Missing,Int}[],
+)
+
 _empty_line_capacity_events()::DataFrame = DataFrame(
     line_key = String[],
     scenario = Int[],
@@ -94,6 +101,15 @@ _empty_line_capacity_events()::DataFrame = DataFrame(
     n_cir = Union{Missing,Int}[],
     source_row = Union{Missing,Int}[],
 )
+
+function _read_network_table(workbook, id, edition)
+    spec = source_spec(id, edition)
+    first_row = _isp_cell_range_start_row(spec.cell_range)
+    table =
+        DataFrame(read_xlsx_cells(workbook, spec), Symbol.(getfield.(spec.columns, :name)))
+    insertcols!(table, 1, :source_row => collect(first_row:(first_row+nrow(table)-1)))
+    return table
+end
 
 function _network_bus_id(bus_ids, bus_name, source_row, endpoint)
     key = string(bus_name)
@@ -168,7 +184,6 @@ function _append_line_output_rows!(target, rows, bus_ids, ids)
     return line_ids
 end
 
-"""Write existing Lines in `output_order` to `MOD_LINE`, resolving names with `bus_ids`; return `OrderedDict{String,Int}` identities."""
 function populate_line_output!(
     target::DataFrame,
     rows::DataFrame,
@@ -181,7 +196,6 @@ function populate_line_output!(
     return _append_line_output_rows!(target, ordered, bus_ids, ids)
 end
 
-"""Append normalized investment options to an existing line output."""
 function append_line_investment_output!(
     target::DataFrame,
     rows::DataFrame,
@@ -232,31 +246,17 @@ function append_line_capacity_events!(
     _append_line_count_events!(n_cir_target, line_ids, events, :n_cir)
     fw_id = _next_schedule_id(fw_target)
     rv_id = _next_schedule_id(rv_target)
-    for event in eachrow(events)
-        source_row = _row_source(event)
-        id_lin = _network_line_id(line_ids, event.line_key, source_row)
-        push!(
-            fw_target,
-            (
-                id = fw_id,
-                id_lin = id_lin,
-                scenario = Int(event.scenario),
-                date = DateTime(event.date),
-                value = Float64(event.fwcap_mw),
-            ),
-        )
-        push!(
-            rv_target,
-            (
-                id = rv_id,
-                id_lin = id_lin,
-                scenario = Int(event.scenario),
-                date = DateTime(event.date),
-                value = Float64(event.rvcap_mw),
-            ),
-        )
-        fw_id += 1
-        rv_id += 1
+    for (offset, event) in enumerate(eachrow(events))
+        id_lin = _network_line_id(line_ids, event.line_key, _row_source(event))
+        scenario = Int(event.scenario)
+        date = DateTime(event.date)
+        for (target, first_id, mw) in
+            ((fw_target, fw_id, event.fwcap_mw), (rv_target, rv_id, event.rvcap_mw))
+            push!(
+                target,
+                (; id = first_id + offset - 1, id_lin, scenario, date, value = Float64(mw)),
+            )
+        end
     end
     return nothing
 end
@@ -434,7 +434,6 @@ function read_line_circuit_counts(workbook, edition::Integer, line_keys::Abstrac
     return (; counts, post)
 end
 
-"""Set each Line's `n_tl` and `n_cir` from `counts`; every Line needs a count."""
 function assign_line_circuit_counts!(rows::DataFrame, counts::AbstractDict)
     for (index, key) in enumerate(rows.line_key)
         haskey(counts, key) ||
@@ -515,16 +514,9 @@ function _option_route(item)
 end
 
 """
-Return the `(n_tl, n_cir)` that an augmentation option adds across its flow path, read from
-its description, or `missing` where the text does not settle it.
+Return the `(n_tl, n_cir)` that an augmentation option adds across its flow path, read from its description, or `missing` where the text does not settle it.
 
-Items without a line, such as transformers, reactive plant, switching stations, or a virtual
-transmission line (storage), add none; so do cut-ins and rating or voltage upgrades. A new
-line gives `(1, 2)` for a double circuit (or DCST), `(1, 1)` for a single circuit (or SCST),
-and `(N, ?)` for "N new lines"; stringing a circuit on existing towers gives `(0, 1)`, and an
-HVDC link `(1, 1)`. A route built in sections, each starting where the one before ends,
-counts once. Rebuilds, decommissioning, rearrangements, and several separate routes stay
-`missing`, because the count then depends on which lines cross the boundary.
+Items without a line, cut-ins, and rating or voltage upgrades add none. A route built in sections, each starting where the one before ends, counts once. Rebuilds, decommissioning, rearrangements, and several separate routes stay `missing`, because the count then depends on which lines cross the boundary.
 """
 function _option_circuit_counts(description)
     unknown = (n_tl = missing, n_cir = missing)
@@ -601,7 +593,6 @@ function _read_core_timings_table(
     return table
 end
 
-"""Build scenario-specific Line commissioning events from Core `Timings` and `(timing_name => line_key)` options."""
 function build_line_buildout_events(
     timings_by_scenario,
     options,
@@ -619,14 +610,7 @@ function build_line_buildout_events(
         canonical_options[key] = String(line_key)
     end
     modelled = Set(String(key) for key in modelled_line_keys)
-    events = DataFrame(
-        line_key = String[],
-        scenario = Int[],
-        cdp = String[],
-        date = DateTime[],
-        built = Bool[],
-        source_row = Union{Missing,Int}[],
-    )
+    events = _empty_line_buildout_events()
     seen = Dict{Tuple{Int,String},Int}()
 
     for (scenario_id, timings) in timings_by_scenario
@@ -698,14 +682,7 @@ function build_committed_line_buildout_events(
         _line_augmentation_sanitized_key(String(name)) => String(line_key) for
         (name, line_key) in options
     )
-    events = DataFrame(
-        line_key = String[],
-        scenario = Int[],
-        cdp = String[],
-        date = DateTime[],
-        built = Bool[],
-        source_row = Union{Missing,Int}[],
-    )
+    events = _empty_line_buildout_events()
     built_projects = Set{String}()
 
     for row in eachrow(committed_projects)
@@ -783,18 +760,11 @@ end
 # Table 1 was later updated (2026 ISP footnote C: CQ-NQ Option 3 and SNSW-CNSW Option 5),
 # ParseISP follows the modelled PLEXOS date. Core still selects the option and its year.
 """
-Date ODP Line builds and model-linked baseline revisions from the edition's PLEXOS Line steps.
+Date ODP Line builds and model-linked baseline revisions from the edition's PLEXOS Line steps, and return `(buildout_events, revisions)`. `model_lines` maps each option key to its PLEXOS corridor Line.
 
-`model_lines` maps each option key to its PLEXOS corridor Line. An ODP event moves from the
-1 July financial-year anchor to the single in-year flow step of its corridor, keeps 1 July
-when there is none, and fails when there are several. A uniform step must match the option's
-capacity change, allowing for other builds and revisions on the same date. Committed events
-keep their service date.
+An ODP event moves from 1 July to its corridor's one flow step in that financial year, keeps 1 July without one, and fails with several. A uniform step must match the option's capacity change, counting other builds and revisions on the same date. Committed events keep their service date.
 
-A revision that names a corridor Line (`model_line`) takes the date of the one step its
-forward and reverse deltas match, alone or with other revisions and option builds dated on
-that step on the same Line (at most one per ParseISP Line), and must match the same date in
-every scenario. Return the dated builds and revisions.
+A revision that names a corridor Line (`model_line`) takes the date of the one step its forward and reverse deltas match, alone or with other revisions and option builds on the same Line and step, at most one per ParseISP Line. The date must agree across scenarios.
 """
 function resolve_model_line_dates(
     events::DataFrame,
@@ -802,7 +772,7 @@ function resolve_model_line_dates(
     investments::DataFrame,
     model_lines::AbstractDict;
     root::AbstractString,
-    edition::Integer,
+    edition::ISPEdition,
     scenarios,
 )
     odp = events.cdp .!= "committed"
@@ -853,7 +823,7 @@ function resolve_model_line_dates(
         ]
         length(candidates) > 1 && throw(
             ArgumentError(
-                "ISP $(edition) PLEXOS Line `$(model_line)` has several steps in the " *
+                "ISP $(_isp_year(edition)) PLEXOS Line `$(model_line)` has several steps in the " *
                 "financial year of Line `$(row.line_key)` in scenario $(row.scenario): " *
                 "$(join(getproperty.(candidates, :date), ", ")).",
             ),
@@ -881,7 +851,7 @@ function resolve_model_line_dates(
         ]
         length(matches) == 1 || throw(
             ArgumentError(
-                "ISP $(edition) Line `$(row.line_key)` revision " *
+                "ISP $(_isp_year(edition)) Line `$(row.line_key)` revision " *
                 "($(row.fwcap_delta_mw)/$(row.rvcap_delta_mw) MW) matches " *
                 "$(length(matches)) steps of PLEXOS Line `$(row.model_line)` in " *
                 "scenario $(scenario): $(join(matches, ", ")).",
@@ -890,7 +860,7 @@ function resolve_model_line_dates(
         date = get!(dates, index, only(matches))
         date == only(matches) || throw(
             ArgumentError(
-                "ISP $(edition) Line `$(row.line_key)` revision is dated $(date) and " *
+                "ISP $(_isp_year(edition)) Line `$(row.line_key)` revision is dated $(date) and " *
                 "$(only(matches)) in different scenarios.",
             ),
         )
@@ -913,7 +883,7 @@ function resolve_model_line_dates(
         )
         _revision_step_matches(capacity[row.line_key], peers, step) || throw(
             ArgumentError(
-                "ISP $edition ODP Line `$(row.line_key)` capacity does not match " *
+                "ISP $(_isp_year(edition)) ODP Line `$(row.line_key)` capacity does not match " *
                 "the PLEXOS Line `$corridor` step on $(step.date) in scenario $(row.scenario).",
             ),
         )
@@ -932,12 +902,13 @@ Normalise signed-MW Line capacity revisions from an edition's uplift and project
 tables.
 
 Each entry in `revisions` names the uplift row (`flow_path_label`), the output `line_key`,
-the forward and reverse delta columns and the timing-table `project_label`. Optional
-fields: `model_line` names the PLEXOS corridor Line that dates the revision instead of the
-timing table (the `date` stays `missing` until `resolve_model_line_dates`), `model_ends`
-adds the opposite delta on a later PLEXOS step, `forward_minus_column` subtracts another
-column from the forward delta, `reverse_blank_is_zero` reads a blank reverse cell as zero,
-and `reverse_note_is_zero` reads a reverse cell holding only a note reference as zero.
+the forward and reverse delta columns, and the timing-table `project_label`. Optional
+`model_line` names the PLEXOS corridor Line that dates the revision instead of the timing
+table, so `date` stays `missing` until `resolve_model_line_dates`. Optional `model_ends`
+adds the opposite delta on a later PLEXOS step, and `forward_minus_column` subtracts
+another column from the forward delta. `reverse_blank_is_zero` and `reverse_note_is_zero`
+read a blank reverse cell, or one holding only a note reference, as zero.
+
 `count_deltas` maps `(line_key, project_label)` to the `(n_tl, n_cir)` that the project adds;
 every entry must match a revision.
 """
@@ -1133,7 +1104,6 @@ end
 # 2032" (2024 `Network Capability` Note 8, 2026 `Network capability!K18`). ParseISP
 # follows the IASR in both editions. The 2024 ISP PLEXOS models apply the cut from
 # 2032-07-01, and the 2026 ISP PLEXOS models do not apply it.
-"""Return the dated peak-state reverse revision for the end of the VNI SIPS on `line_key`."""
 vni_sips_expiry_revision(line_key::AbstractString) = DataFrame(
     line_key = [String(line_key)],
     date = Union{Missing,DateTime}[DateTime(2032, 3, 31)],
@@ -1146,7 +1116,6 @@ vni_sips_expiry_revision(line_key::AbstractString) = DataFrame(
     source_row = Union{Missing,Int}[missing],
 )
 
-"""Resolve baseline Line capacity from the active Timeslice state plus applicable dated revisions."""
 function _baseline_line_capacity_at(
     baseline_states::AbstractDict,
     revisions_by_line::AbstractDict,
@@ -1173,13 +1142,11 @@ end
 # timeslices from the Timeslice trace: `Max Flow` (forward) by the receiving bus's region and
 # `Min Flow` (reverse) by the sending bus's region. DSP follows the fixed `Summer` and
 # `Not Summer` month timeslices instead (see `dsp_dates`), as the PLEXOS models do.
-"""Resolve `(line_key, scenario)` capacities and line and circuit counts for
-`build_line_capacity_schedule_events`.
-Baseline Lines use the Timeslice state of each direction's region (via `bus_region`) plus
-dated revisions; augmentation Lines use zero before commissioning and their option capacity
-afterwards, by Timeslice state when `capacity_states` has rows for them.
-Counts are the Line's `n_tl` and `n_cir` plus dated revision deltas, zero while the Line
-has no capacity in either direction, and `missing` when the Line's count is unknown."""
+"""
+Resolve `(line_key, scenario)` capacities and line and circuit counts for `build_line_capacity_schedule_events`.
+
+Baseline Lines use the Timeslice state of each direction's region plus dated revisions. Augmentation Lines use zero before commissioning and their option capacity afterwards, by Timeslice state when `capacity_states` has rows for them. Counts are zero while the Line has no capacity in either direction, and `missing` when the Line's count is unknown.
+"""
 function line_capacity_resolver(
     network::NamedTuple,
     timeslice::AbstractDataFrame,
@@ -1217,9 +1184,13 @@ function line_capacity_resolver(
     )
 
     endpoints = Dict(
-        String(row.line_key) =>
-            (bus_from = String(row.bus_from), bus_to = String(row.bus_to)) for
-        row in eachrow(network.lines)
+        String(row.line_key) => (
+            from = String(row.bus_from),
+            to = String(row.bus_to),
+            investment = investment,
+        ) for
+        (table, investment) in ((network.investments, true), (network.lines, false)) for
+        row in eachrow(table)
     )
     baseline_states = Dict(
         (String(row.line_key), Symbol(row.state)) =>
@@ -1247,11 +1218,6 @@ function line_capacity_resolver(
     investment_capacity = Dict(
         String(row.line_key) =>
             (fwcap = Float64(row.fwcap_mw), rvcap = Float64(row.rvcap_mw)) for
-        row in eachrow(network.investments)
-    )
-    investment_endpoints = Dict(
-        String(row.line_key) =>
-            (bus_from = String(row.bus_from), bus_to = String(row.bus_to)) for
         row in eachrow(network.investments)
     )
     buildout_by_key = Dict(
@@ -1294,74 +1260,44 @@ function line_capacity_resolver(
         )
     end
 
-    resolve_capacity = function (key::String, scenario::Integer)
-        if haskey(endpoints, key)
-            fw_region = bus_region[endpoints[key].bus_to]
-            rv_region = bus_region[endpoints[key].bus_from]
-
-            candidate_dates = Set{DateTime}()
-            for region in (fw_region, rv_region)
-                for entry in get(region_transitions, region, NamedTuple[])
-                    push!(candidate_dates, entry.date)
-                end
-            end
-            for revision in get(revisions_by_line, key, NamedTuple[])
-                push!(candidate_dates, revision.date)
-            end
-
-            abs_events = [
-                (
-                    date = date,
-                    value = (
-                        fwcap = capacity_at(key, fw_region, date, :fwcap),
-                        rvcap = capacity_at(key, rv_region, date, :rvcap),
-                    ),
-                ) for date in sort!(collect(candidate_dates))
-            ]
-            initial = (
-                fwcap = capacity_at(key, fw_region, _TIMESLICE_INITIAL_DATE, :fwcap),
-                rvcap = capacity_at(key, rv_region, _TIMESLICE_INITIAL_DATE, :rvcap),
-            )
-            return initial, abs_events
-        elseif haskey(investment_capacity, key)
-            commissioning = get(buildout_by_key, (key, Int(scenario)), nothing)
-            commissioning === nothing && return (fwcap = 0.0, rvcap = 0.0), NamedTuple[]
-            haskey(baseline_states, (key, _TIMESLICE_INITIAL_STATE)) ||
-                return (fwcap = 0.0, rvcap = 0.0),
-                [(date = commissioning, value = investment_capacity[key])]
-
-            # A built option with Timeslice capacity states follows each direction's
-            # regional state, as a baseline Line does.
-            fw_region = bus_region[investment_endpoints[key].bus_to]
-            rv_region = bus_region[investment_endpoints[key].bus_from]
-            dates = Set([commissioning])
-            for region in (fw_region, rv_region),
-                entry in get(region_transitions, region, NamedTuple[])
-
-                entry.date > commissioning && push!(dates, entry.date)
-            end
-            abs_events = [
-                (
-                    date = date,
-                    value = (
-                        fwcap = capacity_at(key, fw_region, date, :fwcap),
-                        rvcap = capacity_at(key, rv_region, date, :rvcap),
-                    ),
-                ) for date in sort!(collect(dates))
-            ]
-            return (fwcap = 0.0, rvcap = 0.0), abs_events
-        else
-            throw(ArgumentError("Unknown Line `$(key)` for capacity scheduling."))
-        end
-    end
-
     return function (line_key::AbstractString, scenario::Integer)
         key = String(line_key)
-        initial, abs_events = resolve_capacity(key, scenario)
-        return with_counts(key, _TIMESLICE_INITIAL_DATE, initial),
-        [
-            (date = event.date, value = with_counts(key, event.date, event.value)) for
-            event in abs_events
-        ]
+        haskey(endpoints, key) ||
+            throw(ArgumentError("Unknown Line `$(key)` for capacity scheduling."))
+        line = endpoints[key]
+        dates = Set{DateTime}()
+        commissioning = nothing
+        if line.investment
+            initial = with_counts(key, _TIMESLICE_INITIAL_DATE, (fwcap = 0.0, rvcap = 0.0))
+            commissioning = get(buildout_by_key, (key, Int(scenario)), nothing)
+            commissioning === nothing && return initial, NamedTuple[]
+            if !haskey(baseline_states, (key, _TIMESLICE_INITIAL_STATE))
+                value = with_counts(key, commissioning, investment_capacity[key])
+                return initial, [(date = commissioning, value = value)]
+            end
+            push!(dates, commissioning)
+        else
+            for revision in get(revisions_by_line, key, NamedTuple[])
+                push!(dates, revision.date)
+            end
+        end
+
+        fw_region, rv_region = bus_region[line.to], bus_region[line.from]
+        for region in (fw_region, rv_region),
+            entry in get(region_transitions, region, NamedTuple[])
+
+            (commissioning === nothing || entry.date > commissioning) &&
+                push!(dates, entry.date)
+        end
+        function state_at(date)
+            capacity = (
+                fwcap = capacity_at(key, fw_region, date, :fwcap),
+                rvcap = capacity_at(key, rv_region, date, :rvcap),
+            )
+            return with_counts(key, date, capacity)
+        end
+        line.investment || (initial = state_at(_TIMESLICE_INITIAL_DATE))
+        return initial,
+        [(date = date, value = state_at(date)) for date in sort!(collect(dates))]
     end
 end

@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Emissions intensity`. Emissions production per MWh of output for each generator or generator class.
+# The `Emissions intensity` worksheet gives the Scope 1 emissions of each generator, in kg CO₂-e for each MWh generated.
+# The values of gas generators do not include the biomethane that AEMO expects in the gas network (`Emissions intensity!B743`).
+# AEMO's ISP model multiplies them by the factor of each scenario and year in [`GPG emissions reduction - BioM`](gpg-emissions-reduction-biom.md).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +22,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Existing generator emissions intensity
 #
-# Table set ranges: title `Emissions intensity!B4:E4`; notes `Emissions intensity!B5:E5`, `Emissions intensity!B735:E744`; table `Emissions intensity!B8:E734`.
+# The table is in `Emissions intensity!B8:E734`, its title is in `B4:E4`, and its notes are in `B5:E5` and `B735:E744`.
 
 
 emissions_intensity_existing_generator_emissions_intensity = parse_table_set(
@@ -34,7 +36,7 @@ show_table(emissions_intensity_existing_generator_emissions_intensity)
 
 # ### New entrant emissions intensity
 #
-# Table set ranges: title `Emissions intensity!G4:H4`; notes `Emissions intensity!G5:H5`; table `Emissions intensity!G8:H29`.
+# The table is in `Emissions intensity!G8:H29`, its title is in `G4:H4`, and its notes are in `G5:H5`.
 
 
 emissions_intensity_new_entrant_emissions_intensity = parse_table_set(
@@ -48,7 +50,9 @@ show_table(emissions_intensity_new_entrant_emissions_intensity)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `read_isp2026_generator_emissions_intensity`.
+# ParseISP writes the values to `Generator.co2`.
+# For new gas generators, `Generator.co2` also includes AEMO's biomethane factor for Step Change in FY2033–34.
+# [Operating cost](../../../tutorials/operating-cost.md#Other-generators,-years,-and-costs) shows how to get the emissions of another scenario or year.
 
 # ## Where to go next
 #

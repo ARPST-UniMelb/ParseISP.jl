@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Locational Cost Factors`. Locational cost factors provide an indication of the variation in new entrants generators cost based on the shift in labour, equipment and shipping/delivery cost between regions.
+The `Locational Cost Factors` worksheet gives the factors that convert the [build cost](build-costs.md) of a new technology in a low-cost zone to its cost in another place (`Locational Cost Factors!B6`).
+The last table gives the factor of each technology, which is the sum of the factors of its cost components, each multiplied by the share of that component in the capital cost (`Locational Cost Factors!B5`).
+In this sum, the factor under `Equipment and installation costs` applies to the equipment share only, because installation has its own column.
+The `O&M costs` factor is for fixed and variable operating costs (`Locational Cost Factors!B79`).
 
 
 ## How it is read
 
 ### Non-pumped-hydro locational cost factors
 
-Table set ranges: title `Locational Cost Factors!B9:H9`; notes `Locational Cost Factors!B3:B3`, `Locational Cost Factors!K10:K10`, `Locational Cost Factors!K52:K53`, `Locational Cost Factors!B76:H80`; table `Locational Cost Factors!B10:H75`.
+The table is in `Locational Cost Factors!B10:H75`, its title is in `B9:H9`, and its notes are in `B3`, `K10`, `K52:K53`, and `B76:H80`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -52,7 +55,7 @@ Non-pumped-hydro locational cost factors: 65 rows × 7 columns [Locational Cost 
 
 ### Pumped-hydro locational cost factors
 
-Table set ranges: title `Locational Cost Factors!B83:I83`; notes `Locational Cost Factors!B3:B4`, `Locational Cost Factors!B130:I132`; table `Locational Cost Factors!B84:I129`.
+The table is in `Locational Cost Factors!B84:I129`, its title is in `B83:I83`, and its notes are in `B3:B4` and `B130:I132`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -91,7 +94,7 @@ Pumped-hydro locational cost factors: 45 rows × 8 columns [Locational Cost Fact
 
 ### Technology cost breakdown ratios
 
-Table set ranges: title `Locational Cost Factors!B134:G134`; notes `Locational Cost Factors!B5:B5`, `Locational Cost Factors!B157:G158`; table `Locational Cost Factors!B135:G156`.
+The table is in `Locational Cost Factors!B135:G156`, its title is in `B134:G134`, and its notes are in `B5` and `B157:G158`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -130,7 +133,7 @@ Technology cost breakdown ratios: 21 rows × 6 columns [Locational Cost Factors!
 
 ### Technology-specific locational cost factors
 
-Table set ranges: title `Locational Cost Factors!B161:X161`; notes none; table `Locational Cost Factors!B162:X227`.
+The table is in `Locational Cost Factors!B162:X227`, and its title is in `B161:X161`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -166,6 +169,13 @@ Technology-specific locational cost factors: 65 rows × 23 columns [Locational C
 | WNV | Subregional Reference Node | 1 | 1 | 1 | 1 | 1 | Not Applicable | Not Applicable | 1 | 1 | 1 | 1 | Not Applicable | Not Applicable | Not Applicable | 0.9996 | 0.9689 | 1.0227 | 1 | 1 | Not Applicable | Not Applicable |
 | MEL | Subregional Reference Node | 1 | 1 | 1 | 1 | 1 | Not Applicable | Not Applicable | 1 | 1 | 1 | 1 | Not Applicable | Not Applicable | Not Applicable | 1.0238 | 1.0383 | 1.0274 | 1 | 1 | Not Applicable | Not Applicable |
 
+
+## How ParseISP uses it
+
+For new thermal units, ParseISP multiplies the base values of [Fixed OPEX](fixed-opex.md) and [Variable OPEX](variable-opex.md) by the factor in the last table, as AEMO does in [New Entrant Data Summary](new-entrant-data-summary.md).
+The results are in `Generator.cfom` and `Generator.cvom`.
+AEMO's note in this worksheet names the `O&M costs` factor for these costs instead (`Locational Cost Factors!B79`).
+For a new CCGT in CQ, the factor is 1.10 in the last table and 1.25 under `O&M costs`.
 
 ## Where to go next
 

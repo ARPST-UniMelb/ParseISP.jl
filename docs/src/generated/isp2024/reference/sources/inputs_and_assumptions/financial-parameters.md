@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Financial parameters`. Financial parameters (discount rate, weighted average cost of capital, value of customer reliability, and value of emissions reductions) used during cost benefit analysis.
+The `Financial parameters` worksheet gives the discount rate, the weighted average cost of capital (WACC), and the value of customer reliability (VCR) that AEMO uses in its cost-benefit analysis.
+The rates are before tax and in real terms (`Financial parameters!B5`), and they are fractions, so 0.07 is 7%.
+AEMO uses the WACC to turn capital costs into annual payments, and the discount rate to calculate present values ([2023 IASR, p. 123](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=123)).
+`Demand.voll` is the VCR of each region ([Demand](../../../../../editions/isp2024.md#Demand)).
 
 
 ## How it is read
 
 ### Discount rate
 
-Table set ranges: title `Financial parameters!B2:B2`; notes `Financial parameters!B3:B5`, `Financial parameters!B10:B10`; table `Financial parameters!B7:E9`.
+The table is in `Financial parameters!B7:E9`, its title is in `B2`, and its notes are in `B3:B5` and `B10`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -44,7 +47,7 @@ Discount rate: 2 rows × 4 columns [Financial parameters!B7:E9]
 
 ### Value of customer reliability (VCR)
 
-Table set ranges: title `Financial parameters!B12:B12`; notes `Financial parameters!B13:B14`, `Financial parameters!B19:B21`; table `Financial parameters!B16:G17`.
+The table is in `Financial parameters!B16:G17`, its title is in `B12`, and its notes are in `B13:B14` and `B19:B21`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -71,24 +74,6 @@ Value of customer reliability (VCR): 1 rows × 6 columns [Financial parameters!B
 |:--|--:|--:|--:|--:|--:|
 | Value of customer reliability (\$/MWh, real 2023) | 49215.6544 | 46773.5671 | 50512.6482 | 37577.7646 | 48152.3533 |
 
-
-### Source notes 1
-
-Text source ranges: title `Financial parameters!B19:B19`; notes `Financial parameters!B20:B21`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-financial_parameters_text_01_title = read_source_range("Financial parameters", "B19:B19");
-financial_parameters_text_01_notes =
-    [read_source_range("Financial parameters", cell_range) for cell_range in ["B20:B21"]];
-````
-
-```@raw html
-</details>
-```
 
 ## Where to go next
 

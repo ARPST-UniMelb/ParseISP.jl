@@ -18,6 +18,42 @@ related_reference_pages = [
 ]
 
 [[page]]
+id = "isp2026-demand-components"
+title = "2026 ISP: AEMO demand components"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/reference/demand_components.jl"
+output = "generated/isp2026/reference/demand-components.md"
+status = "published"
+nav_order = 12
+snapshot = true
+data_requirements = [
+    { root = "download", edition = "2026", path = "Traces/NSW_RefYear_2017_STEP_CHANGE_POE50_OPSO.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "2026-isp-inputs-and-assumptions-workbook.xlsm", type = "file" },
+]
+related_reference_pages = ["editions/isp2026-demand-schedules.md", "editions/trace-coverage.md"]
+
+[[page]]
+id = "isp2026-ev-charging-by-subregion"
+title = "2026 ISP: EV charging by subregion"
+kind = "reference"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "cross-layer"
+source = "literate/isp2026/reference/ev_charging_by_subregion.jl"
+output = "generated/isp2026/reference/ev-charging-by-subregion.md"
+status = "published"
+nav_order = 14
+snapshot = true
+data_requirements = [
+    { root = "download", edition = "2026", path = "Traces/NSW_RefYear_2017_STEP_CHANGE_POE50_EV.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "2026-isp-inputs-and-assumptions-workbook.xlsm", type = "file" },
+]
+related_reference_pages = ["editions/isp2026-der.md", "editions/isp2026-demand-schedules.md"]
+
+[[page]]
 id = "isp2026-output-tables"
 title = "2026 ISP: Output tables"
 kind = "reference"
@@ -101,13 +137,15 @@ title = "2026 ISP: Known issues in AEMO inputs"
 kind = "reference"
 track = "isp2026"
 editions = ["2026"]
-data_layer = "package-workflow"
+data_layer = "cross-layer"
 source = "literate/isp2026/reference/known_issues_in_aemo_inputs.jl"
 output = "generated/isp2026/reference/known-issues-in-aemo-inputs.md"
 status = "published"
 nav_order = 60
 snapshot = false
-data_requirements = []
+data_requirements = [
+    { root = "download", edition = "2026", path = "Traces/NSW_RefYear_2017_STEP_CHANGE_POE50_RES_VTOH.parquet", type = "file" },
+]
 related_reference_pages = [
     "assumptions.md",
     "generated/isp2026/reference/source-data.md",
@@ -116,7 +154,7 @@ related_reference_pages = [
 
 [[page]]
 id = "isp2026-hydro-storage-and-cascades"
-title = "2026 ISP: Hydro storage, energy limits and cascades"
+title = "2026 ISP: Hydro storage, energy limits, and cascades"
 kind = "reference"
 track = "isp2026"
 editions = ["2026"]
@@ -156,6 +194,7 @@ data_requirements = [
     { root = "download", edition = "2026", path = "Core scenarios", type = "directory" },
     { root = "download", edition = "2026", path = "Sensitivities", type = "directory" },
     { root = "download", edition = "2026", path = "2026 ISP Model", type = "directory" },
+    { root = "download", edition = "2026", path = "Traces/NSW_RefYear_2003_ACCELERATED_TRANSITION_POE10_OPSO.parquet", type = "file" },
     { root = "download", edition = "2026", path = "Traces/demand_CNSW_Step Change.parquet", type = "file" },
     { root = "download", edition = "2026", path = "Traces/solar_2017.parquet", type = "file" },
     { root = "download", edition = "2026", path = "Traces/wind_2017.parquet", type = "file" },
@@ -163,20 +202,6 @@ data_requirements = [
     { root = "download", edition = "2026", path = "Traces/2026 ISP Wind traces/wind.parquet", type = "file" },
 ]
 related_reference_pages = ["generated/isp2026/reference/source-data.md", "editions/trace-coverage.md"]
-
-[[page]]
-id = "isp2026-annual-schedule-slice-coverage"
-title = "2026 ISP: Annual schedule slice, coverage across asset classes"
-kind = "validation"
-track = "isp2026"
-editions = ["2026"]
-data_layer = "pisp-dataset"
-source = "literate/isp2026/validation/annual_schedule_slice_coverage.jl"
-output = "generated/isp2026/validation/annual-schedule-slice-coverage.md"
-status = "published"
-nav_order = 30
-snapshot = true
-related_reference_pages = ["generated/isp2026/tutorials/reading-schedules.md"]
 
 [[page]]
 id = "isp2026-generated-output-consistency"
@@ -192,10 +217,12 @@ nav_order = 35
 snapshot = true
 data_requirements = [
     { root = "download", edition = "2026", path = "Core scenarios", type = "directory" },
+    { root = "download", edition = "2026", path = "Traces/NSW_RefYear_2017_STEP_CHANGE_POE50_PV_TOT.parquet", type = "file" },
     { root = "download", edition = "2026", path = "2026-isp-inputs-and-assumptions-workbook.xlsm", type = "file" },
 ]
 related_reference_pages = [
     "generated/isp2026/reference/output-tables.md",
+    "editions/isp2026-demand-schedules.md",
     "generated/isp2026/tutorials/capacity-unit-count-and-seasonal-pmax.md",
 ]
 
@@ -237,44 +264,23 @@ related_reference_pages = [
 ]
 
 [[page]]
-id = "isp2026-solar-profile-sanity-check"
-title = "2026 ISP: Solar profile sanity check"
+id = "isp2026-hydro-climate-factor"
+title = "2026 ISP: Hydro climate factor"
 kind = "validation"
 track = "isp2026"
 editions = ["2026"]
-data_layer = "cross-layer"
-source = "literate/isp2026/validation/solar_profile_sanity_check.jl"
-output = "generated/isp2026/validation/solar-profile-sanity-check.md"
+data_layer = "pisp-dataset"
+source = "literate/isp2026/validation/hydro_climate_factor.jl"
+output = "generated/isp2026/validation/hydro-climate-factor.md"
 status = "published"
-nav_order = 40
+nav_order = 39
 snapshot = true
 data_requirements = [
-    { root = "download", edition = "2026", path = "Traces", type = "directory" },
+    { root = "download", edition = "2026", path = "2024-isp-inputs-and-assumptions-workbook.xlsx", type = "file" },
 ]
 related_reference_pages = [
-    "editions/trace-coverage.md",
-    "generated/isp2026/tutorials/capacity-unit-count-and-seasonal-pmax.md",
-]
-
-[[page]]
-id = "isp2026-reftrace5000-rooftop-year-by-year"
-title = "2026 ISP: Rooftop PV RefYear5000 check against AEMO"
-kind = "validation"
-track = "isp2026"
-editions = ["2026"]
-data_layer = "cross-layer"
-source = "literate/isp2026/validation/reftrace5000_rooftop_year_by_year.jl"
-output = "generated/isp2026/validation/reftrace5000-rooftop-year-by-year.md"
-status = "published"
-nav_order = 20
-snapshot = true
-data_requirements = [
-    { root = "download", edition = "2026", path = "Traces", type = "directory" },
-    { root = "download", edition = "2026", path = "2026 ISP Model", type = "directory" },
-]
-related_reference_pages = [
-    "editions/isp2026.md",
-    "editions/trace-coverage.md",
+    "api.md",
+    "generated/isp2024/reference/hydro-parameters-and-constants.md",
 ]
 
 [[page]]
@@ -325,7 +331,7 @@ status = "published"
 nav_order = 10
 snapshot = true
 data_requirements = [
-    { root = "download", edition = "2026", path = "Traces", type = "directory" },
+    { root = "download", edition = "2026", path = "Traces/SA_RefYear_2025_STEP_CHANGE_POE50_OPSO_MODELLING_PVLITE.parquet", type = "file" },
 ]
 related_reference_pages = ["editions/trace-coverage.md"]
 
@@ -351,18 +357,21 @@ related_reference_pages = [
 ]
 
 [[page]]
-id = "isp2026-demand-schedule-sums"
-title = "2026 ISP: How the demand schedules add up"
+id = "isp2026-demand-trace-calendar"
+title = "2026 ISP: Calendar and growth of the demand traces"
 kind = "analysis"
 track = "isp2026"
 editions = ["2026"]
-data_layer = "pisp-dataset"
-source = "literate/isp2026/analysis/demand_schedule_sums.jl"
-output = "generated/isp2026/analyses/demand-schedule-sums.md"
+data_layer = "source-data"
+source = "literate/isp2026/analysis/demand_trace_calendar.jl"
+output = "generated/isp2026/analyses/demand-trace-calendar.md"
 status = "published"
-nav_order = 15
+nav_order = 17
 snapshot = true
-related_reference_pages = ["editions/trace-coverage.md"]
+data_requirements = [
+    { root = "download", edition = "2026", path = "Traces/NSW_RefYear_2017_STEP_CHANGE_POE50_OPSO.parquet", type = "file" },
+]
+related_reference_pages = ["editions/isp2026-demand-schedules.md"]
 
 [[page]]
 id = "isp2026-negative-demand-reallocation"
@@ -411,27 +420,13 @@ status = "published"
 nav_order = 40
 snapshot = true
 data_requirements = [
-    { root = "download", edition = "2026", path = "Traces", type = "directory" },
+    { root = "download", edition = "2026", path = "Traces/SA_RefYear_2017_STEP_CHANGE_POE50_OPSO.parquet", type = "file" },
     { root = "download", edition = "2026", path = "2026-isp-inputs-and-assumptions-workbook.xlsm", type = "file" },
 ]
 related_reference_pages = [
     "editions/isp2026-demand-schedules.md",
     "generated/isp2026/reference/sources/inputs_and_assumptions/power-system-security.md",
 ]
-
-[[page]]
-id = "isp2026-reading-tables-and-csv-export"
-title = "2026 ISP: Reading tables and exporting to CSV"
-kind = "tutorial"
-track = "isp2026"
-editions = ["2026"]
-data_layer = "pisp-dataset"
-source = "literate/isp2026/tutorials/reading_tables_and_csv_export.jl"
-output = "generated/isp2026/tutorials/reading-tables-and-csv-export.md"
-status = "published"
-nav_order = 5
-snapshot = true
-related_reference_pages = ["quickstart.md", "editions/isp2026-tutorials.md", "api.md"]
 
 [[page]]
 id = "isp2026-reading-workbook-tables"
@@ -510,6 +505,28 @@ data_requirements = [
 related_reference_pages = ["concepts.md", "generated/isp2026/reference/sources/inputs_and_assumptions/seasonal-ratings.md"]
 
 [[page]]
+id = "isp2026-operating-cost"
+title = "2026 ISP: Operating cost from generated and sent-out energy"
+kind = "tutorial"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "cross-layer"
+source = "literate/isp2026/tutorials/operating_cost.jl"
+output = "generated/isp2026/tutorials/operating-cost.md"
+status = "published"
+nav_order = 35
+snapshot = true
+data_requirements = [
+    { root = "download", edition = "2026", path = "2026-isp-inputs-and-assumptions-workbook.xlsm", type = "file" },
+]
+related_reference_pages = [
+    "generated/isp2026/reference/output-tables.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/auxiliary.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/heat-rates.md",
+    "generated/isp2026/reference/sources/inputs_and_assumptions/variable-opex.md",
+]
+
+[[page]]
 id = "isp2026-rooftop-pv-generators"
 title = "2026 ISP: Rooftop PV in the Generator tables"
 kind = "tutorial"
@@ -545,3 +562,53 @@ status = "published"
 nav_order = 50
 snapshot = false
 related_reference_pages = ["concepts.md", "editions/output-data-model.md", "generated/isp2026/reference/output-tables.md"]
+
+[[page]]
+id = "isp2026-solar-and-wind-by-reference-year"
+title = "2026 ISP: Solar and wind by reference year"
+kind = "analysis"
+track = "isp2026"
+editions = ["2026"]
+data_layer = "source-data"
+source = "literate/isp2026/analysis/solar_and_wind_by_reference_year.jl"
+output = "generated/isp2026/analyses/solar-and-wind-by-reference-year.md"
+status = "published"
+nav_order = 12
+snapshot = true
+data_requirements = [
+    { root = "download", edition = "2026", path = "Traces/solar_2011.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2012.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2013.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2014.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2015.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2016.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2017.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2018.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2019.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2020.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2021.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2022.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2023.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2024.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/solar_2025.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2011.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2012.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2013.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2014.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2015.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2016.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2017.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2018.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2019.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2020.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2021.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2022.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2023.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2024.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/wind_2025.parquet", type = "file" },
+    { root = "download", edition = "2026", path = "Traces/2026 ISP Timeslice traces", type = "directory" },
+]
+related_reference_pages = [
+    "generated/isp2026/reference/sources/inputs_and_assumptions/capacity-factors.md",
+    "editions/seasonal-ratings-and-timeslices.md",
+]

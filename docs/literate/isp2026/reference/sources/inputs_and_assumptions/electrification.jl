@@ -3,7 +3,10 @@
 #
 # ## What this is
 #
-# `Electrification`. Electrification in all sectors excluding road transportation.
+# The `Electrification` worksheet gives the electricity that replaces other fuels, such as gas for heating, cooking, and industrial processes.
+# The values exclude road transport (`Electrification!B4`), and the [`Battery & Plug-in EVs`](battery-plug-in-evs.md) worksheet gives the energy of EVs.
+# The demand traces already contain electrification, as `ELECTRIFICATION_BUS` and `ELECTRIFICATION_RES`, so adding the values to a demand schedule counts it twice ([Demand components](../../demand-components.md#Demand-components)).
+# The `WEM` rows are for Western Australia, which is not in the NEM, and in Accelerated Transition they are based on another scenario, Green Energy Exports (`Electrification!B10`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +23,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Electrification!B7:E7`; notes `Electrification!B2:B5`, `Electrification!B10:E10`; table `Electrification!B8:E9`.
+# The table is in `Electrification!B8:E9`, its title is in `B7:E7`, and its notes are in `B2:B5` and `B10:E10`.
 
 
 electrification_consultant_forecast_mapping = parse_table_set(
@@ -34,7 +37,7 @@ show_table(electrification_consultant_forecast_mapping)
 
 # ### Electrification (TWh) — Slower Growth
 #
-# Table set ranges: title `Electrification!B12:AF12`; notes `Electrification!B2:B5`; table `Electrification!B13:AF19`.
+# The table is in `Electrification!B13:AF19`, its title is in `B12:AF12`, and its notes are in `B2:B5`.
 
 
 electrification_electrification_slower_growth = parse_table_set(
@@ -48,7 +51,7 @@ show_table(electrification_electrification_slower_growth)
 
 # ### Electrification (TWh) — Step Change
 #
-# Table set ranges: title `Electrification!B21:AF21`; notes `Electrification!B2:B5`; table `Electrification!B22:AF28`.
+# The table is in `Electrification!B22:AF28`, its title is in `B21:AF21`, and its notes are in `B2:B5`.
 
 
 electrification_electrification_step_change = parse_table_set(
@@ -60,14 +63,14 @@ electrification_electrification_step_change = parse_table_set(
 )
 show_table(electrification_electrification_step_change)
 
-# ### Electrification (TWh) — Accelerated Transition, with the WEM row using High-scenario data based on Green Energy Exports
+# ### Electrification (TWh) — Accelerated Transition
 #
-# Table set ranges: title `Electrification!B30:AF30`; notes `Electrification!B2:B5`, `Electrification!B10:E10`; table `Electrification!B31:AF37`.
+# The table is in `Electrification!B31:AF37`, its title is in `B30:AF30`, and its notes are in `B2:B5` and `B10:E10`.
 
 
 electrification_electrification_accelerated_transition = parse_table_set(
     "Electrification",
-    "Electrification (TWh) — Accelerated Transition, with the WEM row using High-scenario data based on Green Energy Exports";
+    "Electrification (TWh) — Accelerated Transition";
     title_range = "B30:AF30",
     note_ranges = ["B2:B5", "B10:E10"],
     table_range = "B31:AF37",

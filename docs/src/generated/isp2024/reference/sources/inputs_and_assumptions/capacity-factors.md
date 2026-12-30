@@ -6,32 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Capacity Factors`. Capacity factors for renewable generators in the renewable energy zones.
+The `Capacity Factors` worksheet gives approximate capacity factors of new solar and wind farms, based on the quality of the sun and wind.
+The factors do not depend on the year in which a farm is built, because AEMO does not model better technology or a decline as the best sites are used (`Capacity Factors!B4`).
+A technology has no values in the zones where its build limit is 0 MW (`Capacity Factors!B5`).
+[Solar and wind by reference year](../../../analyses/solar-and-wind-by-reference-year.md) compares the reference years in AEMO's traces.
 
 
 ## How it is read
 
-### Workbook description
-
-Text source ranges: title `Capacity Factors !B2:B2`; notes `Capacity Factors !B3:B5`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-capacity_factors_description_title = read_source_range("Capacity Factors ", "B2:B2");
-capacity_factors_description_notes =
-    [read_source_range("Capacity Factors ", cell_range) for cell_range in ["B3:B5"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Capacity factors for new large-scale renewables — Wind High
 
-Table set ranges: title `Capacity Factors !B7:R7`; notes `Capacity Factors !B2:B5`; table `Capacity Factors !B8:R48`.
+The table is in `Capacity Factors !B8:R48`, its title is in `B7:R7`, and its notes are in `B2:B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -71,7 +56,7 @@ Capacity factors for new large-scale renewables — Wind High: 39 rows × 17 col
 
 ### Capacity factors for new large-scale renewables — Wind Medium
 
-Table set ranges: title `Capacity Factors !T7:AJ7`; notes `Capacity Factors !B2:B5`; table `Capacity Factors !T8:AJ48`.
+The table is in `Capacity Factors !T8:AJ48`, its title is in `T7:AJ7`, and its notes are in `B2:B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -111,7 +96,7 @@ Capacity factors for new large-scale renewables — Wind Medium: 39 rows × 17 c
 
 ### Capacity factors for new large-scale renewables — Solar PV
 
-Table set ranges: title `Capacity Factors !B50:R50`; notes `Capacity Factors !B2:B5`; table `Capacity Factors !B51:R91`.
+The table is in `Capacity Factors !B51:R91`, its title is in `B50:R50`, and its notes are in `B2:B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -151,7 +136,7 @@ Capacity factors for new large-scale renewables — Solar PV: 39 rows × 17 colu
 
 ### Capacity factors for new large-scale renewables — Solar Thermal (15hrs storage)
 
-Table set ranges: title `Capacity Factors !T50:AJ50`; notes `Capacity Factors !B2:B5`; table `Capacity Factors !T51:AJ91`.
+The table is in `Capacity Factors !T51:AJ91`, its title is in `T50:AJ50`, and its notes are in `B2:B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -191,7 +176,7 @@ Capacity factors for new large-scale renewables — Solar Thermal (15hrs storage
 
 ### Capacity factors for new large-scale renewables — Offshore Wind - Fixed
 
-Table set ranges: title `Capacity Factors !B93:R93`; notes `Capacity Factors !B2:B5`; table `Capacity Factors !B94:R102`.
+The table is in `Capacity Factors !B94:R102`, its title is in `B93:R93`, and its notes are in `B2:B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -228,7 +213,7 @@ Capacity factors for new large-scale renewables — Offshore Wind - Fixed: 7 row
 
 ### Capacity factors for new large-scale renewables — Offshore Wind - Floating
 
-Table set ranges: title `Capacity Factors !T93:AJ93`; notes `Capacity Factors !B2:B5`; table `Capacity Factors !T94:AJ102`.
+The table is in `Capacity Factors !T94:AJ102`, its title is in `T93:AJ93`, and its notes are in `B2:B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

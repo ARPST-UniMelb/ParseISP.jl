@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Lead time and project life`. Modelled limitations impacting build timings within the expansion modelling.
+The `Lead time and project life` worksheet gives the shortest time before a new project of each technology can operate (`Lead time and project life!B3`), and the length of its life.
+The total lead time is the sum of the development, lead, and construction times, rounded to whole years (`Lead time and project life!B32`).
+Onshore wind, batteries, and large-scale solar PV have a development time of 0 because of the existing development activity in these technologies (`Lead time and project life!B29`).
+The economic life is the time in which a project pays off its build cost, and the technical life is the time before it needs a refurbishment or retires (`Lead time and project life!B33:B34`).
 
 
 ## How it is read
 
 ### Development, construction and total lead times, and economic and technical lives by technology (years)
 
-Table set ranges: title `Lead time and project life!B2:B2`; notes `Lead time and project life!B3:B5`, `Lead time and project life!B27:B34`; table `Lead time and project life!B7:H26`.
+The table is in `Lead time and project life!B7:H26`, its title is in `B2`, and its notes are in `B3:B5` and `B27:B34`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -49,27 +52,6 @@ development, construction and total lead times, and economic and technical lives
 | Battery storage (2hrs storage) | 0 | 1.2 | 1 | 2 | 20 | 20 |
 | Battery storage (4hrs storage) | 0 | 1.4 | 1.1538 | 3 | 20 | 20 |
 
-
-### Source notes 1
-
-Text source ranges: title `Lead time and project life!B31:B31`; notes `Lead time and project life!B32:B34`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-lead_time_and_project_life_text_01_title =
-    read_source_range("Lead time and project life", "B31:B31");
-lead_time_and_project_life_text_01_notes = [
-    read_source_range("Lead time and project life", cell_range) for
-    cell_range in ["B32:B34"]
-];
-````
-
-```@raw html
-</details>
-```
 
 ## Where to go next
 

@@ -1,8 +1,3 @@
-"""Source-faithful 2026 ISP trace readers and utility-VRE normalisation."""
-
-_isp2026_trace_scenario_name(scenario_id::Integer) =
-    isp2026_scenario_label(Int(scenario_id))
-
 function _isp2026_trace_discover(
     root::AbstractString,
     spec::CsvSourceSpec,
@@ -31,6 +26,13 @@ function _isp2026_prepared_trace_discover(
     directories = _demand_trace_directories(traces_root, ("_$(scenario)",))
     files = String[]
     reference_token = "_RefYear_$(reference_year)_"
+    # NOTE: AEMO's 2026 subregional traces do not match AEMO's own equation,
+    # `OPSO_MODELLING_PVLITE = OPSO_MODELLING + PV_TOT`, except in Tasmania, which has only one
+    # subregion. The regional traces match it. The equation is at `ISP26_PAGE_URL`, and its terms
+    # are defined on p. 64 of the Electricity Demand Forecasting Methodology. In GG, the equation
+    # gives 1,374 MW and AEMO's `OPSO_MODELLING_PVLITE` is 1,674 MW (2035 average, Step Change,
+    # POE50, reference year 2017). We use `OPSO_MODELLING_PVLITE` and `PV_TOT`, as AEMO's PLEXOS
+    # models do.
     # NOTE: Demand archives also hold a subregion-total `PV_TOT` file, but rooftop PV reads only the `_Area<n>_` files, which sum to it and match the area-only `RefYear_5000` model traces.
     is_family_match(filename) =
         source_id === :operational_demand_trace ?
@@ -84,173 +86,6 @@ function _isp2026_model_trace_discover(
     )
 end
 
-function _isp2026_availability_trace_directory(
-    root::AbstractString,
-    source_id::Symbol;
-    reference_year::Union{Nothing,Integer} = nothing,
-)
-    spec = source_spec(source_id, 2026)
-    reference_year === nothing && return dirname(source_path(root, spec))
-    reference_year > 0 ||
-        throw(ArgumentError("2026 ISP reference year must be positive: $(reference_year)."))
-    reference_year == 5000 && return dirname(source_path(root, spec))
-    subdirectory =
-        source_id === :solar_availability_traces ? "solar" :
-        source_id === :wind_availability_traces ? "wind" :
-        throw(
-            ArgumentError(
-                "2026 ISP availability trace source does not support reference-year " *
-                "selection: $(source_id).",
-            ),
-        )
-    return joinpath(root, "Traces", "$(subdirectory)_$(reference_year)")
-end
-
-function _discover_isp2026_availability_trace_files(
-    root::AbstractString,
-    source_id::Symbol;
-    reference_year::Union{Nothing,Integer} = nothing,
-    datasets = Dict{String,Parquet2.Dataset}(),
-    stats = nothing,
-)
-    spec = source_spec(source_id, 2026)
-    directory = _isp2026_availability_trace_directory(
-        root,
-        source_id;
-        reference_year = reference_year,
-    )
-    parquet = _trace_parquet_path(directory)
-    if isfile(parquet)
-        dataset = get!(datasets, directory) do
-            _trace_parquet_dataset(parquet; stats)
-        end
-        return joinpath.(
-            directory,
-            _trace_source_files(directory; metadata = dataset.metadata),
-        )
-    end
-    return _isp2026_csv_files(directory, spec.id)
-end
-
-"""Registered RefYear5000 files of availability trace `source_id`, read from the source manifest
-rather than the data root, so a build that prepares only other reference years can list them."""
-function _isp2026_registered_availability_files(root::AbstractString, source_id::Symbol)
-    directory = dirname(source_spec(source_id, 2026).filename_pattern)
-    files = [
-        joinpath(root, entry.extract_root, file) for
-        entry in ISP26_SOURCE_MANIFEST if entry isa ArchiveSourceManifestEntry for
-        file in entry.files if dirname(_manifest_path(entry, file)) == directory
-    ]
-    isempty(files) && throw(
-        ArgumentError(
-            "The source manifest registers no $(source_id) files in $(directory).",
-        ),
-    )
-    return files
-end
-
-function _isp2026_availability_manifest(
-    root::AbstractString,
-    source_id::Symbol,
-    metadata;
-    reference_year::Union{Nothing,Integer} = nothing,
-    files = _discover_isp2026_availability_trace_files(
-        root,
-        source_id;
-        reference_year = reference_year,
-    ),
-)
-    rows = NamedTuple[]
-    for path in files
-        parsed = metadata(path)
-        reference_year !== nothing &&
-            parsed.reference_year != Int(reference_year) &&
-            throw(
-                ArgumentError(
-                    "Source $(basename(path)) encodes reference year " *
-                    "$(parsed.reference_year), expected $(reference_year).",
-                ),
-            )
-        push!(rows, merge((path = String(path), source_file = basename(path)), parsed))
-    end
-    return DataFrame(rows)
-end
-
-function _read_isp2026_availability_trace(
-    path::AbstractString,
-    label::AbstractString,
-    metadata::NamedTuple;
-    target_years::Union{Nothing,AbstractVector{<:Integer}} = nothing,
-)
-    isfile(path) || throw(ArgumentError("$(label) file not found: $(path)."))
-    raw, source_rows =
-        _trace_rows_in_years(_isp2026_read_halfhour_csv(path, label), target_years)
-    n = length(source_rows)
-    columns =
-        Pair{Symbol,Any}[:source_file=>fill(basename(path), n), :source_row=>source_rows]
-    append!(columns, [key => fill(metadata[key], n) for key in keys(metadata)])
-    push!(columns, :source_unit => Union{Missing,String}[missing for _ = 1:n])
-    return hcat(DataFrame(columns; makeunique = false), raw; makeunique = false)
-end
-
-function _read_isp2026_availability_traces(
-    root::AbstractString,
-    source_id::Symbol,
-    label::AbstractString,
-    metadata;
-    reference_year::Union{Nothing,Integer} = nothing,
-    target_years::Union{Nothing,AbstractVector{<:Integer}} = nothing,
-    files = nothing,
-    cache::Bool = files === nothing,
-    stats = nothing,
-)
-    if reference_year == 5000
-        family = source_id === :solar_availability_traces ? :solar : :wind
-        read_source = function (ref, years)
-            selected_files =
-                files === nothing ? nothing :
-                filter(p -> metadata(p).reference_year == ref, files)
-            _read_isp2026_availability_traces(
-                root,
-                source_id,
-                label,
-                metadata;
-                reference_year = ref,
-                target_years = years,
-                files = selected_files,
-                stats,
-            )
-        end
-        return cache ? _cached_isp_reftrace(read_source, root, 2026, target_years, family) :
-               _compose_isp_reftrace(read_source, 2026, target_years, family)
-    end
-    recover(traces) =
-        source_id === :wind_availability_traces && reference_year !== nothing ?
-        _isp2026_use_published_wind(root, traces; stats) : traces
-    datasets = Dict{String,Parquet2.Dataset}()
-    paths =
-        files === nothing ?
-        _discover_isp2026_availability_trace_files(
-            root,
-            source_id;
-            reference_year = reference_year,
-            datasets,
-            stats,
-        ) : String.(files)
-    if !isempty(paths) && all(path -> isfile(_trace_parquet_path(dirname(path))), paths)
-        traces =
-            _read_isp2026_parquet_traces(paths, metadata; target_years, stats, datasets)
-        return recover(traces)
-    end
-    tables = [
-        _read_isp2026_availability_trace(path, label, metadata(path); target_years) for
-        path in paths
-    ]
-    isempty(tables) &&
-        throw(ArgumentError("No $(source_id) trace CSV files found in: $(root)."))
-    return recover(vcat(tables...))
-end
-
 function _read_isp2026_halfhour_family(
     root::AbstractString,
     scenario_id::Integer,
@@ -267,7 +102,7 @@ function _read_isp2026_halfhour_family(
         family = source_id === :operational_demand_trace ? :demand : :rooftop_pv
         return _cached_isp_reftrace(
             root,
-            2026,
+            ISP26(),
             target_years,
             family;
             scenario = scenario_id,
@@ -291,7 +126,7 @@ function _read_isp2026_halfhour_family(
     cache =
         historical_demand && poe !== nothing ?
         something(source_groups, Dict{Tuple{String,Int,Int},Any}()) : nothing
-    scenario = _isp2026_trace_scenario_name(scenario_id)
+    scenario = isp2026_scenario_label(Int(scenario_id))
     if cache !== nothing
         for directory in
             _demand_trace_directories(joinpath(root, "Traces"), ("_$(scenario)",))
@@ -378,41 +213,6 @@ function _read_isp2026_halfhour_family(
     return vcat(tables...)
 end
 
-function _read_isp2026_demand_pair(
-    root,
-    scenario;
-    reference_year,
-    poe,
-    target_years,
-    source_groups = nothing,
-    stats = nothing,
-)
-    cache = something(source_groups, Dict{Tuple{String,Int,Int},Any}())
-    operational_demand = _read_isp2026_halfhour_family(
-        root,
-        scenario,
-        :operational_demand_trace,
-        _isp2026_demand_trace_metadata;
-        reference_year,
-        poe,
-        target_years,
-        source_groups = cache,
-        stats,
-    )
-    distributed_pv = _read_isp2026_halfhour_family(
-        root,
-        scenario,
-        :distributed_pv_demand_trace,
-        _isp2026_rooftop_trace_metadata;
-        reference_year,
-        poe,
-        target_years,
-        source_groups = cache,
-        stats,
-    )
-    return (; operational_demand, distributed_pv)
-end
-
 function _read_isp2026_demand_parquet(
     directory,
     sources,
@@ -424,31 +224,14 @@ function _read_isp2026_demand_parquet(
     source_groups = nothing,
     stats = nothing,
 )
-    dir = normpath(directory)
-    cache_key = poe === nothing ? nothing : (dir, Int(reference_year), Int(poe))
-    cached =
-        source_groups === nothing || cache_key === nothing ? nothing :
-        get(source_groups, cache_key, nothing)
-    if cached === nothing
-        ds = _demand_trace_parquet_dataset(_trace_parquet_path(dir), dir; stats)
-        try
-            cached = (;
-                metadata = ds.metadata,
-                groups = _demand_trace_source_groups(
-                    ds;
-                    reference_year,
-                    poe,
-                    target_years,
-                    stats,
-                ),
-            )
-        finally
-            close(ds)
-        end
-        if source_groups !== nothing && cache_key !== nothing
-            source_groups[cache_key] = cached
-        end
-    end
+    cached = _demand_trace_groups(
+        directory,
+        reference_year,
+        poe,
+        target_years,
+        source_groups,
+        stats,
+    )
     parquet_metadata, by_source = cached.metadata, cached.groups
     tables = DataFrame[]
     for item in sources
@@ -474,16 +257,16 @@ function _read_isp2026_demand_parquet(
                 "Demand trace $(filename) has incomplete requested date coverage.",
             ),
         )
-        meta = _isp2026_trace_metadata_table(
-            filename,
-            scenario_id,
-            _isp2026_trace_scenario_name(scenario_id),
-            item.metadata,
-            source_rows,
-        )
         push!(
             tables,
-            validate_source_columns(hcat(meta, trace), source_spec(source_id, 2026)),
+            _isp2026_scenario_trace_frame(
+                filename,
+                source_id,
+                scenario_id,
+                item.metadata,
+                source_rows,
+                trace,
+            ),
         )
     end
     return vcat(tables...)
@@ -509,6 +292,27 @@ function _isp2026_trace_metadata_table(
     return DataFrame(columns; makeunique = false)
 end
 
+function _isp2026_scenario_trace_frame(
+    source_file,
+    source_id::Symbol,
+    scenario_id::Integer,
+    metadata::NamedTuple,
+    source_rows,
+    raw,
+)
+    meta = _isp2026_trace_metadata_table(
+        source_file,
+        scenario_id,
+        isp2026_scenario_label(Int(scenario_id)),
+        metadata,
+        source_rows,
+    )
+    return validate_source_columns(
+        hcat(meta, raw; makeunique = false),
+        source_spec(source_id, 2026),
+    )
+end
+
 function _read_isp2026_halfhour_trace(
     path::AbstractString,
     source_id::Symbol,
@@ -517,23 +321,34 @@ function _read_isp2026_halfhour_trace(
     target_years::Union{Nothing,AbstractVector{<:Integer}} = nothing,
 )
     spec = source_spec(source_id, 2026)
-    scenario = _isp2026_trace_scenario_name(scenario_id)
     source_file = basename(path)
-
     raw, source_rows = _trace_rows_in_years(
         _isp2026_read_halfhour_csv(path, "Source $(spec.id) file $(source_file)"),
         target_years,
     )
-
-    meta_table = _isp2026_trace_metadata_table(
+    return _isp2026_scenario_trace_frame(
         source_file,
+        source_id,
         scenario_id,
-        scenario,
         metadata,
         source_rows,
+        raw,
     )
-    table = hcat(meta_table, raw; makeunique = false)
-    return validate_source_columns(table, spec)
+end
+
+"""Read a per-day trace whose columns are `Year, Month, Day` and one value column, with one
+row per date."""
+function _read_isp2026_day_columns(path, source_file, label)
+    raw = _read_source_trace(path)
+    observed = string.(names(raw))
+    (length(observed) == 4 && observed[1:3] == ["Year", "Month", "Day"]) || throw(
+        ArgumentError(
+            "Source $(source_file) has unexpected columns for a $(label) trace: expected " *
+            "Year, Month, Day and one value column, observed $(observed).",
+        ),
+    )
+    _validate_unique_source_dates(raw, source_file)
+    return raw
 end
 
 function _read_isp2026_daily_value_trace(
@@ -543,96 +358,16 @@ function _read_isp2026_daily_value_trace(
     metadata::NamedTuple,
 )
     spec = source_spec(source_id, 2026)
-    scenario = _isp2026_trace_scenario_name(scenario_id)
     source_file = basename(path)
-
-    raw = _read_source_trace(path)
-    expected = ["Year", "Month", "Day", "Value"]
-    string.(names(raw)) == expected || throw(
-        ArgumentError(
-            "Source $(spec.id) file $(source_file) has unexpected columns for a daily-value trace: " *
-            "expected $(expected), observed $(string.(names(raw))).",
-        ),
-    )
-    _validate_unique_source_dates(raw, source_file)
-
-    meta_table = _isp2026_trace_metadata_table(
+    raw = _read_isp2026_day_columns(path, source_file, "$(spec.id) daily-value")
+    return _isp2026_scenario_trace_frame(
         source_file,
+        source_id,
         scenario_id,
-        scenario,
         metadata,
         2:(nrow(raw)+1),
+        raw,
     )
-    table = hcat(meta_table, raw; makeunique = false)
-    return validate_source_columns(table, spec)
-end
-
-"""Convert distributed-PV reader output to the shared rooftop trace contract."""
-function normalize_isp2026_distributed_pv_demand_profiles(table::DataFrame)
-    normalized = _normalize_halfhour_profiles(table; rooftop = true)
-    has_source_reference_year = hasproperty(normalized, :source_reference_year)
-    identity_columns = [:scenario, :subregion, :reference_year, :poe, :date]
-    area_identity_columns = [:scenario, :subregion, :reference_year, :poe]
-    area_keys = Set{Tuple}()
-    expected_areas = Dict{Tuple,Set{String}}()
-    for row in eachrow(normalized)
-        key = (Tuple(row[column] for column in identity_columns)..., String(row.area))
-        key in area_keys && throw(
-            ArgumentError(
-                "2026 ISP rooftop traces contain duplicate area key $(key) at source row " *
-                "$(row.source_row).",
-            ),
-        )
-        push!(area_keys, key)
-        identity = Tuple(row[column] for column in area_identity_columns)
-        push!(get!(expected_areas, identity, Set{String}()), String(row.area))
-    end
-
-    rows = NamedTuple[]
-    for group in groupby(normalized, identity_columns; sort = true)
-        area_identity = Tuple(group[1, column] for column in area_identity_columns)
-        expected = expected_areas[area_identity]
-        observed = Set(String.(group.area))
-        observed == expected || throw(
-            ArgumentError(
-                "2026 ISP rooftop traces have incomplete area coverage for " *
-                "$(area_identity) on $(group[1, :date]): expected " *
-                "$(sort!(collect(expected))), observed $(sort!(collect(observed))).",
-            ),
-        )
-        for column in _NORMALIZED_HALF_HOUR_COLUMNS
-            any(ismissing, group[!, column]) && throw(
-                ArgumentError(
-                    "2026 ISP rooftop trace contains a missing absolute-MW value for " *
-                    "$(group[1, :subregion]) on $(group[1, :date]).",
-                ),
-            )
-        end
-        values = NamedTuple{_NORMALIZED_HALF_HOUR_COLUMNS}(
-            Tuple(
-                sum(Float64.(group[!, column])) for column in _NORMALIZED_HALF_HOUR_COLUMNS
-            ),
-        )
-        areas = sort(String.(group.area))
-        identity = (
-            source_file = join(sort(String.(group.source_file)), "+"),
-            source_row = minimum(Int.(group.source_row)),
-            scenario = Int(group[1, :scenario]),
-            subregion = String(group[1, :subregion]),
-            reference_year = Int(group[1, :reference_year]),
-            poe = Int(group[1, :poe]),
-            date = Date(group[1, :date]),
-            area = length(areas) == 1 ? only(areas) : "ALL",
-        )
-        has_source_reference_year && (
-            identity = merge(
-                identity,
-                (source_reference_year = Int(group[1, :source_reference_year]),),
-            )
-        )
-        push!(rows, merge(identity, values))
-    end
-    return DataFrame(rows)
 end
 
 function _isp2026_demand_trace_metadata(path::AbstractString)
@@ -704,7 +439,108 @@ function _isp2026_gas_trace_metadata(path::AbstractString)
     )
 end
 
-"""Read selected operational-demand traces for one core scenario."""
+function _isp2026_validate_profiles(profiles, subregions, years, ref, poe, scenario, label)
+    unsupported = setdiff(Set(String.(profiles.subregion)), Set(String.(subregions)))
+    isempty(unsupported) || throw(
+        ArgumentError(
+            "2026 ISP $(label) traces contain unsupported subregions " *
+            "$(sort!(collect(unsupported))) for scenario $(scenario).",
+        ),
+    )
+    all(==(Int(ref)), profiles.reference_year) || throw(
+        ArgumentError(
+            "2026 ISP $(label) traces contain an unexpected reference year for scenario $(scenario).",
+        ),
+    )
+    all(==(Int(poe)), profiles.poe) || throw(
+        ArgumentError(
+            "2026 ISP $(label) traces contain an unexpected POE for scenario $(scenario).",
+        ),
+    )
+    missing_years = setdiff(Set(Int.(years)), Set(year.(profiles.date)))
+    isempty(missing_years) || throw(
+        ArgumentError(
+            "2026 ISP $(label) traces contain no data for scenario $(scenario), " *
+            "years $(sort!(collect(missing_years))), reference year $(ref), " *
+            "POE $(poe), and accepted subregions.",
+        ),
+    )
+    return nothing
+end
+
+"""Read and validate operational-demand and rooftop profiles, each only when selected.
+Both share one Parquet read per subregion."""
+function _isp2026_demand_profiles(
+    root,
+    scenarios,
+    target_years,
+    reference_year,
+    poe,
+    subregions;
+    demand::Bool,
+    rooftop::Bool,
+    source_groups = nothing,
+    stats = nothing,
+)
+    tables = (demand = DataFrame[], rooftop = DataFrame[])
+    for scenario in scenarios
+        cache = something(source_groups, Dict{Tuple{String,Int,Int},Any}())
+        for (key, selected, source_id, metadata, normalizer, label) in (
+            (
+                :demand,
+                demand,
+                :operational_demand_trace,
+                _isp2026_demand_trace_metadata,
+                _normalize_halfhour_profiles,
+                "operational demand",
+            ),
+            (
+                :rooftop,
+                rooftop,
+                :distributed_pv_demand_trace,
+                _isp2026_rooftop_trace_metadata,
+                normalize_isp2026_distributed_pv_demand_profiles,
+                "rooftop",
+            ),
+        )
+            selected || continue
+            table = _read_isp2026_halfhour_family(
+                root,
+                scenario,
+                source_id,
+                metadata;
+                reference_year,
+                poe,
+                target_years,
+                source_groups = cache,
+                stats,
+            )
+            normalized = normalizer(table)
+            _isp2026_validate_profiles(
+                normalized,
+                subregions,
+                target_years,
+                reference_year,
+                poe,
+                scenario,
+                label,
+            )
+            push!(tables[key], normalized)
+        end
+    end
+    ordering = [:scenario, :subregion, :date, :source_file]
+    combined(parts) = isempty(parts) ? DataFrame() : sort!(vcat(parts...), ordering)
+    return (demand = combined(tables.demand), rooftop = combined(tables.rooftop))
+end
+
+"""
+    ParseISP.read_isp2026_operational_demand_traces(root, scenario_id;
+        reference_year=nothing, poe=nothing, target_years=nothing)
+
+Return half-hourly operational demand for one 2026 Core scenario. By default, read model traces. Filter by probability of exceedance (`poe`) and calendar year (`target_years`).
+
+A historical `reference_year` selects prepared demand traces. For `reference_year=5000`, supply `target_years` to compose and cache annual profiles.
+"""
 function read_isp2026_operational_demand_traces(
     root::AbstractString,
     scenario_id::Integer;
@@ -723,112 +559,14 @@ function read_isp2026_operational_demand_traces(
     )
 end
 
-const _ISP26_REGIONAL_DEMAND_COMPONENTS = ("EVVPP", "ICL")
+"""
+    ParseISP.read_isp2026_distributed_pv_demand_traces(root, scenario_id;
+        reference_year=nothing, poe=nothing, target_years=nothing)
 
-"""Read the regional `EVVPP` and `ICL` traces of one core scenario, reference year, and POE
-for `target_years`, or for every year when `target_years` is `nothing`. Rows carry the region
-code in `subregion` and the component in `component`."""
-function read_isp2026_regional_demand_components(
-    root::AbstractString,
-    scenario_id::Integer;
-    reference_year::Integer,
-    poe::Integer,
-    target_years::Union{Nothing,AbstractVector{<:Integer}} = nothing,
-)
-    if reference_year == 5000
-        return _cached_isp_reftrace(
-            root,
-            2026,
-            target_years,
-            :regional_demand;
-            scenario = scenario_id,
-            poe,
-        ) do ref, years
-            read_isp2026_regional_demand_components(
-                root,
-                scenario_id;
-                reference_year = ref,
-                poe,
-                target_years = years,
-            )
-        end
-    end
-    spec = source_spec(:regional_demand_component_trace, 2026)
-    scenario_code =
-        uppercase(replace(_isp2026_trace_scenario_name(scenario_id), " " => "_"))
-    regions = unique(String(row.nem_region) for row in ISP26_BUS_CONVENTION)
-    tables = DataFrame[]
-    for region in regions, component in _ISP26_REGIONAL_DEMAND_COMPONENTS
-        path =
-            source_path(root, spec; region, reference_year, scenario_code, poe, component)
-        _source_trace_present(path) || throw(
-            ArgumentError(
-                "Missing 2026 ISP regional demand trace $(basename(path)); prepare the " *
-                "regional demand archives with `download_from_AEMO = true`.",
-            ),
-        )
-        metadata = (
-            subregion = region,
-            component = component,
-            reference_year = Int(reference_year),
-            poe = Int(poe),
-        )
-        push!(
-            tables,
-            _read_isp2026_halfhour_trace(
-                path,
-                spec.id,
-                scenario_id,
-                metadata;
-                target_years,
-            ),
-        )
-    end
-    return vcat(tables...)
-end
+Return half-hourly distributed PV for one 2026 Core scenario. Filter model traces (default) or historical `reference_year` traces by probability of exceedance (`poe`) and calendar year (`target_years`).
 
-"""Read every `dnsp_cer_trace` CSV for one core scenario."""
-function read_isp2026_dnsp_cer_traces(root::AbstractString, scenario_id::Integer)
-    return _read_isp2026_halfhour_family(
-        root,
-        scenario_id,
-        :dnsp_cer_trace,
-        _isp2026_dnsp_trace_metadata,
-    )
-end
-
-"""Read every `gas_limit_trace` CSV for one core scenario."""
-function read_isp2026_gas_limit_traces(root::AbstractString, scenario_id::Integer)
-    # NOTE: The inspected gas Parquet inputs omit 2048-02-29.
-    # Only if that row is absent do step-schedule consumers retain the preceding value.
-    # A supplied leap-day value takes effect normally; this reader preserves source rows without filling gaps.
-    # NOTE: AEMO publishes one gas-limit trace per site and scenario, only for reference year 5000 at POE10.
-    # The traces have no reference-year or development-path variation, so every build reuses them.
-    spec = source_spec(:gas_limit_trace, 2026)
-    scenario = _isp2026_trace_scenario_name(scenario_id)
-    files = _isp2026_trace_discover(root, spec, scenario)
-    tables = [
-        _read_isp2026_daily_value_trace(
-            path,
-            spec.id,
-            scenario_id,
-            _isp2026_gas_trace_metadata(path),
-        ) for path in files
-    ]
-    return vcat(tables...)
-end
-
-"""Read every `load_subtractor_trace` CSV for one core scenario."""
-function read_isp2026_load_subtractor_traces(root::AbstractString, scenario_id::Integer)
-    return _read_isp2026_halfhour_family(
-        root,
-        scenario_id,
-        :load_subtractor_trace,
-        _isp2026_load_subtractor_trace_metadata,
-    )
-end
-
-"""Read selected distributed-PV traces for one core scenario."""
+`reference_year=5000` requires `target_years` to compose the rolling sequence. POEs share a cached profile per scenario and calendar year. A supplied `poe` sets the `poe` and `source_file` labels.
+"""
 function read_isp2026_distributed_pv_demand_traces(
     root::AbstractString,
     scenario_id::Integer;
@@ -847,55 +585,201 @@ function read_isp2026_distributed_pv_demand_traces(
     )
 end
 
-function _read_isp2026_parquet_traces(
-    paths,
-    metadata;
-    target_years = nothing,
-    require_full_years::Bool = true,
-    stats = nothing,
-    datasets = Dict{String,Parquet2.Dataset}(),
-)
-    tables = DataFrame[]
-    for directory in unique(dirname.(paths))
-        parquet = _trace_parquet_path(directory)
-        ds = get!(datasets, directory) do
-            _trace_parquet_dataset(parquet; stats)
+function normalize_isp2026_distributed_pv_demand_profiles(table::DataFrame)
+    normalized = _normalize_halfhour_profiles(table; rooftop = true)
+    has_source_reference_year = hasproperty(normalized, :source_reference_year)
+    identity_columns = [:scenario, :subregion, :reference_year, :poe, :date]
+    area_identity_columns = [:scenario, :subregion, :reference_year, :poe]
+    expected_areas = Dict(
+        Tuple(g[1, c] for c in area_identity_columns) => Set(String.(g.area)) for
+        g in groupby(normalized, area_identity_columns)
+    )
+
+    rows = NamedTuple[]
+    for group in groupby(normalized, identity_columns; sort = true)
+        areas = sort!(String.(group.area))
+        area_identity = Tuple(group[1, c] for c in area_identity_columns)
+        allunique(areas) || throw(
+            ArgumentError(
+                "2026 ISP rooftop traces contain duplicate area key for " *
+                "$(area_identity) on $(group[1, :date]): $(areas).",
+            ),
+        )
+        expected = expected_areas[area_identity]
+        Set(areas) == expected || throw(
+            ArgumentError(
+                "2026 ISP rooftop traces have incomplete area coverage for " *
+                "$(area_identity) on $(group[1, :date]): expected " *
+                "$(sort!(collect(expected))), observed $(areas).",
+            ),
+        )
+        sums = ntuple(length(_NORMALIZED_HALF_HOUR_COLUMNS)) do i
+            col = group[!, _NORMALIZED_HALF_HOUR_COLUMNS[i]]
+            any(ismissing, col) && throw(
+                ArgumentError(
+                    "2026 ISP rooftop trace contains a missing absolute-MW value for " *
+                    "$(group[1, :subregion]) on $(group[1, :date]).",
+                ),
+            )
+            sum(Float64, col)
         end
-        stored = _read_trace_parquet(parquet; target_years, stats, dataset = ds)
-        by_site = groupby(stored, [:site_id, :ref_year])
-        _trace_read_stat!(stats, :grouping_passes)
-        _trace_read_stat!(stats, :source_groups_indexed, length(by_site))
-        for path in filter(p -> dirname(p) == directory, paths)
-            filename = basename(path)
-            parsed = metadata(path)
-            site = replace(filename, r"_RefYear\d+\.csv$" => "")
-            key = (site, parsed.reference_year)
-            haskey(by_site, key) ||
-                throw(ArgumentError("Trace $(filename) is absent from Parquet."))
-            _trace_read_stat!(stats, :source_group_lookups)
-            raw = _trace_source_table(by_site[key])
-            dates = Date.(raw.Year, raw.Month, raw.Day)
-            if target_years !== nothing && require_full_years
-                for y in sort!(unique(Int.(target_years)))
-                    expected = collect(Date(y, 1, 1):Day(1):Date(y, 12, 31))
-                    filter(d -> year(d) == y, dates) == expected || throw(
-                        ArgumentError(
-                            "Source $(filename) does not match the required daily layout for requested year $(y).",
-                        ),
-                    )
-                end
-            end
-            n = nrow(raw)
-            columns = Pair{Symbol,Any}[
-                :source_file=>fill(filename, n),
-                :source_row=>_trace_parquet_source_rows(dates, ds.metadata, filename),
-            ]
-            append!(columns, [key => fill(parsed[key], n) for key in keys(parsed)])
-            push!(columns, :source_unit => Union{Missing,String}[missing for _ = 1:n])
-            push!(tables, hcat(DataFrame(columns), raw))
-            stats !== nothing &&
-                (stats[:source_rows_retained] = get(stats, :source_rows_retained, 0) + n)
+        values = NamedTuple{_NORMALIZED_HALF_HOUR_COLUMNS}(sums)
+        identity = (
+            source_file = join(sort(String.(group.source_file)), "+"),
+            source_row = minimum(Int.(group.source_row)),
+            scenario = Int(group[1, :scenario]),
+            subregion = String(group[1, :subregion]),
+            reference_year = Int(group[1, :reference_year]),
+            poe = Int(group[1, :poe]),
+            date = Date(group[1, :date]),
+            area = length(areas) == 1 ? only(areas) : "ALL",
+        )
+        has_source_reference_year && (
+            identity = merge(
+                identity,
+                (source_reference_year = Int(group[1, :source_reference_year]),),
+            )
+        )
+        push!(rows, merge(identity, values))
+    end
+    return DataFrame(rows)
+end
+
+const _ISP26_REGIONAL_DEMAND_COMPONENTS = ("EVVPP", "ICL")
+
+# NOTE: AEMO's regional `EV` trace is the same in all 23 reference years and in POE10 and POE50,
+# so one file per region and scenario serves every build. This includes POE90, for which AEMO
+# publishes no regional traces.
+const _ISP26_EV_TRACE = (reference_year = 2011, poe = 50)
+
+function _read_isp2026_regional_component(
+    root::AbstractString,
+    scenario_id::Integer,
+    region::AbstractString,
+    component::AbstractString;
+    reference_year::Integer,
+    poe::Integer,
+    target_years,
+)
+    spec = source_spec(:regional_demand_component_trace, 2026)
+    scenario_code = uppercase(replace(isp2026_scenario_label(Int(scenario_id)), " " => "_"))
+    path = source_path(root, spec; region, reference_year, scenario_code, poe, component)
+    _source_trace_present(path) || throw(
+        ArgumentError(
+            "Missing 2026 ISP regional demand trace $(basename(path)); prepare the " *
+            "regional demand archives with `download_from_AEMO = true`.",
+        ),
+    )
+    metadata = (
+        subregion = region,
+        component = component,
+        reference_year = Int(reference_year),
+        poe = Int(poe),
+    )
+    return _read_isp2026_halfhour_trace(path, spec.id, scenario_id, metadata; target_years)
+end
+
+_isp2026_nem_regions() = unique(String(row.nem_region) for row in ISP26_BUS_CONVENTION)
+
+"""Return the regional `EV` traces (MW) of 2026 Core `scenarios` as half-hour profiles, with
+the region in `subregion`."""
+function _read_isp2026_ev_traces(root::AbstractString, scenarios, target_years)::DataFrame
+    tables = [
+        _read_isp2026_regional_component(
+            root,
+            scenario,
+            region,
+            "EV";
+            _ISP26_EV_TRACE...,
+            target_years,
+        ) for scenario in scenarios for region in _isp2026_nem_regions()
+    ]
+    return _normalize_halfhour_profiles(vcat(tables...))
+end
+
+"""
+    ParseISP.read_isp2026_regional_demand_components(root, scenario_id;
+        reference_year, poe, target_years=nothing)
+
+Return regional `EVVPP` and `ICL` traces for one 2026 Core scenario and POE. `subregion` identifies the region and `component` the trace.
+
+With a historical `reference_year`, omit `target_years` to read all calendar years. `reference_year=5000` requires `target_years` for composition and caching.
+"""
+function read_isp2026_regional_demand_components(
+    root::AbstractString,
+    scenario_id::Integer;
+    reference_year::Integer,
+    poe::Integer,
+    target_years::Union{Nothing,AbstractVector{<:Integer}} = nothing,
+)
+    if reference_year == 5000
+        return _cached_isp_reftrace(
+            root,
+            ISP26(),
+            target_years,
+            :regional_demand;
+            scenario = scenario_id,
+            poe,
+        ) do ref, years
+            read_isp2026_regional_demand_components(
+                root,
+                scenario_id;
+                reference_year = ref,
+                poe,
+                target_years = years,
+            )
         end
     end
+    tables = [
+        _read_isp2026_regional_component(
+            root,
+            scenario_id,
+            region,
+            component;
+            reference_year,
+            poe,
+            target_years,
+        ) for region in _isp2026_nem_regions() for
+        component in _ISP26_REGIONAL_DEMAND_COMPONENTS
+    ]
     return vcat(tables...)
+end
+
+function read_isp2026_dnsp_cer_traces(root::AbstractString, scenario_id::Integer)
+    return _read_isp2026_halfhour_family(
+        root,
+        scenario_id,
+        :dnsp_cer_trace,
+        _isp2026_dnsp_trace_metadata,
+    )
+end
+
+"""Read daily gas limits (TJ) from CSV or Parquet for one 2026 Core scenario. Preserve date gaps and each filename's reference year and POE."""
+function read_isp2026_gas_limit_traces(root::AbstractString, scenario_id::Integer)
+    # NOTE: The inspected gas Parquet inputs omit 2048-02-29.
+    # Only if that row is absent do step-schedule consumers retain the preceding value.
+    # A supplied leap-day value takes effect normally; this reader preserves source rows without filling gaps.
+    # NOTE: AEMO publishes one gas-limit trace per site and scenario, only for reference year 5000 at POE10.
+    # The traces have no reference-year or development-path variation, so every build reuses them.
+    spec = source_spec(:gas_limit_trace, 2026)
+    scenario = isp2026_scenario_label(Int(scenario_id))
+    files = _isp2026_trace_discover(root, spec, scenario)
+    tables = [
+        _read_isp2026_daily_value_trace(
+            path,
+            spec.id,
+            scenario_id,
+            _isp2026_gas_trace_metadata(path),
+        ) for path in files
+    ]
+    return vcat(tables...)
+end
+
+function read_isp2026_load_subtractor_traces(root::AbstractString, scenario_id::Integer)
+    return _read_isp2026_halfhour_family(
+        root,
+        scenario_id,
+        :load_subtractor_trace,
+        _isp2026_load_subtractor_trace_metadata,
+    )
 end

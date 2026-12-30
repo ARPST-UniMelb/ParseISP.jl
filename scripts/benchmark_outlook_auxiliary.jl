@@ -13,7 +13,7 @@ function benchmark_outlook_auxiliary(root, edition)
                 kind;
                 reader,
             )
-            odp = edition == 2024 ? "CDP14" : ParseISP._ISP26_ODP
+            odp = ParseISP._isp_development_path(edition)
             raw = reader(cache_root, edition, kind, 2)
             cdps = unique(String.(raw.CDP))
             selected = filter(:CDP => ==(odp), raw)
@@ -47,7 +47,7 @@ function benchmark_outlook_auxiliary(root, edition)
                         error("selected outlook differs from raw Core source")
                 end
                 println((
-                    edition = edition,
+                    edition = ParseISP._isp_year(edition),
                     table = kind,
                     cdps = requested,
                     cold_seconds_including_compilation = cold,
@@ -64,5 +64,8 @@ if abspath(PROGRAM_FILE) == @__FILE__
     length(ARGS) == 2 || error(
         "usage: julia --project=. scripts/benchmark_outlook_auxiliary.jl INPUT_ROOT EDITION",
     )
-    benchmark_outlook_auxiliary(abspath(ARGS[1]), parse(Int, ARGS[2]))
+    benchmark_outlook_auxiliary(
+        abspath(ARGS[1]),
+        Dict("2024" => ISP24(), "2026" => ISP26())[ARGS[2]],
+    )
 end

@@ -6,14 +6,15 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Desalination demand for H2`. Projections of electricity required for water treatment associated with electrolytic hydrogen production.
+The `Desalination demand for H2` worksheet gives the projected electricity demand for desalinating the water that electrolysers need.
+The desalination plant can be in another subregion than the one in the table, because AEMO assumes that the water is desalinated at the coast and piped to the electrolysers (`Desalination demand for H2!B5`).
 
 
 ## How it is read
 
-### Desalination electricity demand for hydrogen (GWh/annum) — Slower Growth, Step Change and Accelerated Transition scenarios
+### Desalination electricity demand for hydrogen (GWh/annum)
 
-Table set ranges: title `Desalination demand for H2!B2:AH2`; notes `Desalination demand for H2!B3:AH5`; table `Desalination demand for H2!B7:AH52`.
+The table is in `Desalination demand for H2!B7:AH52`, its title is in `B2:AH2`, and its notes are in `B3:AH5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

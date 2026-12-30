@@ -89,9 +89,9 @@ function run_audit(data_root::AbstractString)
     for scenario in CORE_SCENARIOS
         core = ParseISP.read_isp2026_core_workbook(root, scenario)
         capacity_years =
-            source_financial_years(ParseISP.read_isp2026_core_capacity_outlook(core))
+            source_financial_years(ParseISP.read_isp2026_core_outlook(core, :capacity))
         rez_years =
-            source_financial_years(ParseISP.read_isp2026_core_rez_generation_capacity(core))
+            source_financial_years(ParseISP.read_isp2026_core_outlook(core, :rez_capacity))
         core_years[scenario] = sort!(intersect(capacity_years, rez_years))
     end
     shared_years = core_years[first(CORE_SCENARIOS)]
@@ -108,7 +108,11 @@ function run_audit(data_root::AbstractString)
         CORE_SCENARIOS;
         reference_year = 2017,
         target_years = nothing,
-        offshore_limits = ParseISP._isp_offshore_build_limits(root, 2026, CORE_SCENARIOS),
+        offshore_limits = ParseISP._isp_offshore_build_limits(
+            root,
+            ISP26(),
+            CORE_SCENARIOS,
+        ),
     )
     census = normalized.provenance.distributed_solar_census
 

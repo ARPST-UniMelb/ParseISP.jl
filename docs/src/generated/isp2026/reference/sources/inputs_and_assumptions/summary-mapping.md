@@ -6,14 +6,15 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Summary Mapping`. Master look-up table for generator, storage, and electrolyser assets.
+The `Summary Mapping` worksheet lists the identifiers, technology, location, status, and worksheet lookup keys of generators, storage, consumer energy resources, and new entrant electrolysers.
+AEMO's capacity outlook model gave several committed and anticipated batteries the fixed operating cost of another duration, and this worksheet has the corrected durations (`Summary Mapping!C733`).
 
 
 ## How it is read
 
 ### Existing, committed, and anticipated asset mapping
 
-Table set ranges: title `B2:AF2`; notes `B733:AF733`; table `B4:AF732`.
+The table is in `Summary Mapping!B4:AF732`, its title is in `B2:AF2`, and its notes are in `B733:AF733`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -54,7 +55,7 @@ Existing, committed, and anticipated asset mapping: 726 rows × 31 columns [Summ
 
 ### Consumer energy resource mapping
 
-Table set ranges: title `B734:AF734`; notes none; data `B737:AF786` with shared header `B4:AF6`.
+The data is in `Summary Mapping!B737:AF786`, its header is in `B4:AF6`, and its title is in `B734:AF734`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -96,7 +97,7 @@ Consumer energy resource mapping: 50 rows × 31 columns [Summary Mapping!B737:AF
 
 ### New entrant asset mapping
 
-Table set ranges: title `B790:AF790`; notes none; data `B793:AF1316` with shared header `B4:AF6`.
+The data is in `Summary Mapping!B793:AF1316`, its header is in `B4:AF6`, and its title is in `B790:AF790`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -138,7 +139,7 @@ New entrant asset mapping: 524 rows × 31 columns [Summary Mapping!B793:AF1316] 
 
 ### New entrant electrolyser mapping
 
-Table set ranges: title `B1319:AF1319`; notes none; data `B1322:AF1381` with shared header `B4:AF6`.
+The data is in `Summary Mapping!B1322:AF1381`, its header is in `B4:AF6`, and its title is in `B1319:AF1319`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -180,7 +181,8 @@ New entrant electrolyser mapping: 60 rows × 31 columns [Summary Mapping!B1322:A
 
 ## How ParseISP uses it
 
-`static`. Read by `read_isp2026_generator_summary_mapping`.
+The named-asset and new-entrant sections give the identities, locations, and classifications of the assets in `Generator` and `ESS`.
+They also link each asset to its parameter rows in the other worksheets ([Existing generation and storage](../../../../shared/source-material/existing-generation-and-storage.md)).
 
 ## Where to go next
 

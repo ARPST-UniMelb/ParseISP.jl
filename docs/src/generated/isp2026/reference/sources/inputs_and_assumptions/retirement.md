@@ -6,7 +6,10 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Retirement`. Announced and end-of-technical-life generator retirement.
+The `Retirement` worksheet gives the calendar year in which each generating unit is expected to close, and the retirement cost of each type of generator in \$/MW.
+For a unit without an announced closure, the year is the commissioning date plus the technical life of its technology (`Retirement!B4`).
+AEMO's model can retire a unit earlier (`Retirement!B5`).
+For coal units, the retirement costs do not include the cost of replacing the fault level contribution, which is in [`Power System Security`](power-system-security.md) (`Retirement!B6`).
 [Generator reliability and retirement](../../../../shared/source-material/generator-reliability-and-retirement.md) explains the subject and how ParseISP uses it.
 
 
@@ -14,7 +17,7 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ### Expected generator closure years
 
-Table set ranges: title `Retirement!B8:F8`; notes `Retirement!B9:F10`; table `Retirement!B12:F738`.
+The table is in `Retirement!B12:F738`, its title is in `B8:F8`, and its notes are in `B9:F10`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -53,7 +56,7 @@ Expected generator closure years: 726 rows × 5 columns [Retirement!B12:F738] (s
 
 ### Generator retirement costs (\$/MW)
 
-Table set ranges: title `Retirement!H8:I8`; notes `Retirement!B6:B6`, `Retirement!H9:I9`, `Retirement!H44:H50`; table `Retirement!H12:I43`.
+The table is in `Retirement!H12:I43`, its title is in `H8:I8`, and its notes are in `B6`, `H9:I9`, and `H44:H50`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -89,6 +92,12 @@ Generator retirement costs (\$/MW): 31 rows × 2 columns [Retirement!H12:I43] (s
 | Large scale Solar PV | 110000 |
 | Solar Thermal (16hrs storage) | 384000 |
 
+
+## How ParseISP uses it
+
+The expected closure years show which stations retire within the schedules when the Core outlook does not list them.
+AEMO's 2026 ISP PLEXOS models give the date of each unit in `Generator_n_sched` ([Retirements](../../../../../editions/isp2026-preprocessing.md#Retirements)).
+After a wind or solar farm retires, `Generator_pmax_sched` no longer uses its trace, and `Generator_capacity_sched` still follows the Core outlook.
 
 ## Where to go next
 

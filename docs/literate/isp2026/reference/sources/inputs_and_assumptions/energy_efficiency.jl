@@ -3,7 +3,12 @@
 #
 # ## What this is
 #
-# `Energy Efficiency`. Forecast of energy efficiency impact on annual consumption forecasts.
+# The `Energy Efficiency` worksheet gives the electricity that homes and businesses save each year through energy efficiency, compared with FY2024–25 (`Energy Efficiency!B4`).
+# The business savings leave out large industrial loads, because AEMO forecasts these loads from surveys (`Energy Efficiency!B5`).
+# All business savings are 0 in FY2025–26, because AEMO's forecast for that year has no separate energy efficiency component (`Energy Efficiency!B6`).
+# AEMO uses the savings to forecast the growth of demand, so the demand schedules already include their effect ([Growth, heating, and cooling](../../demand-components.md#Growth,-heating,-and-cooling)).
+# The `Lower Energy Efficiency` sensitivity is Step Change without new or extended efficiency policies ([2026 ISP Appendix A9, p. 23](../../../../../../../data/ISP26/pisp-reports/a9-demand-side-factors-statement.pdf#page=23)).
+# In the `Higher Energy Efficiency` sensitivity, the savings in FY2049–50 are about 27% larger than in Step Change ([p. 14](../../../../../../../data/ISP26/pisp-reports/a9-demand-side-factors-statement.pdf#page=14)).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +25,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Energy Efficiency!B8:G8`; notes none; table `Energy Efficiency!B9:G10`.
+# The table is in `Energy Efficiency!B9:G10`, and its title is in `B8:G8`.
 
 
 energy_efficiency_consultant_forecast_mapping = parse_table_set(
@@ -34,7 +39,7 @@ show_table(energy_efficiency_consultant_forecast_mapping)
 
 # ### Residential Energy Efficiency (GWh) — Slower Growth
 #
-# Table set ranges: title `Energy Efficiency!B14:AG14`; notes `Energy Efficiency!B2:B4`, `Energy Efficiency!B12:B12`; table `Energy Efficiency!B15:AG30`.
+# The table is in `Energy Efficiency!B15:AG30`, its title is in `B14:AG14`, and its notes are in `B2:B4` and `B12`.
 
 
 energy_efficiency_residential_energy_efficiency_slower_growth = parse_table_set(
@@ -48,7 +53,7 @@ show_table(energy_efficiency_residential_energy_efficiency_slower_growth)
 
 # ### Residential Energy Efficiency (GWh) — Step Change
 #
-# Table set ranges: title `Energy Efficiency!B32:AG32`; notes `Energy Efficiency!B2:B4`, `Energy Efficiency!B12:B12`; table `Energy Efficiency!B33:AG48`.
+# The table is in `Energy Efficiency!B33:AG48`, its title is in `B32:AG32`, and its notes are in `B2:B4` and `B12`.
 
 
 energy_efficiency_residential_energy_efficiency_step_change = parse_table_set(
@@ -62,7 +67,7 @@ show_table(energy_efficiency_residential_energy_efficiency_step_change)
 
 # ### Residential Energy Efficiency (GWh) — Accelerated Transition
 #
-# Table set ranges: title `Energy Efficiency!B50:AG50`; notes `Energy Efficiency!B2:B4`, `Energy Efficiency!B12:B12`; table `Energy Efficiency!B51:AG66`.
+# The table is in `Energy Efficiency!B51:AG66`, its title is in `B50:AG50`, and its notes are in `B2:B4` and `B12`.
 
 
 energy_efficiency_residential_energy_efficiency_accelerated_transition = parse_table_set(
@@ -76,7 +81,7 @@ show_table(energy_efficiency_residential_energy_efficiency_accelerated_transitio
 
 # ### Residential Energy Efficiency (GWh) — Lower Energy Efficiency (Sensitivity)
 #
-# Table set ranges: title `Energy Efficiency!B68:AG68`; notes `Energy Efficiency!B2:B4`, `Energy Efficiency!B12:B12`; table `Energy Efficiency!B69:AG84`.
+# The table is in `Energy Efficiency!B69:AG84`, its title is in `B68:AG68`, and its notes are in `B2:B4` and `B12`.
 
 
 energy_efficiency_residential_energy_efficiency_lower_sensitivity = parse_table_set(
@@ -90,7 +95,7 @@ show_table(energy_efficiency_residential_energy_efficiency_lower_sensitivity)
 
 # ### Residential Energy Efficiency (GWh) — Higher Energy Efficiency (Sensitivity)
 #
-# Table set ranges: title `Energy Efficiency!B86:AG86`; notes `Energy Efficiency!B2:B4`, `Energy Efficiency!B12:B12`; table `Energy Efficiency!B87:AG102`.
+# The table is in `Energy Efficiency!B87:AG102`, its title is in `B86:AG86`, and its notes are in `B2:B4` and `B12`.
 
 
 energy_efficiency_residential_energy_efficiency_higher_sensitivity = parse_table_set(
@@ -104,7 +109,7 @@ show_table(energy_efficiency_residential_energy_efficiency_higher_sensitivity)
 
 # ### Business Energy Efficiency (GWh) — Slower Growth
 #
-# Table set ranges: title `Energy Efficiency!B106:AG106`; notes `Energy Efficiency!B2:B6`, `Energy Efficiency!B104:B104`; table `Energy Efficiency!B107:AG122`.
+# The table is in `Energy Efficiency!B107:AG122`, its title is in `B106:AG106`, and its notes are in `B2:B6` and `B104`.
 
 
 energy_efficiency_business_energy_efficiency_slower_growth = parse_table_set(
@@ -118,7 +123,7 @@ show_table(energy_efficiency_business_energy_efficiency_slower_growth)
 
 # ### Business Energy Efficiency (GWh) — Step Change
 #
-# Table set ranges: title `Energy Efficiency!B124:AG124`; notes `Energy Efficiency!B2:B6`, `Energy Efficiency!B104:B104`; table `Energy Efficiency!B125:AG140`.
+# The table is in `Energy Efficiency!B125:AG140`, its title is in `B124:AG124`, and its notes are in `B2:B6` and `B104`.
 
 
 energy_efficiency_business_energy_efficiency_step_change = parse_table_set(
@@ -132,7 +137,7 @@ show_table(energy_efficiency_business_energy_efficiency_step_change)
 
 # ### Business Energy Efficiency (GWh) — Accelerated Transition
 #
-# Table set ranges: title `Energy Efficiency!B142:AG142`; notes `Energy Efficiency!B2:B6`, `Energy Efficiency!B104:B104`; table `Energy Efficiency!B143:AG158`.
+# The table is in `Energy Efficiency!B143:AG158`, its title is in `B142:AG142`, and its notes are in `B2:B6` and `B104`.
 
 
 energy_efficiency_business_energy_efficiency_accelerated_transition = parse_table_set(
@@ -146,7 +151,7 @@ show_table(energy_efficiency_business_energy_efficiency_accelerated_transition)
 
 # ### Business Energy Efficiency (GWh) — Lower Energy Efficiency (Sensitivity)
 #
-# Table set ranges: title `Energy Efficiency!B160:AG160`; notes `Energy Efficiency!B2:B6`, `Energy Efficiency!B104:B104`; table `Energy Efficiency!B161:AG176`.
+# The table is in `Energy Efficiency!B161:AG176`, its title is in `B160:AG160`, and its notes are in `B2:B6` and `B104`.
 
 
 energy_efficiency_business_energy_efficiency_lower_sensitivity = parse_table_set(
@@ -160,7 +165,7 @@ show_table(energy_efficiency_business_energy_efficiency_lower_sensitivity)
 
 # ### Business Energy Efficiency (GWh) — Higher Energy Efficiency (Sensitivity)
 #
-# Table set ranges: title `Energy Efficiency!B178:AG178`; notes `Energy Efficiency!B2:B6`, `Energy Efficiency!B104:B104`; table `Energy Efficiency!B179:AG194`.
+# The table is in `Energy Efficiency!B179:AG194`, its title is in `B178:AG178`, and its notes are in `B2:B6` and `B104`.
 
 
 energy_efficiency_business_energy_efficiency_higher_sensitivity = parse_table_set(

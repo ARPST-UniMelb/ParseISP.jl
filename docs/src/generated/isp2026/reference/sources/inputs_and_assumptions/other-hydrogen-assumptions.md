@@ -6,14 +6,16 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Other hydrogen assumptions`. Various hydrogen-related assumptions.
+The `Other hydrogen assumptions` worksheet gives the heat content of hydrogen, and the electricity use, water cost, and minimum utilisation of electrolysers.
+The electricity for the conversion to ammonia, which AEMO assumes only for exports (`Other hydrogen assumptions!B20`), and the balance of plant (`Other hydrogen assumptions!B33`) are in addition to the electricity that makes the hydrogen.
+The minimum utilisation factor and the balance of plant are fractions although their titles say `%`, so 0.75 is 75% and 0.054 is 5.4%.
 
 
 ## How it is read
 
 ### Hydrogen heat content (GJ/t)
 
-Table set ranges: title `Other hydrogen assumptions!B2:C2`; notes `Other hydrogen assumptions!B3:C3`; table `Other hydrogen assumptions!B4:C5`.
+The table is in `Other hydrogen assumptions!B4:C5`, its title is in `B2:C2`, and its notes are in `B3:C3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -43,7 +45,7 @@ Hydrogen heat content (GJ/t): 1 rows × 2 columns [Other hydrogen assumptions!B4
 
 ### Electrolyser electricity consumption rate (kWh/kg H2) by technology and financial year
 
-Table set ranges: title `Other hydrogen assumptions!B7:AF7`; notes `Other hydrogen assumptions!B8:AF8`; table `Other hydrogen assumptions!B9:AF11`.
+The table is in `Other hydrogen assumptions!B9:AF11`, its title is in `B7:AF7`, and its notes are in `B8:AF8`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -74,7 +76,7 @@ Electrolyser electricity consumption rate (kWh/kg H2) by technology and financia
 
 ### Water cost for hydrogen production (\$/MWh of hydrogen production load, real 2025 dollars) by technology and financial year
 
-Table set ranges: title `Other hydrogen assumptions!B13:AF13`; notes `Other hydrogen assumptions!B14:AF14`; table `Other hydrogen assumptions!B15:AF17`.
+The table is in `Other hydrogen assumptions!B15:AF17`, its title is in `B13:AF13`, and its notes are in `B14:AF14`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -105,7 +107,7 @@ Water cost for hydrogen production (\$/MWh of hydrogen production load, real 202
 
 ### Ammonia-conversion electricity adjustment (kWh/kg H2) by financial year
 
-Table set ranges: title `Other hydrogen assumptions!B19:AF19`; notes `Other hydrogen assumptions!B20:AF20`, `Other hydrogen assumptions!B23:B23`; table `Other hydrogen assumptions!B21:AF22`.
+The table is in `Other hydrogen assumptions!B21:AF22`, its title is in `B19:AF19`, and its notes are in `B20:AF20` and `B23`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -135,7 +137,7 @@ Ammonia-conversion electricity adjustment (kWh/kg H2) by financial year: 1 rows 
 
 ### Minimum annual electrolyser utilisation factor (%) by financial year
 
-Table set ranges: title `Other hydrogen assumptions!B26:AF26`; notes `Other hydrogen assumptions!B27:AF28`; table `Other hydrogen assumptions!B29:AF30`.
+The table is in `Other hydrogen assumptions!B29:AF30`, its title is in `B26:AF26`, and its notes are in `B27:AF28`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -165,7 +167,7 @@ Minimum annual electrolyser utilisation factor (%) by financial year: 1 rows × 
 
 ### Electrolyser balance of plant (% of total electrolyser capacity) for domestic- and export-focused electrolysers
 
-Table set ranges: title `Other hydrogen assumptions!B32:C32`; notes `Other hydrogen assumptions!B33:C33`; table `Other hydrogen assumptions!B34:C35`.
+The table is in `Other hydrogen assumptions!B34:C35`, its title is in `B32:C32`, and its notes are in `B33:C33`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -192,6 +194,11 @@ Electrolyser balance of plant (% of total electrolyser capacity) for domestic- a
 |:--|--:|
 | % of total electrolysers capacity in MW (for both domestic-focused and export-focused electrolysers) | 0.054 |
 
+
+## How ParseISP uses it
+
+ParseISP uses the `Alkaline Electrolyser (AE)` electricity consumption rate to convert hydrogen demand to MWh in `Electrolyser_energy_sched`.
+It multiplies the flexible electrolyser capacity in each renewable energy zone by the balance-of-plant share to get the baseload in MW in `Electrolyser_load_sched` ([Electrolysers and arc furnaces](../../../../../editions/output-data-model.md#Electrolysers-and-arc-furnaces)).
 
 ## Where to go next
 

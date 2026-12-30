@@ -29,7 +29,6 @@ function _persistent_static_ids!(
     return Dict(key => persistent_ids[key] for key in emitted_keys)
 end
 
-"""Populate shared static outputs from edition-normalized rows."""
 function populate_static_outputs!(
     ts,
     static_tables::NamedTuple;
@@ -169,7 +168,6 @@ function populate_static_outputs!(
     )
 end
 
-"""Return the `(asset_key, scenario)` pairs of identity `events` in event-group order."""
 function _lifecycle_event_scope(events::DataFrame)::DataFrame
     groups = groupby(events, [:asset_key, :scenario])
     return DataFrame(
@@ -178,10 +176,6 @@ function _lifecycle_event_scope(events::DataFrame)::DataFrame
     )
 end
 
-"""
-Key one shared value, or one value per `asset_key`, by every `(asset_key, scenario)`
-pair in `rows`.
-"""
 function _lifecycle_keyed_values(rows::DataFrame, value)::Dict{Tuple{String,Int},Any}
     return Dict{Tuple{String,Int},Any}(
         (String(row.asset_key), Int(row.scenario)) =>
@@ -191,22 +185,40 @@ function _lifecycle_keyed_values(rows::DataFrame, value)::Dict{Tuple{String,Int}
 end
 
 """Return one keyed history as date-ordered steps, rejecting simultaneous conflicts."""
-function _lifecycle_history(group, asset_key::AbstractString, scenario::Integer)
+function _lifecycle_history(
+    group,
+    asset_key::AbstractString,
+    scenario::Integer,
+    field = :value,
+)
     by_date = Dict{DateTime,Any}()
     for row in eachrow(group)
+        value = row[field]
+        if field != :value
+            ismissing(value) && continue
+            value = Float64(value)
+        end
         date = DateTime(row.date)
         if haskey(by_date, date)
-            by_date[date] != row.value && throw(
+            by_date[date] != value && throw(
                 ArgumentError(
                     "Conflicting lifecycle state for $(asset_key) in scenario " *
-                    "$(scenario) at $(date): $(by_date[date]) and $(row.value).",
+                    "$(scenario) at $(date): $(by_date[date]) and $(value).",
                 ),
             )
         else
-            by_date[date] = row.value
+            by_date[date] = value
         end
     end
     return [(date = date, value = by_date[date]) for date in sort!(collect(keys(by_date)))]
+end
+
+function _lifecycle_steps(history, first_date, last_date, initial)
+    if ismissing(initial) && (isempty(history) || first(history).date > first_date)
+        return [step for step in history if first_date < step.date <= last_date]
+    end
+    start_value = step_value_at(history, first_date, initial)
+    return slice_step_changes(history, first_date, last_date, start_value)
 end
 
 """Project only `(asset_key, scenario)` pairs listed in `rows`, using pair-keyed `initial_values`.
@@ -238,14 +250,8 @@ function project_lifecycle_events(
                 "declared initial value.",
             ),
         )
-        initial_value = initial_values[key]
-        started = any(step -> step.date <= schedule_start, history)
-        entries = if initial_value === missing && !started
-            [step for step in history if schedule_start < step.date <= schedule_end]
-        else
-            start_value = step_value_at(history, schedule_start, initial_value)
-            slice_step_changes(history, schedule_start, schedule_end, start_value)
-        end
+        entries =
+            _lifecycle_steps(history, schedule_start, schedule_end, initial_values[key])
         for entry in entries
             output_order += 1
             push!(
@@ -295,7 +301,6 @@ _empty_ess_trajectory_rows()::DataFrame = DataFrame(
     emax = Union{Missing,Float64}[],
 )
 
-"""Reject an installed count that is not a finite non-negative integer."""
 function _require_unit_count(value, context::AbstractString)
     value isa Real && isfinite(value) && isinteger(value) && value >= 0 || throw(
         ArgumentError(
@@ -418,43 +423,23 @@ function slice_ess_trajectories(
 )::DataFrame
     sliced = _empty_ess_trajectory_rows()
     isempty(trajectories) && return sliced
-    rows = _lifecycle_event_scope(trajectories)
-    window = (dstart = schedule_start, dend = schedule_end)
-    initial = _lifecycle_keyed_values(rows, missing)
-    entries = Dict{Tuple{String,Int},Dict{DateTime,Vector{Union{Missing,Float64}}}}()
-    for (index, field) in enumerate((:pmax, :lmax, :emax))
-        events = _empty_identity_events(Float64)
-        for row in eachrow(trajectories)
-            ismissing(row[field]) && continue
-            push!(
-                events,
-                _identity_event(
-                    nrow(events) + 1,
-                    row.asset_key,
-                    row.scenario,
-                    row.date,
-                    Float64(row[field]),
-                    field,
-                ),
-            )
+    schedule_end < schedule_start &&
+        throw(ArgumentError("Lifecycle window end precedes its start."))
+    for group in groupby(trajectories, [:asset_key, :scenario])
+        key = string(first(group.asset_key))
+        scenario = Int(first(group.scenario))
+        entries = Dict{DateTime,Vector{Union{Missing,Float64}}}()
+        for (index, field) in enumerate((:pmax, :lmax, :emax))
+            history = _lifecycle_history(group, key, scenario, field)
+            for step in _lifecycle_steps(history, schedule_start, schedule_end, missing)
+                values = get!(entries, step.date) do
+                    Union{Missing,Float64}[missing, missing, missing]
+                end
+                values[index] = step.value
+            end
         end
-        projected = project_lifecycle_events(events, rows, window; initial_values = initial)
-        for row in eachrow(projected)
-            dates = get!(
-                entries,
-                (row.asset_key, row.scenario),
-                Dict{DateTime,Vector{Union{Missing,Float64}}}(),
-            )
-            values =
-                get!(dates, row.date, Union{Missing,Float64}[missing, missing, missing])
-            values[index] = row.value
-        end
-    end
-    for row in eachrow(rows)
-        key = (row.asset_key, row.scenario)
-        haskey(entries, key) || continue
-        for date in sort!(collect(keys(entries[key])))
-            push!(sliced, (nrow(sliced) + 1, key..., date, entries[key][date]...))
+        for date in sort!(collect(keys(entries)))
+            push!(sliced, (nrow(sliced) + 1, key, scenario, date, entries[date]...))
         end
     end
     return sliced
@@ -480,39 +465,25 @@ function seed_ess_trajectory_window_starts(
         ),
         windowed,
     )
-    seeds = NamedTuple[]
-    # The output ESS table is ordered by `output_order`, so `id_ess` carries it.
-    for asset in eachrow(sort(candidates, :id_ess))
-        asset_key = String(asset.alias)
-        for scenario in scenario_ids
-            history = filter(
-                row ->
-                    String(row.asset_key) == asset_key && Int(row.scenario) == scenario,
-                trajectories,
-            )
-            value_at_start(field) = begin
-                events = [
-                    (date = DateTime(row.date), value = Float64(row[field])) for
-                    row in eachrow(history) if row[field] !== missing
-                ]
-                sort!(events; by = event -> event.date)
-                isempty(events) ? 0.0 : Float64(step_value_at(events, schedule_start, 0.0))
-            end
-            push!(
-                seeds,
-                (
-                    output_order = Int(asset.id_ess),
-                    asset_key,
-                    scenario,
-                    date = schedule_start,
-                    pmax = value_at_start(:pmax),
-                    lmax = value_at_start(:lmax),
-                    emax = value_at_start(:emax),
-                ),
-            )
+    # Each field retains its own latest non-missing state at the window start.
+    seeds = Dict(
+        (String(asset.alias), scenario) => zeros(3) for asset in eachrow(candidates) for
+        scenario in scenario_ids
+    )
+    for row in eachrow(sort(trajectories, :date; view = true))
+        values = get(seeds, (String(row.asset_key), Int(row.scenario)), nothing)
+        values === nothing && continue
+        DateTime(row.date) <= schedule_start || continue
+        for (i, field) in enumerate((:pmax, :lmax, :emax))
+            ismissing(row[field]) || (values[i] = Float64(row[field]))
         end
     end
-    isempty(seeds) || append!(windowed, DataFrame(seeds); cols = :setequal)
+    for asset in eachrow(candidates), scenario in scenario_ids
+        key = String(asset.alias)
+        values =
+            (Int(asset.id_ess), key, scenario, schedule_start, seeds[(key, scenario)]...)
+        push!(windowed, NamedTuple{_ESS_TRAJECTORY_COLUMNS}(values); promote = true)
+    end
     output_order = Dict(String(row.alias) => Int(row.id_ess) for row in eachrow(static_ess))
     windowed.output_order = [
         get(output_order, String(row.asset_key), Int(row.output_order)) for
@@ -524,10 +495,9 @@ end
 
 const _COMMISSIONING_EVENTS = (:commission, :commissioning)
 
-"""Check that named rows (`investment === false`) start at zero units exactly when they
-commission: a row with static `n` = 0 has a commissioning event in every scenario, and no
-commissioning event targets a row with static `n` > 0. Events may name a row by its
-`asset_key`, `name`, or `alias`. A unit added to a built station needs its own event tag."""
+"""
+Check that named rows (`investment === false`) start at zero units exactly when they commission: a row with static `n` = 0 has a commissioning event in every scenario, and no commissioning event targets a row with static `n` > 0. A unit added to a built station needs its own event tag.
+"""
 function _validate_named_commissioning(
     rows::DataFrame,
     events::DataFrame,
@@ -609,7 +579,6 @@ function _validate_window_lifecycle(
     return nothing
 end
 
-"""Reject any `Inf` or `NaN` in the floating-point columns of the given schedule tables."""
 function _validate_finite_schedules(tv::ParseISPtimeVarying, fields)
     for field in fields
         table = getfield(tv, field)

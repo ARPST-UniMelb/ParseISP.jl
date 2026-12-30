@@ -1,4 +1,4 @@
-const _ISP24_THERMAL_CORE_TECHNOLOGIES = Set([
+const _ISP24_CORE_THERMAL_TECHNOLOGIES = Set([
     "Flexible gas",
     "Mid-merit gas",
     "Flexible gas with CCS",
@@ -23,7 +23,7 @@ function read_isp2024_thermal_core_controls(root::AbstractString, scenarios)
             kind == :built ? ISP24_THERMAL_CORE_BUILT_SOURCE :
             ISP24_THERMAL_CORE_RETIRED_SOURCE
         parts = map(collect(scenarios)) do scenario_id
-            scenario = _isp_scenario_labels(Val(2024))[Int(scenario_id)]
+            scenario = _isp_scenario_labels(ISP24())[Int(scenario_id)]
             path = source_path(
                 root,
                 spec;
@@ -40,8 +40,8 @@ function read_isp2024_thermal_core_controls(root::AbstractString, scenarios)
             )
             filter!(
                 row ->
-                    isequal(row.CDP, "CDP14") &&
-                    row.Technology in _ISP24_THERMAL_CORE_TECHNOLOGIES,
+                    isequal(row.CDP, _ISP24_ODP) &&
+                    row.Technology in _ISP24_CORE_THERMAL_TECHNOLOGIES,
                 table,
             )
             table
@@ -62,8 +62,8 @@ function _isp2024_thermal_core_index(table::DataFrame)
     )
     result = Dict{Tuple{Int,String,String,String},Int}()
     for (index, row) in enumerate(eachrow(table))
-        isequal(row.CDP, "CDP14") && row.Technology in _ISP24_THERMAL_CORE_TECHNOLOGIES ||
-            continue
+        isequal(row.CDP, _ISP24_ODP) &&
+        row.Technology in _ISP24_CORE_THERMAL_TECHNOLOGIES || continue
         key = (
             Int(row.scenario_id),
             String(row.Region),
@@ -74,11 +74,11 @@ function _isp2024_thermal_core_index(table::DataFrame)
             throw(ArgumentError("Duplicate 2024 Core thermal bucket $(key)."))
         result[key] = index
     end
-    isempty(result) && throw(ArgumentError("2024 Core thermal outlook has no CDP14 rows."))
+    isempty(result) &&
+        throw(ArgumentError("2024 Core thermal outlook has no $(_ISP24_ODP) rows."))
     return result
 end
 
-"""Read 2024 thermal candidate sizes, dated option bounds and named post-baseline capacity."""
 function read_isp2024_thermal_model_sources(
     inputs_workbook::ISP2024InputsWorkbook,
     root,
@@ -110,7 +110,7 @@ function read_isp2024_thermal_model_sources(
     models = Dict{Int,NamedTuple}()
     for scenario in scenarios
         objects, records = _isp_read_model_properties(
-            _isp_model_path(root, 2024, scenario),
+            _isp_model_path(root, ISP24(), scenario),
             ("Units", "Max Capacity", "Max Units Built");
             object_label = "thermal generators",
         ) do fields
@@ -143,9 +143,7 @@ function build_isp2024_thermal_odp_residual_table(
     capacity_index = _isp2024_thermal_core_index(capacity)
     built_index = _isp2024_thermal_core_index(controls.built)
     retired_index = _isp2024_thermal_core_index(controls.retired)
-    years = sort!([name for name in names(capacity) if occursin(r"^\d{4}-\d{2}$", name)])
-    isempty(years) &&
-        throw(ArgumentError("2024 Core capacity has no financial-year columns."))
+    years = String.(_core_outlook_fy_columns(capacity, "2024 Core capacity"))
     rows = NamedTuple[]
     for key in sort!(collect(keys(capacity_index)))
         scenario, region, subregion, technology = key
@@ -219,7 +217,7 @@ function build_isp2024_thermal_odp_residual_table(
                 (
                     scenario_id = scenario,
                     scenario = String(capacity[ci, :scenario]),
-                    CDP = "CDP14",
+                    CDP = _ISP24_ODP,
                     region = region,
                     subregion = subregion,
                     core_technology = technology,
@@ -234,17 +232,13 @@ function build_isp2024_thermal_odp_residual_table(
                     core_identity_discrepancy_mw = discrepancy,
                     core_identity_control_status = bi === nothing ? :no_build_control :
                                                    :validated,
-                    dispatchable_built_source_row = bi !== nothing && hasproperty(
-                        controls.built,
-                        :source_row,
-                    ) ? controls.built[bi, :source_row] : missing,
-                    dispatchable_retired_source_row = ri !== nothing && hasproperty(
+                    dispatchable_built_source_row = _thermal_source_row(controls.built, bi),
+                    dispatchable_retired_source_row = _thermal_source_row(
                         controls.retired,
-                        :source_row,
-                    ) ? controls.retired[ri, :source_row] : missing,
+                        ri,
+                    ),
                     residual_mw = abs(residual) <= tolerance_mw ? 0.0 : residual,
-                    core_source_row = hasproperty(capacity, :source_row) ?
-                                      capacity[ci, :source_row] : missing,
+                    core_source_row = _thermal_source_row(capacity, ci),
                 ),
             )
         end
@@ -252,11 +246,14 @@ function build_isp2024_thermal_odp_residual_table(
     return DataFrame(rows)
 end
 
-function _isp2024_thermal_options(sources, scenario, subregion, date)
-    model = sources.models[scenario]
+# Candidates of one residual row's Core technology, with `Max Units Built` at its 30 June
+# accounting date.
+function _isp2024_thermal_pool(sources, source)
+    model = sources.models[source.scenario_id]
     options = Dict{String,NamedTuple}()
     for (suffix, (technology, core_technology)) in _ISP24_THERMAL_CANDIDATES
-        name = "$(subregion) $(suffix)"
+        core_technology == source.core_technology || continue
+        name = "$(source.subregion) $(suffix)"
         ids = [id for (id, label) in model.objects if label == name]
         length(ids) == 1 ||
             throw(ArgumentError("2024 PLEXOS must contain one candidate $(name)."))
@@ -264,7 +261,8 @@ function _isp2024_thermal_options(sources, scenario, subregion, date)
         unit = _isp2024_thermal_property(model, id, "Max Capacity", Date(2052, 6, 30))
         unit == sources.sizes[technology] ||
             throw(ArgumentError("2024 IASR/PLEXOS unit size differs for $(name)."))
-        limit = _isp2024_thermal_property(model, id, "Max Units Built", date)
+        limit =
+            _isp2024_thermal_property(model, id, "Max Units Built", source.accounting_date)
         isfinite(limit) && limit >= 0 ||
             throw(ArgumentError("Invalid 2024 build limit for $(name)."))
         options[technology] = (
@@ -272,32 +270,11 @@ function _isp2024_thermal_options(sources, scenario, subregion, date)
             source_rows = "PLEXOS:$(name)",
             unit_size_mw = unit,
             max_units_built = limit,
-            core_technology = core_technology,
         )
     end
     return options
 end
 
-# Candidates of one residual row's Core technology, with `Max Units Built` at its 30 June
-# accounting date.
-_isp2024_thermal_pool(sources, source) = filter(
-    ((_, option),) -> option.core_technology == source.core_technology,
-    _isp2024_thermal_options(
-        sources,
-        source.scenario_id,
-        source.subregion,
-        source.accounting_date,
-    ),
-)
-
-"""Unitise 2024 thermal residuals into PLEXOS candidates under their dated build limits."""
-build_isp2024_thermal_odp_integerisation_table(residual::DataFrame, sources) =
-    _thermal_odp_integerisation_table(
-        residual,
-        source -> _isp2024_thermal_pool(sources, source),
-    )
-
-"""Build Core-FY unit-count events for canonical thermal Generator rows."""
 function build_isp2024_thermal_odp_generator_n_events(
     integerisation::DataFrame;
     precommission_date::DateTime = DateTime(2020, 1, 1),
@@ -354,7 +331,6 @@ function _isp2024_thermal_candidate_properties(inputs_workbook, buses, candidate
             isempty(stable) && startswith(technology, "OCGT") ? 0.0 :
             Float64(minimum[only(stable), 2]) * unit
         bus = buses[only(findall(value -> isequal(value, subregion), buses.name)), :]
-        number(column) = Float64(summary[i, column])
         push!(
             result,
             (
@@ -376,13 +352,13 @@ function _isp2024_thermal_candidate_properties(inputs_workbook, buses, candidate
                 new_entrant_pmin = pmin,
                 new_entrant_rup = ramps[ramp, 2],
                 new_entrant_rdw = ramps[ramp, 3],
-                new_entrant_srmc = number(23),
-                new_entrant_fuel_cost = number(20),
-                new_entrant_vom = number(18),
-                new_entrant_fom = number(17),
-                new_entrant_heat_rate = number(19),
-                new_entrant_auxiliary_load = number(22),
-                new_entrant_emissions_kg_per_mwh = number(21),
+                new_entrant_srmc = Float64(summary[i, 23]),
+                new_entrant_fuel_cost = Float64(summary[i, 20]),
+                new_entrant_vom = Float64(summary[i, 18]),
+                new_entrant_fom = Float64(summary[i, 17]),
+                new_entrant_heat_rate = Float64(summary[i, 19]),
+                new_entrant_auxiliary_load = Float64(summary[i, 22]),
+                new_entrant_emissions_kg_per_mwh = Float64(summary[i, 21]),
                 source_row = i + 8,
             ),
         )
@@ -399,10 +375,10 @@ function _isp2024_thermal_generator_row(asset, order; unknown = Symbol[])
     )
 end
 
-"""Prepare 2024 ODP thermal candidate rows, unit evidence and complete-horizon count events.
-Evaluate named stock and option bounds at 30 June FY end; publish each Core FY count on
-1 July FY start. Candidate economics retain the 2024 workbook summary snapshot.
-GG's large/small counts are an explicit deterministic reconstruction, not solved builds."""
+"""Prepare 2024 ODP thermal candidate rows, unit evidence, and full-horizon count events.
+Named stock and option limits use 30 June of each FY, and each Core FY count starts on 1 July.
+Candidate economics keep the 2024 workbook summary. Large and small unit counts come from
+deterministic integerisation, not solved builds."""
 function build_isp2024_thermal_odp_inputs(
     inputs_workbook::ISP2024InputsWorkbook,
     core_capacity::DataFrame,
@@ -418,12 +394,23 @@ function build_isp2024_thermal_odp_inputs(
         sources;
         scenarios,
     )
-    integerisation = build_isp2024_thermal_odp_integerisation_table(residual, sources)
+    pools = Dict{Tuple{Int,String,String,Date},Dict{String,NamedTuple}}()
+    pool(source) = get!(
+        pools,
+        (
+            Int(source.scenario_id),
+            String(source.subregion),
+            String(source.core_technology),
+            Date(source.accounting_date),
+        ),
+    ) do
+        _isp2024_thermal_pool(sources, source)
+    end
+    integerisation = _thermal_odp_integerisation_table(residual, pool)
     # Every candidate PLEXOS lets build gets a Generator row, including one Core never builds.
     enabled = unique(
         option.asset_keys for source in eachrow(residual) for
-        option in values(_isp2024_thermal_pool(sources, source)) if
-        option.max_units_built > 0
+        option in values(pool(source)) if option.max_units_built > 0
     )
     # Static IDs cover every IASR candidate, every subregion with every technology, so a
     # build of other scenarios gives each candidate the same ID.

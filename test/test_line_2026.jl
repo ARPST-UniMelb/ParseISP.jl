@@ -114,7 +114,7 @@ end
         rows,
         bus_ids,
         ParseISP.static_ids!(
-            ParseISP.StaticIDRegistry(2026),
+            ParseISP.StaticIDRegistry(ISP26()),
             :line,
             String.(sort(rows, :output_order).line_key),
         ),
@@ -330,9 +330,7 @@ end
         # Committed timing-table options are built on their service date in every
         # scenario, and replace the ODP event for the same Line.
         committed = ParseISP.build_isp2026_committed_line_buildout_events(
-            ParseISP.read_isp2026_network_capability_committed_projects(
-                _isp2026_test_sources(workbook),
-            ),
+            ParseISP.read_isp2026_network_sources(_isp2026_test_sources(workbook)).committed_projects,
             options,
             1:3,
         )
@@ -797,7 +795,8 @@ end
 
     timeslice_path = ParseISP.source_path(input_root, timeslice_spec)
     if isfile(workbook) && ParseISP._source_trace_present(timeslice_path)
-        result = ParseISP.build_isp2026_static_datasets(;
+        result = ParseISP.build_static_datasets(
+            edition = ISP26(),
             downloadpath = input_root,
             generator_grouping = :none,
             output_root = nothing,

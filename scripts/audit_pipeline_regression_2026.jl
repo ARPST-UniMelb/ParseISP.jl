@@ -191,7 +191,8 @@ function audit_full_builder(
     try
         println("CASE annual-2030 cold; format=", format)
         flush(stdout)
-        cold = @timed ParseISP.build_ISP26_datasets(
+        cold = @timed ParseISP.build_datasets(
+            edition = ISP26(),
             downloadpath = root,
             poe = [10],
             reftrace = [2017],
@@ -218,7 +219,7 @@ function audit_full_builder(
         rooftop_rows = gen_schedule[in.(gen_schedule.id_gen, Ref(rooftop_ids)), :]
         static_generator_ids = Set(result.ts.gen.id_gen)
         require(
-            ParseISP.validate_isp2026_static(result.ts) === nothing,
+            ParseISP._validate_isp_static(ISP26(), result.ts) === nothing,
             "full builder static output failed validation",
         )
         require(!isempty(utility_ids), "full builder produced no utility generators")
@@ -282,7 +283,8 @@ function audit_full_builder(
 
         println("CASE annual-2030 warm")
         flush(stdout)
-        warm = @timed ParseISP.build_ISP26_datasets(
+        warm = @timed ParseISP.build_datasets(
+            edition = ISP26(),
             downloadpath = root,
             poe = [10],
             reftrace = [2017],
@@ -322,7 +324,8 @@ function audit_full_builder(
         failed_output_root = mktempdir()
         try
             error, message = capture_error(
-                () -> ParseISP.build_ISP26_datasets(
+                () -> ParseISP.build_datasets(
+                    edition = ISP26(),
                     downloadpath = root,
                     poe = [10],
                     reftrace = [2017],
@@ -495,7 +498,8 @@ function audit_range_features(root, annual; format)
         # Hydro netting for reference years other than 5000 depends on the window.
         # Compare source rates here; the cold/warm builds retain default netting.
         source_output = joinpath(output, "source-annual")
-        ParseISP.build_ISP26_datasets(
+        ParseISP.build_datasets(
+            edition = ISP26(),
             downloadpath = root,
             scenarios = [1, 2, 3],
             reftrace = [2017],
@@ -513,7 +517,8 @@ function audit_range_features(root, annual; format)
         range_output = joinpath(output, "source-range")
         println("CASE source-inflow multi-year-60; references=2017,5000; POEs=10,50")
         flush(stdout)
-        ParseISP.build_ISP26_datasets(
+        ParseISP.build_datasets(
+            edition = ISP26(),
             downloadpath = root,
             scenarios = [1, 2, 3],
             reftrace = [2017, 5000],

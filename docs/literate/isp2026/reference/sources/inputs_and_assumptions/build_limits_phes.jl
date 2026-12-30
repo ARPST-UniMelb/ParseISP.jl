@@ -3,7 +3,12 @@
 #
 # ## What this is
 #
-# `Build limits - PHES`. Modelled limitations for PHES impacting build constraints within the expansion modelling.
+# The `Build limits - PHES` worksheet gives the maximum capacity of new pumped hydro in each subregion.
+# The limits do not include Snowy 2.0 and Borumba, which AEMO models as specific projects (`Build limits - PHES!B26:B27`).
+# `BOTN - Cethana - 20h` is one project in Tasmania, with 750 MW and 20 hours of storage (`Storage properties!H24:I24`), so it is separate from the three storage durations.
+#
+# AEMO first simulates a few selected years, and can then leave out the options that are not built in them ([2025 ISP Methodology, p. 48](../../../../../../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=48)).
+# Of the options in this worksheet, AEMO's published PLEXOS models can build only 24-hour pumped hydro in NNSW, CNSW, CQ, WNV, and TAS, the Cethana project, and in Accelerated Transition also 48-hour pumped hydro in TAS.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +25,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Pumped-hydro build limits (MW)
 #
-# Table set ranges: title `Build limits - PHES!B2:H2`; notes `Build limits - PHES!B3:H6`, `Build limits - PHES!B25:H27`; table `Build limits - PHES!B8:H24`.
+# The table is in `Build limits - PHES!B8:H24`, its title is in `B2:H2`, and its notes are in `B3:H6` and `B25:H27`.
 
 
 build_limits_phes_pumped_hydro_build_limits = parse_table_set(
@@ -31,7 +36,7 @@ build_limits_phes_pumped_hydro_build_limits = parse_table_set(
     table_range = "B8:H24",
     header_rows = 2,
 )
-show_table(build_limits_phes_pumped_hydro_build_limits)
+show_table(build_limits_phes_pumped_hydro_build_limits; max_rows = 15)
 
 
 # ## Where to go next

@@ -214,7 +214,6 @@ function _validate_buildout_current_collisions(ts, ess_rows, gen_rows, registry)
     return nothing
 end
 
-"""Reject nonzero counts without supported static assets and duplicate asset/year counts within a sheet."""
 function _validate_manual_buildout_counts(tables, known_names)
     for (sheet, rows) in tables
         for row in eachrow(rows)
@@ -299,7 +298,14 @@ function _manual_buildout_sources(
     return (; static_data, varying, sc_data, filepath = String(filepath), sheets)
 end
 
-"""Apply shared or per-scenario 2024 manual workbooks; default to all 2024 scenarios and declared 2024 properties."""
+"""
+    ParseISP.add_buildouts!(ts, tv, filepath::AbstractString; id_registry, sc_buildouts=Dict{Int,String}(), sheetname=nothing, scenarios, defaults)
+    ParseISP.add_buildouts!(ts, tv, sources::NamedTuple; id_registry, scenarios, defaults)
+
+Append 2024 manual buildouts to `ts` and 1 January unit counts to `tv`. Allocate IDs with the required `id_registry`. Return `nothing`.
+
+Pass one shared `sheetname` or map each selected scenario ID to a sheet in `sc_buildouts`. Prepared `sources` include sheet selections. `scenarios` defaults to all 2024 scenarios and `defaults` to `ISP24_MANUAL_BUILDOUT_DEFAULTS`.
+"""
 function add_buildouts!(
     ts::ParseISPtimeStatic,
     tv::ParseISPtimeVarying,
@@ -325,7 +331,6 @@ function add_buildouts!(
     return _apply_manual_buildouts!(ts, tv, sources; id_registry, scenarios, defaults)
 end
 
-"""Validate 2024 manual rows, then append static rows and 1 January count histories for `scenarios`."""
 function _apply_manual_buildouts!(
     ts::ParseISPtimeStatic,
     tv::ParseISPtimeVarying,
@@ -334,8 +339,6 @@ function _apply_manual_buildouts!(
     scenarios::AbstractVector{<:Integer},
     defaults::NamedTuple,
 )
-    id_registry.edition == 2024 ||
-        throw(ArgumentError("Manual buildouts are supported only for ISP 2024."))
     static_data = sources.static_data
     varying = sources.varying
     sc_data = sources.sc_data

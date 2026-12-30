@@ -3,7 +3,11 @@
 #
 # ## What this is
 #
-# `Maximum capacity`. Installed capacity of existing, committed and anticipated generators.
+# The `Maximum capacity` worksheet gives the nameplate capacity of each generator and storage unit, and the unit size of new technologies.
+# The nameplate capacity is for calculating operating costs, and [`Seasonal ratings`](seasonal-ratings.md) gives the power that is available for dispatch (`Maximum capacity!B3:B4`).
+# The energy of batteries is before degradation (`Maximum capacity!B743`).
+# A commissioning date of 1 July 2027 can be AEMO's assumption for a project without a published date (`Maximum capacity!B739`).
+# Where Marinus Link is built, AEMO adds hydro capacity in Tasmania that the table does not include: 100 MW across the west coast, 150 MW for Tarraleah, and 90 MW for Gordon (`Maximum capacity!B740`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +24,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Existing, committed, anticipated, and additional generator capacity
 #
-# Table set ranges: title `Maximum capacity!B9:J9`; notes `Maximum capacity!B737:J750`; table `Maximum capacity!B10:J736`.
+# The table is in `Maximum capacity!B10:J736`, its title is in `B9:J9`, and its notes are in `B737:J750`.
 
 
 maximum_capacity_existing_committed_anticipated_and_additional_generator_capacity =
@@ -37,7 +41,9 @@ show_table(
 
 # ### New generation technology capacity
 #
-# Table set ranges: title `Maximum capacity!L9:O9`; notes none; table `Maximum capacity!L10:O31`.
+# AEMO assumes that solar, wind, and storage can be built in steps of 1 MW (`Maximum capacity!L32`), so these technologies have a unit size of 1 MW in this table, except for the 750 MW of `BOTN - Cethana`.
+#
+# The table is in `Maximum capacity!L10:O31`, and its title is in `L9:O9`.
 
 
 maximum_capacity_new_generation_technology_capacity = parse_table_set(
@@ -51,7 +57,12 @@ show_table(maximum_capacity_new_generation_technology_capacity)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `read_isp2026_generator_maximum_capacity`.
+# The installed capacity sets `Generator.capacity` for named thermal and hydro units, and `ESS.capacity` for named batteries and pumped hydro.
+# The storage capacity sets `ESS.emax`, except for Shoalhaven and Kidston, which have the energy in AEMO's Core outlook.
+# ParseISP builds Tumut 3 as one pumped-hydro row from other sources ([Tumut 3 and pumped-hydro storage](../../hydro-parameters-and-constants.md#Tumut-3-and-pumped-hydro-storage)).
+# `Generator_n_sched` and `ESS_n_sched` count a planned unit from its commissioning date.
+# The capacity of `Dubbo GT` and of named solar and wind farms comes from AEMO's PLEXOS models instead ([Known issues in AEMO inputs](../../known-issues-in-aemo-inputs.md#Generation)).
+# New thermal units have the unit size of their technology.
 
 # ## Where to go next
 #

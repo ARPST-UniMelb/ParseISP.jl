@@ -91,7 +91,7 @@ Review the complete `git diff` of the regenerated manifest before committing it.
 
 ## `generate_vre_rating_traces.jl`
 
-Reads the three scenario PLEXOS models of one edition and writes `src/parameters/vre<edition>ISP.jl`, which maps each named wind and solar generator to the trace file its `Rating` names. AEMO has retracted the 2026 ISP PLEXOS models from its ISP publication, so ParseISP keeps this table in the package instead of reading the models when it builds ([PLEXOS model reads](../docs/src/maintainers/isp2026-pipeline.md#plexos-model-reads)). The script fails if the three scenario models name different files.
+Reads the three scenario PLEXOS models of one edition and writes `src/parameters/vre<edition>ISP.jl`, which maps each named wind and solar generator to the trace file its `Rating` names. ParseISP keeps this table in the package instead of reading the models when it builds, in case a future model archive changes or becomes unavailable ([PLEXOS model reads](../docs/src/maintainers/isp2026-pipeline.md#plexos-model-reads)). The script fails if the three scenario models name different files.
 
 ```sh
 julia --project=. scripts/generate_vre_rating_traces.jl 2026 data/ISP26/pisp-downloads
@@ -99,7 +99,7 @@ julia --project=. scripts/generate_vre_rating_traces.jl 2026 data/ISP26/pisp-dow
 
 ## `audit_pipeline_regression_2024.jl`
 
-Builds six fixed 2024 ISP cases with `build_ISP24_datasets` from the sliced AEMO sources in `test/data/isp2024/pisp-downloads` and compares every output table with the Arrow baseline in `test/data/isp2024/pisp-baselines/<case>/tables/`. The cases cover all three scenarios, the financial-year boundary, a September to October window, a window starting on 2024-07-01, POE 50, reference years 4006, 2011, 2012, 2013, and 2014, and the Kurri Kurri commissioning date. Rows are matched by asset name, so renumbered ids alone are not a difference. Any added, removed, or changed row, or changed column type, is printed and the script exits 1. Run it from a checkout with Git LFS files present, or from the manual **Regression audit** workflow:
+Builds six fixed 2024 ISP cases with `build_datasets(ISP24())` from the sliced AEMO sources in `test/data/isp2024/pisp-downloads` and compares every output table with the Arrow baseline in `test/data/isp2024/pisp-baselines/<case>/tables/`. The cases cover all three scenarios, the financial-year boundary, a September to October window, a window starting on 2024-07-01, POE 50, reference years 4006, 2011, 2012, 2013, and 2014, and the Kurri Kurri commissioning date. Rows are matched by asset name, so renumbered ids alone are not a difference. Any added, removed, or changed row, or changed column type, is printed and the script exits 1. Run it from a checkout with Git LFS files present, or from the manual **Regression audit** workflow:
 
 ```sh
 julia --project=. scripts/audit_pipeline_regression_2024.jl check

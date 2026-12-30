@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Connections Forecasts`. Residential connections forecasts.
+The `Connections Forecasts` worksheet gives the total number of residential electricity connections, and not only the new connections of each year.
+The FY2023–24 column is 0 in every row, so the forecast starts in FY2024–25.
+AEMO uses the number of connections to forecast the growth of demand, so the demand schedules already include its effect ([Growth, heating, and cooling](../../demand-components.md#Growth,-heating,-and-cooling)).
+The `WEM` rows are for Western Australia, which is not in the NEM, and in Accelerated Transition they are based on another scenario, Green Energy Exports (`Connections Forecasts!B11`).
 
 
 ## How it is read
 
-### Consultant forecast mapping; column E's Accelerated Transition* entry links to the WEM note
+### Consultant forecast mapping
 
-Table set ranges: title `Connections Forecasts!B8:E8`; notes `Connections Forecasts!E9:E9`, `Connections Forecasts!B11:E11`; table `Connections Forecasts!B9:E10`.
+The table is in `Connections Forecasts!B9:E10`, its title is in `B8:E8`, and its notes are in `E9` and `B11:E11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -22,7 +25,7 @@ Table set ranges: title `Connections Forecasts!B8:E8`; notes `Connections Foreca
 ````julia
 connections_forecasts_consultant_forecast_mapping = parse_table_set(
     "Connections Forecasts",
-    "Consultant forecast mapping; column E's Accelerated Transition* entry links to the WEM note";
+    "Consultant forecast mapping";
     title_range = "B8:E8",
     note_ranges = ["E9:E9", "B11:E11"],
     table_range = "B9:E10",
@@ -34,16 +37,16 @@ show_table(connections_forecasts_consultant_forecast_mapping)
 </details>
 ```
 
-Consultant forecast mapping; column E's Accelerated Transition* entry links to the WEM note: 1 rows × 4 columns [Connections Forecasts!B9:E10]
+Consultant forecast mapping: 1 rows × 4 columns [Connections Forecasts!B9:E10]
 
-| Value 1 | Slower Growth | Step Change | Accelerated Transition\* |
+| Mapping field | Slower Growth | Step Change | Accelerated Transition\* |
 |:--|:--|:--|:--|
 | Consultant's scenario name | Progressive Change | Step Change | Green Energy Industries |
 
 
 ### Residential connections — Slower Growth
 
-Table set ranges: title `Connections Forecasts!B15:AH15`; notes `Connections Forecasts!B3:B4`, `Connections Forecasts!B6:B6`; table `Connections Forecasts!B16:AH22`.
+The table is in `Connections Forecasts!B16:AH22`, its title is in `B15:AH15`, and its notes are in `B3:B4` and `B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -78,7 +81,7 @@ Residential connections — Slower Growth: 6 rows × 33 columns [Connections For
 
 ### Residential connections — Step Change
 
-Table set ranges: title `Connections Forecasts!B24:AH24`; notes `Connections Forecasts!B3:B4`, `Connections Forecasts!B6:B6`; table `Connections Forecasts!B25:AH31`.
+The table is in `Connections Forecasts!B25:AH31`, its title is in `B24:AH24`, and its notes are in `B3:B4` and `B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -113,7 +116,7 @@ Residential connections — Step Change: 6 rows × 33 columns [Connections Forec
 
 ### Residential connections — Accelerated Transition
 
-Table set ranges: title `Connections Forecasts!B33:AH33`; notes `Connections Forecasts!B3:B4`, `Connections Forecasts!B6:B6`, `Connections Forecasts!B11:E11`; table `Connections Forecasts!B34:AH40`.
+The table is in `Connections Forecasts!B34:AH40`, its title is in `B33:AH33`, and its notes are in `B3:B4`, `B6`, and `B11:E11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

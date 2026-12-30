@@ -3,7 +3,7 @@
 #
 # ## What this is
 #
-# `Water for Hydrogen`. Projections of treated water required for electrolytic hydrogen production.
+# The `Water for Hydrogen` worksheet gives the projected volume of treated water that electrolysers need.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +20,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Water required for hydrogen production (ML of water/annum)
 #
-# Table set ranges: title `Water for Hydrogen!B2:AH2`; notes `Water for Hydrogen!B3:AH5`; table `Water for Hydrogen!B7:AH52`.
+# The table is in `Water for Hydrogen!B7:AH52`, its title is in `B2:AH2`, and its notes are in `B3:AH5`.
 
 
 water_for_hydrogen_water_required_for_hydrogen_production = parse_table_set(

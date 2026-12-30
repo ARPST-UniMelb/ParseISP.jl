@@ -345,9 +345,11 @@ end
     generator_inventory[1, Symbol("Technology Type")] = "OCGT (small GT)"
     generator_inventory[1, Symbol("Fuel Type")] = "Gas"
     generator_inventory.source_row = [13]
-    generator_rows = ParseISP.populate_isp2026_generator_static(
-        generator_inventory;
-        identity_catalogue = enriched[1:1, :],
+    generator_rows = ParseISP.generator_output_dataframe(
+        ParseISP._build_isp2026_generator_static_rows(
+            generator_inventory;
+            identity_catalogue = enriched[1:1, :],
+        ),
     )
     @test only(generator_rows.capacity) == 57.0
 end

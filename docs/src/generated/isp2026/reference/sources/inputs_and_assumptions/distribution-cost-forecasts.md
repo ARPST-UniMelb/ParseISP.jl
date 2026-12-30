@@ -6,15 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Distribution cost forecasts`. Forecast of the distribution augmentation tranche costs.
-[Demand and distributed resources](../../../../shared/source-material/demand-and-distributed-resources.md) explains the subject and how ParseISP uses it.
+The `Distribution cost forecasts` worksheet gives the projected cost of network upgrades that let rooftop PV and customer batteries export more, in real 2025 dollars for each MW.
+The costs already include AEMO's projected cost changes from year to year (`Distribution cost forecasts!B3`), so applying an escalation rate again counts them twice.
+[`Distribution network`](distribution-network.md) gives how much the existing network can take at no cost, and the MW range in which each cost applies.
+[Demand and distributed resources](../../../../shared/source-material/demand-and-distributed-resources.md) explains how ParseISP represents rooftop PV and customer batteries.
 
 
 ## How it is read
 
 ### Distribution CER augmentation cost forecast per DNSP (real 2025 dollars)
 
-Table set ranges: title `Distribution cost forecasts!B5:AJ5`; notes `Distribution cost forecasts!B2:B3`; table `Distribution cost forecasts!B6:AJ84`.
+The table is in `Distribution cost forecasts!B6:AJ84`, its title is in `B5:AJ5`, and its notes are in `B2:B3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

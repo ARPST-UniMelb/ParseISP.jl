@@ -123,7 +123,7 @@ end
     # IASR keys come first in static order (existing, then new entrants); the derived
     # aggregate follows them although it sorts before the candidate.
     ids(rows, emitted) = (
-        registry = ParseISP.StaticIDRegistry(2026);
+        registry = ParseISP.StaticIDRegistry(ISP26());
         emitted_ids = ParseISP._persistent_static_ids!(
             registry,
             :generator,
@@ -191,7 +191,7 @@ end
     ])
     identity_keys(emitted...) = (
         rows = DataFrame([row("NAMED", 2; investment = false), emitted...]);
-        registry = ParseISP.StaticIDRegistry(2026);
+        registry = ParseISP.StaticIDRegistry(ISP26());
         ParseISP._persistent_static_ids!(
             registry,
             :ess,
@@ -221,7 +221,7 @@ end
         id_bus = 1,
     )
     projection_rows = DataFrame(output_order = [1], asset_key = ["Callide B"])
-    registry = ParseISP.StaticIDRegistry(2026)
+    registry = ParseISP.StaticIDRegistry(ISP26())
     generator_ids = ParseISP._persistent_static_ids!(
         registry,
         :generator,
@@ -301,7 +301,8 @@ end
             load_mw = [10.0],
             active = [true],
             controllable = [true],
-            voll_per_mwh = [23200.0],
+            voll_per_mwh = [30000.0],
+            price_cap_per_mwh = [23200.0],
             contingency = [true],
             icl = [false],
             source_row = [3],
@@ -368,7 +369,7 @@ end
     )
 
     ts = ParseISP.ParseISPtimeStatic()
-    registry = ParseISP.StaticIDRegistry(2026)
+    registry = ParseISP.StaticIDRegistry(ISP26())
     artifacts = ParseISP.populate_static_outputs!(ts, static_tables; id_registry = registry)
 
     @test artifacts.line_ids == Dict("L1" => 1, "AUG1" => 2)
@@ -413,13 +414,13 @@ end
                 generator_initial_n = Dict("A" => 1, "B" => 1, "D" => 1),
             ),
             edition_inputs = (;),
-            context = (edition = 2024, static_id_registry = registry),
+            context = (edition = ISP24(), static_id_registry = registry),
             supplemental = (;),
         ),
         request,
     )
     ungrouped_registry, grouped_registry =
-        ParseISP.StaticIDRegistry(2024), ParseISP.StaticIDRegistry(2024)
+        ParseISP.StaticIDRegistry(ISP24()), ParseISP.StaticIDRegistry(ISP24())
     ungrouped = materialise((;), ungrouped_registry)
     grouped = materialise((generator_grouping = :identical,), grouped_registry)
     # Both modes allocate the group key, so every row both modes emit gets the same ID.
@@ -449,12 +450,12 @@ end
     ParseISP.populate_static_outputs!(
         id_order_static,
         id_order_inputs;
-        id_registry = ParseISP.StaticIDRegistry(2026),
+        id_registry = ParseISP.StaticIDRegistry(ISP26()),
     )
     @test id_order_static.gen.id_gen == [2, 1]
     @test id_order_static.gen.alias == ["LSPV_B1", "G2"]
 
-    sparse = ParseISP.StaticIDRegistry(2026)
+    sparse = ParseISP.StaticIDRegistry(ISP26())
     for table in ParseISP.STATIC_ID_TABLES
         ParseISP.static_ids!(sparse, table, ["retired"])
     end
@@ -484,8 +485,8 @@ end
 end
 
 function _dataset_writer_fixture(root; csv = true, arrow = false, overwrite = false)
-    registry = ParseISP.StaticIDRegistry(2024)
-    for namespace in ParseISP._static_id_tables(2024)
+    registry = ParseISP.StaticIDRegistry(ISP24())
+    for namespace in ParseISP._static_id_tables(ISP24())
         ParseISP.static_ids!(registry, namespace, String[])
     end
     ts = ParseISP.ParseISPtimeStatic()
@@ -570,7 +571,7 @@ end
 end
 @testset "Source and table selection excludes sources the build does not read" begin
     complete =
-        ParseISP.resolve_output_selection(collect(ParseISP._isp_build_assets(Val(2026))))
+        ParseISP.resolve_output_selection(collect(ParseISP._isp_build_assets(ISP26())))
     @test Set(complete) == Set(fieldnames(ParseISP.ParseISPtimeVarying))
     request =
         (assets = [:Line], effective_tables = ParseISP.resolve_output_selection([:Line]))
@@ -621,6 +622,16 @@ end
                 "NSW_RefYear_2003_STEP_CHANGE_POE10_OPSO.csv",
             ],
         ),
+        ParseISP.ArchiveSourceManifestEntry(
+            "regional-demand-poe50",
+            "synthetic-url",
+            "zip/Traces/ISP_Demand_Traces_NSW_Step_Change_POE50.zip",
+            "Traces",
+            [
+                "NSW_RefYear_2011_STEP_CHANGE_POE50_EV.csv",
+                "NSW_RefYear_2012_STEP_CHANGE_POE50_EV.csv",
+            ],
+        ),
     ]
     @test isempty(ParseISP._isp_selected_source_manifest(regional_demand, request))
     @test only(ParseISP._isp_selected_source_manifest(regional_demand, demand_request)).files ==
@@ -628,8 +639,13 @@ end
         "NSW_RefYear_2003_STEP_CHANGE_POE10_EVVPP.csv",
         "NSW_RefYear_2003_STEP_CHANGE_POE10_ICL.csv",
     ]
+    # AEMO's `EV` trace is the same for every reference year, so a DER build needs one file.
+    der_request =
+        (assets = [:DER], effective_tables = ParseISP.resolve_output_selection([:DER]))
+    @test only(ParseISP._isp_selected_source_manifest(regional_demand, der_request)).files ==
+          ["NSW_RefYear_2011_STEP_CHANGE_POE50_EV.csv"]
     poe90_tables = @test_logs (:warn, r"POE90") ParseISP._isp_request_tables(
-        Val(2026),
+        ISP26(),
         demand_request.effective_tables,
         [90],
     )
@@ -643,15 +659,23 @@ end
     @test length(ParseISP._isp_selected_source_manifest(cached_demand, poe90_request)) == 1
     @test isempty(ParseISP._isp_selected_source_manifest(regional_demand, poe90_request))
     mktempdir() do root
-        @test ParseISP._isp_reftrace_extraction_years(2026, root, [2028], poe90_request) ==
-              sort!(
-            unique([2017; ParseISP._isp_reftrace_source_years(2026, [2028], :demand)]),
+        @test ParseISP._isp_reftrace_extraction_years(
+            ISP26(),
+            root,
+            [2028],
+            poe90_request,
+        ) == sort!(
+            unique([2017; ParseISP._isp_reftrace_source_years(ISP26(), [2028], :demand)]),
         )
     end
 end
 
 
-function ParseISP.prepare_isp_build(::Val{:stream_fixture}, request, windows)
+struct StreamFixture <: ParseISP.ISPEdition end
+ParseISP._isp_year(::StreamFixture) = 0
+ParseISP._isp_demand_directories(::StreamFixture, prepared, request) = String[]
+
+function ParseISP.prepare_isp_build(::StreamFixture, request, windows)
     static_tables =
         normalised_static_tables(normalised_pipeline_fixture().generator_rows, 2026)
     buses = vcat(static_tables.bus, static_tables.bus)
@@ -669,16 +693,11 @@ function ParseISP.prepare_isp_build(::Val{:stream_fixture}, request, windows)
         histories = (;),
         edition_inputs = (;),
         supplemental = (;),
-        context = (edition = 2026, static_id_registry = request.static_id_registry),
+        context = (edition = ISP26(), static_id_registry = request.static_id_registry),
     )
 end
 
-function ParseISP.bind_isp_projection_inputs(
-    ::Val{:stream_fixture},
-    prepared,
-    ts,
-    artifacts,
-)
+function ParseISP.bind_isp_projection_inputs(::StreamFixture, prepared, ts, artifacts)
     return merge(
         prepared,
         (;
@@ -692,14 +711,14 @@ function ParseISP.bind_isp_projection_inputs(
     )
 end
 
-ParseISP._isp_timeslice_tables(::Val{:stream_fixture}) = (:line_fwcap,)
+ParseISP._isp_timeslice_tables(::StreamFixture) = (:line_fwcap,)
 
 function ParseISP.prepare_isp_window_inputs(
-    ::Val{:stream_fixture},
-    prepared,
-    window,
-    request,
-    reference_year,
+    ::StreamFixture,
+    prepared::NamedTuple,
+    window::NamedTuple,
+    request::NamedTuple,
+    reference_year::Integer,
 )
     :Line in request.assets || return (line = ParseISP._empty_line_capacity_events(),)
     :line_rvcap in request.effective_tables && push!(request.common_windows, window.key)
@@ -717,12 +736,12 @@ function ParseISP.prepare_isp_window_inputs(
 end
 
 function ParseISP.prepare_isp_weather(
-    ::Val{:stream_fixture},
-    prepared,
-    request,
-    ref,
-    window,
-    poe,
+    ::StreamFixture,
+    prepared::NamedTuple,
+    request::NamedTuple,
+    ref::Integer,
+    window::NamedTuple,
+    poe::Integer,
 )
     push!(request.weather_windows, (ref, window.key, poe))
     request.fail_at == (ref, window.key) && error("interrupted fixture build")
@@ -759,7 +778,7 @@ end
     for (csv, arrow) in ((true, false), (false, true), (true, true))
         mktempdir() do root
             request = (
-                edition = :stream_fixture,
+                edition = StreamFixture(),
                 assets = [:Line, :Demand],
                 scenarios = [1],
                 tstep = 30,
@@ -771,13 +790,13 @@ end
                 write_csv = csv,
                 write_arrow = arrow,
                 overwrite = false,
-                static_id_registry = ParseISP.StaticIDRegistry(2026),
+                static_id_registry = ParseISP.StaticIDRegistry(ISP26()),
                 common_windows = Any[],
                 weather_windows = Any[],
                 fail_at = (2001, windows[1].key),
             )
             @test_throws ErrorException ParseISP.build_isp_datasets(
-                Val(:stream_fixture),
+                StreamFixture(),
                 request,
                 windows,
             )
@@ -802,8 +821,7 @@ end
             empty!(request.common_windows)
             empty!(request.weather_windows)
             resumed = merge(request, (fail_at = nothing, reftrace = [2001, 2002, 2000]))
-            @test ParseISP.build_isp_datasets(Val(:stream_fixture), resumed, windows) ===
-                  nothing
+            @test ParseISP.build_isp_datasets(StreamFixture(), resumed, windows) === nothing
             @test request.common_windows == [windows[2].key]
             @test all(
                 event -> event[1] != 2000 || event[2] != windows[1].key,
@@ -833,10 +851,10 @@ end
                 end
             end
             empty!(request.weather_windows)
-            ParseISP.build_isp_datasets(Val(:stream_fixture), resumed, windows)
+            ParseISP.build_isp_datasets(StreamFixture(), resumed, windows)
             @test isempty(request.weather_windows)
             ParseISP.build_isp_datasets(
-                Val(:stream_fixture),
+                StreamFixture(),
                 merge(resumed, (overwrite = true,)),
                 windows,
             )
@@ -848,7 +866,7 @@ end
             write(existing_path, existing)
             rm(joinpath(directory, "Demand_load_poe50_sched.$extension"))
             ParseISP.build_isp_datasets(
-                Val(:stream_fixture),
+                StreamFixture(),
                 merge(resumed, (reftrace = [2000],)),
                 windows,
             )
@@ -862,7 +880,7 @@ end
             expected = read_restored(missing)
             rm(missing)
             ParseISP.build_isp_datasets(
-                Val(:stream_fixture),
+                StreamFixture(),
                 merge(resumed, (reftrace = [2001, 2000],)),
                 windows,
             )
@@ -877,7 +895,7 @@ end
                     output_root = joinpath(root, "unpublished"),
                 ),
             )
-            ParseISP.build_isp_datasets(Val(:stream_fixture), request_no_write, windows)
+            ParseISP.build_isp_datasets(StreamFixture(), request_no_write, windows)
             @test !ispath(request_no_write.output_root)
         end
     end

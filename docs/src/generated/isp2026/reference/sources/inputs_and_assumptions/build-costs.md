@@ -6,14 +6,19 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Build costs`. Capital Cost projections for new entrant generators.
+The `Build costs` worksheet gives the capital cost of each new-entrant technology in each financial year, in \$/kW and real 2025 dollars.
+The costs are overnight costs in low-cost zones (`Locational Cost Factors!B6`), and the cost in another place also needs its factor from [Locational Cost Factors](locational-cost-factors.md) (`Build costs!B5`).
+They leave out the cost of the grid connection where [Connection cost](connection-cost.md) gives it (`Build costs!B3`).
+They also leave out the network upgrades of a REZ and the extra cost of building more than its resource limit, which [Build limits - REZs](build-limits-rezs.md) gives (`Build costs!B6`).
+AEMO adds a [first-of-a-kind premium](first-of-a-kind-premium.md) to four emerging technologies, and the cost of a [hydrogen pipeline](build-cost-hydrogen-pipeline.md) to electrolysers (`Build costs!B76`).
+Each row names a GenCost scenario and the ISP scenario that uses its costs, except BOTN - Cethana, whose cost comes from Hydro Tasmania.
 
 
 ## How it is read
 
-### New entrant capital-cost projections (\$/kW, real 2025 dollars); F9:AI9 indices align with F10:AI10 financial-year headings; Technology¹ points to the BOTN (Cethana) note; unlabelled AJ values are retained
+### New entrant capital-cost projections (\$/kW, real 2025 dollars)
 
-Table set ranges: title `Build costs!B2:AJ2`; notes `Build costs!B3:AJ7`, `Build costs!F9:AI10`, `Build costs!B10:B10`, `Build costs!B73:B73`, `Build costs!B74:AJ77`; table `Build costs!B9:AJ73`.
+The table is in `Build costs!B9:AJ73`, its title is in `B2:AJ2`, and its notes are in `B3:AJ7`, `F9:AI10`, `B10`, `B73`, and `B74:AJ77`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -22,7 +27,7 @@ Table set ranges: title `Build costs!B2:AJ2`; notes `Build costs!B3:AJ7`, `Build
 ````julia
 build_costs_new_entrant_capital_cost_projections = parse_table_set(
     "Build costs",
-    "New entrant capital-cost projections (\$/kW, real 2025 dollars); F9:AI9 indices align with F10:AI10 financial-year headings; Technology¹ points to the BOTN (Cethana) note; unlabelled AJ values are retained";
+    "New entrant capital-cost projections (\$/kW, real 2025 dollars)";
     title_range = "B2:AJ2",
     note_ranges = ["B3:AJ7", "F9:AI10", "B10:B10", "B73:B73", "B74:AJ77"],
     table_range = "B9:AJ73",
@@ -35,7 +40,7 @@ show_table(build_costs_new_entrant_capital_cost_projections)
 </details>
 ```
 
-New entrant capital-cost projections (\$/kW, real 2025 dollars); F9:AI9 indices align with F10:AI10 financial-year headings; Technology¹ points to the BOTN (Cethana) note; unlabelled AJ values are retained: 63 rows × 35 columns [Build costs!B9:AJ73] (showing first 10 of 63 rows)
+New entrant capital-cost projections (\$/kW, real 2025 dollars): 63 rows × 35 columns [Build costs!B9:AJ73] (showing first 10 of 63 rows)
 
 | Build costs — Technology1 | GenCost Scenario | IASR Scenario | Source | 2 — 2024-25 | 3 — 2025-26 | 4 — 2026-27 | 5 — 2027-28 | 6 — 2028-29 | 7 — 2029-30 | 8 — 2030-31 | 9 — 2031-32 | 10 — 2032-33 | 11 — 2033-34 | 12 — 2034-35 | 13 — 2035-36 | 14 — 2036-37 | 15 — 2037-38 | 16 — 2038-39 | 17 — 2039-40 | 18 — 2040-41 | 19 — 2041-42 | 20 — 2042-43 | 21 — 2043-44 | 22 — 2044-45 | 23 — 2045-46 | 24 — 2046-47 | 25 — 2047-48 | 26 — 2048-49 | 27 — 2049-50 | 28 — 2050-51 | 29 — 2051-52 | 30 — 2052-53 | 31 — 2053-54 | 32 |
 |:--|:--|:--|:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|

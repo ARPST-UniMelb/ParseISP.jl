@@ -6,14 +6,15 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Data Centre Forecasts`. Forecast of electricity consumption from data centre growth.
+The `Data Centre Forecasts` worksheet gives the annual electricity consumption of existing and new data centres.
+AEMO forecasts data centres as part of business demand ([Electricity Demand Forecasting Methodology, p. 9](../../../../../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=9)), so the demand schedules already contain this energy.
 
 
 ## How it is read
 
 ### Consultant forecast mapping
 
-Table set ranges: title `Data Centre Forecasts!B6:E6`; notes `Data Centre Forecasts!B3:B4`; table `Data Centre Forecasts!B7:E8`.
+The table is in `Data Centre Forecasts!B7:E8`, its title is in `B6:E6`, and its notes are in `B3:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -43,7 +44,7 @@ Consultant forecast mapping: 1 rows × 4 columns [Data Centre Forecasts!B7:E8]
 
 ### Data-centre demand (TWh) — Slower Growth
 
-Table set ranges: title `Data Centre Forecasts!B10:AF10`; notes `Data Centre Forecasts!B3:B4`; table `Data Centre Forecasts!B11:AF16`.
+The table is in `Data Centre Forecasts!B11:AF16`, its title is in `B10:AF10`, and its notes are in `B3:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -77,7 +78,7 @@ Data-centre demand (TWh) — Slower Growth: 5 rows × 31 columns [Data Centre Fo
 
 ### Data-centre demand (TWh) — Step Change
 
-Table set ranges: title `Data Centre Forecasts!B18:AF18`; notes `Data Centre Forecasts!B3:B4`; table `Data Centre Forecasts!B19:AF24`.
+The table is in `Data Centre Forecasts!B19:AF24`, its title is in `B18:AF18`, and its notes are in `B3:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -111,7 +112,7 @@ Data-centre demand (TWh) — Step Change: 5 rows × 31 columns [Data Centre Fore
 
 ### Data-centre demand (TWh) — Accelerated Transition
 
-Table set ranges: title `Data Centre Forecasts!B26:AF26`; notes `Data Centre Forecasts!B3:B4`; table `Data Centre Forecasts!B27:AF32`.
+The table is in `Data Centre Forecasts!B27:AF32`, its title is in `B26:AF26`, and its notes are in `B3:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -142,6 +143,11 @@ Data-centre demand (TWh) — Accelerated Transition: 5 rows × 31 columns [Data 
 | TAS | 0.0172 | 0.0323 | 0.0486 | 0.0647 | 0.0866 | 0.1151 | 0.1438 | 0.1721 | 0.2006 | 0.2235 | 0.2401 | 0.256 | 0.2722 | 0.2885 | 0.3051 | 0.3178 | 0.3283 | 0.3388 | 0.3497 | 0.3598 | 0.3703 | 0.3807 | 0.3917 | 0.4017 | 0.4122 | 0.4227 | 0.4336 | 0.4437 | 0.4542 | 0.4646 |
 | VIC | 1.3072 | 1.8789 | 2.5394 | 3.4043 | 4.2525 | 5.392 | 6.507 | 7.5461 | 8.5001 | 9.3766 | 10.2039 | 10.9376 | 11.5583 | 12.179 | 12.8238 | 13.3917 | 13.9532 | 14.45 | 14.851 | 15.1524 | 15.3813 | 15.6042 | 15.8563 | 16.05 | 16.2729 | 16.4958 | 16.7479 | 16.9416 | 17.1645 | 17.3874 |
 
+
+## How ParseISP uses it
+
+ParseISP writes the values to `DataCentre_energy_sched`, in TWh per financial year for each region.
+The schedule shows how much of the demand comes from data centres ([Annual data-centre energy](../../../../../editions/output-data-model.md#Annual-data-centre-energy)).
 
 ## Where to go next
 

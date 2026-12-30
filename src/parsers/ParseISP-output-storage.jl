@@ -1,11 +1,8 @@
-"""Source-independent ESS projection, event, and trajectory materialisation."""
-
 # NOTE: ParseISP decision, not an AEMO input: pumped hydro starts at and never falls below 10% of
 # `emax` (`eini` and `emin` are percentages of `emax`). The IASR pumped hydro tables publish no
 # minimum storage level.
 const _PUMPED_HYDRO_STORED_ENERGY_PERCENT = 10.0
 
-"""Return each leg's efficiency from a round-trip fraction, assuming equal charge/discharge losses."""
 _storage_symmetric_leg_efficiency(round_trip_fraction::Real) = sqrt(round_trip_fraction)
 
 """Classify nominal storage duration as shallow (<4 h), medium (4–12 h) or deep (>12 h)."""
@@ -82,124 +79,37 @@ const _ESS_CLASS_CONVENTIONS = (
     ),
 )
 
+const _ESS_OUTPUT_FIELDS = _schema_fields(MOD_ESS)
 const _ESS_NORMALIZED_COLUMNS = (
     :output_order,
     :asset_key,
-    :name,
-    :alias,
-    :tech,
-    :type,
-    :capacity,
-    :investment,
-    :active,
-    :id_bus,
-    :ch_eff,
-    :dch_eff,
-    :eini,
-    :emin,
-    :emax,
-    :pmin,
-    :pmax,
-    :lmin,
-    :lmax,
-    :fullout,
-    :partialout,
-    :mttrfull,
-    :mttrpart,
-    :inertia,
-    :powerfactor,
-    :ffr,
-    :pfr,
-    :res2,
-    :res3,
-    :fr_db,
-    :fr_ad,
-    :fr_dt,
-    :fr_frt,
-    :fr_fr,
-    :longitude,
-    :latitude,
-    :n,
-    :contingency,
-)
-
-const _ESS_OUTPUT_FIELDS = (
-    (:id_ess, Int),
-    (:name, String),
-    (:alias, String),
-    (:tech, String),
-    (:type, String),
-    (:capacity, Float64),
-    (:investment, Bool),
-    (:active, Bool),
-    (:id_bus, Int),
-    (:ch_eff, Float64),
-    (:dch_eff, Float64),
-    (:eini, Float64),
-    (:emin, Float64),
-    (:emax, Float64),
-    (:emax_nom, Union{Missing,Float64}),
-    (:emax_derating_ann, Union{Missing,Float64}),
-    (:emax_derating_const, Union{Missing,Float64}),
-    (:pmin, Float64),
-    (:pmax, Float64),
-    (:lmin, Float64),
-    (:lmax, Float64),
-    (:fullout, Float64),
-    (:partialout, Float64),
-    (:mttrfull, Float64),
-    (:mttrpart, Float64),
-    (:inertia, Float64),
-    (:powerfactor, Float64),
-    (:ffr, Bool),
-    (:pfr, Bool),
-    (:res2, Bool),
-    (:res3, Bool),
-    (:fr_db, Float64),
-    (:fr_ad, Float64),
-    (:fr_dt, Float64),
-    (:fr_frt, Float64),
-    (:fr_fr, Float64),
-    (:longitude, Float64),
-    (:latitude, Float64),
-    (:n, Int),
-    (:contingency, Bool),
+    (
+        field for (field, _) in _ESS_OUTPUT_FIELDS if
+        field ∉ (:id_ess, :emax_nom, :emax_derating_ann, :emax_derating_const)
+    )...,
 )
 
 const _ESS_TRAJECTORY_COLUMNS =
     (:output_order, :asset_key, :scenario, :date, :pmax, :lmax, :emax)
 
-"""Project normalized ESS facts into the exact `MOD_ESS` column order."""
 function ess_output_dataframe(rows::DataFrame; require_complete::Bool = false)
     _validate_identity_rows(rows, _ESS_NORMALIZED_COLUMNS, "ESS rows")
     ordered = sort(rows, :output_order)
     values = Dict{Symbol,Vector}(:id_ess => collect(1:nrow(ordered)))
-    for (field, _) in _ESS_OUTPUT_FIELDS
-        haskey(values, field) ||
-            (values[field] = [_row_value(row, field) for row in eachrow(ordered)])
-    end
-    require_complete &&
-        _require_complete_values(values, _ESS_OUTPUT_FIELDS, "normalized ESS output")
-
-    return _project_output_dataframe(values, _ESS_OUTPUT_FIELDS)
+    return _project_output_dataframe(
+        ordered,
+        values,
+        _ESS_OUTPUT_FIELDS,
+        "ESS",
+        require_complete,
+    )
 end
 
-"""Append complete normalized ESS rows without renumbering existing rows."""
 function append_ess_output!(target::DataFrame, rows::DataFrame; ids::AbstractDict)
     projected = ess_output_dataframe(rows; require_complete = true)
-    if isempty(target) && names(projected) != names(target)
-        throw(
-            ArgumentError(
-                "ESS output columns $(names(projected)) do not match empty target columns $(names(target)); " *
-                "projected-only = $(setdiff(names(projected), names(target))), " *
-                "target-only = $(setdiff(names(target), names(projected)))",
-            ),
-        )
-    end
-    return _append_identity_output!(target, rows, projected, :id_ess, ids)
+    return _append_identity_output!(target, rows, projected, :id_ess, ids, "ESS")
 end
 
-"""Append normalized unit-count events to `ESS_n_sched`."""
 function append_ess_n_events!(
     target::DataFrame,
     events::DataFrame,
@@ -218,14 +128,8 @@ function append_ess_n_events!(
 end
 
 function _ess_trajectory_rows(trajectories::DataFrame)
-    _require_columns(trajectories, _ESS_TRAJECTORY_COLUMNS, "ESS trajectories")
-    any(ismissing, trajectories.output_order) &&
-        throw(ArgumentError("ESS trajectories contain a missing output_order"))
-    any(ismissing, trajectories.asset_key) &&
-        throw(ArgumentError("ESS trajectories contain a missing asset_key"))
-    any(ismissing, trajectories.scenario) &&
-        throw(ArgumentError("ESS trajectories contain a missing scenario"))
-    ordered = sort(trajectories, [:output_order, :scenario, :date])
+    ordered =
+        _ordered_schedule_rows(trajectories, _ESS_TRAJECTORY_COLUMNS, "ESS trajectories")
     seen = Set{Tuple{String,Int,DateTime}}()
     for row in eachrow(ordered)
         key = (string(row.asset_key), Int(row.scenario), DateTime(row.date))
@@ -235,28 +139,6 @@ function _ess_trajectory_rows(trajectories::DataFrame)
     return ordered
 end
 
-function _append_ess_trajectory!(target, ordered, ess_ids, field::Symbol)
-    next_id = _next_schedule_id(target)
-    count = 0
-    for row in eachrow(ordered)
-        value = getproperty(row, field)
-        value === missing && continue
-        count += 1
-        push!(
-            target,
-            (
-                id = next_id + count - 1,
-                id_ess = Int(ess_ids[string(row.asset_key)]),
-                scenario = Int(row.scenario),
-                date = DateTime(row.date),
-                value = Float64(value),
-            ),
-        )
-    end
-    return nothing
-end
-
-"""Append normalized ESS capacity and energy trajectories to their schedules."""
 function populate_ess_trajectory_schedules!(
     pmax_target::DataFrame,
     lmax_target::DataFrame,
@@ -272,13 +154,13 @@ function populate_ess_trajectory_schedules!(
             ),
         )
     end
-    _append_ess_trajectory!(pmax_target, ordered, ess_ids, :pmax)
-    _append_ess_trajectory!(lmax_target, ordered, ess_ids, :lmax)
-    _append_ess_trajectory!(emax_target, ordered, ess_ids, :emax)
+    for (target, field) in
+        ((pmax_target, :pmax), (lmax_target, :lmax), (emax_target, :emax))
+        _append_identity_events!(target, ordered, ess_ids, :id_ess, Float64, field)
+    end
     return nothing
 end
 
-"""Append intrinsic ESS power capacity from explicit pmax trajectories."""
 function populate_ess_capacity_trajectory_schedules!(
     target::DataFrame,
     trajectories::DataFrame,
@@ -317,24 +199,10 @@ function populate_ess_capacity_trajectory_schedules!(
             previous = value
         end
     end
-    next_id = _next_schedule_id(target)
     sort!(rows; by = row -> (ess_ids[row.asset_key], row.scenario, row.date))
-    for (offset, row) in enumerate(rows)
-        push!(
-            target,
-            (
-                id = next_id + offset - 1,
-                id_ess = Int(ess_ids[row.asset_key]),
-                scenario = row.scenario,
-                date = row.date,
-                value = row.value,
-            ),
-        )
-    end
-    return nothing
+    return _append_identity_events!(target, rows, ess_ids, :id_ess, Float64)
 end
 
-"""Build the shared static ESS field `NamedTuple` for utility/New Entrant storage, preserving common efficiency, reliability and class conventions."""
 function _storage_ess_row_fields(
     asset_key::AbstractString,
     properties,
@@ -406,7 +274,6 @@ function _storage_ess_row_fields(
 end
 
 
-"""Aggregate published member ratings into existing ESS owners, retaining the source years."""
 function _ess_owner_seasonal_ratings(seasonal, members)
     allunique(lowercase.(String.(members.member_asset_key))) ||
         throw(ArgumentError("An ESS seasonal member has more than one owner."))
@@ -633,7 +500,6 @@ function _storage_stock_seasonal_pmax_events(
     return events
 end
 
-"""Replace rated ESS pmax rows; nominal stock, pumping and energy producers retain their own fields."""
 function _replace_ess_seasonal_pmax!(target, events, ess_ids)
     isempty(events) && return nothing
     pairs = Set(

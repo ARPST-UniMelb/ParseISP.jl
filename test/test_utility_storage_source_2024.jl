@@ -4,7 +4,7 @@ using DataFrames
 
 @testset "2024 storage source options preserve same-duration families and numeric caps" begin
     mktempdir() do directory
-        path = ParseISP._isp_model_path(directory, 2024, 1)
+        path = ParseISP._isp_model_path(directory, ISP24(), 1)
         mkpath(dirname(path))
         open(path, "w") do io
             println(io, "<MasterDataSet>")

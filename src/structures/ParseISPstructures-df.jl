@@ -1,7 +1,17 @@
+"""
+    ParseISPtimeConfig(; problem)
+
+Create a mutable configuration. `problem` defaults to an empty `DataFrame` with the problem schema. `ParseISP.fill_problem_table_year` and `ParseISP.fill_problem_table_drange` append rows.
+"""
 Base.@kwdef mutable struct ParseISPtimeConfig
     problem::DataFrame = schema_to_dataframe(MOD_PROBLEM)
 end
 
+"""
+    ParseISPtimeStatic(; <keyword arguments>)
+
+Create mutable static asset tables, one field per output table. Each field defaults to an empty `DataFrame` with its prescribed columns. `dem`, `ess`, `der`, and `evvpp` hold demand, storage, distributed resource, and EV fleet records.
+"""
 Base.@kwdef mutable struct ParseISPtimeStatic
     bus::DataFrame = schema_to_dataframe(MOD_BUS)
     dem::DataFrame = schema_to_dataframe(MOD_DEMAND)
@@ -18,6 +28,11 @@ Base.@kwdef mutable struct ParseISPtimeStatic
     electrolyser::DataFrame = schema_to_dataframe(MOD_ELECTROLYSER)
 end
 
+"""
+    ParseISPtimeVarying(; <keyword arguments>)
+
+Create mutable schedule tables, one field per schedule output, such as `gen_pmax` for `Generator_pmax_sched`. Each field defaults to an empty `DataFrame` with its prescribed columns.
+"""
 Base.@kwdef mutable struct ParseISPtimeVarying
     dem_load::DataFrame = schema_to_dataframe(MOD_DEMAND_LOAD)
     dem_load_modelling::DataFrame = schema_to_dataframe(MOD_DEMAND_LOAD_MODELLING)

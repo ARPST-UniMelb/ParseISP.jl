@@ -2,12 +2,12 @@ using DataFrames, Dates, Test
 
 @testset "PLEXOS Line flow steps and dates" begin
     mktempdir() do root
-        model = ParseISP._isp_model_path(root, 2026, 2)
+        model = ParseISP._isp_model_path(root, ISP26(), 2)
         mkpath(dirname(model))
         cp(joinpath(@__DIR__, "plexos-line-dating-fixture.xml.txt"), model)
         corridor = "Example Corridor"
         steps =
-            ParseISP._isp_read_model_line_steps(root, 2026, 2, Set([corridor]))[corridor]
+            ParseISP._isp_read_model_line_steps(root, ISP26(), 2, Set([corridor]))[corridor]
         @test steps == [
             (date = Date(2030, 8, 1), fwcap_delta = 50.0, rvcap_delta = 20.0),
             (date = Date(2031, 8, 1), fwcap_delta = nothing, rvcap_delta = 0.0),
@@ -39,7 +39,7 @@ using DataFrames, Dates, Test
             investments,
             model_lines;
             root,
-            edition = 2026,
+            edition = ISP26(),
             scenarios = [2],
         )
         @test resolved.buildout_events.date == [DateTime(2030, 8, 1), DateTime(2033, 7, 1)]
@@ -50,7 +50,7 @@ using DataFrames, Dates, Test
             investments,
             model_lines;
             root,
-            edition = 2026,
+            edition = ISP26(),
             scenarios = [2],
         )
     end

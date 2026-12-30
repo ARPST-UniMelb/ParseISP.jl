@@ -6,33 +6,18 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Locational Cost Factors`. Locational cost factors provide an indication of the variation in new entrants generators cost based on the shift in labour, equipment and shipping/delivery cost between regions.
+The `Locational Cost Factors` worksheet gives the factors that convert the [build cost](build-costs.md) of a new technology in a low-cost zone to its cost in another place (`Locational Cost Factors!B7`).
+The last table gives the factor of each technology, which is the sum of the factors of its cost components, each multiplied by the share of that component in the capital cost (`Locational Cost Factors!B6`).
+[Renewable Energy Zones](renewable-energy-zones.md) gives the cost zone of each REZ (`Locational Cost Factors!B8`).
+Pumped hydro has a factor for each subregion instead, relative to its cost in VIC (`Locational Cost Factors!B84`).
+The `O&M costs` factor is for operating costs (`Locational Cost Factors!B30`), and [Fixed OPEX](fixed-opex.md) and [Variable OPEX](variable-opex.md) already include it.
 
 
 ## How it is read
 
 ### Locational cost factors
 
-Text source ranges: title `Locational Cost Factors!B2:B2`; notes `Locational Cost Factors!B3:B8`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-locational_cost_factors_text_01_title =
-    read_source_range("Locational Cost Factors", "B2:B2");
-locational_cost_factors_text_01_notes =
-    [read_source_range("Locational Cost Factors", cell_range) for cell_range in ["B3:B8"]];
-````
-
-```@raw html
-</details>
-```
-
-### Locational cost factors
-
-Table set ranges: title `Locational Cost Factors!B10:B10`; notes `Locational Cost Factors!B27:B30`; table `Locational Cost Factors!B11:G26`.
+The table is in `Locational Cost Factors!B11:G26`, its title is in `B10`, and its notes are in `B27:B30`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -69,26 +54,9 @@ Locational cost factors: 15 rows × 6 columns [Locational Cost Factors!B11:G26] 
 | TAS Low | 1 | 1 | 1 | 1 | 1 |
 
 
-### Layout artifact
-
-Source block: role `helper`; range `Locational Cost Factors!H13:H13`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-locational_cost_factors_layout_artifact =
-    read_source_range("Locational Cost Factors", "H13:H13");
-````
-
-```@raw html
-</details>
-```
-
 ### Technology cost breakdown ratios
 
-Table set ranges: title `Locational Cost Factors!B32:B32`; notes `Locational Cost Factors!B49:B50`; table `Locational Cost Factors!B33:F48`.
+The table is in `Locational Cost Factors!B33:F48`, its title is in `B32`, and its notes are in `B49:B50`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -127,7 +95,7 @@ Technology cost breakdown ratios: 15 rows × 5 columns [Locational Cost Factors!
 
 ### Technology-specific locational cost factors
 
-Table set ranges: title `Locational Cost Factors!B54:B54`; notes `Locational Cost Factors!B6:B6`, `Locational Cost Factors!B83:B84`; table `Locational Cost Factors!B55:U82`.
+The table is in `Locational Cost Factors!B55:U82`, its title is in `B54`, and its notes are in `B6` and `B83:B84`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

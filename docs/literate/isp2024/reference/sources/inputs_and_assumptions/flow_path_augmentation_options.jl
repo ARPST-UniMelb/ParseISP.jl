@@ -3,7 +3,11 @@
 #
 # ## What this is
 #
-# `Flow Path Augmentation options`. Flow path augmentation options (forward/reverse capability increments, MW; indicative cost estimates, \$2023 million; lead times).
+# The `Flow Path Augmentation options` worksheet gives the projects that can raise the transfer limits between subregions, with their cost and lead time.
+# Each increase adds to the limits in [Network Capability](network-capability.md) (`Flow Path Augmentation options!B5`).
+# The costs are in millions of real 2023 dollars, and AEMO assumes an operation and maintenance cost of 1% of the capital cost (`Flow Path Augmentation options!B102`).
+# Most costs have class 5b, and can be 50% too low or too high (`Flow Path Augmentation options!B99`).
+# The lead times start at the final 2024 ISP: short is 3 to 5 years, medium is 6 to 7 years, and long is more than 7 years (`Flow Path Augmentation options!B100`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,20 +22,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Flow path augmentation options
-#
-# Text source ranges: title `Flow Path Augmentation options!B2:J2`; notes `Flow Path Augmentation options!B3:B8`.
-
-flow_path_augmentation_options_text_01_title =
-    read_source_range("Flow Path Augmentation options", "B2:J2");
-flow_path_augmentation_options_text_01_notes = [
-    read_source_range("Flow Path Augmentation options", cell_range) for
-    cell_range in ["B3:B8"]
-];
-
 # ### Central Queensland (CQ) to North Queensland (NQ)
 #
-# Table set ranges: title `Flow Path Augmentation options!B10:B10`; notes none; table `Flow Path Augmentation options!B11:O14`.
+# The table is in `Flow Path Augmentation options!B11:O14`, and its title is in `B10`.
 
 flow_path_augmentation_options_table_01 = parse_table_set(
     "Flow Path Augmentation options",
@@ -45,7 +38,7 @@ show_table(flow_path_augmentation_options_table_01)
 
 # ### Central Queensland (CQ) to Gladstone Grid (GG)
 #
-# Table set ranges: title `Flow Path Augmentation options!B17:B17`; notes none; table `Flow Path Augmentation options!B18:O20`.
+# The table is in `Flow Path Augmentation options!B18:O20`, and its title is in `B17`.
 
 flow_path_augmentation_options_table_02 = parse_table_set(
     "Flow Path Augmentation options",
@@ -59,7 +52,7 @@ show_table(flow_path_augmentation_options_table_02)
 
 # ### Southern Queensland (SQ) to Central Queensland (CQ)
 #
-# Table set ranges: title `Flow Path Augmentation options!B22:B22`; notes none; table `Flow Path Augmentation options!B23:O29`.
+# The table is in `Flow Path Augmentation options!B23:O29`, and its title is in `B22`.
 
 flow_path_augmentation_options_table_03 = parse_table_set(
     "Flow Path Augmentation options",
@@ -73,7 +66,9 @@ show_table(flow_path_augmentation_options_table_03)
 
 # ### Northern NSW (NNSW) to Southern Queensland (SQ)
 #
-# Table set ranges: title `Flow Path Augmentation options!B31:B31`; notes none; table `Flow Path Augmentation options!B32:O38`.
+# The table is in `Flow Path Augmentation options!B32:O38`, and its title is in `B31`.
+#
+# Where a cost has two parts, the cost of the option is the sum of its NSW works and QLD works.
 
 flow_path_augmentation_options_table_04 = parse_table_set(
     "Flow Path Augmentation options",
@@ -87,7 +82,7 @@ show_table(flow_path_augmentation_options_table_04)
 
 # ### Central NSW to Northern NSW
 #
-# Table set ranges: title `Flow Path Augmentation options!B40:B40`; notes none; table `Flow Path Augmentation options!B41:O47`.
+# The table is in `Flow Path Augmentation options!B41:O47`, and its title is in `B40`.
 
 flow_path_augmentation_options_table_05 = parse_table_set(
     "Flow Path Augmentation options",
@@ -101,7 +96,7 @@ show_table(flow_path_augmentation_options_table_05)
 
 # ### Central NSW (CNSW) to Sydney, Newcastle and Wollongong (SNW)
 #
-# Table set ranges: title `Flow Path Augmentation options!B49:B49`; notes none; table `Flow Path Augmentation options!B50:O62`.
+# The table is in `Flow Path Augmentation options!B50:O62`, and its title is in `B49`.
 
 flow_path_augmentation_options_table_06 = parse_table_set(
     "Flow Path Augmentation options",
@@ -115,7 +110,7 @@ show_table(flow_path_augmentation_options_table_06)
 
 # ### Southern NSW to Central NSW
 #
-# Table set ranges: title `Flow Path Augmentation options!B64:B64`; notes none; table `Flow Path Augmentation options!B65:O70`.
+# The table is in `Flow Path Augmentation options!B65:O70`, and its title is in `B64`.
 
 flow_path_augmentation_options_table_07 = parse_table_set(
     "Flow Path Augmentation options",
@@ -129,7 +124,7 @@ show_table(flow_path_augmentation_options_table_07)
 
 # ### Victoria to Southern NSW
 #
-# Table set ranges: title `Flow Path Augmentation options!B72:B72`; notes none; table `Flow Path Augmentation options!B73:O75`.
+# The table is in `Flow Path Augmentation options!B73:O75`, and its title is in `B72`.
 
 flow_path_augmentation_options_table_08 = parse_table_set(
     "Flow Path Augmentation options",
@@ -143,7 +138,10 @@ show_table(flow_path_augmentation_options_table_08)
 
 # ### Tasmania to Victoria
 #
-# Table set ranges: title `Flow Path Augmentation options!B77:B77`; notes none; table `Flow Path Augmentation options!B78:O81`.
+# The table is in `Flow Path Augmentation options!B78:O81`, and its title is in `B77`.
+#
+# When Project Marinus is built, AEMO also raises the capacity of hydro generators in Tasmania by 100 MW on the west coast, 150 MW for Tarraleah, and 90 MW for Gordon (`Flow Path Augmentation options!B101`).
+# The costs leave out \$267 million for design and approval, which government grants and shareholder funding cover (`Flow Path Augmentation options!B104`).
 
 flow_path_augmentation_options_table_09 = parse_table_set(
     "Flow Path Augmentation options",
@@ -157,7 +155,7 @@ show_table(flow_path_augmentation_options_table_09)
 
 # ### Victoria to South East South Australia
 #
-# Table set ranges: title `Flow Path Augmentation options!B84:B84`; notes none; table `Flow Path Augmentation options!B85:O88`.
+# The table is in `Flow Path Augmentation options!B85:O88`, and its title is in `B84`.
 
 flow_path_augmentation_options_table_10 = parse_table_set(
     "Flow Path Augmentation options",
@@ -171,7 +169,7 @@ show_table(flow_path_augmentation_options_table_10)
 
 # ### South East South Australia to Central South Australia
 #
-# Table set ranges: title `Flow Path Augmentation options!B91:B91`; notes none; table `Flow Path Augmentation options!B92:O94`.
+# The table is in `Flow Path Augmentation options!B92:O94`, and its title is in `B91`.
 
 flow_path_augmentation_options_table_11 = parse_table_set(
     "Flow Path Augmentation options",
@@ -183,27 +181,15 @@ flow_path_augmentation_options_table_11 = parse_table_set(
 )
 show_table(flow_path_augmentation_options_table_11)
 
-# ### Source notes 2
-#
-# Text source ranges: title `Flow Path Augmentation options!B97:B97`; notes `Flow Path Augmentation options!B98:B109`.
-
-flow_path_augmentation_options_text_02_title =
-    read_source_range("Flow Path Augmentation options", "B97:B97");
-flow_path_augmentation_options_text_02_notes = [
-    read_source_range("Flow Path Augmentation options", cell_range) for
-    cell_range in ["B98:B109"]
-];
-
-# ### Layout artifact
-#
-# Source block: role `helper`; range `Flow Path Augmentation options!J1:J1`.
-
-flow_path_augmentation_options_layout_artifact =
-    read_source_range("Flow Path Augmentation options", "J1:J1");
-
 # ## How ParseISP uses it
 #
-# `static`. Read by `flow_path_augmentation_options`.
+# Each option is a row of `Line`, with its increases in `Line.fwcap` and `Line.rvcap`, and 0 MW where AEMO gives `NA`.
+# In `Line_fwcap_sched` and `Line_rvcap_sched`, an option [stays at zero capacity until it is built](../../../tutorials/reading-schedules.md#A-step-from-a-network-upgrade).
+# The Core outlook gives the financial year in which the development path builds an option in each scenario.
+# The option starts on 1 July, unless AEMO's PLEXOS model raises the limits of the flow path on a later day of that financial year.
+# An option that the development path does not build stays at 0 MW in every year.
+# `SQ-CQ Option 3` and `NNSW–SQ Option 3` are batteries whose cost AEMO does not give, and have `false` in `Line.active` and `Line.investment`.
+# `Line.n_tl` and `Line.n_cir` count the lines and circuits that the `Augmentation Description` adds between the two subregions ([Line and circuit counts](../../output-tables.md#Line-and-circuit-counts)).
 
 # ## Where to go next
 #

@@ -21,7 +21,7 @@ _group(f; kwargs...) = ParseISP.group_identical_generators(
     f.rows,
     f.evidence,
     f.histories;
-    edition = 2024,
+    edition = ISP24(),
     mode = :identical,
     kwargs...,
 )
@@ -232,7 +232,7 @@ end
                 ),
             ),
         ),
-        context = (edition = 2024,),
+        context = (edition = ISP24(),),
     )
     grouping = ParseISP._isp_generator_grouping(prepared, :identical)
     grouped = ParseISP._isp_apply_generator_grouping(
@@ -240,7 +240,7 @@ end
         (generator_grouping = grouping.result,),
     )
     ids = ParseISP._persistent_static_ids!(
-        ParseISP.StaticIDRegistry(2024),
+        ParseISP.StaticIDRegistry(ISP24()),
         :generator,
         grouping.static_tables.generator,
         DataFrame(name = ["TEST"], output_order = [1]),
@@ -268,7 +268,7 @@ end
             ),
         )
         projected = ParseISP.prepare_isp_window_inputs(
-            Val(2024),
+            ISP24(),
             bound,
             window,
             (assets = [:Generator], scenarios = [1]),

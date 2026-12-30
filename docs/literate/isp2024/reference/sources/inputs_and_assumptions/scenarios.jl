@@ -3,9 +3,9 @@
 #
 # ## What this is
 #
-# The `Scenarios` sheet summarises the settings of each 2024 ISP scenario.
+# The `Scenarios` worksheet summarises the settings of each 2024 ISP scenario.
 # ParseISP's scenario IDs are 1 for Progressive Change, 2 for Step Change, and 3 for Green Energy Exports.
-# [Scenarios and sensitivities](../../../../shared/source-material/scenarios-and-sensitivities.md) explains the subject and how ParseISP uses it.
+# [Scenarios and sensitivities](../../../../shared/source-material/scenarios-and-sensitivities.md) gives the climate pathway of each scenario, and matches the scenarios of the 2024 ISP and the 2026 ISP.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -22,7 +22,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Scenario definitions
 #
-# Table set ranges: title `Scenarios!B2:B2`; notes `Scenarios!B3:B3`, `Scenarios!B30:B31`; table `Scenarios!B5:E29`.
+# The table is in `Scenarios!B5:E29`, its title is in `B2`, and its notes are in `B3` and `B30:B31`.
 
 scenarios_scenario_definitions = parse_table_set(
     "Scenarios",
@@ -32,12 +32,6 @@ scenarios_scenario_definitions = parse_table_set(
     table_range = "B5:E29",
 )
 show_table(scenarios_scenario_definitions)
-
-# ### Calculation helper
-#
-# Source block: role `calculation`; range `Scenarios!D203:D206`.
-
-scenarios_calculation_helper = read_source_range("Scenarios", "D203:D206");
 
 # ## Where to go next
 #

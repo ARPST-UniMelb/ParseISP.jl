@@ -6,16 +6,18 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-The `Hydro Scheme Inflows` sheet gives monthly aggregated inflow trends for reference years,
-by hydro scheme.
-[Hydro inflows and energy constraints](../../../../shared/source-material/hydro-inflows-and-energy-constraints.md) explains the subject and how ParseISP uses it.
+The `Hydro Scheme Inflows` worksheet gives the monthly inflows, outflows, or releases of hydro schemes in historical reference years.
+The Hydro Tasmania values are in GWh, and all other values are in GL.
+The Snowy values show only how the weather changes the inflow and are "not a complete or accurate representation of the data used in AEMO's modelling" (`Hydro Scheme Inflows!B144`).
+Many of the highest outflows of Barron Gorge come from extreme tropical weather and spill, so converting all of the water to energy overstates the generation (`Hydro Scheme Inflows!B121`).
+[Hydro inflows and energy constraints](../../../../shared/source-material/hydro-inflows-and-energy-constraints.md) explains how ParseISP builds the hydro schedules from AEMO's traces and energy limits.
 
 
 ## How it is read
 
 ### Secondary hydro scheme releases and outflows
 
-Four physical hydro tables share the section notes.
+The four tables are for Blowering, Hume, Eildon, and Dartmouth, in that order.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -124,8 +126,6 @@ Secondary hydro scheme 4: 15 rows × 14 columns [Hydro Scheme Inflows!B64:O79] (
 
 
 ### Run-of-river hydro outflows
-
-Kareeya and Barron Gorge are separate physical tables.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

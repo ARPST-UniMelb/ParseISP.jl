@@ -6,14 +6,16 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Variable OPEX`. Variable operating cost per MWh of output for each generator or generator class.
+The `Variable OPEX` worksheet gives the operating and maintenance cost for each MWh sent out (`Variable OPEX!E6`), without fuel (`Variable OPEX!B3`), in real 2025 dollars.
+The costs of existing and planned units already include a [locational cost factor](locational-cost-factors.md) (`Variable OPEX!B738`), and the base values of new technologies do not.
+Wind, solar, pumped hydro, and electrolysers have 0 because AEMO includes their variable cost in [Fixed OPEX](fixed-opex.md) (`Variable OPEX!G31:G32`).
 
 
 ## How it is read
 
 ### Existing generator variable OPEX
 
-Table set ranges: title `Variable OPEX!B5:E5`; notes `Variable OPEX!B734:E738`; table `Variable OPEX!B6:E733`.
+The table is in `Variable OPEX!B6:E733`, its title is in `B5:E5`, and its notes are in `B734:E738`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -52,7 +54,7 @@ Existing generator variable OPEX: 726 rows × 4 columns [Variable OPEX!B6:E733] 
 
 ### New entrant variable OPEX
 
-Table set ranges: title `Variable OPEX!G5:H5`; notes none; table `Variable OPEX!G6:H32`.
+The table is in `Variable OPEX!G6:H28`, its title is in `G5:H5`, and its notes are in `G29:H32`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -63,8 +65,8 @@ variable_opex_new_entrant_variable_opex = parse_table_set(
     "Variable OPEX",
     "New entrant variable OPEX";
     title_range = "G5:H5",
-    note_ranges = String[],
-    table_range = "G6:H32",
+    note_ranges = ["G29:H32"],
+    table_range = "G6:H28",
 )
 show_table(variable_opex_new_entrant_variable_opex)
 ````
@@ -73,7 +75,7 @@ show_table(variable_opex_new_entrant_variable_opex)
 </details>
 ```
 
-New entrant variable OPEX: 25 rows × 2 columns [Variable OPEX!G6:H32] (showing first 10 of 25 rows)
+New entrant variable OPEX: 21 rows × 2 columns [Variable OPEX!G6:H28] (showing first 10 of 21 rows)
 
 | Generator | Base value |
 |:--|--:|
@@ -88,6 +90,12 @@ New entrant variable OPEX: 25 rows × 2 columns [Variable OPEX!G6:H32] (showing 
 | Battery storage (2hrs storage) | 0 |
 | Battery storage (4hrs storage) | 0 |
 
+
+## How ParseISP uses it
+
+ParseISP writes the costs of generators to `Generator.cvom`, and `Generator.cvar` includes them too.
+For new thermal units, ParseISP multiplies the base value by the factor of the technology in their cost zone ([Locational Cost Factors](locational-cost-factors.md#How-ParseISP-uses-it)).
+[Operating cost](../../../tutorials/operating-cost.md) shows how to combine this cost with the fuel cost, which is for energy generated.
 
 ## Where to go next
 

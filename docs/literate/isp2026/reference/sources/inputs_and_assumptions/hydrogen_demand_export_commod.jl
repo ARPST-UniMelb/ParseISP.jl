@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Hydrogen demand-Export&Commod`. Projections of demand for export hydrogen and green commodities production.
+# The `Hydrogen demand-Export&Commod` worksheet gives the projected hydrogen demand for exports and green commodities, and the electricity demand for green steel.
+# The export demand is 0 in every scenario and financial year.
+# The electricity for green steel supplies arc furnaces, an inflexible load in addition to the flexible electrolysers that make the hydrogen (`Hydrogen demand-Export&Commod!B108`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +22,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Total REZ-based hydrogen export from NEM electrolysers (Mt of H2/annum)
 #
-# Table set ranges: title `Hydrogen demand-Export&Commod!B2:AH2`; notes `Hydrogen demand-Export&Commod!B3:AH5`; table `Hydrogen demand-Export&Commod!B7:AH52`.
+# The table is in `Hydrogen demand-Export&Commod!B7:AH52`, its title is in `B2:AH2`, and its notes are in `B3:AH5`.
 
 
 hydrogen_demand_export_and_commod_hydrogen_export_demand = parse_table_set(
@@ -34,7 +36,7 @@ show_table(hydrogen_demand_export_and_commod_hydrogen_export_demand)
 
 # ### Additional REZ-based hydrogen demand for green commodities (Mt of H2/annum)
 #
-# Table set ranges: title `Hydrogen demand-Export&Commod!B54:AH54`; notes `Hydrogen demand-Export&Commod!B55:AH58`; table `Hydrogen demand-Export&Commod!B60:AH105`.
+# The table is in `Hydrogen demand-Export&Commod!B60:AH105`, its title is in `B54:AH54`, and its notes are in `B55:AH58`.
 
 
 hydrogen_demand_export_and_commod_hydrogen_demand_for_green_commodities = parse_table_set(
@@ -48,7 +50,7 @@ show_table(hydrogen_demand_export_and_commod_hydrogen_demand_for_green_commoditi
 
 # ### REZ-based Electricity demand for green steel production (TWh/annum)
 #
-# Table set ranges: title `Hydrogen demand-Export&Commod!B107:AH107`; notes `Hydrogen demand-Export&Commod!B108:AH109`; table `Hydrogen demand-Export&Commod!B111:AH156`.
+# The table is in `Hydrogen demand-Export&Commod!B111:AH156`, its title is in `B107:AH107`, and its notes are in `B108:AH109`.
 
 
 hydrogen_demand_export_and_commod_electricity_demand_for_green_steel = parse_table_set(
@@ -61,6 +63,11 @@ hydrogen_demand_export_and_commod_electricity_demand_for_green_steel = parse_tab
 show_table(hydrogen_demand_export_and_commod_electricity_demand_for_green_steel)
 
 
+# ## How ParseISP uses it
+#
+# ParseISP converts hydrogen demand for green commodities to monthly electricity use in MWh in `Electrolyser_energy_sched`.
+# It divides the green-steel electricity demand by the hours in the financial year to get the constant load in MW in `Demand_furnace_sched` ([Electrolysers and arc furnaces](../../../../../editions/output-data-model.md#Electrolysers-and-arc-furnaces)).
+#
 # ## Where to go next
 #
 # - [Inputs and assumptions workbook overview](overview.md)

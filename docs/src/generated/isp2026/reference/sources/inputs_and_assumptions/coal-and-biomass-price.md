@@ -6,14 +6,15 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Coal and Biomass price`. Coal fuel price for each coal generator.
+The `Coal and Biomass price` worksheet gives the coal price of each coal power station and one price for biomass, in real June 2025 dollars per GJ.
+The biomass price is AEMO's own assumption, and is the same in every scenario and year (`Coal and Biomass price!B4`).
 
 
 ## How it is read
 
 ### Coal fuel price (\$/GJ, real Jun 2025 dollars)
 
-Table set ranges: title `Coal and Biomass price!B8:AG8`; notes `Coal and Biomass price!B2:B3`; table `Coal and Biomass price!B9:AG54`.
+The table is in `Coal and Biomass price!B9:AG54`, its title is in `B8:AG8`, and its notes are in `B2:B3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -52,7 +53,7 @@ Coal fuel price (\$/GJ, real Jun 2025 dollars): 45 rows × 32 columns [Coal and 
 
 ### Biomass fuel prices
 
-Table set ranges: title `Coal and Biomass price!B57:AG57`; notes `Coal and Biomass price!B4:B4`; table `Coal and Biomass price!B58:AG61`.
+The table is in `Coal and Biomass price!B58:AG61`, its title is in `B57:AG57`, and its notes are in `B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

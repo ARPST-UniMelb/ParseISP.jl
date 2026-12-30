@@ -58,17 +58,13 @@ end
 function requirement_root(requirement, profiles)
     requirement.root == "repo" && return REPO_ROOT
     profile = profile_for(profiles, requirement.edition)
-    root = if requirement.root == "report"
+    return if requirement.root == "report"
         profile.report_root
     elseif requirement.root == "download"
         profile.download_root
     else
         profile.output_root
     end
-    root === nothing && error(
-        "edition $(requirement.edition) does not define a $(requirement.root) root for requirement $(requirement.path)",
-    )
-    return root
 end
 
 function print_render_plan(pages, profiles)
@@ -85,12 +81,10 @@ function print_render_plan(pages, profiles)
     else
         for edition in selected_editions
             profile = profile_for(profiles, edition)
-            output_root = something(profile.output_root, "not configured")
-            schedule_tag = something(profile.schedule_tag, "not configured")
             println(
                 "  - $(profile.label): report=$(profile.report_root); download=$(profile.download_root)",
             )
-            println("    output=$output_root; schedule=$schedule_tag")
+            println("    output=$(profile.output_root)")
         end
     end
 

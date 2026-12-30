@@ -6,32 +6,15 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`GPG Min Stable Level`. Minimum Stable Level (Time-Sequential Model) — Existing generators (minimum stable level, MW; existing CCGT and gas-fired steam turbine units).
+The `GPG Min Stable Level` worksheet gives the minimum stable level of combined-cycle units, gas-fired steam turbines, and one open-cycle gas turbine (`QPS5`), for AEMO's time-sequential model.
+[`Generation limits`](generation-limits.md) gives the levels of coal units (`GPG Min Stable Level!B5`).
 
 
 ## How it is read
 
-### Overview
-
-Text source ranges: title `GPG Min Stable Level!B2:B2`; notes `GPG Min Stable Level!B3:C6`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-gpg_min_stable_level_overview_title = read_source_range("GPG Min Stable Level", "B2:B2");
-gpg_min_stable_level_overview_notes =
-    [read_source_range("GPG Min Stable Level", cell_range) for cell_range in ["B3:C6"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Existing minimum stable levels
 
-Table set ranges: title `GPG Min Stable Level!B8:E8`; notes none; table `GPG Min Stable Level!B9:E34`.
+The table is in `GPG Min Stable Level!B9:E34`, and its title is in `B8:E8`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -70,7 +53,9 @@ existing minimum stable levels: 25 rows × 4 columns [GPG Min Stable Level!B9:E3
 
 ### New entrant minimum stable levels (% of nameplate)
 
-Table set ranges: title `GPG Min Stable Level!G8:H8`; notes `GPG Min Stable Level!B5:B5`, `GPG Min Stable Level!G13:H13`; table `GPG Min Stable Level!G9:H12`.
+The table gives fractions, although its heading says `% of nameplate`, so 0.46 for a CCGT means 46%.
+
+The table is in `GPG Min Stable Level!G9:H12`, its title is in `G8:H8`, and its notes are in `B5` and `G13:H13`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -102,7 +87,10 @@ new entrant minimum stable levels (% of nameplate): 3 rows × 2 columns [GPG Min
 
 ## How ParseISP uses it
 
-`static`. Read by `gpg_minimum_stable_generation`.
+ParseISP writes the levels to `Generator.pmin`, and multiplies the new-entrant fractions by the unit size.
+Some existing and planned units are in neither this worksheet nor `Generation limits`, and ParseISP assumes their level.
+Units with `fuel` `Natural Gas` and `tech` `OCGT` have 33% of `capacity`, units with `fuel` `Diesel` or `Water` have 20%, and the others have 0.
+New open-cycle gas turbines also have 0.
 
 ## Where to go next
 

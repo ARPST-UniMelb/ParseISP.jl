@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Capacity Factors`. Capacity factors for renewable generators in the renewable energy zones.
+The `Capacity Factors` worksheet gives approximate capacity factors of new solar and wind farms, based on the quality of the sun and wind.
+The factors do not depend on the year in which a farm is built, because AEMO does not model better technology or a decline as the best sites are used (`Capacity Factors!B4`).
+A technology has no values in the zones where its build limit is 0 MW (`Capacity Factors!B5`).
+[Solar and wind by reference year](../../../analyses/solar-and-wind-by-reference-year.md) compares the reference years in AEMO's traces.
 
 
 ## How it is read
 
 ### Capacity Factors, New renewable capacity factors by REZ or subregion, technology and reference year
 
-Table set ranges: title `Capacity Factors !B2:V2`; notes `Capacity Factors !B3:V5`; table `Capacity Factors !B7:V214`.
+The table is in `Capacity Factors !B7:V214`, its title is in `B2:V2`, and its notes are in `B3:V5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

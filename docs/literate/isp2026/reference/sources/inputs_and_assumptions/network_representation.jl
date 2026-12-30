@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Network representation`. Description of [how the network is modelled](../../../analyses/network-map.md#Subregional-boundaries-and-flow-paths) in the capacity expansion models.
+# The `Network representation` worksheet describes [the network of AEMO's capacity outlook model](../../../analyses/network-map.md#Subregional-boundaries-and-flow-paths).
+# It gives the lines that cross each boundary between subregions, the reference node of each subregion, and the load and generation that belong to the subregion.
+# The limits in [Network capability](network-capability.md) apply between the reference nodes of two subregions (`Network representation!B42`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +22,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Sub-regional flow-path representation
 #
-# Table set ranges: title `Network representation!B2:C2`; notes `Network representation!B3:C3`; table `Network representation!B5:C22`.
+# The table is in `Network representation!B5:C22`, its title is in `B2:C2`, and its notes are in `B3:C3`.
 
 
 network_representation_sub_regional_flow_path_representation = parse_table_set(
@@ -34,7 +36,7 @@ show_table(network_representation_sub_regional_flow_path_representation)
 
 # ### Sub-regional reference nodes
 #
-# Table set ranges: title `Network representation!B24:D24`; notes `Network representation!B42:D42`; table `Network representation!B26:D41`.
+# The table is in `Network representation!B26:D41`, its title is in `B24:D24`, and its notes are in `B42:D42`.
 
 
 network_representation_sub_regional_reference_nodes = parse_table_set(
@@ -48,7 +50,7 @@ show_table(network_representation_sub_regional_reference_nodes)
 
 # ### Regional topology representation
 #
-# Table set ranges: title `Network representation!B44:D44`; notes `Network representation!B45:D45`; table `Network representation!B46:D53`.
+# The table is in `Network representation!B46:D53`, its title is in `B44:D44`, and its notes are in `B45:D45`.
 
 
 network_representation_regional_topology_representation = parse_table_set(
@@ -62,7 +64,7 @@ show_table(network_representation_regional_topology_representation)
 
 # ### Regional reference nodes
 #
-# Table set ranges: title `Network representation!B55:D55`; notes `Network representation!B63:D63`; table `Network representation!B57:D62`.
+# The table is in `Network representation!B57:D62`, its title is in `B55:D55`, and its notes are in `B63:D63`.
 
 
 network_representation_regional_reference_nodes = parse_table_set(
@@ -76,7 +78,7 @@ show_table(network_representation_regional_reference_nodes)
 
 # ### Sub-regional load and generation representation
 #
-# Table set ranges: title `Network representation!B65:D65`; notes none; table `Network representation!B67:D82`.
+# The table is in `Network representation!B67:D82`, and its title is in `B65:D65`.
 
 
 network_representation_sub_regional_load_and_generation_representation = parse_table_set(
@@ -88,6 +90,11 @@ network_representation_sub_regional_load_and_generation_representation = parse_t
 )
 show_table(network_representation_sub_regional_load_and_generation_representation)
 
+
+# ## How ParseISP uses it
+#
+# Each subregion is a row of `Bus`, and `Bus.ref` is `true` for the subregions in the table `Regional reference nodes`.
+# `Line.n_tl` and `Line.n_cir` count the lines and circuits that the first table lists for each flow path ([Line and circuit counts](../../output-tables.md#Line-and-circuit-counts)).
 
 # ## Where to go next
 #

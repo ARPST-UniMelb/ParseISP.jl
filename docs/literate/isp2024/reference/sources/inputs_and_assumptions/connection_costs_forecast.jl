@@ -3,7 +3,13 @@
 #
 # ## What this is
 #
-# `Connection Costs forecast`.
+# The `Connection Costs forecast` worksheet gives the projected [connection cost](connection-cost.md) of wind and solar farms, in real 2023 dollars for a whole connection and not per kW.
+# In [`Connection cost`](connection-cost.md), AEMO gives a cost per kW (`Connection cost!H7`) for connection capacities in MVA (`Connection cost!E7`).
+# Following AEMO's convention, a connection costing \$35.4 million for 300 MVA costs about \$118/kW.
+# The system strength tables give the cost of a synchronous condenser of each size, and not of a connection.
+# The costs already include AEMO's projected cost changes from year to year (`Connection Costs forecast!B4:B6`), so applying an escalation rate again counts them twice.
+# `Green Energy Scenario` is Green Energy Exports (`Connection Costs forecast!B6`).
+# Some offshore zones have no cost, because it comes from AEMO's 2023 Transmission Expansion Options Report (`Connection Costs forecast!B57`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,18 +24,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Connection costs forecast per REZ (real 2023 dollars)
-#
-# Text source ranges: title `Connection Costs forecast!B2:B2`; notes `Connection Costs forecast!B3:B6`.
-
-connection_costs_forecast_text_01_title =
-    read_source_range("Connection Costs forecast", "B2:B2");
-connection_costs_forecast_text_01_notes =
-    [read_source_range("Connection Costs forecast", cell_range) for cell_range in ["B3:B6"]];
-
 # ### Step Change/ Green Energy Scenario — Connection Costs for Wind and Solar
 #
-# Table set ranges: title `Connection Costs forecast!B9:B9`; notes `Connection Costs forecast!B2:B6`, `Connection Costs forecast!B8:B8`, `Connection Costs forecast!B56:B59`; table `Connection Costs forecast!B10:AM54`.
+# The table is in `Connection Costs forecast!B10:AM54`, its title is in `B9`, and its notes are in `B2:B6`, `B8`, and `B56:B59`.
 
 connection_costs_forecast_step_change_green_energy_wind_and_solar = parse_table_set(
     "Connection Costs forecast",
@@ -40,19 +37,9 @@ connection_costs_forecast_step_change_green_energy_wind_and_solar = parse_table_
 )
 show_table(connection_costs_forecast_step_change_green_energy_wind_and_solar)
 
-# ### Source notes 2
-#
-# Text source ranges: title `Connection Costs forecast!B56:B56`; notes `Connection Costs forecast!B57:B59`.
-
-connection_costs_forecast_text_02_title =
-    read_source_range("Connection Costs forecast", "B56:B56");
-connection_costs_forecast_text_02_notes = [
-    read_source_range("Connection Costs forecast", cell_range) for cell_range in ["B57:B59"]
-];
-
 # ### Step Change/ Green Energy Scenario — System strength services cost options
 #
-# Table set ranges: title `Connection Costs forecast!B62:B62`; notes `Connection Costs forecast!B3:B4`, `Connection Costs forecast!B6:B6`, `Connection Costs forecast!B8:B8`; table `Connection Costs forecast!B63:AM67`.
+# The table is in `Connection Costs forecast!B63:AM67`, its title is in `B62`, and its notes are in `B3:B4`, `B6`, and `B8`.
 
 connection_costs_forecast_step_change_green_energy_system_strength_services =
     parse_table_set(
@@ -66,7 +53,7 @@ show_table(connection_costs_forecast_step_change_green_energy_system_strength_se
 
 # ### Step Change/ Green Energy Scenario — Non-REZ connection costs
 #
-# Table set ranges: title `Connection Costs forecast!B70:B70`; notes `Connection Costs forecast!B3:B4`, `Connection Costs forecast!B6:B6`, `Connection Costs forecast!B8:B8`, `Connection Costs forecast!B75:B77`; table `Connection Costs forecast!B71:AM73`.
+# The table is in `Connection Costs forecast!B71:AM73`, its title is in `B70`, and its notes are in `B3:B4`, `B6`, `B8`, and `B75:B77`.
 
 connection_costs_forecast_step_change_green_energy_non_rez = parse_table_set(
     "Connection Costs forecast",
@@ -77,19 +64,9 @@ connection_costs_forecast_step_change_green_energy_non_rez = parse_table_set(
 )
 show_table(connection_costs_forecast_step_change_green_energy_non_rez)
 
-# ### Source notes 3
-#
-# Text source ranges: title `Connection Costs forecast!B75:B75`; notes `Connection Costs forecast!B76:B77`.
-
-connection_costs_forecast_text_03_title =
-    read_source_range("Connection Costs forecast", "B75:B75");
-connection_costs_forecast_text_03_notes = [
-    read_source_range("Connection Costs forecast", cell_range) for cell_range in ["B76:B77"]
-];
-
 # ### Progressive Change Scenario — Connection Costs for Wind and Solar
 #
-# Table set ranges: title `Connection Costs forecast!B81:B81`; notes `Connection Costs forecast!B2:B6`, `Connection Costs forecast!B80:B80`, `Connection Costs forecast!B128:B131`; table `Connection Costs forecast!B82:AM126`.
+# The table is in `Connection Costs forecast!B82:AM126`, its title is in `B81`, and its notes are in `B2:B6`, `B80`, and `B128:B131`.
 
 connection_costs_forecast_progressive_change_wind_and_solar = parse_table_set(
     "Connection Costs forecast",
@@ -100,20 +77,9 @@ connection_costs_forecast_progressive_change_wind_and_solar = parse_table_set(
 )
 show_table(connection_costs_forecast_progressive_change_wind_and_solar)
 
-# ### Source notes 4
-#
-# Text source ranges: title `Connection Costs forecast!B128:B128`; notes `Connection Costs forecast!B129:B131`.
-
-connection_costs_forecast_text_04_title =
-    read_source_range("Connection Costs forecast", "B128:B128");
-connection_costs_forecast_text_04_notes = [
-    read_source_range("Connection Costs forecast", cell_range) for
-    cell_range in ["B129:B131"]
-];
-
 # ### Progressive Change Scenario — System strength services cost options
 #
-# Table set ranges: title `Connection Costs forecast!B134:B134`; notes `Connection Costs forecast!B3:B4`, `Connection Costs forecast!B6:B6`, `Connection Costs forecast!B80:B80`; table `Connection Costs forecast!B135:AM139`.
+# The table is in `Connection Costs forecast!B135:AM139`, its title is in `B134`, and its notes are in `B3:B4`, `B6`, and `B80`.
 
 connection_costs_forecast_progressive_change_system_strength_services = parse_table_set(
     "Connection Costs forecast",
@@ -126,7 +92,7 @@ show_table(connection_costs_forecast_progressive_change_system_strength_services
 
 # ### Progressive Change Scenario — Non-REZ connection costs
 #
-# Table set ranges: title `Connection Costs forecast!B142:B142`; notes `Connection Costs forecast!B3:B4`, `Connection Costs forecast!B6:B6`, `Connection Costs forecast!B80:B80`, `Connection Costs forecast!B147:B149`; table `Connection Costs forecast!B143:AM145`.
+# The table is in `Connection Costs forecast!B143:AM145`, its title is in `B142`, and its notes are in `B3:B4`, `B6`, `B80`, and `B147:B149`.
 
 connection_costs_forecast_progressive_change_non_rez = parse_table_set(
     "Connection Costs forecast",
@@ -136,17 +102,6 @@ connection_costs_forecast_progressive_change_non_rez = parse_table_set(
     table_range = "B143:AM145",
 )
 show_table(connection_costs_forecast_progressive_change_non_rez)
-
-# ### Source notes 5
-#
-# Text source ranges: title `Connection Costs forecast!B147:B147`; notes `Connection Costs forecast!B148:B149`.
-
-connection_costs_forecast_text_05_title =
-    read_source_range("Connection Costs forecast", "B147:B147");
-connection_costs_forecast_text_05_notes = [
-    read_source_range("Connection Costs forecast", cell_range) for
-    cell_range in ["B148:B149"]
-];
 
 # ## Where to go next
 #

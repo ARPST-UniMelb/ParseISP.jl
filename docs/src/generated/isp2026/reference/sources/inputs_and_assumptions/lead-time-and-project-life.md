@@ -6,14 +6,18 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Lead time and project life`. Modelled limitations impacting build timings within the expansion modelling.
+The `Lead time and project life` worksheet gives the shortest time before a new project of each technology can operate (`Lead time and project life!B3`), and the length of its life.
+The total lead time is the sum of the development, lead, and construction times, rounded to whole years (`Lead time and project life!B32`).
+AEMO counts it from the date of its Generation Information, the list of projects that the ISP uses (`Lead time and project life!B35`).
+Onshore wind, batteries, and large-scale solar PV have a development time of 0 because of the existing development activity in these technologies (`Lead time and project life!B30`).
+The economic life is the time in which a project pays off its build cost, and the technical life is the time before it needs a refurbishment or retires (`Lead time and project life!B33:B34`).
 
 
 ## How it is read
 
 ### Lead times and project lives
 
-Table set ranges: title `Lead time and project life!B2:H2`; notes `Lead time and project life!B3:H4`, `Lead time and project life!B28:H35`; table `Lead time and project life!B6:H27`.
+The table is in `Lead time and project life!B6:H27`, its title is in `B2:H2`, and its notes are in `B3:H4` and `B28:H35`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -49,6 +53,10 @@ Lead times and project lives: 21 rows × 7 columns [Lead time and project life!B
 | Battery storage (2hrs storage) | 0 | 1.2 | 1 | 2 | 20 | 20 |
 | Battery storage (4hrs storage) | 0 | 1.4 | 1.1538 | 3 | 20 | 20 |
 
+
+## How ParseISP uses it
+
+ParseISP uses the technical life of batteries, 20 years, and their annual degradation to calculate the average energy of New Entrant batteries in `ESS_emax_sched` ([Generic BESS energy derating](../../output-tables.md#Generic-BESS-energy-derating)).
 
 ## Where to go next
 

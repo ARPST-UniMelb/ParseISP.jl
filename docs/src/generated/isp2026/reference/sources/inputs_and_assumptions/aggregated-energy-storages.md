@@ -6,7 +6,11 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Aggregated energy storages`. The 'aggregated' share of embedded energy storages that is modelled like a Virtual Power Plant (VPP).
+The `Aggregated energy storages` worksheet gives the power and energy of the customer batteries that a retailer or aggregator operates as a virtual power plant (VPP).
+These batteries are part of the batteries in [`Embedded energy storages`](embedded-energy-storages.md), so adding the two worksheets counts them twice.
+The `VPP_CER_<subregion>` rows of `ESS` already contain these batteries, together with the vehicle batteries in [`EV V2G`](ev-v2g.md).
+The energy already includes the loss of capacity as batteries age, 1.6% per year ([`Storage properties!B19`](storage-properties.md)), so reducing it again counts the ageing twice.
+The `WEM` rows are for Western Australia, which is not in the NEM.
 [Demand and distributed resources](../../../../shared/source-material/demand-and-distributed-resources.md) explains the subject and how ParseISP uses it.
 
 
@@ -14,7 +18,7 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ### Forecast mapping
 
-Table set ranges: title `Aggregated energy storages!B7:E7`; notes none; table `Aggregated energy storages!B8:E9`.
+The table is in `Aggregated energy storages!B8:E9`, and its title is in `B7:E7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -44,7 +48,7 @@ Forecast mapping: 1 rows × 4 columns [Aggregated energy storages!B8:E9]
 
 ### Aggregated embedded energy storages (small-scale batteries, MW)
 
-Table set ranges: title `Aggregated energy storages!B11:AH11`; notes `Aggregated energy storages!Q2:R2`, `Aggregated energy storages!B3:B4`, `Aggregated energy storages!B12:AH12`; table `Aggregated energy storages!B14:AH62`.
+The table is in `Aggregated energy storages!B14:AH62`, its title is in `B11:AH11`, and its notes are in `Q2:R2`, `B3:B4`, and `B12:AH12`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -83,7 +87,7 @@ Aggregated embedded energy storages (small-scale batteries, MW): 48 rows × 33 c
 
 ### Aggregated embedded energy storages (small-scale batteries, degraded MWh)
 
-Table set ranges: title `Aggregated energy storages!B65:AH65`; notes `Aggregated energy storages!Q2:R2`, `Aggregated energy storages!B3:B4`, `Aggregated energy storages!B66:AH66`; table `Aggregated energy storages!B68:AH116`.
+The table is in `Aggregated energy storages!B68:AH116`, its title is in `B65:AH65`, and its notes are in `Q2:R2`, `B3:B4`, and `B66:AH66`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

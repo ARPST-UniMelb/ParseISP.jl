@@ -327,31 +327,29 @@ function _discover_schedule_dirs(
     return dirs
 end
 
-"""Merge a REZ-resolution (`spatial_resolution=:rez`) dataset at `input_root` into the
-15-node `:subregion` layout under `output_root` (default `"<input_root>-merged"`).
+"""
+    merge_rez_to_subregion(input_root, output_root="<input_root>-merged";
+        static_root=input_root, reftrace=nothing, schedules=nothing, overwrite=false)
 
-Only supported ParseISP static (`ParseISPtimeStatic`) and schedule (`ParseISPtimeVarying`
-and per-POE) files in `.csv` or `.arrow` format are processed; other files in `input_root`
-are ignored:
-- Utility solar (`Utility-scale solar`) and wind (`Wind`) `Generator` rows sum by
-  `(id_bus, tech)` onto their `LSPV_<bus>` or `WIND_<bus>` row (preserving its standard
-  `id_gen`), and `Generator.id_rez` is removed.
-- Split `STORAGE_<family>_<hours>H_<REZ>` `ESS` rows merge onto their
-  `STORAGE_<family>_<hours>H_<bus>` parent (preserving its `id_ess` when present), and
-  `ESS.id_rez` is removed.
-- `Generator_pmax_sched` sums VRE piece traces per `(id_gen, scenario, date)` without
-  coalescing timestamps; `Generator_capacity_sched` and
-  `ESS_{pmax,lmax,emax,capacity}_sched` sum step schedules over the union of change dates
-  and coalesce consecutive equal values.
-- All other supported static and schedule files present in `input_root` are copied
-  unchanged.
+Merge a renewable energy zone (REZ) dataset, built with `spatial_resolution=:rez`, into the 15-subregion layout. Return the output directory as a string.
 
-Set `static_root` (default `input_root`) to the base REZ dataset when merging a partial
-schedule directory that omits `Bus`, `Generator`, and `ESS`. Optional `reftrace` (for
-example `[2017]` or `["ref2017"]`) and `schedules` (for example `[2030]`,
-`["schedule-2030"]`, or `["schedule-28062030-03072030"]`) restrict which schedule windows
-are processed. Existing files in `output_root` are kept unless `overwrite=true`. Returns
-`output_root`."""
+`output_root` must differ from both input directories. Only recognised CSV and Arrow tables in `input_root` are processed. `Dataset.toml` is ignored.
+
+# Arguments
+
+- `static_root` must contain Bus and at least one of Generator or ESS with `id_rez`. For partial schedules, use the original REZ dataset.
+- `reftrace` selects reference years, e.g. `[2017]` or `["ref2017"]`.
+- `schedules` selects windows, e.g. `[2030]`, `["schedule-2030"]`, or `["schedule-28062030-03072030"]`.
+- `overwrite=false` keeps existing files. `true` replaces matching outputs.
+
+Both filters default to all windows. Filters matching no directories raise an `ArgumentError`.
+
+# Extended help
+
+Utility solar and wind sum by bus and technology into `LSPV_<bus>` and `WIND_<bus>`, preserving subregional `id_gen`. Storage merges into `STORAGE_<family>_<hours>H_<bus>`, preserving any parent `id_ess`. Both tables drop `id_rez`.
+
+`Generator_pmax_sched` sums power by generator, scenario, and timestamp. Generator capacity and ESS power, charging, energy, and capacity limits sum at every change date, combining consecutive equal steps. Other recognised tables, including POE demand schedules, are copied unchanged.
+"""
 function merge_rez_to_subregion(
     input_root::AbstractString,
     output_root::AbstractString = "$(rstrip(String(input_root), ('/', '\\')))-merged";

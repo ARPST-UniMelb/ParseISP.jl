@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Variable OPEX`. Variable operating cost per MWh of output for each generator or generator class.
+# The `Variable OPEX` worksheet gives the operating and maintenance cost for each MWh sent out (`Variable OPEX!D6`), without fuel (`Variable OPEX!B3`), in real 2023 dollars.
+# The costs of new technologies already include the `O&M costs` factor of [Locational Cost Factors](locational-cost-factors.md) (`Variable OPEX!F29`), so multiplying them by it again counts it twice.
+# Wind and solar have 0 because AEMO includes their variable cost in [Fixed OPEX](fixed-opex.md) (`Variable OPEX!F30`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,17 +20,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Overview
-#
-# Text source ranges: title `Variable OPEX!B2:B2`; notes `Variable OPEX!B3:B3`.
-
-variable_opex_overview_title = read_source_range("Variable OPEX", "B2:B2");
-variable_opex_overview_notes =
-    [read_source_range("Variable OPEX", cell_range) for cell_range in ["B3:B3"]];
-
 # ### Existing, committed, anticipated, and additional generators (\$/MWh sent out, real 2023 dollars)
 #
-# Table set ranges: title `Variable OPEX!B5:D5`; notes `Variable OPEX!B2:B3`, `Variable OPEX!B78:D83`; table `Variable OPEX!B6:D77`.
+# The table is in `Variable OPEX!B6:D77`, its title is in `B5:D5`, and its notes are in `B2:B3` and `B78:D83`.
 
 variable_opex_existing_committed_anticipated_and_additional_generators = parse_table_set(
     "Variable OPEX",
@@ -42,7 +36,7 @@ show_table(variable_opex_existing_committed_anticipated_and_additional_generator
 
 # ### New entrant technologies after applying locational cost factors (\$/MWh sent out, real 2023 dollars)
 #
-# Table set ranges: title `Variable OPEX!F5:U5`; notes `Variable OPEX!B2:B3`, `Variable OPEX!F27:U31`; table `Variable OPEX!F6:U26`.
+# The table is in `Variable OPEX!F6:U26`, its title is in `F5:U5`, and its notes are in `B2:B3` and `F27:U31`.
 
 variable_opex_new_entrant_variable_opex = parse_table_set(
     "Variable OPEX",
@@ -54,6 +48,12 @@ variable_opex_new_entrant_variable_opex = parse_table_set(
 )
 show_table(variable_opex_new_entrant_variable_opex)
 
+# ## How ParseISP uses it
+#
+# ParseISP writes the costs of generators to `Generator.cvom`, and `Generator.cvar` includes them too.
+# New thermal units have the cost of their cost zone.
+# [Operating cost](../../../tutorials/operating-cost.md) shows how to combine this cost with the fuel cost, which is for energy generated.
+#
 # ## Where to go next
 #
 # - [2024 ISP source data index](../../source-data.md)

@@ -1,5 +1,3 @@
-"""Shared static DSP and EV DER identity processors."""
-
 """Build one EV DER identity for every normalized Demand identity, costed at the edition's
 DSP `Reliability Response` price in `price_bands`."""
 function build_ev_der_identity_rows(demand::AbstractDataFrame, price_bands)::DataFrame
@@ -45,8 +43,6 @@ function _unit_fraction(value, label::AbstractString, source_row)
     return result
 end
 
-"""Return one DER band row per `price band => cost_red_per_mwh` pair, in source order.
-The Reliability Response band is `DSP_BANDRR`, and each price band `i` is `DSP_BANDi`."""
 dsp_der_bands(price_bands)::DataFrame = DataFrame(
     output_order = eachindex(price_bands),
     price_band = first.(price_bands),
@@ -57,7 +53,6 @@ dsp_der_bands(price_bands)::DataFrame = DataFrame(
     cost_red_per_mwh = last.(price_bands),
 )
 
-"""Return the DER band row of one source price-band label."""
 function dsp_band(bands::DataFrame, label::AbstractString)
     index = findfirst(==(label), bands.price_band)
     index === nothing && throw(ArgumentError("Unknown DSP price band $(repr(label))."))
@@ -195,8 +190,6 @@ end
 # summer label such as "2023-24" starts on 1 November of its first year and a winter label
 # such as "2024" on 1 April, in every region. Line ratings and 2026 generator seasonal
 # ratings follow the regional Timeslice trace instead.
-"""Date the DSP state of each summer and winter label in every one of `regions`, in output
-order: summer labels, then winter labels, each label across `regions`."""
 function dsp_dates(regions, summer_labels, winter_labels)::DataFrame
     rows = [
         (
@@ -261,7 +254,6 @@ const _EV_SHARE_COLUMNS =
 const _EV_ALLOCATION_COLUMNS =
     (:scenario, :financial_year, :state, :id_bus, :share, :output_order, :source_row)
 
-"""Return the EV DER ID of every Demand Bus, in Bus order."""
 function ev_der_ids(ts)::DataFrame
     der_by_dem =
         Dict(row.id_dem => row.id_der for row in eachrow(ts.der) if row.tech == "EV")
@@ -276,7 +268,6 @@ function ev_der_ids(ts)::DataFrame
     return DataFrame(id_bus = ids, id_der = [mapping[id_bus] for id_bus in ids])
 end
 
-"""Bind already-read EV sources and edition-specific `allocations` to the final EV DER identities."""
 bind_ev_inputs(sources::NamedTuple, allocations::DataFrame, ts)::NamedTuple = (
     profiles = sources.profiles,
     vehicle_numbers = sources.vehicle_numbers,
@@ -673,7 +664,6 @@ function ev_build_bev_phev_charge_type_dataframe(
     ])
 end
 
-"""Return the start year of `"2024-25"`/`"2024_25"`-style EV labels; reject non-consecutive second years."""
 ev_financial_year(label::AbstractString)::Int =
     year(financial_year_bounds(replace(strip(label), '_' => '-')).start)
 
@@ -728,7 +718,6 @@ function ev_profiles(workbook, source_tables; state_code_by_name)::DataFrame
     return DataFrame(rows)
 end
 
-"""Normalise vehicle counts from `(spec, value_column)` source tables, skipping empty cells."""
 function ev_vehicle_numbers(
     workbook,
     source_tables;
@@ -766,7 +755,6 @@ function ev_vehicle_numbers(
     return DataFrame(rows)
 end
 
-"""Normalise BEV/PHEV charging-type shares, which must be unique and lie in [0, 1]."""
 function ev_charging_shares(
     workbook,
     spec;
@@ -1040,7 +1028,6 @@ function build_ev_der_schedule(
     return result
 end
 
-"""Append normalized EV DER schedule rows with an offset from the target ID."""
 function append_ev_der_schedule!(target::DataFrame, rows::DataFrame)::Nothing
     _require_columns(rows, (:id, :id_der, :scenario, :date, :value), "EV schedule")
     _require_columns(target, (:id, :id_der, :scenario, :date, :value), "DER schedule")

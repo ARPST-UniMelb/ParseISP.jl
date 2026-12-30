@@ -19,7 +19,7 @@ register_source_specs!(
     ),
     _isp2026_network_source(
         id = :network_capability,
-        consumer = :read_isp2026_network_capability,
+        consumer = :read_isp2026_network_sources,
         worksheet = "Network capability",
         cell_range = "B8:K25",
         title_range = "B2:K2",
@@ -41,7 +41,7 @@ register_source_specs!(
     # The uplift table has a two-row header at B51:N52; data starts at row 53.
     _isp2026_network_source(
         id = :network_capability_uplift,
-        consumer = :read_isp2026_network_capability_uplift,
+        consumer = :read_isp2026_network_sources,
         worksheet = "Network capability",
         cell_range = "B53:N60",
         title_range = "B48:N48",
@@ -66,7 +66,7 @@ register_source_specs!(
     # The committed/anticipated timing table has its header at B139:C139.
     _isp2026_network_source(
         id = :network_capability_committed_projects,
-        consumer = :read_isp2026_network_capability_committed_projects,
+        consumer = :read_isp2026_network_sources,
         worksheet = "Network capability",
         cell_range = "B140:C148",
         title_range = "B136:C136",

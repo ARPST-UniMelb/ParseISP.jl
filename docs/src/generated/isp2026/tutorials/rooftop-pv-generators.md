@@ -4,18 +4,21 @@ EditURL = "../../../../literate/isp2026/tutorials/rooftop_pv_generators.jl"
 
 # 2026 ISP: Rooftop PV in the Generator tables
 
-Each of the 15 subregions has one rooftop PV generator, represented as `RTPV_<subregion>` in ParseISP output.
-Three output files describe it:
+Each of the 15 subregions has one row for rooftop PV in `Generator`, named `RTPV_<subregion>`.
+Three files give its capacity and output:
 
-| File | What the `RTPV` rows hold |
-|---|---|
-| `Generator.csv` | One static `capacity` and `pmax` per subregion (MW) |
-| `Generator_capacity_sched.csv` | Installed capacity for each scenario and financial year (MW) |
-| `Generator_pmax_sched.csv` | Available output for each scenario and schedule interval (MW) |
+| File | Values of each `RTPV` row | AEMO source |
+|---|---|---|
+| `Generator.csv` | One `capacity` and `pmax` for all scenarios and years (MW) | Core capacity outlook, Accelerated Transition, FY2025–26 |
+| `Generator_capacity_sched.csv` | Installed capacity for each scenario and financial year (MW) | Core capacity outlook of each scenario |
+| `Generator_pmax_sched.csv` | Available output for each scenario and schedule interval (MW) | `PV_TOT` trace of each scenario |
 
 Both schedules cover rooftop PV and PV non-scheduled generation (PVNSG) together.
-The static rows in `Generator.csv` do too, except in the subregions where their Core cell leaves out PVNSG.
-The sections below trace each value to its AEMO source and check it against the inputs workbook.
+The static rows in `Generator.csv` do too, except in the four subregions where the Core capacity is less than rooftop PV plus PVNSG.
+
+The demand schedules contain the load before PV is subtracted, and the `RTPV` rows supply part of this load ([Choosing demand schedules](../../../editions/isp2026-demand-schedules.md#Choosing-demand-schedules)).
+A model that combines the `RTPV` rows with a demand that is already reduced by PV, such as AEMO's `OPSO_MODELLING` trace, counts the same PV twice.
+
 Read [Capacity, unit count, and seasonal pmax](capacity-unit-count-and-seasonal-pmax.md) first for how the capacity and pmax schedules differ.
 
 ## What this needs
@@ -23,7 +26,7 @@ Read [Capacity, unit count, and seasonal pmax](capacity-unit-count-and-seasonal-
 | Source | Role |
 |---|---|
 | Inputs workbook `Rooftop PV` and `PVNSG` sheets | AEMO's capacity (MW) and energy (GWh) forecasts for each component |
-| `Auxiliary/CapacityOutlook2026` | Core capacity outlook, built by the ParseISP build from the `Core scenarios` workbooks |
+| `Auxiliary/CapacityOutlook2026` | Core capacity outlook, which a ParseISP build converts from the `Core scenarios` workbooks |
 | `Traces` demand archives | Half-hourly `PV_TOT` traces in MW |
 | Built dataset | `Generator.csv` and the 2040 and 2041 schedules for both reference traces |
 
@@ -44,7 +47,7 @@ reftrace_tags = ["ref2017", "ref5000"]
 
 isfile(workbook) || error("2026 ISP inputs workbook not found: $(workbook)")
 isdir(dataset_root) || error(
-    "2026 ISP dataset root does not exist: $(dataset_root). Build one with build_ISP26_datasets.",
+    "2026 ISP dataset root does not exist: $(dataset_root). Build one with build_datasets(ISP26()).",
 )
 
 scenario_name(id) = ParseISP.isp2026_scenario_label(id)
@@ -67,12 +70,12 @@ Rooftop PV is residential and commercial systems below 100 kW.
 PVNSG is "larger PV systems (between 100 kW and 30 MW, referred to as PV non-scheduled generation or PVNSG)" ([2025 IASR, p. 80](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=80)).
 The IASR states that the two "together make up total distributed PV" ([p. 82](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=82)), and the inputs workbook gives each part its own sheet.
 
-The other AEMO sources publish the total only:
+The other AEMO sources give only the total for each subregion:
 
 - The Core capacity outlook uses the technology "Rooftop and other small-scale solar". The 2026 ISP states that this technology "includes forecast residential and commercial photovoltaic (PV) systems as well as larger distributed PV systems referred to as PV non-scheduled generation (PVNSG) systems" ([2026 ISP, p. 13](../../../../../data/ISP26/pisp-reports/2026-integrated-system-plan.pdf#page=13)).
-- The demand trace component `PV_TOT` "contains half hourly regional generation traces for all embedded PV, including rooftop PV and PVNSG" ([Electricity Demand Forecasting Methodology, p. 64](../../../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=64)). AEMO gives PVNSG generation as `PV_TOT − PV`, where `PV` is its rooftop-only trace component. [2026 ISP: Demand schedules](../../../editions/isp2026-demand-schedules.md#Demand-components) lists every demand trace component and its use in ParseISP.
-- The PLEXOS model's `Traces\rooftop PV` folder "constrains half-hourly generation traces for rooftop and other small-scale solar" ([PLEXOS model instructions, Table 2, p. 7](../../../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=7)). Its files are `PV_TOT` traces, and the [rooftop PV RefYear5000 check](../validation/reftrace5000-rooftop-year-by-year.md) shows that ParseISP's `PV_TOT` traces match them.
-- The PLEXOS model files (`2026 ISP <scenario> Model.xml`) group the generators that read these traces, `PV <subregion> <area>`, in the categories "Distributed RooftopPV and PVNSG NSW", "… QLD", "… SA", "… TAS", and "… VIC".
+- The demand trace component `PV_TOT` "contains half hourly regional generation traces for all embedded PV, including rooftop PV and PVNSG" ([Electricity Demand Forecasting Methodology, p. 64](../../../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=64)). AEMO gives PVNSG generation as `PV_TOT − PV`, where `PV` is its rooftop-only trace component. [AEMO demand components](../reference/demand-components.md) lists every demand trace, and [ParseISP demand schedules](../../../editions/isp2026-demand-schedules.md#Which-output-contains-each-component) shows which output contains it.
+- The PLEXOS model's `Traces\rooftop PV` folder "constrains half-hourly generation traces for rooftop and other small-scale solar" ([PLEXOS model instructions, Table 2, p. 7](../../../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=7)). Its files are `PV_TOT` traces, and [Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000) compares ParseISP's `PV_TOT` traces with them.
+- In the PLEXOS model files (`2026 ISP <scenario> Model.xml`), each region has a category for the generators that read these traces, `PV <subregion> <area>`. The category for New South Wales is "Distributed RooftopPV and PVNSG NSW".
 
 ParseISP reads capacity from the Core outlook and generation from `PV_TOT`.
 The `RTPV` rows therefore represent rooftop PV and PVNSG together.
@@ -108,11 +111,11 @@ rooftop_energy = workbook_table("Rooftop PV", "B68:AH116")
 pvnsg_energy = workbook_table("PVNSG", "B68:AH116")
 ````
 
-The build reads the Core outlook through `read_core_outlook_aux` and selects the rooftop technology with `rooftop_pv_capacity_targets`.
-Reading every development path shows whether the rooftop rows depend on it.
+ParseISP takes the `RTPV` capacity from the Core outlook, and not from the two workbook sheets.
+The table shows what each source covers:
 
 ````julia
-core_all = ParseISP.read_core_outlook_aux(download_root, 2026, :capacity)
+core_all = ParseISP.read_core_outlook_aux(download_root, ISP26(), :capacity)
 filter!(:Technology => ==(ParseISP.ISP26_ROOFTOP_PV_CORE_TECHNOLOGY), core_all)
 core_year_columns = names(core_all)[occursin.(r"^\d{4}-\d{2}$", names(core_all))]
 development_path_spread = maximum(
@@ -158,19 +161,18 @@ DataFrame(
 
 ````julia
 Markdown.parse(
-    "The workbook sheets also include the WEM, and they run " *
+    "The workbook sheets also cover Western Australia's Wholesale Electricity Market (`WEM`), and they run " *
     "$(maximum(rooftop_capacity.financial_year_start) - maximum(core.financial_year_start)) " *
     "years past the Core outlook. " *
-    "The Core rooftop values are the same on every development path. The largest spread " *
-    "across the $(length(unique(core_all.CDP))) paths is $(development_path_spread) MW. " *
-    "The schedules use the optimal development path.",
+    "The Core outlook gives the same capacity on all $(length(unique(core_all.CDP))) " *
+    "development paths, so the choice of path does not change the `RTPV` rows.",
 )
 ````
 
-The workbook sheets also include the WEM, and they run 5 years past the Core outlook. The Core rooftop values are the same on every development path. The largest spread across the 35 paths is 0.0 MW. The schedules use the optimal development path.
+The workbook sheets also cover Western Australia's Wholesale Electricity Market (`WEM`), and they run 5 years past the Core outlook. The Core outlook gives the same capacity on all 35 development paths, so the choice of path does not change the `RTPV` rows.
 
 
-Join the three sources on scenario, subregion, and financial year, and compare Core with the sum of the two sheets.
+The Core outlook gives one capacity for rooftop PV and PVNSG together, so it should equal the sum of the two sheets.
 
 ````julia
 capacity_comparison = innerjoin(
@@ -186,12 +188,12 @@ nrow(capacity_comparison) == nrow(core) || error("Core rows without workbook row
 within_rounding = count(abs.(capacity_comparison.difference) .<= 0.001)
 Markdown.parse(
     "Core equals rooftop PV plus PVNSG to within 0.001 MW in **$(within_rounding) of " *
-    "$(nrow(capacity_comparison))** scenario, subregion, and financial-year cells. " *
-    "The other cells are:",
+    "$(nrow(capacity_comparison))** combinations of scenario, subregion, and financial year. " *
+    "The exceptions are:",
 )
 ````
 
-Core equals rooftop PV plus PVNSG to within 0.001 MW in **1108 of 1125** scenario, subregion, and financial-year cells. The other cells are:
+Core equals rooftop PV plus PVNSG to within 0.001 MW in **1108 of 1125** combinations of scenario, subregion, and financial year. The exceptions are:
 
 
 ````julia
@@ -251,15 +253,16 @@ Markdown.parse(
         ),
         "; ",
     ) *
-    ". The other differences are at most $(mw(maximum(abs, other_gaps.difference))) MW.",
+    ". The other differences are at most $(mw(maximum(abs, other_gaps.difference))) MW. " *
+    "The schedules start a year later, so the large gaps affect only the static rows.",
 )
 ````
 
-The large gaps are all in Accelerated Transition 2025-26. There, Core equals the `Rooftop PV` sheet alone for WNV, MEL, and SEV, so the gap is the whole PVNSG value. SNSW is 148.368 MW short of its 156.469 MW of PVNSG. The other differences are at most 5.42 MW.
+The large gaps are all in Accelerated Transition 2025-26. There, Core equals the `Rooftop PV` sheet alone for WNV, MEL, and SEV, so the gap is the whole PVNSG value. SNSW is 148.368 MW short of its 156.469 MW of PVNSG. The other differences are at most 5.42 MW. The schedules start a year later, so the large gaps affect only the static rows.
 
 
-PVNSG is a material part of the Core total.
-The table shows the NEM totals for the last Core financial year.
+A study that uses only the `Rooftop PV` sheet leaves out PVNSG.
+The table gives the share of PVNSG in the NEM capacity in the last financial year of the Core outlook:
 
 ````julia
 last_year = maximum(capacity_comparison.financial_year_start)
@@ -288,9 +291,10 @@ DataFrame(
 
 ## The static rows in `Generator.csv`
 
-A static row has one value for all scenarios.
-The build takes it from one Core cell, Accelerated Transition in financial year 2025-26, and writes it to both `capacity` and `pmax`.
-Each `RTPV` row has `n = 1`.
+AEMO gives the capacity for each scenario and year, but a static row has only one value.
+ParseISP uses the Core capacity of FY2025–26 in Accelerated Transition for both `capacity` and `pmax`.
+FY2025–26 is the first year of the Core outlook, and Accelerated Transition has the most rooftop PV and PVNSG in every year of the schedules.
+Each row is the total of its subregion, so `n` is 1.
 
 ````julia
 generator_static = ParseISP.read_table(dataset_root, "Generator")
@@ -346,23 +350,24 @@ DataFrame(
 ````julia
 static_short = filter(row -> row.rooftop + row.pvnsg - row.capacity > 1, static_check)
 Markdown.parse(
-    "Every static capacity equals its Core cell. Because that Core cell is one of the " *
-    "exceptions above, the static rows for " *
+    "The Core capacities of " *
     join("`" .* static_short.name .* "`", ", ", ", and ") *
-    " hold less than rooftop PV plus PVNSG. " *
-    "Financial year $(financial_year_label(static_year)) is before the scheduled period, " *
-    "which starts on 1 July 2026, so no schedule uses this cell.",
+    " are among the exceptions above, so these static rows contain less than rooftop PV " *
+    "plus PVNSG.",
 )
 ````
 
-Every static capacity equals its Core cell. Because that Core cell is one of the exceptions above, the static rows for `RTPV_SNSW`, `RTPV_MEL`, `RTPV_SEV`, and `RTPV_WNV` hold less than rooftop PV plus PVNSG. Financial year 2025-26 is before the scheduled period, which starts on 1 July 2026, so no schedule uses this cell.
+The Core capacities of `RTPV_SNSW`, `RTPV_MEL`, `RTPV_SEV`, and `RTPV_WNV` are among the exceptions above, so these static rows contain less than rooftop PV plus PVNSG.
 
 
-Use the schedules, not the static row, for the capacity of any scenario or year.
+The static values are for the year before the schedules start (1 July 2026), so they are not the capacity on any date of a schedule.
+For example, `RTPV_NQ` has 1,199 MW in its static row, and `Generator_capacity_sched` gives 2,447 MW on 1 July 2040 in Step Change.
 
 ## `Generator_capacity_sched.csv`
 
 The capacity schedule copies the Core value for each scenario, subregion, and financial year.
+The Core outlook gives the capacity on 1 July, the start of the financial year (`Capacity!A2`), and ParseISP applies it from that date.
+The inputs workbook gives almost the same values for 30 June, the end of the financial year (`Rooftop PV!B5`), so AEMO's two files do not agree on the date.
 A calendar-year schedule has two steps for each generator and scenario, on 1 January (the second half of the earlier financial year) and on 1 July.
 The rows for one subregion in the 2040 schedule are:
 
@@ -398,7 +403,7 @@ DataFrame(
 | 1072 | Accelerated Transition | 2040-07-01T00:00:00 | 4671.263 | 2040-41 |
 
 
-Check every `RTPV` capacity step in every built schedule against Core:
+In each schedule, the capacity equals the Core value, and it is the same for both reference traces:
 
 ````julia
 function capacity_steps(reftrace)
@@ -467,23 +472,23 @@ all(
     eachrow(filter(:financial_year_start => >=(2026), capacity_comparison)),
 ) || error("Core rooftop capacity is not above the Rooftop PV sheet in a scheduled year")
 Markdown.parse(
-    "Each step equals its Core value, and the schedule is identical for both reference " *
-    "traces. The capacity schedule therefore holds rooftop PV " *
-    "plus PVNSG in every scheduled year.",
+    "The capacity schedule therefore contains rooftop PV plus PVNSG in every scheduled " *
+    "year.",
 )
 ````
 
-Each step equals its Core value, and the schedule is identical for both reference traces. The capacity schedule therefore holds rooftop PV plus PVNSG in every scheduled year.
+The capacity schedule therefore contains rooftop PV plus PVNSG in every scheduled year.
 
 
 ## `Generator_pmax_sched.csv`
 
-The pmax schedule is the `PV_TOT` trace itself, in MW.
-It is not the capacity multiplied by a normalised profile.
-The build reads `PV_TOT` from the demand archives with the selected reference trace, adds the `Area1` and `Area2` files of MEL, SNSW, SNW, and WNV, and rounds to four decimal places.
+The pmax schedule is AEMO's `PV_TOT` trace in MW, and ParseISP does not calculate it from the capacity.
+A study that changes the rooftop PV capacity therefore also has to scale this schedule.
+MEL, SNSW, SNW, and WNV have two PV areas, and ParseISP adds their `Area1` and `Area2` traces.
+ParseISP rounds the `RTPV` values to four decimal places.
 
-The build writes the pmax schedule once per reference trace, from the first requested POE.
-Read the Step Change `PV_TOT` traces for 2040 at POE 10 and POE 50 and compare them:
+In the demand archives, `PV_TOT` is the same for every POE, so one schedule for each reference trace is enough.
+The Step Change traces for 2040 are an example:
 
 ````julia
 EXAMPLE_SCENARIO = 2 # Step Change
@@ -507,15 +512,14 @@ poe_difference = maximum(
     maximum(abs.(pv_tot[10][!, column] .- pv_tot[50][!, column])) for column in half_hours
 )
 Markdown.parse(
-    "The two tables have $(nrow(pv_tot[10])) area-day rows each, and the largest half-hourly " *
-    "difference between POE 10 and POE 50 is $(poe_difference) MW.",
+    "The largest half-hourly difference between POE10 and POE50 is $(poe_difference) MW.",
 )
 ````
 
-The two tables have 6954 area-day rows each, and the largest half-hourly difference between POE 10 and POE 50 is 0.0 MW.
+The largest half-hourly difference between POE10 and POE50 is 0.0 MW.
 
 
-Add the areas of each subregion and compare the sum with the `ref2017` pmax schedule for every half-hour of 2040:
+In a subregion with two PV areas, the schedule is the sum of both, as these two half-hours of `RTPV_WNV` show:
 
 ````julia
 function half_hourly(table)
@@ -577,18 +581,19 @@ DataFrame(
 
 ````julia
 Markdown.parse(
-    "Across $(nrow(pmax_check)) subregion half-hours, the largest difference between the " *
-    "schedule and the rounded area sum is $(maximum(pmax_check.difference)) MW.",
+    "Over all subregions and half-hours of 2040 in Step Change, the largest difference " *
+    "between the `ref2017` schedule and the rounded sum is " *
+    "$(maximum(pmax_check.difference)) MW.",
 )
 ````
 
-Across 263520 subregion half-hours, the largest difference between the schedule and the rounded area sum is 0.0 MW.
+Over all subregions and half-hours of 2040 in Step Change, the largest difference between the `ref2017` schedule and the rounded sum is 0.0 MW.
 
 
 ## Generation against capacity and energy
 
-Financial year 2040-41 is complete across the 2040 and 2041 schedules.
-For each subregion, the table compares the pmax schedule with the capacity schedule and with the workbook energy forecasts.
+The table compares the pmax schedule of each subregion with its capacity and with the energy forecast in the inputs workbook.
+It covers FY2040–41, from the 2040 and 2041 schedules, in Step Change with the `ref2017` trace:
 
 ````julia
 function fy2041_generation(reftrace)
@@ -669,7 +674,7 @@ DataFrame(
 | NSA | 335 | 258 | 0.77 | 483 | 290 | 509 | 0.95 | 1.66 |
 
 
-The table uses Step Change and the `ref2017` trace. The summary covers all three scenarios and both reference traces:
+The next table gives the range of each ratio over all subregions and scenarios:
 
 ````julia
 ratio_range(
@@ -689,11 +694,11 @@ combine(
 | ref5000 | 0.69 to 0.78 | 0.94 to 1.14 | 1.15 to 1.83 |
 
 
-The half-hourly peak stays well below the scheduled capacity.
-Divide by `Generator_capacity_sched`, not by the peak pmax, to compute a rooftop PV capacity factor.
+In FY2040–41, the highest half-hourly output of each subregion is 69% to 78% of its scheduled capacity.
+A capacity factor that divides by this peak instead of the capacity in `Generator_capacity_sched` is therefore too high.
 
 The `PV_TOT` energy is close to rooftop PV plus PVNSG and well above rooftop PV alone.
-The trace energy depends on the reference trace, while the workbook gives one energy value per scenario and year with no reference-year dimension, so the two do not match exactly.
+The match is not exact, because the energy of the trace changes with the weather of the reference trace, and the workbook gives one value for each scenario and year.
 
 ````julia
 clearest = step_change[argmax(step_change.rooftop_ratio .- step_change.total_ratio), :]
@@ -718,11 +723,11 @@ AEMO represents ONSG in two places, and neither is a generator in the PLEXOS mod
 - ONSG generation is forecast from installed capacity and historical capacity factors, "offsetting the electricity consumption in the forecast" ([2025 IASR, p. 58](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=58)). The demand traces are therefore already net of ONSG output. In the PLEXOS model files, each node takes its load from the subregional `OPSO_MODELLING_PVLITE` trace, and no object represents ONSG.
 - AEMO's ONSG capacity excludes ONSG "that is used solely as peaking capacity", "as these generators are modelled as part of AEMO's DSP forecast instead" ([2025 IASR, p. 57](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=57)). ParseISP writes the DSP forecast to `DER_pred_sched.csv`.
 
-The `ONSG` sheet gives installed capacity only, with no energy and no traces, and no ParseISP output reads it.
-Adding ONSG as a generator would count its output twice, because the demand schedules already net it out.
+The `ONSG` worksheet gives only installed capacity.
+A model that adds ONSG as generators counts its output twice, because this output is already subtracted from the demand schedules.
 
 The PLEXOS model files also have a generator category named "Non-scheduled".
-Its two members are named biomass generators that the inputs workbook lists with the other existing and committed generators, so they are not ONSG.
+Its two members, Tully Sugar Mill Biomass and Mugga Lane Renewable Hybrid, are biomass generators that the inputs workbook lists with the other existing and committed generators, so they are not ONSG.
 ParseISP writes both to `Generator.csv`:
 
 ````julia
@@ -741,18 +746,7 @@ select(non_scheduled, :id_gen, :name, :fuel, :capacity, :n)
 | 2 | Mugga Lane Renewable Hybrid | Biomass | 36.0 | 0 |
 
 
-## Summary
-
-| Output | Source | Covers PVNSG |
-|---|---|---|
-| `Generator.csv` `capacity` and `pmax` | Core, Accelerated Transition, 2025-26 | Yes, except where that Core cell omits PVNSG |
-| `Generator_capacity_sched.csv` | Core, each scenario and financial year | Yes |
-| `Generator_pmax_sched.csv` | `PV_TOT` trace in MW, areas summed | Yes |
-
-The `Rooftop PV` sheet alone excludes PVNSG. Its capacity is below the capacity schedule in every scheduled financial year, and in 2040-41 its energy is below the energy of the pmax schedule in every subregion.
-
 ## Where to go next
 
 - [Rooftop PV sheet](../reference/sources/inputs_and_assumptions/rooftop-pv.md) and [PVNSG sheet](../reference/sources/inputs_and_assumptions/pvnsg.md) show the workbook tables.
-- [Rooftop PV RefYear5000 check against AEMO](../validation/reftrace5000-rooftop-year-by-year.md) checks the `PV_TOT` reference trace against the PLEXOS model files.
 - [Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000) describes how the rolling reference trace is composed.

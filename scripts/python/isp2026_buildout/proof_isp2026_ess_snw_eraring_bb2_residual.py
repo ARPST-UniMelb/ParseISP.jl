@@ -11,7 +11,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS residual accounting — SNW / Eraring BB2 / Waratah
+# # 2026 ISP ESS residual accounting — SNW / Eraring BB2 / Waratah
 #
 # Residual identity:
 #
@@ -19,7 +19,7 @@
 # \mathrm{residual} = \mathrm{Core} - \mathrm{named}.
 # $$
 #
-# Scope: ISP 2026 · SNW · utility-scale storage · all three Core scenarios.
+# Scope: 2026 ISP · SNW · utility-scale storage · all three Core scenarios.
 # The nine early-FY SNW aggregate negatives come from two named-side
 # Core-accounting mismatches; they do not indicate missing Core storage.
 #

@@ -6,54 +6,20 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Aggregated energy storages`. The 'aggregated' share of embedded energy storages that is modelled like a Virtual Power Plant (VPP).
+The `Aggregated energy storages` worksheet gives the power and energy of the customer batteries that a retailer or aggregator operates as a virtual power plant (VPP).
+These batteries are part of the batteries in [`Embedded energy storages`](embedded-energy-storages.md), so adding the two worksheets counts them twice.
+The `VPP_CER_<subregion>` rows of `ESS` already contain these batteries, together with the vehicle batteries in [`EV V2G`](ev-v2g.md).
+The energy already includes the loss of capacity as batteries age, 1.6% per year ([`Storage properties!B18`](storage-properties.md)), so reducing it again counts the ageing twice.
+`Aggregated energy storages!B41` calls the MWh values energy generated, but they are the storage capacity of the batteries.
+The `Aggregation trajectories` tables give the sum of the five regions.
+[`Sub-regional demand allocation`](sub-regional-demand-allocation.md) gives each subregion's share of these batteries.
 
 
 ## How it is read
 
-### Distributed Energy Resources: Aggregated embedded energy storage systems
-
-Text source ranges: title `Aggregated energy storages!B2:Q2`; notes `Aggregated energy storages!B3:B3`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-aggregated_energy_storages_text_01_title =
-    read_source_range("Aggregated energy storages", "B2:Q2");
-aggregated_energy_storages_text_01_notes = [
-    read_source_range("Aggregated energy storages", cell_range) for cell_range in ["B3:B3"]
-];
-````
-
-```@raw html
-</details>
-```
-
-### Aggregated embedded energy storages (small-scale batteries, MW)
-
-Text source ranges: title `Aggregated energy storages!B5:B5`; notes `Aggregated energy storages!B6:B6`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-aggregated_energy_storages_text_02_title =
-    read_source_range("Aggregated energy storages", "B5:B5");
-aggregated_energy_storages_text_02_notes = [
-    read_source_range("Aggregated energy storages", cell_range) for cell_range in ["B6:B6"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Aggregated embedded energy storages (small-scale batteries, MW) — Progressive Change
 
-Table set ranges: title `Aggregated energy storages!B9:B9`; notes `Aggregated energy storages!B2:Q2`, `Aggregated energy storages!B3:B3`, `Aggregated energy storages!B5:B5`, `Aggregated energy storages!B6:B6`; table `Aggregated energy storages!B10:AF15`.
+The table is in `Aggregated energy storages!B10:AF15`, its title is in `B9`, and its notes are in `B2:Q2`, `B3`, `B5`, and `B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -87,7 +53,7 @@ Aggregated embedded energy storages (small-scale batteries, MW) — Progressive 
 
 ### Aggregated embedded energy storages (small-scale batteries, MW) — Step Change
 
-Table set ranges: title `Aggregated energy storages!B17:B17`; notes `Aggregated energy storages!B2:Q2`, `Aggregated energy storages!B3:B3`, `Aggregated energy storages!B5:B5`, `Aggregated energy storages!B6:B6`; table `Aggregated energy storages!B18:AF23`.
+The table is in `Aggregated energy storages!B18:AF23`, its title is in `B17`, and its notes are in `B2:Q2`, `B3`, `B5`, and `B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -121,7 +87,7 @@ Aggregated embedded energy storages (small-scale batteries, MW) — Step Change:
 
 ### Aggregated embedded energy storages (small-scale batteries, MW) — Green Energy Exports
 
-Table set ranges: title `Aggregated energy storages!B25:B25`; notes `Aggregated energy storages!B2:Q2`, `Aggregated energy storages!B3:B3`, `Aggregated energy storages!B5:B5`, `Aggregated energy storages!B6:B6`; table `Aggregated energy storages!B26:AF31`.
+The table is in `Aggregated energy storages!B26:AF31`, its title is in `B25`, and its notes are in `B2:Q2`, `B3`, `B5`, and `B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -155,7 +121,7 @@ Aggregated embedded energy storages (small-scale batteries, MW) — Green Energy
 
 ### Aggregated embedded energy storages (small-scale batteries, MW) — Aggregation trajectories (MW)
 
-Table set ranges: title `Aggregated energy storages!B33:B33`; notes `Aggregated energy storages!B2:Q2`, `Aggregated energy storages!B3:B3`, `Aggregated energy storages!B5:B5`, `Aggregated energy storages!B6:B6`; table `Aggregated energy storages!B34:AF37`.
+The table is in `Aggregated energy storages!B34:AF37`, its title is in `B33`, and its notes are in `B2:Q2`, `B3`, `B5`, and `B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -185,30 +151,9 @@ Aggregated embedded energy storages (small-scale batteries, MW) — Aggregation 
 | Green Energy Exports | 133.4168 | 206.9677 | 374.285 | 772.6546 | 1274.0777 | 1948.7479 | 2764.4073 | 4113.4232 | 5257.9436 | 6443.6677 | 7680.4072 | 8957.622 | 10159.1889 | 11482.4572 | 12635.0158 | 13902.8818 | 15284.6567 | 16451.0042 | 17583.748 | 18711.6314 | 19852.3042 | 20991.9908 | 22140.501 | 23347.0431 | 24465.4671 | 25623.595 | 26747.4117 | 27850.1958 | 28549.7474 | 29232.9926 |
 
 
-### Aggregated embedded energy storages (small-scale batteries, degraded MWh)
-
-Text source ranges: title `Aggregated energy storages!B40:B40`; notes `Aggregated energy storages!B41:B41`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-aggregated_energy_storages_text_03_title =
-    read_source_range("Aggregated energy storages", "B40:B40");
-aggregated_energy_storages_text_03_notes = [
-    read_source_range("Aggregated energy storages", cell_range) for
-    cell_range in ["B41:B41"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Aggregated embedded energy storages (small-scale batteries, degraded MWh) — Progressive Change
 
-Table set ranges: title `Aggregated energy storages!B43:B43`; notes `Aggregated energy storages!B2:Q2`, `Aggregated energy storages!B3:B3`, `Aggregated energy storages!B40:B40`, `Aggregated energy storages!B41:B41`; table `Aggregated energy storages!B44:AF49`.
+The table is in `Aggregated energy storages!B44:AF49`, its title is in `B43`, and its notes are in `B2:Q2`, `B3`, `B40`, and `B41`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -242,7 +187,7 @@ Aggregated embedded energy storages (small-scale batteries, degraded MWh) — Pr
 
 ### Aggregated embedded energy storages (small-scale batteries, degraded MWh) — Step Change
 
-Table set ranges: title `Aggregated energy storages!B51:B51`; notes `Aggregated energy storages!B2:Q2`, `Aggregated energy storages!B3:B3`, `Aggregated energy storages!B40:B40`, `Aggregated energy storages!B41:B41`; table `Aggregated energy storages!B52:AF57`.
+The table is in `Aggregated energy storages!B52:AF57`, its title is in `B51`, and its notes are in `B2:Q2`, `B3`, `B40`, and `B41`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -276,7 +221,7 @@ Aggregated embedded energy storages (small-scale batteries, degraded MWh) — St
 
 ### Aggregated embedded energy storages (small-scale batteries, degraded MWh) — Green Energy Exports
 
-Table set ranges: title `Aggregated energy storages!B59:B59`; notes `Aggregated energy storages!B2:Q2`, `Aggregated energy storages!B3:B3`, `Aggregated energy storages!B40:B40`, `Aggregated energy storages!B41:B41`; table `Aggregated energy storages!B60:AF65`.
+The table is in `Aggregated energy storages!B60:AF65`, its title is in `B59`, and its notes are in `B2:Q2`, `B3`, `B40`, and `B41`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -310,7 +255,7 @@ Aggregated embedded energy storages (small-scale batteries, degraded MWh) — Gr
 
 ### Aggregated embedded energy storages (small-scale batteries, degraded MWh) — Aggregation trajectories (MWh)
 
-Table set ranges: title `Aggregated energy storages!B67:B67`; notes `Aggregated energy storages!B2:Q2`, `Aggregated energy storages!B3:B3`, `Aggregated energy storages!B40:B40`, `Aggregated energy storages!B41:B41`; table `Aggregated energy storages!B68:AF71`.
+The table is in `Aggregated energy storages!B68:AF71`, its title is in `B67`, and its notes are in `B2:Q2`, `B3`, `B40`, and `B41`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

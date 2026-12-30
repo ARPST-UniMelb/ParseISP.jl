@@ -7,19 +7,17 @@ const STATIC_ID_TABLES = (
     :electrolyser,
     :hydrogen_demand,
 )
-_static_id_tables(edition::Integer) =
-    edition == 2026 ? STATIC_ID_TABLES : _ELECTRICITY_STATIC_ID_TABLES
+_static_id_tables(::ISP24) = _ELECTRICITY_STATIC_ID_TABLES
+_static_id_tables(::ISP26) = STATIC_ID_TABLES
 
 """In-memory static-ID allocator for one build."""
 struct StaticIDRegistry
-    edition::Int
+    edition::ISPEdition
     ids::Dict{Symbol,Vector{String}}
 end
 
-function StaticIDRegistry(edition::Integer)
-    edition in (2024, 2026) || throw(ArgumentError("unsupported ISP edition $edition"))
-    return StaticIDRegistry(Int(edition), Dict{Symbol,Vector{String}}())
-end
+StaticIDRegistry(edition::ISPEdition) =
+    StaticIDRegistry(edition, Dict{Symbol,Vector{String}}())
 
 function _validate_static_id_keys(values, table)
     values isa AbstractVector && all(x -> x isa AbstractString, values) ||

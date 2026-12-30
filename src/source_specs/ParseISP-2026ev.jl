@@ -66,7 +66,7 @@ register_source_specs!(
     ),
     _isp2026_ev_subregional_spec(
         id = :isp2026_ev_subregional_uptake,
-        consumer = :read_isp2026_ev_subregional_uptake,
+        consumer = nothing,
         worksheet = "Battery & Plug-in EVs",
         cell_range = "B67:AH115",
         title_range = "B64:AH64",
@@ -76,7 +76,7 @@ register_source_specs!(
     ),
     _isp2026_ev_subregional_spec(
         id = :isp2026_fcev_subregional_uptake,
-        consumer = :read_isp2026_fcev_subregional_uptake,
+        consumer = nothing,
         worksheet = "Fuel cell EVs",
         cell_range = "B14:AH62",
         title_range = "B11:AH11",

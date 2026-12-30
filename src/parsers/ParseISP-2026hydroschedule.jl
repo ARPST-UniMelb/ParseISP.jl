@@ -1,7 +1,3 @@
-"""2026 ISP hydro inflow adapters. Source reading, unit normalisation, and identity resolution
-only; every schedule row is materialised by the shared hydro builders."""
-
-"""Reverse a trace => member-alias table into member alias => inflow group."""
 function _isp2026_hydro_alias_groups(members::AbstractDict)
     groups = Dict{String,String}()
     for (trace_asset, aliases) in members
@@ -19,24 +15,36 @@ function _isp2026_hydro_alias_groups(members::AbstractDict)
 end
 
 """Return the released `MW/m³/s` coefficient for one Generator- or ESS-fed inflow group."""
-function _isp2026_hydro_efficiency(trace_asset::AbstractString)
-    coefficient = get(
-        HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S,
-        String(trace_asset),
-        get(HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S, String(trace_asset), missing),
-    )
-    ismissing(coefficient) && throw(
+function _isp2026_hydro_efficiency(
+    trace_asset::AbstractString;
+    include_cascade_only::Bool = false,
+    label::AbstractString = "inflow group",
+)
+    key = String(trace_asset)
+    tables =
+        include_cascade_only ?
+        (
+            HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S,
+            HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S,
+            HYDRO2026_CASCADE_ONLY_EFFICIENCY_MW_PER_M3S,
+        ) :
+        (HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S, HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S)
+    for table in tables
+        haskey(table, key) && return table[key]
+    end
+    throw(
         ArgumentError(
-            "2026 ISP hydro inflow group $(trace_asset) has no published conversion " *
+            "2026 ISP hydro $(label) $(trace_asset) has no published conversion " *
             "coefficient.",
         ),
     )
-    return coefficient
 end
 
-"""Return a 2026 ISP hydro Generator row's unit count: 1, because each row is one IASR-ID unit
-and the workbook gives no unit count."""
-_isp2026_hydro_unit_count(row) = 1
+_isp2026_hydro_cascade_efficiency(storage::AbstractString) = _isp2026_hydro_efficiency(
+    storage;
+    include_cascade_only = true,
+    label = "cascade storage",
+)
 
 """Build shared hydro assets from 2026 rows of one unit each; `total_capacity_mw` is each unit's capacity.
 Shared builders apportion group inflow by capacity, unchanged by the per-unit row shape."""
@@ -50,7 +58,8 @@ function _isp2026_hydro_assets(ts::ParseISPtimeStatic)
     for (output_order, row) in enumerate(eachrow(hydro))
         alias = String(row.alias)
         inflow_group = get(generator_groups, alias, missing)
-        unit_count = _isp2026_hydro_unit_count(row)
+        # Each 2026 row is one IASR-ID unit, and the workbook gives no unit count.
+        unit_count = 1
         push!(
             assets,
             (
@@ -82,81 +91,6 @@ function _isp2026_hydro_assets(ts::ParseISPtimeStatic)
     return assets
 end
 
-"""Set `emax` (MWh per unit) on 2026 hydro Generator rows. A workbook `Maximum capacity`
-`Storage Capacity (MWh)` above zero (`workbook_mwh`, keyed by alias) takes priority. Otherwise
-the PLEXOS `Head Storage` energy from `_isp_read_model_hydro_storage_energy` is split like
-inflow: `energy × (capacity × units) / Σ(capacity × units) / units`, with `units` from
-`_isp2026_hydro_unit_count`. A storage whose units mix the two sources throws. A unit with
-neither takes its largest annual `MaxEnergyYear` energy (`annual_max_mwh`, keyed by alias)
-divided by `units`. Rows with none of these get `0.0`.
-NOTE: the workbook gives every conventional hydro unit a zero or blank storage capacity, so
-today every value comes from PLEXOS or `MaxEnergyYear`.
-NOTE: the 2025 IASR (Appendix A2.4, footnote 244) says the Kiewa units are fed from Rocky
-Valley Dam, a storage large enough for an annual energy supply used flexibly through the
-year, so the largest annual limit sizes their storage. Other annual-limit-only hydro units
-without a head storage follow the same rule.
-With `cascade_hydro_inflow=true`, a storage below others in `HYDRO2026_CASCADE_DOWNSTREAM` also
-holds the volume of every storage above it, at its own efficiency, before the split; the water
-it receives from them can then be held as flexibly as in the storages above."""
-function _isp2026_hydro_storage_emax!(
-    rows::DataFrame,
-    path::AbstractString;
-    workbook_mwh::AbstractDict = Dict{String,Float64}(),
-    annual_max_mwh::AbstractDict = Dict{String,Float64}(),
-    cascade_hydro_inflow::Bool = true,
-)
-    hydro = [!ismissing(row.fuel) && _is_hydro_generator(row.fuel) for row in eachrow(rows)]
-    aliases = String.(rows.alias[hydro])
-    allunique(aliases) ||
-        throw(ArgumentError("2026 ISP hydro generator aliases are not unique."))
-    row_by_alias = Dict(alias => index for (alias, index) in zip(aliases, findall(hydro)))
-    emax = zeros(nrow(rows))
-    for alias in aliases
-        value = get(workbook_mwh, alias, 0.0)
-        value > 0 && (emax[row_by_alias[alias]] = Float64(value))
-    end
-    storages = _isp_read_model_hydro_storage_energy(
-        path,
-        aliases;
-        unbuilt = HYDRO2026_UNBUILT_HEAD_GENERATORS,
-    )
-    with_storage = Set(alias for storage in values(storages) for alias in storage.aliases)
-    for alias in aliases
-        alias in with_storage && continue
-        get(workbook_mwh, alias, 0.0) > 0 && continue
-        haskey(annual_max_mwh, alias) || continue
-        index = row_by_alias[alias]
-        emax[index] =
-            Float64(annual_max_mwh[alias]) / _isp2026_hydro_unit_count(rows[index, :])
-    end
-    energy = Dict(name => storage.energy_mwh for (name, storage) in storages)
-    cascade_hydro_inflow && _isp2026_hydro_cascade_energy!(energy, storages)
-    for (name, storage) in storages
-        from_workbook = [get(workbook_mwh, alias, 0.0) > 0 for alias in storage.aliases]
-        all(from_workbook) && continue
-        any(from_workbook) && throw(
-            ArgumentError(
-                "2026 ISP hydro units $(join(storage.aliases, ", ")) share one storage, but " *
-                "only some have a workbook storage capacity.",
-            ),
-        )
-        indices = [row_by_alias[alias] for alias in storage.aliases]
-        units = [_isp2026_hydro_unit_count(rows[index, :]) for index in indices]
-        weights = Float64.(rows.capacity[indices]) .* units
-        total = sum(weights)
-        total > 0 || throw(
-            ArgumentError(
-                "2026 ISP hydro units $(join(storage.aliases, ", ")) have zero total capacity.",
-            ),
-        )
-        for (index, weight, unit_count) in zip(indices, weights, units)
-            emax[index] = energy[name] * weight / total / unit_count
-        end
-    end
-    rows.emax = emax
-    return rows
-end
-
 """Add to `energy` (MWh by PLEXOS storage name) the volume of every storage above each
 generator storage in `HYDRO2026_CASCADE_DOWNSTREAM`, converted at the lower storage's
 efficiency. PLEXOS names are matched to the cascade's trace spellings through the storages'
@@ -179,17 +113,88 @@ function _isp2026_hydro_cascade_energy!(energy::AbstractDict, storages::Abstract
                     "2026 ISP hydro storage $(name) lies below $(from), whose volume was not read.",
                 ),
             )
-            energy[name] +=
-                storages[by_group[from]].volume_ml * 1000 * storages[name].efficiency / 3600
+            energy[name] += _hydro_storage_energy_mwh(
+                storages[by_group[from]].volume_ml,
+                storages[name].efficiency,
+            )
         end
     end
     return energy
 end
 
+"""
+Set `emax` (MWh per unit) on 2026 hydro Generator rows.
+
+A workbook `Storage Capacity (MWh)` above zero takes priority. Otherwise the PLEXOS `Head Storage` energy is split by capacity. A unit with neither takes its largest annual `MaxEnergyYear` energy per unit, else `0.0`. A storage whose units mix the workbook and PLEXOS sources throws.
+
+With `cascade_hydro_inflow=true`, a storage below others in `HYDRO2026_CASCADE_DOWNSTREAM` also holds the volume of every storage above it, at its own efficiency, so it can hold that water as flexibly as the storages above.
+"""
+function _isp2026_hydro_storage_emax!(
+    rows::DataFrame,
+    path::AbstractString;
+    workbook_mwh::AbstractDict = Dict{String,Float64}(),
+    annual_max_mwh::AbstractDict = Dict{String,Float64}(),
+    cascade_hydro_inflow::Bool = true,
+)
+    hydro = [!ismissing(row.fuel) && _is_hydro_generator(row.fuel) for row in eachrow(rows)]
+    aliases = String.(rows.alias[hydro])
+    allunique(aliases) ||
+        throw(ArgumentError("2026 ISP hydro generator aliases are not unique."))
+    row_by_alias = Dict(alias => index for (alias, index) in zip(aliases, findall(hydro)))
+    emax = zeros(nrow(rows))
+    # NOTE: The workbook gives every conventional hydro unit a zero or blank storage
+    # capacity, so every current value comes from PLEXOS or `MaxEnergyYear`.
+    for alias in aliases
+        value = get(workbook_mwh, alias, 0.0)
+        value > 0 && (emax[row_by_alias[alias]] = Float64(value))
+    end
+    storages = _isp_read_model_hydro_storage_energy(
+        path,
+        aliases;
+        unbuilt = HYDRO2026_UNBUILT_HEAD_GENERATORS,
+    )
+    with_storage = Set(alias for storage in values(storages) for alias in storage.aliases)
+    # NOTE: The 2025 IASR (Appendix A2.4, footnote 244) says the Kiewa units are fed from
+    # Rocky Valley Dam, a storage large enough for an annual energy supply used flexibly
+    # through the year, so the largest annual limit sizes their storage. Other
+    # annual-limit-only hydro units without a head storage follow the same rule.
+    for alias in aliases
+        alias in with_storage && continue
+        get(workbook_mwh, alias, 0.0) > 0 && continue
+        haskey(annual_max_mwh, alias) || continue
+        emax[row_by_alias[alias]] = Float64(annual_max_mwh[alias])
+    end
+    energy = Dict(name => storage.energy_mwh for (name, storage) in storages)
+    cascade_hydro_inflow && _isp2026_hydro_cascade_energy!(energy, storages)
+    for (name, storage) in storages
+        from_workbook = [get(workbook_mwh, alias, 0.0) > 0 for alias in storage.aliases]
+        all(from_workbook) && continue
+        any(from_workbook) && throw(
+            ArgumentError(
+                "2026 ISP hydro units $(join(storage.aliases, ", ")) share one storage, but " *
+                "only some have a workbook storage capacity.",
+            ),
+        )
+        indices = [row_by_alias[alias] for alias in storage.aliases]
+        weights = Float64.(rows.capacity[indices])
+        total = sum(weights)
+        total > 0 || throw(
+            ArgumentError(
+                "2026 ISP hydro units $(join(storage.aliases, ", ")) have zero total capacity.",
+            ),
+        )
+        for (index, weight) in zip(indices, weights)
+            emax[index] = energy[name] * weight / total
+        end
+    end
+    rows.emax = emax
+    return rows
+end
+
 """Build the ESS asset table for the 2026 ISP static ESS units an ESS-fed inflow trace feeds.
 
-Snowy 2.0's six units publish equal `emax`, so this currently reduces to an equal split, but
-the split follows `emax` rather than assuming equality."""
+The inflow split follows `emax`, and Snowy 2.0's six units publish equal `emax`, so they share
+equally."""
 function _isp2026_ess_hydro_assets(ts::ParseISPtimeStatic)
     groups = _isp2026_hydro_alias_groups(HYDRO2026_ESS_TRACE_GENERATORS)
     assets = DataFrame(inflow_group = String[], id_ess = Int[], emax = Float64[])
@@ -208,14 +213,9 @@ function _isp2026_ess_hydro_assets(ts::ParseISPtimeStatic)
     return assets
 end
 
-_isp2026_hydro_trace_family(file_name) =
-    startswith(file_name, "HalfHourlyNaturalInflow_") ? :half_hourly :
-    startswith(file_name, "MonthlyNaturalInflow_") ? :daily_value :
-    startswith(file_name, "MaxEnergyYear") ? :max_energy : :unknown
-
-"""Read volumetric inflow rates per interval: `tstep=30` uses columns `01` at 00:00 through `48` at 23:30; `tstep=60` averages adjacent pairs at the hour start.
-Released-trace verification: daily mean times seconds/day, summed over FY, reproduces `Hydro Scheme Inflows` volumes.
-Dartmouth gives 94.31, 751.34 and 2329.99 GL against 94.31, 751.34 and 2329.99; Eildon's minimum gives 249.41 against 249.41."""
+"""
+Read volumetric inflow rates per interval: `tstep=30` uses columns `01` at 00:00 through `48` at 23:30; `tstep=60` averages adjacent pairs at the hour start. Daily mean times seconds/day, summed over FY, reproduces the `Hydro Scheme Inflows` volumes.
+"""
 function _isp2026_hydro_half_hourly_rows!(
     inflows,
     table,
@@ -256,11 +256,25 @@ function _isp2026_hydro_half_hourly_rows!(
     return nothing
 end
 
-"""Read every 2026 ISP hydro inflow trace for the requested scenarios onto one inflow table.
+"""Require one inflow value per group/scenario/timestamp; duplicates would write each generator twice.
+Each released storage has its own trace and generator set: validate uniqueness rather than aggregate duplicates."""
+function _isp2026_hydro_require_one_row_per_timestamp(inflows::DataFrame)
+    isempty(inflows) && return nothing
+    counts = combine(groupby(inflows, [:inflow_group, :scenario, :date]), nrow => :rows)
+    duplicated = counts[counts.rows .> 1, :]
+    isempty(duplicated) || throw(
+        ArgumentError(
+            "2026 ISP hydro inflow group $(first(duplicated.inflow_group)) has " *
+            "$(first(duplicated.rows)) rows on $(first(duplicated.date)) in scenario " *
+            "$(first(duplicated.scenario)); expected one.",
+        ),
+    )
+    return nothing
+end
 
-A trace whose storage feeds an ESS rather than a generator is read onto its own `ess`
-table instead, at that ESS group's own published coefficient. A trace that resolves to
-neither stops the read."""
+"""
+Read every 2026 ISP hydro inflow trace for the requested scenarios onto one inflow table. A trace whose storage feeds an ESS goes onto its own `ess` table at that ESS group's coefficient. A trace that resolves to neither stops the read.
+"""
 function _isp2026_hydro_inflows(root::AbstractString, scenarios; tstep = 30)
     gen = _empty_hydro_inflows()
     ess = _empty_hydro_inflows()
@@ -326,23 +340,6 @@ function _isp2026_hydro_inflows(root::AbstractString, scenarios; tstep = 30)
     )
 end
 
-"""Return the released `MW/m³/s` coefficient of any storage in `HYDRO2026_CASCADE_DOWNSTREAM`."""
-function _isp2026_hydro_cascade_efficiency(storage::AbstractString)
-    for table in (
-        HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S,
-        HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S,
-        HYDRO2026_CASCADE_ONLY_EFFICIENCY_MW_PER_M3S,
-    )
-        haskey(table, storage) && return table[storage]
-    end
-    throw(
-        ArgumentError(
-            "2026 ISP hydro cascade storage $(storage) has no published conversion coefficient.",
-        ),
-    )
-end
-
-"""Reverse `HYDRO2026_CASCADE_DOWNSTREAM` into storage => the storages directly above it."""
 function _isp2026_hydro_cascade_upstream()
     upstream = Dict{String,Vector{String}}()
     for (from, to) in HYDRO2026_CASCADE_DOWNSTREAM
@@ -362,18 +359,11 @@ _isp2026_hydro_cascade_above(upstream, storage) = reduce(
     init = String[],
 )
 
-"""Give each downstream storage of `HYDRO2026_CASCADE_DOWNSTREAM` the water of every storage
-above it: `water(S) = own(S) + Σ water(U)` over the storages `U` directly above `S`, in m³/s,
-so each storage counts once. `equivalent_mw` becomes `water(S) × Efficiency Incr(S)`. Upstream
-storages keep their own rows. The water passes down as it arrives, with no release timing,
-and none leaves through outlets or spillways.
+"""
+Give each downstream storage of `HYDRO2026_CASCADE_DOWNSTREAM` the water of every storage above it, counted once, at its own `Efficiency Incr`. Upstream storages keep their own rows. The water passes down as it arrives, with no release timing, and none leaves through outlets or spillways.
 
-Rates are read back from `equivalent_mw` with each group's coefficient, so the inputs must be
-the unnetted source rates. A downstream storage with a trace takes the cascade only when every
-storage above it has rows; a storage without a trace (`HYDRO2026_CASCADE_ONLY_GENERATORS`) is
-created from the storages above it when they all have rows. A downstream series and the series
-above it must share their scenarios and timestamps. A downstream storage with rows but an
-upstream storage without them throws, as that water would be lost silently."""
+Rates are read back from `equivalent_mw`, so the inputs must be the unnetted source rates. A storage without a trace (`HYDRO2026_CASCADE_ONLY_GENERATORS`) is created from the storages above it when they all have rows. A downstream storage with rows but an upstream storage without them throws, as that water would be lost silently.
+"""
 function _isp2026_hydro_cascade_inflows(gen::DataFrame, ess::DataFrame)
     upstream = _isp2026_hydro_cascade_upstream()
     own = Dict{String,DataFrame}()
@@ -443,22 +433,6 @@ function _isp2026_hydro_cascade_inflows(gen::DataFrame, ess::DataFrame)
     )
 end
 
-"""Require one inflow value per group/scenario/timestamp; duplicates would write each generator twice.
-Each released storage has its own trace and generator set: validate uniqueness rather than aggregate duplicates."""
-function _isp2026_hydro_require_one_row_per_timestamp(inflows::DataFrame)
-    isempty(inflows) && return nothing
-    counts = combine(groupby(inflows, [:inflow_group, :scenario, :date]), nrow => :rows)
-    duplicated = counts[counts.rows .> 1, :]
-    isempty(duplicated) || throw(
-        ArgumentError(
-            "2026 ISP hydro inflow group $(first(duplicated.inflow_group)) has " *
-            "$(first(duplicated.rows)) rows on $(first(duplicated.date)) in scenario " *
-            "$(first(duplicated.scenario)); expected one.",
-        ),
-    )
-    return nothing
-end
-
 # NOTE: `MaxEnergyYear_RefYear5000_Flat.csv` carries a `_summer` and a `_winter` column
 # beside each Trevallyn unit's unsuffixed column. The release does not state how a seasonal
 # column relates to its sibling, so they are collected into `seasonal_columns` rather than
@@ -466,7 +440,7 @@ end
 _isp2026_hydro_seasonal_column(name) =
     any(suffix -> endswith(String(name), suffix), HYDRO2026_MAX_ENERGY_SEASONAL_SUFFIXES)
 
-"""Read the 2026 ISP annual energy limits, keyed by the generator alias each column names."""
+"""Read the 2026 ISP annual energy limits (GWh), keyed by the generator alias that each unsuffixed `MaxEnergyYear` column names."""
 function _isp2026_hydro_annual_limits(root::AbstractString, scenarios)
     annual = _empty_hydro_annual_limits()
     seasonal = Set{String}()
@@ -501,25 +475,32 @@ function _isp2026_hydro_annual_limits(root::AbstractString, scenarios)
     return (annual = annual, seasonal = sort(collect(seasonal)))
 end
 
-"""Load every 2026 ISP hydro inflow input once, half-hourly traces at `tstep` minutes.
+"""Return the 2024 ISP `Hydro Climate Factor` area of a 2026 ISP storage or of a generator
+alias with an annual limit."""
+function _hydro_climate_area(::ISP26, name::AbstractString)
+    in_storage(storage) = name == storage || name in HYDRO2026_TRACE_GENERATORS[storage]
+    in_storage("Kuranda Weir") && return "North Queensland"
+    in_storage("Koombaloomba Dam") && return "North Queensland"
+    in_storage("Tasmania") && return "Tasmania"
+    return "South QLD, NSW, VIC"
+end
 
-The traces are flattened over model dates and carry no reference-year or POE dimension, so
-they are read once for the whole build rather than per target year.
-For reference year 5000, `gen` and `ess` are read as released, and
-`net_negative_hydro_inflow=true` nets negative inflow against nearby positive inflow over the
-whole trace before any window is cut, so every window reads the same netted series.
-When `reference_years` holds any other year, `library` keeps the source rates with each
-row's financial year, which the per-reference-year builders rearrange onto the target years
-and net window by window.
-`cascade_hydro_inflow=true` first gives each downstream storage the water of the storages
-above it (`_isp2026_hydro_cascade_inflows`), so every later step reads the combined series;
-`false` keeps each storage's own trace, as the released model's storages receive it."""
+"""
+Load every 2026 ISP hydro inflow input once, half-hourly traces at `tstep` minutes. The traces carry no reference-year or POE dimension.
+
+For reference year 5000, `net_negative_hydro_inflow=true` nets negative inflow against nearby positive inflow over the whole trace before any window is cut, so every window reads the same netted series. When `reference_years` holds any other year, `library` keeps the source rates with each row's financial year, and the per-reference-year builders net window by window.
+
+`cascade_hydro_inflow=true` first gives each downstream storage the water of the storages above it. `false` keeps each storage's own trace, as the released model's storages receive it.
+
+`climate_scalars` from `read_isp2024_hydro_climate_scalars` multiply the inflow and annual limits as in the 2024 ISP, before netting. `nothing` keeps the released values.
+"""
 function read_isp2026_hydro_inflow_sources(
     root::AbstractString,
     scenarios;
     tstep = 30,
     net_negative_hydro_inflow::Bool = true,
     cascade_hydro_inflow::Bool = true,
+    climate_scalars = nothing,
     reference_years = [5000],
 )
     inflows = _isp2026_hydro_inflows(root, scenarios; tstep)
@@ -527,13 +508,16 @@ function read_isp2026_hydro_inflow_sources(
         inflows = _isp2026_hydro_cascade_inflows(inflows.gen, inflows.ess)
     end
     net_released = net_negative_hydro_inflow && 5000 in reference_years
-    clock = (_, financial_year_start) -> _isp_hydro_clock_year(2026, financial_year_start)
     library =
         any(!=(5000), reference_years) ?
         (
-            gen = _hydro_year_library(inflows.gen, clock; copy_rows = net_released),
-            ess = _hydro_year_library(inflows.ess, clock; copy_rows = net_released),
+            gen = _hydro_year_library(inflows.gen, ISP26()),
+            ess = _hydro_year_library(inflows.ess, ISP26()),
         ) : nothing
+    # NOTE: the 2026 ISP workbook removed the `Hydro Climate Factor` sheet, and the released
+    # traces repeat every 16 years without a trend. The 2024 ISP factor is therefore a
+    # sensitivity on the 2026 ISP and not part of it.
+    inflows = map(rows -> _scale_hydro_climate(*, ISP26(), rows, climate_scalars), inflows)
     # NOTE: the released Tasmania and Tumut natural inflow traces hold negative rates.
     # The released model sets no storage `Loss Rate` (evaporation, leakage), and no 2026 ISP
     # document explains the negative rates, so they are netted against nearby positive inflow
@@ -544,20 +528,24 @@ function read_isp2026_hydro_inflow_sources(
     end
     limits = _isp2026_hydro_annual_limits(root, scenarios)
     library === nothing ||
-        (library = merge(library, (annual = _hydro_year_library(limits.annual, clock),)))
+        (library = merge(library, (annual = _hydro_year_library(limits.annual, ISP26()),)))
     return (
         gen = inflows.gen,
         ess = inflows.ess,
-        annual = limits.annual,
+        annual = _scale_hydro_climate(*, ISP26(), limits.annual, climate_scalars),
         library,
+        climate_scalars,
         net_negative_hydro_inflow,
         cascade_hydro_inflow,
         seasonal_columns = limits.seasonal,
     )
 end
 
-"""Bind already-read 2026 ISP hydro sources to one static build's Generator and ESS rows."""
-function _isp2026_bind_hydro_inflow_inputs(hydro_inputs::NamedTuple, ts::ParseISPtimeStatic)
+function _isp_bind_hydro_inflow_inputs(
+    ::ISP26,
+    hydro_inputs::NamedTuple,
+    ts::ParseISPtimeStatic,
+)
     assets = _isp2026_hydro_assets(ts)
     ess_assets = _isp2026_ess_hydro_assets(ts)
     return merge(hydro_inputs, (; assets, ess_assets))
@@ -610,63 +598,24 @@ function _isp2026_hydro_require_complete_groups(ts::ParseISPtimeStatic)
     return nothing
 end
 
-"""Split one 2026 ISP ESS-fed inflow group's equivalent MW across its units by `emax`."""
-function _isp2026_ess_append_inflows!(id_ess, scenario, date, value, assets, inflows)
-    for group in unique(String.(assets.inflow_group))
-        group_assets = assets[String.(assets.inflow_group) .== group, :]
-        total_emax = sum(Float64.(group_assets.emax))
-        total_emax > 0 || throw(
-            ArgumentError("2026 ISP ESS hydro inflow group $(group) has zero total emax"),
-        )
-        group_inflows = inflows[String.(inflows.inflow_group) .== group, :]
-        for inflow in eachrow(group_inflows)
-            for asset in eachrow(group_assets)
-                share = Float64(asset.emax) / total_emax
-                push!(id_ess, Int(asset.id_ess))
-                push!(scenario, Int(inflow.scenario))
-                push!(date, DateTime(inflow.date))
-                push!(value, Float64(inflow.equivalent_mw) * share)
-            end
-        end
-    end
-    return nothing
-end
-
 # NOTE: the released Kuranda Weir half-hourly trace skips 2041-07-01 to 2041-08-03; the shared
 # step schedule holds the previous row.
-"""Build the 2026 ISP Generator hydro inflow schedule through the shared builder.
-
-`hydro_inputs` holds the loaded sources and the `assets` bound from the same static build by
-`_isp2026_bind_hydro_inflow_inputs`. `reference_year=5000` reads the released rolling sequence. Any other reference year reads
-the hydrological year paired with it in Table 1 of the 2026 ISP PLEXOS Model Instructions
-(for example, 2015 reads the 2006-07 dry year) in every target year."""
-function build_isp2026_generator_hydro_inflow(
+"""
+Build the 2026 ISP Generator hydro inflow schedule. `reference_year=5000` reads the released rolling sequence. Any other reference year repeats the hydrological year that Table 1 of the 2026 ISP PLEXOS Model Instructions pairs with it in every target year.
+"""
+function _isp_generator_hydro_inflow(
+    ::ISP26,
     problems::DataFrame,
     ts::ParseISPtimeStatic,
     hydro_inputs::NamedTuple;
-    reference_year::Integer = 5000,
+    reference_year::Integer,
 )
     # The release attributes each storage to its own generator set, so the shared Snowy
     # apportionment receives no rows.
     snowy = DataFrame(date = DateTime[], value = Float64[])
-    assets = hydro_inputs.assets
-    # Checked against the whole inflow table rather than the scoped one, so an orphaned
-    # group is caught whichever window is asked for.
-    _hydro_require_grouped_assets(assets, hydro_inputs.gen, "2026 ISP")
-    if reference_year == 5000
-        inflows = scope_hydro_inflows(hydro_inputs.gen, problems)
-        annual = scope_hydro_annual(hydro_inputs.annual, problems)
-    else
-        hydro_year = _reference_hydro_year(hydro_inputs, 2026, reference_year)
-        inflows = _reference_hydro_inflows(
-            hydro_inputs.library.gen,
-            problems,
-            hydro_year;
-            net = hydro_inputs.net_negative_hydro_inflow,
-        )
-        annual = _reference_hydro_annual(hydro_inputs.library.annual, problems, hydro_year)
-    end
-    return build_generator_hydro_inflow_schedule(problems, assets, inflows, annual, snowy)
+    # Check the whole inflow table so a window cannot hide an orphaned group.
+    _hydro_require_grouped_assets(hydro_inputs.assets, hydro_inputs.gen, "2026 ISP")
+    return _generator_hydro_window(ISP26(), problems, hydro_inputs, reference_year, snowy)
 end
 
 # NOTE: the released model makes `Tantangara` the head storage of Snowy 2.0, whose members are
@@ -675,30 +624,18 @@ end
 # membership and coefficient the same way the generator-side tables above do.
 """Build 2026 ESS inflow with the shared writer, splitting Snowy 2.0 inflow across its units by `emax`.
 Tantangara has no linked generator or dam share; the 2024 aggregate-Snowy `build_ess_hydro_inflow_schedule` apportionment does not apply.
-`reference_year` selects the inflow as in `build_isp2026_generator_hydro_inflow`."""
-function build_isp2026_ess_hydro_inflow(
+`reference_year` selects the inflow as in `_isp_generator_hydro_inflow`."""
+function _isp_ess_hydro_inflow(
+    ::ISP26,
     problems::DataFrame,
     ts::ParseISPtimeStatic,
     hydro_inputs::NamedTuple;
-    reference_year::Integer = 5000,
+    reference_year::Integer,
 )
     assets = hydro_inputs.ess_assets
     # Checked against the whole inflow table rather than the scoped one, so an orphaned
     # group is caught whichever window is asked for.
     _hydro_require_grouped_assets(assets, hydro_inputs.ess, "2026 ISP", "ESS unit")
-    inflows =
-        reference_year == 5000 ? scope_hydro_inflows(hydro_inputs.ess, problems) :
-        _reference_hydro_inflows(
-            hydro_inputs.library.ess,
-            problems,
-            _reference_hydro_year(hydro_inputs, 2026, reference_year);
-            net = hydro_inputs.net_negative_hydro_inflow,
-        )
-    id_ess = Int[]
-    scenario = Int[]
-    date = DateTime[]
-    value = Float64[]
-    _isp2026_ess_append_inflows!(id_ess, scenario, date, value, assets, inflows)
-    raw = _hydro_schedule_dataframe(:id_ess, id_ess, scenario, date, value)
-    return _hydro_filter_problems(raw, problems, :id_ess)
+    inflows = _hydro_window_inflows(ISP26(), problems, hydro_inputs, reference_year, :ess)
+    return _build_ess_trace_hydro_inflow_schedule(problems, assets, inflows, "2026 ISP")
 end

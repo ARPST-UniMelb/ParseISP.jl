@@ -1,7 +1,7 @@
 using Test, Arrow, CSV, DataFrames, Dates, TOML
 
 @testset "Static IDs follow request order" begin
-    registry = ParseISP.StaticIDRegistry(2024)
+    registry = ParseISP.StaticIDRegistry(ISP24())
     ParseISP.static_ids!(registry, :bus, ["B", "A", "C"])
     @test ParseISP.static_ids!(registry, :bus, ["D", "A", "AA"]) ==
           Dict("D" => 5, "A" => 2, "AA" => 4)
@@ -48,7 +48,7 @@ end
             output_root = root,
             write_csv = true,
             write_arrow = false,
-            edition = 2024,
+            edition = ISP24(),
         )
         ts = ParseISP.ParseISPtimeStatic()
         ts.gen = DataFrame(id_gen = [1, 2], name = ["A", "B"])
@@ -71,7 +71,7 @@ end
 @testset "Dataset.toml lists what a root holds and refuses other options" begin
     mktempdir() do root
         request = (;
-            edition = 2026,
+            edition = ISP26(),
             output_root = root,
             scenarios = [2],
             spatial_resolution = :rez,
@@ -95,13 +95,13 @@ end
     mktempdir() do root
         touch(joinpath(root, "Generator.csv"))
         @test_throws ArgumentError ParseISP._record_isp_dataset!(
-            (; edition = 2024, output_root = root, scenarios = [1]),
+            (; edition = ISP24(), output_root = root, scenarios = [1]),
             [],
         )
     end
     # A static-only build records no `scenarios`; a full build into its root adds its own.
     mktempdir() do root
-        static = (; edition = 2026, output_root = root, spatial_resolution = :rez)
+        static = (; edition = ISP26(), output_root = root, spatial_resolution = :rez)
         ParseISP._record_isp_dataset!(static, [])
         full = merge(static, (; scenarios = [2], tstep = 30))
         ParseISP._record_isp_dataset!(full, [])
@@ -118,7 +118,7 @@ end
     mktempdir() do root
         timeslice = joinpath(root, "timeslice.csv")
         write(timeslice, "a\n")
-        request = (; edition = 2026, output_root = joinpath(root, "out"), timeslice)
+        request = (; edition = ISP26(), output_root = joinpath(root, "out"), timeslice)
         ParseISP._record_isp_dataset!(request, [])
         cd(root) do
             @test ParseISP._record_isp_dataset!(
@@ -134,7 +134,7 @@ end
 @testset "Schedules keep only the requested scenarios" begin
     mktempdir() do root
         request = (;
-            edition = 2026,
+            edition = ISP26(),
             output_root = root,
             overwrite = false,
             write_csv = true,

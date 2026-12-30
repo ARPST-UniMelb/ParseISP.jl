@@ -1,7 +1,8 @@
 #src # NOTE: Purpose: Show how to read an edition’s source workbook once and inspect its tables.
 # # 2026 ISP: Reading inputs workbook tables
 #
-# `ParseISP.read_isp2026_inputs_workbook` opens the 2026 ISP Inputs and Assumptions workbook once and reads each table ParseISP knows into memory. This page lists the tables, reads one, finds its source spec, and turns it into a `DataFrame`.
+# `ParseISP.read_isp2026_inputs_workbook` opens the 2026 ISP Inputs and Assumptions workbook once and reads tables from it into memory.
+# The function needs only the workbook, not a dataset build.
 
 using ParseISP
 using DataFrames
@@ -13,7 +14,8 @@ nothing #hide
 
 # ## Open the workbook
 #
-# `path` is the downloaded `2026-isp-inputs-and-assumptions-workbook.xlsm`, by default in `data/ISP26/pisp-downloads/`.
+# `path` is the downloaded `2026-isp-inputs-and-assumptions-workbook.xlsm`.
+# The call in [Starter build](../../../editions/isp2026-tutorials.md#Starter-build) downloads it to `download_root`, and `ParseISP.download_assets(ISP26(); outdir = download_root)` does so without a build.
 
 path = joinpath(download_root, "2026-isp-inputs-and-assumptions-workbook.xlsm")
 wb = P.read_isp2026_inputs_workbook(path)
@@ -21,7 +23,10 @@ nothing #hide
 
 # ## List the tables
 #
-# `wb.tables` maps each source id to one table. By default the reader keeps only the tables a ParseISP builder uses. `tables = :all` also reads the tables that are catalogued for documentation only.
+# Each table has an ID, such as `:generator_maximum_capacity`.
+# By default, `wb.tables` contains only the tables that a ParseISP build uses.
+# To also read the tables that ParseISP documents but does not use, pass `tables = :all`.
+# [Source data](../reference/source-data.md#Inputs-and-assumptions-workbook) lists the worksheet and cell range of each table by ID.
 
 ids = sort!(collect(keys(wb.tables)))
 length(ids)
@@ -32,7 +37,17 @@ foreach(id -> println(repr(id)), ids)
 
 # ## Read one table
 #
-# `wb[id]` returns a `NamedTuple` with three parts. `cells` holds the cell values, `title` holds the title text from the workbook, and `notes` holds associated workbook text: notes, footnotes, sources, qualifications and contextual headings such as scenario or section labels. Notes may include the table's own year headers to interpret an annotation; the source spec's description states the column relationship. Note strings omit empty cells and do not preserve their positions. An unknown id throws an error that suggests `tables = :all`.
+# `wb[id]` returns a `NamedTuple` with three parts:
+#
+# - `cells` contains the values of the table.
+# - `title` contains AEMO's title of the table.
+# - `notes` contains the text around the table, such as footnotes, sources, and scenario labels.
+#
+# `notes` does not show which column each note came from.
+# When `notes` includes the year headers of the table, the `description` in the [source spec](#Find-the-source-spec) says which columns they refer to.
+#
+# AEMO's notes explain what the values mean, so it helps to read them first.
+# The notes below, for example, say that these capacities are for calculating operational costs, and that the seasonal ratings give the limits for dispatch.
 
 id = :generator_maximum_capacity
 t = wb[id]
@@ -52,7 +67,8 @@ size(t.cells)
 
 # ## Find the source spec
 #
-# `P.source_spec(id, edition)` returns the spec that tells the reader where the table is. All spec fields are written in ParseISP's source, not read from the workbook. `description` is a label that ParseISP writes. `t.title` is AEMO's own wording.
+# `P.source_spec(id, edition)` returns the source spec of a table, which gives its worksheet and cell range, so you can find the table in the workbook.
+# `description` is ParseISP's label for the table, and `t.title` is AEMO's own wording.
 
 edition = 2026
 spec = P.source_spec(id, edition)
@@ -66,11 +82,12 @@ dump(spec)
 
 println(spec.description)
 
-# `consumer` names the ParseISP reader that uses the table. It is `nothing` for a table that is catalogued for documentation only.
+# `consumer` names the part of ParseISP that uses the table.
+# It is `nothing` for a table that ParseISP documents but does not use.
 #
 # ## Get a DataFrame
 #
-# `P.read_xlsx_with_header` takes the first row of `cells` as the column names.
+# `P.read_xlsx_with_header` uses the first row of `cells` as the column names.
 
 df = P.read_xlsx_with_header(wb, spec)
 first(df, 5)

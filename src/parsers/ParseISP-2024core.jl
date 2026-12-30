@@ -1,11 +1,4 @@
 
-function _isp2024_demand_static_rows()
-    return build_demand_identity_rows(
-        keys(ParseISP.NAME_BY_BUS);
-        voll_per_mwh = _ISP24_DEMAND_VOLL_PER_MWH,
-    )
-end
-
 """Core capacity outlook technology whose MW the 2024 ISP rooftop PV traces follow."""
 const ISP24_ROOFTOP_PV_CORE_TECHNOLOGY = "Distributed PV"
 
@@ -16,17 +9,15 @@ const _ISP24_RTPV_STATIC_FINANCIAL_YEAR = 2023
 
 function _isp2024_prepared_build(
     paths::NamedTuple;
-    id_registry::StaticIDRegistry = StaticIDRegistry(2024),
+    id_registry::StaticIDRegistry = StaticIDRegistry(ISP24()),
     core_outlooks = nothing,
     scenarios = sort!(collect(keys(ISP24_SCENARIO_NAME_BY_ID))),
     automatic_new_entrants::Bool = true,
 )
-    id_registry.edition == 2024 ||
-        throw(ArgumentError("static-ID registry edition mismatch"))
     model_root = dirname(paths.model_dir)
     if core_outlooks === nothing
-        ensure_core_outlook_auxiliary(model_root, 2024)
-        core_outlooks = _read_core_outlooks(model_root, 2024)
+        ensure_core_outlook_auxiliary(model_root, ISP24())
+        core_outlooks = _read_core_outlooks(model_root, ISP24())
     end
     # Raw workbook reads. Every table below is built from them.
     workbooks = (
@@ -34,7 +25,11 @@ function _isp2024_prepared_build(
         isp2019_inputs = read_isp2019_inputs_workbook(paths.isp2019_inputs_workbook),
     )
     bus_rows = mark_reference_buses!(_build_isp2024_bus_rows(), workbooks.inputs, 2024)
-    demand_rows = _isp2024_demand_static_rows()
+    demand_rows = build_demand_identity_rows(
+        bus_rows;
+        voll_by_area = read_value_of_customer_reliability(workbooks.inputs, 2024),
+        price_cap_per_mwh = _ISP24_MARKET_PRICE_CAP_PER_MWH,
+    )
     buses = schema_to_dataframe(MOD_BUS)
     populate_bus_output!(buses, bus_rows, id_registry)
     bus_ids = Dict(String(row.name) => Int(row.id_bus) for row in eachrow(buses))
@@ -60,7 +55,7 @@ function _isp2024_prepared_build(
         investment_lines,
         model_lines;
         root = model_root,
-        edition = 2024,
+        edition = ISP24(),
         scenarios,
     )
     line_buildout_events = line_dates.buildout_events
@@ -69,10 +64,10 @@ function _isp2024_prepared_build(
         read_isp2024_generator_sources(workbooks.inputs, workbooks.isp2019_inputs)
     unit_capacity = _isp_generator_unit_capacity(
         model_root,
-        2024,
+        ISP24(),
         Set(String.(generator_sources.named_seasonal_ratings.asset_key)),
         scenarios,
-        _isp_schedule_bounds(Val(2024))...,
+        _isp_schedule_bounds(ISP24())...,
     )
     # NOTE: The IASR `CCGT Unit Max Capacity` sheet gives Darling Downs DDPS1_GT1 121.5 MW
     # and DDPS1_ST 280 MW; the 2024 PLEXOS models give DDPS1_GT1 280 MW and DDPS1_ST
@@ -108,7 +103,7 @@ function _isp2024_prepared_build(
         storage_sources,
         buses,
         generator.pumped_storage_stations;
-        pump_load_mw = _isp_read_model_pump_loads(_isp_model_path(model_root, 2024, 2)),
+        pump_load_mw = _isp_read_model_pump_loads(_isp_model_path(model_root, ISP24(), 2)),
     )
     if automatic_new_entrants
         additional = _isp2024_additional_bess_inputs(
@@ -179,7 +174,7 @@ function _isp2024_prepared_build(
             utility_storage_sources.candidates;
             options = utility_storage_sources.options,
         )
-        complete_trajectories =
+        storage_trajectories =
             _new_entrant_storage_trajectories_from_reconstruction(reconstruction)
         # Static IDs cover every candidate of all three scenarios' PLEXOS models.
         storage_identity_rows = build_isp2024_utility_storage_ess_rows(
@@ -189,20 +184,10 @@ function _isp2024_prepared_build(
             bus_ids,
         )
         rows = build_isp2024_utility_storage_ess_rows(
-            complete_trajectories,
+            storage_trajectories,
             utility_storage_sources,
             bus_rows,
             bus_ids,
-        )
-        storage_trajectories = select(
-            complete_trajectories,
-            :output_order,
-            :asset_key,
-            :scenario,
-            :date,
-            :pmax,
-            :lmax,
-            :emax,
         )
         storage = merge(storage, (rows = vcat(storage.rows, rows; cols = :union),))
         storage_odp = (; utility_storage_sources, reconstruction)
@@ -227,13 +212,14 @@ function _isp2024_prepared_build(
         )
         generator_events = _combine_identity_rows(generator_events, thermal_odp.n_events)
     end
+    rooftop_capacity = rooftop_pv_capacity_targets(
+        core_outlooks.capacity,
+        ISP24_ROOFTOP_PV_CORE_TECHNOLOGY,
+    )
     rooftop_rows = build_rooftop_generator_rows(
         buses,
         rooftop_pv_static_capacity(
-            rooftop_pv_capacity_targets(
-                core_outlooks.capacity,
-                ISP24_ROOFTOP_PV_CORE_TECHNOLOGY,
-            ),
+            rooftop_capacity,
             _ISP24_RTPV_STATIC_SCENARIO,
             _ISP24_RTPV_STATIC_FINANCIAL_YEAR,
         ),
@@ -278,7 +264,7 @@ function _isp2024_prepared_build(
         unit_capacity.events,
     )
     if automatic_new_entrants
-        bounds = _isp_schedule_bounds(Val(2024))
+        bounds = _isp_schedule_bounds(ISP24())
         nominal = Dict(
             String(row.asset_key) => Float64(row.capacity) for
             row in eachrow(generator.rows)
@@ -309,7 +295,7 @@ function _isp2024_prepared_build(
         ) : nothing
     if automatic_new_entrants
         # Static pmax uses FY2024-25, the first scheduled financial year.
-        fy_edition_start = financial_year_start_year(first(_isp_schedule_bounds(Val(2024))))
+        fy_edition_start = financial_year_start_year(first(_isp_schedule_bounds(ISP24())))
         _current_seasonal_pmax!(
             generator.rows,
             _seasonal_rating_indexes(generator_seasonal),
@@ -358,6 +344,7 @@ function _isp2024_prepared_build(
         ),
         storage = (
             seasonal_members = ess_members,
+            new_entrant_storage_trajectories = storage_trajectories,
             rows = _static_sort_ess_rows(ess_rows, bus_rows, bus_ids),
             identity_rows = _static_identity_rows(ess_rows, storage_identity_rows),
         ),
@@ -380,159 +367,40 @@ function _isp2024_prepared_build(
             paths = paths,
             workbooks = workbooks,
             core_outlooks = core_outlooks,
+            rooftop_capacity = rooftop_capacity,
             named_seasonal_ratings = named_seasonal,
             generator_seasonal_ratings = generator_seasonal,
             technology_seasonal_ratings = technology_seasonal,
             vpp_properties = vpp_properties,
-            storage_trajectories = storage_trajectories,
+            storage_trajectories = _utility_storage_schedules(storage_trajectories),
         ),
-        context = (edition = 2024, static_id_registry = id_registry),
+        context = (edition = ISP24(), static_id_registry = id_registry),
         supplemental = (thermal_odp = thermal_odp, storage_odp = storage_odp),
     )
 end
 
-function _isp2024_demand_trace_table(
-    profilespath::AbstractString,
-    source_spec,
-    refyear::Integer,
-    poe::Integer,
-    subregion,
-    scenario_id::Integer;
-    target_years = nothing,
-    source_groups = Dict(),
-    stats = nothing,
-)
-    scenario = ParseISP.ISP24_SCENARIO_NAME_BY_ID[scenario_id]
-    trace_path = ParseISP.source_path(
-        profilespath,
-        source_spec;
-        subregion = subregion,
-        scenario = scenario,
-        reference_year = refyear,
-        scenario_code = ParseISP.ISP24_DEMAND_LABEL_BY_SCENARIO[scenario],
-        poe = poe,
-    )
-    directory = normpath(dirname(trace_path))
-    parquet = _trace_parquet_path(directory)
-    if isfile(parquet)
-        cached = get!(source_groups, (directory, Int(refyear), Int(poe))) do
-            ds = _demand_trace_parquet_dataset(parquet, directory; stats)
-            try
-                groups = _demand_trace_source_groups(
-                    ds;
-                    reference_year = refyear,
-                    poe,
-                    target_years,
-                    stats,
-                )
-                (; metadata = ds.metadata, groups)
-            finally
-                close(ds)
-            end
-        end
-        (; trace, source_rows) = _demand_trace_parquet_file(
-            cached.metadata,
-            cached.groups,
-            basename(trace_path);
-            stats,
-        )
-    else
-        trace, source_rows = _trace_rows_in_years(
-            ParseISP.read_csv_source(trace_path, source_spec),
-            target_years,
-        )
-    end
-    n = nrow(trace)
-    return hcat(
-        DataFrame(
-            source_file = fill(basename(trace_path), n),
-            source_row = Int.(source_rows),
-            scenario_id = fill(Int(scenario_id), n),
-            reference_year = fill(Int(refyear), n),
-            subregion = fill(String(subregion), n),
-            poe = fill(Int(poe), n),
-        ),
-        rename!(trace[:, 1:length(_TRACE_PARQUET_COLUMNS)], _TRACE_PARQUET_COLUMNS),
-    )
-end
-
-function _isp2024_normalized_profiles(
-    profilespath::AbstractString,
-    source_spec,
-    refyear::Integer,
-    poe::Integer;
-    rooftop::Bool = false,
-    scenario_ids = unique(Int.(keys(ParseISP.ISP24_SCENARIO_NAME_BY_ID))),
-    target_years = nothing,
-    source_groups = Dict(),
-    stats = nothing,
-)
-    read(ref, subregion, scenario_id, years) = _isp2024_demand_trace_table(
-        profilespath,
-        source_spec,
-        ref,
-        poe,
-        subregion,
-        scenario_id;
-        target_years = years,
-        source_groups,
-        stats,
-    )
-    composed = Dict{Int,GroupedDataFrame}()
-    profiles = nothing
-    for subregion in keys(ParseISP.NAME_BY_BUS), scenario_id in scenario_ids
-        table = if refyear == 4006
-            groups = get!(composed, Int(scenario_id)) do
-                synthetic = _cached_isp_reftrace(
-                    normpath(profilespath, ".."),
-                    2024,
-                    target_years,
-                    rooftop ? :rooftop_pv : :demand;
-                    scenario = scenario_id,
-                    poe,
-                ) do ref, years
-                    vcat(
-                        [
-                            read(ref, region, scenario_id, years) for
-                            region in keys(ParseISP.NAME_BY_BUS)
-                        ]...,
-                    )
-                end
-                groupby(synthetic, :subregion)
-            end
-            DataFrame(groups[(String(subregion),)])
-        else
-            read(refyear, subregion, scenario_id, target_years)
-        end
-        rooftop && (table.area = fill(missing, nrow(table)))
-        normalized = _normalize_halfhour_profiles(table; rooftop)
-        if profiles === nothing
-            profiles = normalized
-        else
-            append!(profiles, normalized; cols = :setequal)
-        end
-    end
-    return profiles === nothing ? DataFrame() : profiles
-end
-
-_isp2024_line_capacity_events(network, scenarios, dstart, dend, resolver) =
-    build_line_capacity_schedule_events(
-        vcat(String.(network.lines.line_key), String.(network.investments.line_key)),
-        scenarios,
-        dstart,
-        dend,
-        resolver,
-    )
-
-_isp_scenario_labels(::Val{2024}) = ISP24_SCENARIO_NAME_BY_ID
-_isp_development_path(::Val{2024}) = "CDP14"
+_isp_scenario_labels(::ISP24) = ISP24_SCENARIO_NAME_BY_ID
+_isp_development_path(::ISP24) = _ISP24_ODP
 # FY 2024-25 to 2051-52, based on the supported year through the Core and PLEXOS horizon.
-_isp_schedule_bounds(::Val{2024}) = (DateTime(2024, 7, 1), DateTime(2052, 7, 1))
-_validate_isp_static(::Val{2024}, ts::ParseISPtimeStatic) = validate_static_outputs(ts)
-_populate_isp_ess_lifecycle!(::Val{2024}, tv, prepared, window_inputs, window) = nothing
-function prepare_isp_build(::Val{2024}, request::NamedTuple, windows::AbstractVector)
-    request.development_path == "CDP14" ||
-        throw(ArgumentError("2024 ISP requires development path CDP14."))
+_isp_schedule_bounds(::ISP24) = (DateTime(2024, 7, 1), DateTime(2052, 7, 1))
+_validate_isp_static(::ISP24, ts::ParseISPtimeStatic) = validate_static_outputs(ts)
+function _populate_isp_ess_lifecycle!(::ISP24, tv, prepared, window)
+    # The event keys mix names and aliases, so map them through the static ESS IDs.
+    counts = Dict(
+        Int(row.id_ess) => Int(row.n) for
+        row in eachrow(prepared.edition_inputs.schedule_static.ess)
+    )
+    ess_ids = prepared.artifacts.ess_ids
+    initial = Dict(key => counts[Int(id)] for (key, id) in ess_ids)
+    # The histories span every scenario, so keep the window's.
+    events =
+        filter(:scenario => in(Set(window.problem.scenario)), prepared.histories.ess_events)
+    append_ess_n_events!(tv.ess_n, project_event_scope(events, window, initial), ess_ids)
+    return nothing
+end
+function prepare_isp_build(::ISP24, request::NamedTuple, windows::AbstractVector)
+    request.development_path == _ISP24_ODP ||
+        throw(ArgumentError("2024 ISP requires development path $(_ISP24_ODP)."))
     isempty(request.scenarios) && throw(ArgumentError("scenarios must not be empty."))
     all(scenario -> haskey(ISP24_SCENARIO_NAME_BY_ID, scenario), request.scenarios) ||
         throw(ArgumentError("Unknown 2024 ISP scenario."))
@@ -554,13 +422,13 @@ function prepare_isp_build(::Val{2024}, request::NamedTuple, windows::AbstractVe
     root = abspath(normpath(request.downloadpath))
     full = !isempty(windows)
     years = full ? sort!(unique(vcat([w.calendar_years for w in windows]...))) : Int[]
-    full && _prepare_isp_build_inputs(Val(2024), root, request, years)
-    ensure_core_outlook_auxiliary(root, 2024; save_csv = request.save_auxiliary_csv)
+    full && _prepare_isp_build_inputs(ISP24(), root, request, years)
+    ensure_core_outlook_auxiliary(root, ISP24(); save_csv = request.save_auxiliary_csv)
     paths = isp2024_source_paths(root = root)
     prepared = _isp2024_prepared_build(
         paths;
         id_registry = registry,
-        core_outlooks = _read_core_outlooks(root, 2024),
+        core_outlooks = _read_core_outlooks(root, ISP24()),
         # Static tables cover every scenario (the default); `_write_isp_data` keeps only
         # the requested scenarios in schedules.
         automatic_new_entrants = manual_sources === nothing,
@@ -569,78 +437,28 @@ function prepare_isp_build(::Val{2024}, request::NamedTuple, windows::AbstractVe
         prepared,
         (edition_inputs = merge(prepared.edition_inputs, (; manual_sources)),),
     )
-    (; static_tables, histories, supplemental) = prepared
-    edition_inputs = prepared.edition_inputs
-    ratings = edition_inputs.generator_seasonal_ratings
-    rate_generators = ratings !== nothing && :gen_pmax in request.effective_tables
-    rate_storage = ratings !== nothing && :ess_pmax in request.effective_tables
-    storage_stock = if rate_storage
-        _new_entrant_storage_trajectories_from_reconstruction(
-            supplemental.storage_odp.reconstruction,
-        )
-    end
-    seasonal = _prepare_isp_timeslice_schedules(
+    (; static_tables, edition_inputs, supplemental) = prepared
+    seasonal = _prepare_isp_seasonal_schedules(
         paths.traces_dir,
-        2024,
+        ISP24(),
         request,
         windows,
-        static_tables.network,
-        AREA_BY_BUS,
-    ) do calendar, schedule_start, schedule_end, boundaries
-        generator_pmax_events = _empty_identity_events(Float64)
-        if rate_generators
-            named_events = build_isp2024_generator_seasonal_pmax_events(
-                static_tables.generator.rows,
-                ratings,
-                calendar,
-                request.scenarios,
-                schedule_start,
-                schedule_end,
-            )
-            candidates = _thermal_candidate_seasonal_pmax_events(
-                static_tables.generator.rows,
-                supplemental.thermal_odp.properties,
-                edition_inputs.technology_seasonal_ratings,
-                calendar,
-                request.scenarios,
-                schedule_start,
-                schedule_end,
-                boundaries,
-            )
-            generator_pmax_events = _combine_identity_rows(named_events, candidates)
-        end
-        storage_pmax_events = nothing
-        if rate_storage
-            ess_retirements = DataFrame(
-                member_asset_key = String[],
-                scenario = Int[],
-                date = DateTime[],
-            )
-            member_events = _member_seasonal_pmax_events(
-                static_tables.storage.rows,
-                static_tables.storage.seasonal_members,
-                edition_inputs.named_seasonal_ratings,
-                ess_retirements,
-                calendar,
-                request.scenarios,
-                schedule_start,
-                schedule_end,
-                boundaries,
-            )
-            stock_events = _storage_stock_seasonal_pmax_events(
-                storage_stock,
-                edition_inputs.technology_seasonal_ratings,
-                Dict("BOTN - Cethana - 20h" => "BOTN - Cethana"),
-                AREA_BY_BUS,
-                calendar,
-                request.scenarios,
-                schedule_start,
-                schedule_end,
-                boundaries,
-            )
-            storage_pmax_events = _combine_identity_rows(member_events, stock_events)
-        end
-        return (; generator_pmax_events, storage_pmax_events)
+        static_tables,
+        AREA_BY_BUS;
+        candidates = manual_sources === nothing ? supplemental.thermal_odp.properties :
+                     nothing,
+        technology = edition_inputs.technology_seasonal_ratings,
+        member_ratings = edition_inputs.named_seasonal_ratings,
+        named_technologies = Dict("BOTN - Cethana - 20h" => "BOTN - Cethana"),
+    ) do calendar, scenarios, dstart, dend
+        build_isp2024_generator_seasonal_pmax_events(
+            static_tables.generator.rows,
+            edition_inputs.generator_seasonal_ratings,
+            calendar,
+            scenarios,
+            dstart,
+            dend,
+        )
     end
     vre_model =
         :Generator in request.assets ?
@@ -653,10 +471,6 @@ function prepare_isp_build(::Val{2024}, request::NamedTuple, windows::AbstractVe
     vre_retirements =
         vre_model === nothing ? Dict{Tuple{Int,String},DateTime}() :
         _isp_retirement_lookup(vre_model.retirements)
-    vre_capacity_by_fy =
-        vre_model === nothing ? Dict{Tuple{Int,String,Int},Float64}() :
-        vre_model.capacity_by_fy
-    vre_stations = vre_model === nothing ? nothing : vre_model.stations
     dsp = nothing
     ev = nothing
     hydro = nothing
@@ -670,6 +484,7 @@ function prepare_isp_build(::Val{2024}, request::NamedTuple, windows::AbstractVe
             edition_inputs.workbooks.inputs;
             scenarios = request.scenarios,
             reference_years = request.reftrace,
+            request.climate_factor_hydro_inflow,
         )
     end
     return merge(
@@ -677,304 +492,92 @@ function prepare_isp_build(::Val{2024}, request::NamedTuple, windows::AbstractVe
         (
             edition_inputs = merge(
                 edition_inputs,
-                (;
-                    dsp,
-                    ev,
-                    hydro,
-                    manual_sources,
-                    seasonal,
-                    vre_retirements,
-                    vre_capacity_by_fy,
-                    vre_stations,
-                ),
+                (; dsp, ev, hydro, manual_sources, seasonal, vre_retirements, vre_model),
             ),
         ),
     )
 end
 
 function bind_isp_projection_inputs(
-    ::Val{2024},
+    ::ISP24,
     prepared::NamedTuple,
     ts::ParseISPtimeStatic,
     artifacts::NamedTuple,
 )
-    edition_inputs = prepared.edition_inputs
-    schedule_static =
-        hasproperty(prepared.static_result, :source_ts) ? prepared.static_result.source_ts :
-        ts
-    demand_ids, subregions = demand_schedule_ids(schedule_static)
-    rooftop_ids = rooftop_schedule_ids(schedule_static, subregions)
-    dsp =
-        edition_inputs.dsp === nothing ? nothing :
-        merge(
-            edition_inputs.dsp,
-            (
-                allocations = reference_bus_allocations(schedule_static.bus),
-                der_ids = dsp_der_ids(schedule_static, prepared.static_tables.der.dsp_rows),
-            ),
-        )
-    ev =
-        edition_inputs.ev === nothing ? nothing :
-        _isp2024_bind_ev_inputs(edition_inputs.ev, schedule_static)
-    bound = merge(edition_inputs, (; schedule_static, demand_ids, rooftop_ids, dsp, ev))
-    hasproperty(prepared.static_result, :manual_history) &&
-        (bound = merge(bound, (manual_history = prepared.static_result.manual_history,)))
-    edition_inputs.hydro === nothing || (
-        bound = merge(
-            bound,
-            (
-                hydro = _isp2024_bind_hydro_inflow_inputs(
-                    edition_inputs.hydro,
-                    schedule_static,
-                ),
-            ),
-        )
-    )
+    source = get(prepared.static_result, :source_ts, ts)
+    bound = _bind_isp_schedules(ISP24(), prepared, source)
+    if hasproperty(prepared.static_result, :manual_history)
+        bound = merge(bound, (manual_history = prepared.static_result.manual_history,))
+    end
     return merge(prepared, (; ts, artifacts, edition_inputs = bound))
 end
 
-function prepare_isp_window_inputs(
-    ::Val{2024},
-    prepared::NamedTuple,
-    window::NamedTuple,
-    request::NamedTuple,
-    reference_year::Integer,
-)
-    edition_inputs = prepared.edition_inputs
-    inputs = edition_inputs.seasonal[reference_year]
-    ts = edition_inputs.schedule_static
-    artifacts = prepared.artifacts
-    histories = prepared.histories
-    scenarios = Set(request.scenarios)
-    selected(rows) = rows[in.(rows.scenario, Ref(scenarios)), :]
-    generator = if :Generator in request.assets
-        static_counts = Dict(row.id_gen => row.n for row in eachrow(ts.gen))
-        initial = Dict(
-            key => get(histories.generator_initial_n, key, static_counts[id]) for
-            (key, id) in artifacts.generator_ids
-        )
-        n_events =
-            project_event_scope(selected(histories.generator_events), window, initial)
-        pmax_events = _window_generator_events(
-            selected(inputs.generator_pmax_events),
-            ts.gen,
-            artifacts.generator_ids,
-            window.dstart,
-            window.dend,
-            :pmax,
-        )
-        capacity_events = _window_generator_events(
-            selected(histories.generator_capacity_events),
-            ts.gen,
-            artifacts.generator_ids,
-            window.dstart,
-            window.dend,
-            :capacity,
-        )
-        (; n_events, pmax_events, capacity_events)
-    else
-        (
-            n_events = _empty_identity_events(),
-            pmax_events = _empty_identity_events(Float64),
-            capacity_events = _empty_identity_events(Float64),
-        )
-    end
-    line =
-        :Line in request.assets ?
-        _isp2024_line_capacity_events(
-            prepared.static_tables.network,
-            request.scenarios,
-            window.dstart,
-            window.dend,
-            inputs.line_resolver,
-        ) : _empty_line_capacity_events()
-    trajectories = _empty_ess_trajectory_rows()
-    capacity_keys = Set{String}()
-    if :ESS in request.assets
-        capacity_keys = Set(String.(edition_inputs.storage_trajectories.asset_key))
-        coordinated = _build_isp2024_vpp_trajectories(
-            window.problem,
-            edition_inputs.core_outlooks.storage_capacity,
-            edition_inputs.core_outlooks.storage_energy,
-            edition_inputs.vpp_properties.max_soc,
-        )
-        full_trajectories =
-            vcat(coordinated, edition_inputs.storage_trajectories; cols = :union)
-        trajectories = seed_ess_trajectory_window_starts(
-            slice_ess_trajectories(full_trajectories, window.dstart, window.dend),
-            full_trajectories,
-            ts.ess,
-            request.scenarios,
-            window.dstart;
-            asset_keys = capacity_keys,
-        )
-    end
-    seasonal =
-        inputs.storage_pmax_events !== nothing ?
-        project_event_scope(selected(inputs.storage_pmax_events), window, 0.0) :
-        _empty_identity_events(Float64)
-    storage = (
-        pmax_events = seasonal,
-        capacity_events = _empty_identity_events(Float64),
-        n_events = project_event_scope(
-            selected(histories.ess_events),
-            window,
-            # ISP 2024 ESS event keys mix names and aliases, so map them through `ess_ids`.
-            let counts = Dict(Int(row.id_ess) => Int(row.n) for row in eachrow(ts.ess))
-                Dict(key => counts[Int(id)] for (key, id) in artifacts.ess_ids)
-            end,
-        ),
-        trajectories = trajectories,
-        capacity_trajectories = filter(row -> row.asset_key in capacity_keys, trajectories),
+function _isp_ess_trajectories(::ISP24, inputs, window)
+    coordinated = _build_isp2024_vpp_trajectories(
+        window.problem,
+        inputs.core_outlooks.storage_capacity,
+        inputs.core_outlooks.storage_energy,
+        inputs.vpp_properties.max_soc,
     )
-    # Inflow follows the reference year, so `prepare_isp_weather` builds it.
-    hydro = (
-        generator = schema_to_dataframe(MOD_GEN_INFLOW),
-        storage = schema_to_dataframe(MOD_ESS_INFLOW),
-    )
-    dsp =
-        !(:DER in request.assets) || edition_inputs.dsp === nothing ? nothing :
-        prepare_dsp_window_inputs(
-            edition_inputs.dsp.availability,
-            edition_inputs.dsp.allocations,
-            edition_inputs.dsp.der_ids,
-            edition_inputs.dsp.dates,
-            window;
-            scenarios = request.scenarios,
-        )
-    return (; line, generator, storage, dsp, ev = edition_inputs.ev, hydro)
-end
-
-"""Build one window's Generator and ESS inflow for `reference_year`, or `nothing` when no
-inflow table is selected or no hydro inputs were read."""
-function _isp2024_weather_hydro(edition_inputs, request, reference_year, window)
-    edition_inputs.hydro === nothing && return nothing
-    generator_selected = :gen_inflow in request.effective_tables
-    storage_selected = :ess_inflow in request.effective_tables
-    generator_selected || storage_selected || return nothing
-    ts = edition_inputs.schedule_static
     return (
-        generator = generator_selected ?
-                    build_isp2024_generator_hydro_inflow(
-            window.problem,
-            ts,
-            edition_inputs.hydro;
-            reference_year,
-        ) : nothing,
-        storage = storage_selected ?
-                  build_isp2024_ess_hydro_inflow(
-            window.problem,
-            ts,
-            edition_inputs.hydro;
-            reference_year,
-        ) : nothing,
+        trajectories = vcat(coordinated, inputs.storage_trajectories; cols = :union),
+        capacity_keys = Set(String.(inputs.storage_trajectories.asset_key)),
     )
 end
 
-function prepare_isp_weather(
-    ::Val{2024},
-    prepared::NamedTuple,
-    request::NamedTuple,
-    reference_year::Integer,
-    window::NamedTuple,
-    poe::Integer,
+function _window_generator_counts(::ISP24, prepared)
+    counts = Dict(
+        row.id_gen => row.n for row in eachrow(prepared.edition_inputs.schedule_static.gen)
+    )
+    return Dict(
+        key => get(prepared.histories.generator_initial_n, key, counts[id]) for
+        (key, id) in prepared.artifacts.generator_ids
+    )
+end
+
+function _window_line_events(::ISP24, prepared, scenarios, window, resolver)
+    (; lines, investments) = prepared.static_tables.network
+    return build_line_capacity_schedule_events(
+        vcat(String.(lines.line_key), String.(investments.line_key)),
+        scenarios,
+        window.dstart,
+        window.dend,
+        resolver,
+    )
+end
+
+function _isp_weather_profiles(
+    ::ISP24,
+    prepared,
+    request,
+    reference_year,
+    window,
+    poe,
+    generator_selected,
 )
-    edition_inputs = prepared.edition_inputs
-    paths = edition_inputs.paths
-    demand = DataFrame()
-    rooftop = DataFrame()
-    utility = (;)
+    inputs = prepared.edition_inputs
     source_groups = something(get(prepared, :demand_source_groups, nothing), Dict())
-    generator_selected =
-        poe == first(request.effective_poes) && :Generator in request.assets
-    if :dem_load in request.effective_tables
-        demand = _isp2024_normalized_profiles(
-            paths.traces_dir,
-            ISP24_OPERATIONAL_DEMAND_TRACE_SOURCE,
-            reference_year,
-            poe;
-            scenario_ids = request.scenarios,
-            target_years = window.calendar_years,
-            source_groups,
-        )
-    end
-    if generator_selected
-        rooftop = _isp2024_normalized_profiles(
-            paths.traces_dir,
-            ISP24_DISTRIBUTED_PV_TRACE_SOURCE,
-            reference_year,
-            poe;
-            rooftop = true,
-            scenario_ids = request.scenarios,
-            target_years = window.calendar_years,
-            source_groups,
-        )
-        config = ParseISPtimeConfig()
-        config.problem = window.problem
-        utility = _isp2024_normalized_utility_vre_inputs(
-            config,
-            prepared.artifacts.generator_ids,
-            paths,
-            edition_inputs.workbooks.inputs,
-            reference_year,
-            edition_inputs.core_outlooks;
-            existing_capacity_by_fy = edition_inputs.vre_capacity_by_fy,
-            stations = edition_inputs.vre_stations,
-        )
-    end
-    return (
-        capacity_enabled = generator_selected,
-        demand_profile = demand,
-        rooftop_profiles = rooftop,
-        rooftop_capacity = generator_selected ?
-                           rooftop_pv_capacity_targets(
-            edition_inputs.core_outlooks.capacity,
-            ISP24_ROOFTOP_PV_CORE_TECHNOLOGY,
-        ) : DataFrame(),
-        utility_vre = utility,
-        hydro = poe == first(request.effective_poes) ?
-                _isp2024_weather_hydro(edition_inputs, request, reference_year, window) :
-                nothing,
-    )
-end
-
-function _isp2024_normalized_utility_vre_inputs(
-    tc::ParseISPtimeConfig,
-    generator_ids::AbstractDict,
-    paths::NamedTuple,
-    inputs_workbook::ISP2024InputsWorkbook,
-    refyear::Integer,
-    core_outlooks;
-    existing_capacity_by_fy::AbstractDict,
-    stations::AbstractDataFrame,
-)
-    normalized = [
-        _isp2024_normalize_utility_vre(
-            tc.problem,
-            inputs_workbook,
-            paths.traces_dir;
-            config...,
-            refyear,
-            stations,
-        ) for
-        config in (_ISP24_UTILITY_VRE_CONFIG.solar, _ISP24_UTILITY_VRE_CONFIG.wind)
-    ]
-    aggregate_ids = _utility_vre_aggregate_ids(generator_ids)
-    targets = _isp2024_vre_targets(
-        core_outlooks,
-        read_xlsx_with_header(inputs_workbook, ISP24_RENEWABLE_ENERGY_ZONES_SOURCE),
-        aggregate_ids,
-        sort!(unique(Int.(tc.problem.scenario))),
+    profiles(source; rooftop = false) = _isp2024_demand_profiles(
+        inputs.paths.traces_dir,
+        source,
+        reference_year,
+        poe;
+        rooftop,
+        scenario_ids = request.scenarios,
+        target_years = window.calendar_years,
+        source_groups,
     )
     return (
-        aggregate_ids = aggregate_ids,
-        existing_assets = vcat(
-            (n.existing_assets for n in normalized)...;
-            cols = :setequal,
-        ),
-        existing_capacity_by_fy = existing_capacity_by_fy,
-        subregion_targets = targets.subregion_targets,
-        rez_targets = targets.rez_targets,
-        profiles = vcat((n.profiles for n in normalized)...; cols = :setequal),
+        demand_profile = :dem_load in request.effective_tables ?
+                         profiles(ISP24_OPERATIONAL_DEMAND_TRACE_SOURCE) : DataFrame(),
+        rooftop_profiles = generator_selected ?
+                           profiles(ISP24_DISTRIBUTED_PV_TRACE_SOURCE; rooftop = true) :
+                           DataFrame(),
+        utility_vre = generator_selected ?
+                      _isp2024_normalized_utility_vre_inputs(
+            prepared,
+            window.problem,
+            reference_year,
+        ) : (;),
     )
 end

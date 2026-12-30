@@ -23,7 +23,7 @@ const ISP26_REFTRACE5000_FAMILIES = (
     load_subtractor = (clock = nothing, mode = :official),
 )
 
-_isp_reftrace(::Val{2026}) = (
+_isp_reftrace(::ISP26) = (
     reference_year = 5000,
     first_financial_year = 2025,
     last_financial_year = nothing,

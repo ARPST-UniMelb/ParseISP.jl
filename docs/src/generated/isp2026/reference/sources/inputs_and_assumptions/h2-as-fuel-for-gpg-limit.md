@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`H2 as fuel for GPG Limit`. Maximum fuel limit applied to hydrogen for GPG.
+The `H2 as fuel for GPG Limit` worksheet gives the most hydrogen that gas-fired generators can burn, in million tonnes (Mt) per year.
+Only Accelerated Transition has limits above 0, because AEMO considers hydrogen as a fuel for these generators only in that scenario ([2025 IASR, p. 74](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=74)).
+The limits start in FY2030–31, or in FY2032–33 in Tasmania, and the highest is 0.055 Mt in Victoria.
+[`Hydrogen demand - Domestic`](hydrogen-demand-domestic.md) already includes this hydrogen, so adding it counts it twice (`H2 as fuel for GPG Limit!B4`).
 
 
 ## How it is read
 
 ### Maximum hydrogen consumption as a fuel for GPG (Mt of H2/annum) by region, scenario and financial year
 
-Table set ranges: title `H2 as fuel for GPG Limit!B2:AG2`; notes `H2 as fuel for GPG Limit!B3:AG4`; table `H2 as fuel for GPG Limit!B6:AG21`.
+The table is in `H2 as fuel for GPG Limit!B6:AG21`, its title is in `B2:AG2`, and its notes are in `B3:AG4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

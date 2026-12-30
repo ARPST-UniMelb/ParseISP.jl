@@ -6,34 +6,18 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Gas, Liquid fuel, H2 price`. Fuel price for each gas and liquid fuel generator.
+The `Gas, Liquid fuel, H2 price` worksheet gives AEMO's price forecasts for natural gas, liquid fuel, hydrogen, and biomethane, in real 2023 dollars per GJ.
+The gas prices of generators include pipeline transport ([2023 IASR, p. 117](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=117)).
+One liquid fuel price applies to all stations.
+The gas prices of generators do not include the biomethane that AEMO assumes in the gas network, which [Fuel Price Summary](fuel-price-summary.md) adds.
+`Electrification alternatives`, in the hydrogen and biomethane tables, is a sensitivity and not one of the three scenarios ([2023 IASR, p. 67](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=67)).
 
 
 ## How it is read
 
-### Gas-price description
-
-Text source ranges: title `Gas, Liquid fuel, H2 price!B2:B2`; notes `Gas, Liquid fuel, H2 price!B3:E4`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-gas_liquid_fuel_h2_price_description_title =
-    read_source_range("Gas, Liquid fuel, H2 price", "B2:B2");
-gas_liquid_fuel_h2_price_description_notes = [
-    read_source_range("Gas, Liquid fuel, H2 price", cell_range) for cell_range in ["B3:E4"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Consultant scenario mapping
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!G3:L3`; notes none; table `Gas, Liquid fuel, H2 price!G4:L7`.
+The table is in `Gas, Liquid fuel, H2 price!G4:L7`, and its title is in `G3:L3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -63,26 +47,9 @@ consultant scenario mapping: 2 rows × 4 columns [Gas, Liquid fuel, H2 price!G4:
 | Hydrogen price scenario | - | - | Hydrogen Export |
 
 
-### Gas powered generation fuel costs
-
-Text source ranges: title `Gas, Liquid fuel, H2 price!B7:E7`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-gas_liquid_fuel_h2_price_gpg_title_title =
-    read_source_range("Gas, Liquid fuel, H2 price", "B7:E7");
-````
-
-```@raw html
-</details>
-```
-
 ### Gas powered generation fuel costs (\$/GJ, real July 2023 dollars) — Step Change
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B9:B9`; notes `Gas, Liquid fuel, H2 price!B2:B4`, `Gas, Liquid fuel, H2 price!B7:E7`; table `Gas, Liquid fuel, H2 price!B10:AI59`.
+The table is in `Gas, Liquid fuel, H2 price!B10:AI59`, its title is in `B9`, and its notes are in `B2:B4` and `B7:E7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -121,7 +88,7 @@ Gas powered generation fuel costs (\$/GJ, real July 2023 dollars) — Step Chang
 
 ### Gas powered generation fuel costs (\$/GJ, real July 2023 dollars) — Progressive Change
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B61:B61`; notes `Gas, Liquid fuel, H2 price!B2:B4`, `Gas, Liquid fuel, H2 price!B7:E7`; table `Gas, Liquid fuel, H2 price!B62:AI111`.
+The table is in `Gas, Liquid fuel, H2 price!B62:AI111`, its title is in `B61`, and its notes are in `B2:B4` and `B7:E7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -160,7 +127,7 @@ Gas powered generation fuel costs (\$/GJ, real July 2023 dollars) — Progressiv
 
 ### Gas powered generation fuel costs (\$/GJ, real July 2023 dollars) — Green Energy Exports
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B113:B113`; notes `Gas, Liquid fuel, H2 price!B2:B4`, `Gas, Liquid fuel, H2 price!B7:E7`; table `Gas, Liquid fuel, H2 price!B114:AI163`.
+The table is in `Gas, Liquid fuel, H2 price!B114:AI163`, its title is in `B113`, and its notes are in `B2:B4` and `B7:E7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -197,30 +164,9 @@ Gas powered generation fuel costs (\$/GJ, real July 2023 dollars) — Green Ener
 | Darling Downs | Green Energy Exports | 12.8717 | 12.6786 | 12.3826 | 11.0883 | 8.8968 | 7.8968 | 7.8968 | 7.8968 | 7.8968 | 7.8968 | 8.0218 | 8.1468 | 8.1468 | 8.1468 | 8.1468 | 8.2718 | 8.3968 | 8.3968 | 8.5218 | 8.6468 | 8.6468 | 8.6468 | 8.6468 | 8.6468 | 8.6468 | 8.6468 | 8.6468 | 8.6468 | 8.6468 | 8.6468 | 8.6468 | 8.6468 |
 
 
-### Industrial fuel costs
-
-Text source ranges: title `Gas, Liquid fuel, H2 price!B167:B167`; notes `Gas, Liquid fuel, H2 price!B168:B168`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-gas_liquid_fuel_h2_price_text_01_title =
-    read_source_range("Gas, Liquid fuel, H2 price", "B167:B167");
-gas_liquid_fuel_h2_price_text_01_notes = [
-    read_source_range("Gas, Liquid fuel, H2 price", cell_range) for
-    cell_range in ["B168:B168"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Industrial fuel costs (\$/GJ, real July 2023 dollars) — Step Change
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B170:B170`; notes `Gas, Liquid fuel, H2 price!B2:B4`, `Gas, Liquid fuel, H2 price!B167:B168`; table `Gas, Liquid fuel, H2 price!B171:AI177`.
+The table is in `Gas, Liquid fuel, H2 price!B171:AI177`, its title is in `B170`, and its notes are in `B2:B4` and `B167:B168`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -255,7 +201,7 @@ Industrial fuel costs (\$/GJ, real July 2023 dollars) — Step Change: 6 rows ×
 
 ### Industrial fuel costs (\$/GJ, real July 2023 dollars) — Progressive Change
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B179:B179`; notes `Gas, Liquid fuel, H2 price!B2:B4`, `Gas, Liquid fuel, H2 price!B167:B168`; table `Gas, Liquid fuel, H2 price!B180:AI186`.
+The table is in `Gas, Liquid fuel, H2 price!B180:AI186`, its title is in `B179`, and its notes are in `B2:B4` and `B167:B168`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -290,7 +236,7 @@ Industrial fuel costs (\$/GJ, real July 2023 dollars) — Progressive Change: 6 
 
 ### Industrial fuel costs (\$/GJ, real July 2023 dollars) — Green Energy Exports
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B188:B188`; notes `Gas, Liquid fuel, H2 price!B2:B4`, `Gas, Liquid fuel, H2 price!B167:B168`; table `Gas, Liquid fuel, H2 price!B189:AI195`.
+The table is in `Gas, Liquid fuel, H2 price!B189:AI195`, its title is in `B188`, and its notes are in `B2:B4` and `B167:B168`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -323,30 +269,9 @@ Industrial fuel costs (\$/GJ, real July 2023 dollars) — Green Energy Exports: 
 | Sydney | Green Energy Exports | 11.214 | 11.0851 | 10.7687 | 9.6965 | 7.8977 | 7.1635 | 7.3194 | 7.2344 | 7.1103 | 7.1432 | 7.2607 | 7.2981 | 7.3838 | 7.4896 | 7.5373 | 7.603 | 7.7188 | 7.8581 | 8.1028 | 8.2989 | 8.4034 | 8.4785 | 8.5253 | 8.616 | 8.7443 | 8.8576 | 8.9186 | 8.9999 | 9.0982 | 9.1976 | 9.298 | 9.3995 |
 
 
-### Liquid fuel price (\$/GJ, real 2023 dollars)
-
-Text source ranges: title `Gas, Liquid fuel, H2 price!B199:B199`; notes `Gas, Liquid fuel, H2 price!B200:B200`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-gas_liquid_fuel_h2_price_text_02_title =
-    read_source_range("Gas, Liquid fuel, H2 price", "B199:B199");
-gas_liquid_fuel_h2_price_text_02_notes = [
-    read_source_range("Gas, Liquid fuel, H2 price", cell_range) for
-    cell_range in ["B200:B200"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Liquid fuel price (\$/GJ, real 2023 dollars) — All modelling scenarios
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B202:B202`; notes `Gas, Liquid fuel, H2 price!B199:B200`; table `Gas, Liquid fuel, H2 price!B203:AI207`.
+The table is in `Gas, Liquid fuel, H2 price!B203:AI207`, its title is in `B202`, and its notes are in `B199:B200`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -379,7 +304,7 @@ Liquid fuel price (\$/GJ, real 2023 dollars) — All modelling scenarios: 4 rows
 
 ### Hydrogen price (\$/GJ, real 2023 dollars)
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B211:B211`; notes `Gas, Liquid fuel, H2 price!B212:B212`; table `Gas, Liquid fuel, H2 price!B214:AI218`.
+The table is in `Gas, Liquid fuel, H2 price!B214:AI218`, its title is in `B211`, and its notes are in `B212`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -412,7 +337,7 @@ Hydrogen price (\$/GJ, real 2023 dollars): 4 rows × 34 columns [Gas, Liquid fue
 
 ### Biomethane price (\$/GJ, real 2023 dollars)
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B221:B221`; notes `Gas, Liquid fuel, H2 price!B222:B222`; table `Gas, Liquid fuel, H2 price!B224:AI228`.
+The table is in `Gas, Liquid fuel, H2 price!B224:AI228`, its title is in `B221`, and its notes are in `B222`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
