@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Summary Mapping`. Master look-up table for generator, storage, and electrolyser assets.
+# The `Summary Mapping` worksheet lists the identifiers, technology, location, status, and worksheet lookup keys of generators, storage, consumer energy resources, and new entrant electrolysers.
+# AEMO's capacity outlook model gave several committed and anticipated batteries the fixed operating cost of another duration, and this worksheet has the corrected durations (`Summary Mapping!C733`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +21,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Existing, committed, and anticipated asset mapping
 #
-# Table set ranges: title `B2:AF2`; notes `B733:AF733`; table `B4:AF732`.
+# The table is in `Summary Mapping!B4:AF732`, its title is in `B2:AF2`, and its notes are in `B733:AF733`.
 
 
 summary_mapping_existing_committed_and_anticipated_asset_mapping = parse_table_set(
@@ -36,7 +37,7 @@ show_table(summary_mapping_existing_committed_and_anticipated_asset_mapping)
 
 # ### Consumer energy resource mapping
 #
-# Table set ranges: title `B734:AF734`; notes none; data `B737:AF786` with shared header `B4:AF6`.
+# The data is in `Summary Mapping!B737:AF786`, its header is in `B4:AF6`, and its title is in `B734:AF734`.
 
 
 summary_mapping_consumer_energy_resource_mapping = parse_table_set(
@@ -53,7 +54,7 @@ show_table(summary_mapping_consumer_energy_resource_mapping)
 
 # ### New entrant asset mapping
 #
-# Table set ranges: title `B790:AF790`; notes none; data `B793:AF1316` with shared header `B4:AF6`.
+# The data is in `Summary Mapping!B793:AF1316`, its header is in `B4:AF6`, and its title is in `B790:AF790`.
 
 
 summary_mapping_new_entrant_asset_mapping = parse_table_set(
@@ -70,7 +71,7 @@ show_table(summary_mapping_new_entrant_asset_mapping)
 
 # ### New entrant electrolyser mapping
 #
-# Table set ranges: title `B1319:AF1319`; notes none; data `B1322:AF1381` with shared header `B4:AF6`.
+# The data is in `Summary Mapping!B1322:AF1381`, its header is in `B4:AF6`, and its title is in `B1319:AF1319`.
 
 
 summary_mapping_new_entrant_electrolyser_mapping = parse_table_set(
@@ -87,7 +88,8 @@ show_table(summary_mapping_new_entrant_electrolyser_mapping)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `read_isp2026_generator_summary_mapping`.
+# The named-asset and new-entrant sections give the identities, locations, and classifications of the assets in `Generator` and `ESS`.
+# They also link each asset to its parameter rows in the other worksheets ([Existing generation and storage](../../../../shared/source-material/existing-generation-and-storage.md)).
 
 # ## Where to go next
 #

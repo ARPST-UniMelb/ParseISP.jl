@@ -6,16 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Regional Build Costs Summary`. Summary (calculated) of regional build costs for a selectable scenario / technology.
+The `Regional Build Costs Summary` worksheet gives the [build cost](build-costs.md) of a selected technology in each place, already multiplied by its [locational cost factor](locational-cost-factors.md).
+AEMO's file has large-scale solar PV in Step Change selected.
+The cost of another technology or scenario is its cost in `Build costs` multiplied by its factor in `Locational Cost Factors`.
+The costs leave out the grid connection, system strength, and the reduction for auxiliary load that AEMO applies in [New Entrant Data Summary](new-entrant-data-summary.md) (`Regional Build Costs Summary!B3`).
 
 
 ## How it is read
 
 ### Build-cost selection
 
-Records the scenario and technology controls used by the regional build-cost summary.
-
-Table set ranges: title `Regional Build Costs Summary!B7:C7`; notes none; table `Regional Build Costs Summary!B9:C10`.
+The table is in `Regional Build Costs Summary!B9:C10`, and its title is in `B7:C7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -45,9 +46,7 @@ Build-cost selection: 1 rows × 2 columns [Regional Build Costs Summary!B9:C10]
 
 ### Regional build costs (\$/kW, real 2025 dollars) for the saved drop-down selection (B10:C10)
 
-Summarises regional build costs after locational cost factors are applied.
-
-Table set ranges: title `Regional Build Costs Summary!B2:B2`; notes `Regional Build Costs Summary!B3:B4`; table `Regional Build Costs Summary!B12:AJ75`.
+The table is in `Regional Build Costs Summary!B12:AJ75`, its title is in `B2`, and its notes are in `B3:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

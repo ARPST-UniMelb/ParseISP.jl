@@ -15,7 +15,7 @@ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
 ```
 
-The root environment contains ParseISP and its runtime and test dependencies.
+The root environment contains ParseISP and its runtime dependencies, and `test/Project.toml` lists the packages that the tests use.
 `docs/Project.toml` is a separate environment for Documenter, Literate, plotting, workbook inspection, and documentation tests.
 Its committed source override resolves ParseISP from the same checkout:
 
@@ -24,15 +24,15 @@ Its committed source override resolves ParseISP from the same checkout:
 ParseISP = {path = ".."}
 ```
 
-These are the local-maintainer environment defaults.
-The documentation scripts use the project selected when Julia starts and do not activate `docs/Project.toml` themselves.
-A separate environment with the required documentation dependencies can therefore be selected with `--project=<environment>`; `build_all.jl` and `render_changed.jl` preserve that active project when they start another documentation stage.
+`docs/make.jl` always activates and instantiates the `docs/` environment.
+The other documentation scripts use the project that Julia starts with, so `--project=<environment>` can select another environment that has the documentation dependencies.
+`build_all.jl` and `render_changed.jl` start the next script with the same project.
 
 The repository does not commit `Manifest.toml` files.
 Instantiate each environment from its `Project.toml`, and change dependency constraints only when dependencies are intentionally updated.
 After pulling commits that change dependencies in `Project.toml`, re-resolve an existing checkout with `julia --project=docs -e 'using Pkg; Pkg.resolve()'` (and the same for `--project=.`).
-The lightweight documentation check is data-free.
-Literate pages with `data_requirements` need the configured report, download, or generated-output roots described below.
+The documentation check, `docs/check.jl`, needs no ISP data.
+Literate pages that read AEMO's files or ParseISP's datasets need them in the [data folders](#data-folders-and-preflight) described below.
 
 To instantiate the documentation environment and build the site from the committed generated Markdown:
 
@@ -50,14 +50,20 @@ While iterating on Literate sources, re-render only the pages whose source chang
 julia --project=docs docs/render_changed.jl
 ```
 
-`render_changed.jl` resolves the changed `docs/literate/**/*.jl` files (staged, unstaged, or untracked, versus `HEAD`) to their registry page IDs and re-renders just those in place through `ParseISP_LITERATE_PAGES`.
-It reports changed documentation `.jl` files that are not registered page sources, including shared files under `docs/utils/`, since those can affect many pages.
-Run the full `docs/render_literate.jl` before committing regenerated Markdown; the changed-only path skips the whole-set completeness and atomic-replacement checks.
+`render_changed.jl` finds the `docs/literate/**/*.jl` files that differ from `HEAD` (staged, unstaged, or untracked) and renders only their pages, through `ParseISP_LITERATE_PAGES`.
+It lists other changed documentation `.jl` files, such as the shared files under `docs/utils/`, but does not render the pages that use them.
+Run the full `docs/render_literate.jl` before committing regenerated Markdown, because only a full render checks that the set of pages is complete and replaces all pages together.
 
 ## Prepare local data for complete regeneration
 
-Regenerating every published Literate page requires the referenced ISP report PDFs, extracted source assets, and generated datasets for both ISP editions.
-The REZ weather-grid and subregional network pages use NaturalEarth.jl's package cache for their country basemap. Its first render downloads the 1:50m data; subsequent renders reuse that cache. A site build from committed figures does not fetch the basemap.
+Regenerating every published Literate page needs AEMO's extracted files and the ParseISP datasets of both ISP editions, and the links of a local site open the downloaded report PDFs.
+The REZ weather-grid and subregional network pages draw their country basemap with NaturalEarth.jl.
+The first render downloads the 1:50m data to the package cache, and later renders use the cache.
+A site build from the committed figures does not need the basemap.
+A build downloads only the archives that it needs and unpacks only the files that its tables use, and `remove_trace_formats = [:zip, :csv]` then deletes the archives.
+Some pages also read other components of AEMO's regional demand traces, and the solar and wind traces of every reference year.
+The Source files pages also need the folders of the PLEXOS models and the sensitivity workbooks.
+The recipe therefore unpacks the complete archives first, and the builds use the unpacked files.
 Start Julia at the repository root with `julia --project=.` and run:
 
 ```julia
@@ -74,19 +80,33 @@ downloads_2026 = joinpath(repo, "data", "ISP26", "pisp-downloads")
 datasets_2026  = joinpath(repo, "data", "ISP26", "pisp-datasets")
 
 # Reports referenced by the documentation.
-ParseISP.download_ISP24_reports(
+ParseISP.download_reports(ISP24();
     outdir = reports_2024,
     overwrite = false,
 )
 
-ParseISP.download_ISP26_reports(
+ParseISP.download_reports(ISP26();
     outdir = reports_2026,
     overwrite = false,
 )
 
+# AEMO's complete archives. The builds below unpack only the files that their tables use.
+for (edition, manifest, data_root) in (
+    (ISP24(), ParseISP.ISP24_SOURCE_MANIFEST, downloads_2024),
+    (ISP26(), ParseISP.ISP26_SOURCE_MANIFEST, downloads_2026),
+)
+    ParseISP.download_assets(edition; outdir = data_root, overwrite = false)
+    ParseISP.ISPdatabuilder.extract_downloads(;
+        data_root,
+        manifest,
+        download_from_AEMO   = true,
+        remove_trace_formats = [:zip, :csv],
+    )
+end
+
 poe = [10, 50]
 target_years = [2030, 2035, 2040, 2041, 2042, 2045]
-ParseISP.build_ISP24_datasets(
+ParseISP.build_datasets(ISP24();
     downloadpath          = downloads_2024,
     poe                   = poe,
     reftrace              = [2017, 4006],
@@ -100,8 +120,8 @@ ParseISP.build_ISP24_datasets(
     save_auxiliary_csv    = true,
 )
 
-poe = [10, 50, 90]  # build_ISP26_datasets support POE 90
-ParseISP.build_ISP26_datasets(
+poe = [10, 50, 90]  # build_datasets(ISP26()) supports POE 90
+ParseISP.build_datasets(ISP26();
     downloadpath          = downloads_2026,
     poe                   = poe,
     reftrace              = [2017, 5000],
@@ -116,7 +136,7 @@ ParseISP.build_ISP26_datasets(
 )
 
 # REZ-resolution dataset for Step Change, POE 10, and reference year 2017.
-ParseISP.build_ISP26_datasets(
+ParseISP.build_datasets(ISP26();
     downloadpath          = downloads_2026,
     poe                   = [10],
     reftrace              = [2017],
@@ -129,9 +149,24 @@ ParseISP.build_ISP26_datasets(
     overwrite             = false,
     remove_trace_formats  = [:zip, :csv],
 )
+
+# Dataset with the 2024 ISP hydro climate factor, for POE 10 and reference year 2017.
+ParseISP.build_datasets(ISP26();
+    downloadpath                = downloads_2026,
+    poe                         = [10],
+    reftrace                    = [2017],
+    years                       = [2030, 2045],
+    output_root                 = joinpath(repo, "data", "ISP26", "pisp-datasets-hydro"),
+    write_csv                   = false,
+    write_arrow                 = true,
+    scenarios                   = [1, 2, 3],
+    climate_factor_hydro_inflow = true,
+    overwrite                   = false,
+    remove_trace_formats        = [:zip, :csv],
+)
 ```
 
-The 2024 ISP build writes the schedule used by the default documentation profile under `data/ISP24/pisp-datasets/ODP/ref4006/schedule-2030`, with the static tables consumed by the same profile shared directly under `data/ISP24/pisp-datasets/`.
+Each build writes its static tables to its `output_root`, such as `data/ISP24/pisp-datasets/`, and the schedules of each year to `ODP/ref<reftrace>/schedule-<year>` below it.
 The 2024 seasonal pmax tutorial reads the 2024 `schedule-2045` for storage retirement.
 The recipe writes Zstd-compressed Arrow outputs and keeps only the Parquet copy of each source trace.
 Downloaded and generated files remain under `data/`, which is ignored by Git.
@@ -159,12 +194,12 @@ Local data are required for complete Literate regeneration, but not for a site b
 | `docs/src/quickstart.md` | Package-user installation, a first build of the latest edition, output checks, and next steps. |
 | `docs/src/contributing.md` | Contributor workspace setup, package and documentation tests, and documentation-change checks. |
 | `docs/src/editions/` | Edition overviews, "New in" pages, preprocessing workflows, and the source-material, output-model, trace, and seasonal pages. |
-| `docs/src/concepts.md` | Edition-neutral explanation of the asset, scenario, trace, and static/schedule model. |
-| `docs/src/assumptions.md` | Edition-neutral modelling scope, caveats, validation responsibilities, and external checks. |
-| `docs/src/api.md` | Public 2024 ISP build and source-acquisition API boundary. |
-| `docs/literate/shared/source_material/` | Edition-neutral source documentation organised by subject. |
+| `docs/src/concepts.md` | How the tables, assets, scenarios, and traces of a dataset fit together, described for the latest edition. |
+| `docs/src/assumptions.md` | Limits on what a study can conclude from the tables, described for the latest edition. |
+| `docs/src/api.md` | Public functions and options to download AEMO's files, build datasets, and read tables, for both editions. |
+| `docs/literate/shared/source_material/` | Pages about AEMO's source material, organised by subject. |
 | `docs/literate/isp2026/` and `docs/literate/isp2024/` | Executable reference, tutorial, validation, and analysis sources of each edition. |
-| `docs/config/source-material-coverage.toml` | Machine-readable ownership ledger for active source reads, parameter files, and mapping families. |
+| `docs/config/source-material-coverage.toml` | List of the source reads, parameter files, and mapping families of the 2024 ISP, each with the page that documents it. |
 | `docs/config/page-registry.toml` | Explicit list of page registry files under `docs/config/pages/`. |
 | `docs/config/pages/` | Explicit page declarations grouped by track and workbook. |
 | `docs/config/source-links.toml` | Local-to-public source-link registry used by the Documenter staging step. |
@@ -172,23 +207,23 @@ Local data are required for complete Literate regeneration, but not for a site b
 | `docs/utils/` | Reusable documentation build helpers and reference-catalogue utilities. |
 | `docs/workbook_helpers.jl` | `WorkbookDocs` module: real workbook access for the 2024 ISP and 2026 ISP inputs-and-assumptions sheet pages (title/note/table range reads, rendered as a row-truncated, horizontally scrollable data preview). Shared via `Main`, loaded once per render run. |
 | `docs/src/generated/` | Committed Markdown and extracted PNG figures installed from registered Literate pages. |
-| `docs/render_literate.jl` | Literate selection, profile resolution, data preflight, execution, and generated-output installation. |
+| `docs/render_literate.jl` | Literate selection, data preflight, execution, and generated-output installation. |
 | `docs/make.jl` | Target-specific source-link staging and Documenter site build. |
 
 `WorkbookDocs` renders cached calculated workbook values in reader-facing table previews.
 The Python workbook audits retain a formula view where source expressions matter: 2024 ISP parsing opens the workbook with `data_only=false`, while 2026 ISP parsing uses cached values and its discovery audit opens a separate `data_only=false` formula view.
-Do not treat a formula expression and its cached calculated value as a cross-language mismatch.
+A formula in a Python audit and its calculated value on a Julia page are therefore not a mismatch.
 
 ### Edition structure
 
 The site is written for the latest edition first.
 
-- Home, Quickstart, and the "Understand ParseISP and ISP data" pages are edition-neutral and use the latest edition in examples.
-- The latest edition's section follows them. Earlier editions sit under "Older editions", near the bottom of the navigation. When a new edition becomes the latest, its section takes the top place and the previous edition moves under "Older editions".
+- Home, Quickstart, and the "Understand ParseISP and ISP data" pages describe the latest edition, and link to an earlier edition's pages for its differences.
+- The latest edition's section follows them. Earlier editions are under "Older editions", near the bottom of the navigation. When a new edition becomes the latest, its section takes the top place and the previous edition moves under "Older editions".
 - Each edition after the first has one hand-written "New in <edition>" page, second in its section, that lists only what the edition adds, removes, or renames relative to the previous edition. It stays unchanged when a later edition arrives, and a later edition compares with its predecessor only. There is no page that compares more than two editions.
-- No shared page presents two editions side by side: no edition columns and no paired tables or prose. Edition facts live on edition pages.
-- Edition sections are symmetric. Each edition has the same overview sections, a preprocessing workflow, and a tutorial with the same title after the prefix for every tutorial subject that exists in that edition, so a new edition's section can start as a copy of the latest one.
-- Paired tutorials share their `nav_order`: 10 Reading inputs workbook tables, 20 Reading schedules, 25 Joining schedules to static tables, 30 Capacity, unit count, and seasonal pmax, 40 Rooftop PV in the Generator tables, and 50 Building a problem table.
+- No shared page presents two editions side by side: no edition columns and no paired tables or prose. Facts that are only about an earlier edition belong on the pages of that edition.
+- Edition sections are symmetric, so a new edition's section can start as a copy of the latest one. Each edition has the same overview sections, a preprocessing workflow, and a tutorial for every tutorial subject that exists in that edition. Tutorials about the same subject have the same title after the prefix.
+- Paired tutorials share their `nav_order`: 10 Reading inputs workbook tables, 20 Reading schedules, 25 Joining schedules to static tables, 30 Capacity, unit count, and seasonal pmax, 35 Operating cost from generated and sent-out energy, 40 Rooftop PV in the Generator tables, and 50 Building a problem table.
 
 ### Source-material page ownership
 
@@ -207,23 +242,32 @@ The site is written for the latest edition first.
 | Electric vehicles | `docs/literate/shared/source_material/electric_vehicles.jl` | `docs/src/generated/shared/source-material/electric-vehicles.md` |
 | Hydro inflows and energy constraints | `docs/literate/shared/source_material/hydro_inflows_and_energy_constraints.jl` | `docs/src/generated/shared/source-material/hydro-inflows-and-energy-constraints.md` |
 
-Each subject page explains the subject once, links the latest edition's worksheet pages, and says how ParseISP uses the subject. It reads no data, so its registry entry has `snapshot = false` and `data_requirements = []`. Edition-specific tables belong on each edition's worksheet and Source data pages.
+Each page except Coverage and ownership explains its subject once, links to the latest edition's worksheet pages, and says how ParseISP uses the subject.
+It reads no data, so its registry entry has `snapshot = false` and `data_requirements = []`.
+Edition-specific tables belong on each edition's worksheet and Source data pages.
 
 Edition pages that read sources resolve the canonical `ParseISP.SourceSpec`, derive the path with `ParseISP.source_path`, and read through the corresponding ParseISP source reader where one exists, or through explicit `XLSX.jl` access otherwise.
 `ParseISPDocUtils` receives already-read matrices or tables for documentation-specific preparation and presentation; it does not own workbook paths, worksheet names, cell ranges, or source-file discovery.
 
-### One reader tutorial per cross-cutting contract, plus per-edition validation
+### One tutorial for each rule that all tables share
 
-A behavioural contract that applies identically across every static/schedule asset class (Generator, ESS, Line, DER, Demand, hydro) gets one `tutorial`-kind page, not one page per class. The tutorial teaches the contract through whichever asset class tells it most clearly with real data; a reader who follows it understands every other class without ten near-duplicate pages to maintain.
+A rule that works the same way in the static tables and schedules of every kind of asset (Generator, ESS, Line, DER, Demand, and hydro) gets one `tutorial` page, not one page for each kind.
+The tutorial explains the rule with the kind of asset that shows it most clearly in real data, and a reader can then apply it to the others.
+This avoids ten pages that say almost the same.
 
-Confirming that the same contract actually holds for every other class is a separate concern from teaching it, and belongs in a `validation`-kind page instead, one per edition. A validation page is terse and assertion-driven: it walks each class's static and schedule tables against a real build and states pass/fail per class, without re-teaching the concept. It also distinguishes step-state schedules (installed count, capability trajectories, where "self-contained window" means seeding and carrying state) from dense time-series schedules (demand, VRE availability, hydro inflow, where the concept does not apply the same way); a dense series is recorded as such, not forced into a step-state frame it doesn't fit.
+A check that the other kinds of asset follow the rule belongs in the package tests under `test/`, not on a page.
 
-Both page kinds already exist in the registry (`kind = "tutorial"` / `"validation"`) and need no separate visibility mechanism: `status = "published"` for the reader-facing tutorial, and `status = "published"` or `"draft"` for a validation page depending on whether its evidence is meant for the public site or only for maintainers running local checks.
+### Paired studies and validation pages
+
+An `analysis` page answers a question that a reader has about the data, and its opening gives the answer. A `validation` page compares ParseISP's output or its source files with what they should contain, and its opening says what it compares.
+Each 2024 ISP page of these kinds has a 2026 ISP page with the same title after the prefix, and the two pages have the same sections where AEMO publishes the data for both editions. The 2026 ISP section can have more studies.
+A table of values that a worksheet page already shows is not a study. Put a useful fact about such a table on the worksheet page.
 
 ## Page registry
 
-Each `[[page]]` entry in a TOML file listed by `docs/config/page-registry.toml` describes one executable Literate page.
-The root registry lists its files explicitly, and each page declaration keeps all metadata fields explicit.
+`docs/config/page-registry.toml` lists the registry files, and each `[[page]]` entry in them describes one executable Literate page.
+An entry may leave out `data_requirements`, `related_reference_pages`, `workbook_id`, and `consumption`.
+Give the other fields for every page.
 The loader validates the combined page list, including metadata, source and output paths, navigation positions, related pages, registered sources, and generated Markdown.
 Navigation groups and page order follow page metadata, including `track`, `kind`, `data_layer`, `nav_order`, and `id`, not file-list order.
 
@@ -240,19 +284,22 @@ Navigation groups and page order follow page metadata, including `track`, `kind`
 | `status` | Publication and render selection state. |
 | `nav_order` | Position within a track and kind. |
 | `snapshot` | Whether the page describes a dated source or generated-data state. |
-| `data_requirements` | Typed local files or directories required before page execution. |
-| `related_reference_pages` | Static or generated pages defining the relevant package contract. |
+| `data_requirements` | Local files or folders that the page needs, each with its type. |
+| `related_reference_pages` | Pages that explain the tables or sources that the page uses. |
+| `workbook_id` | Workbook of a worksheet page. The navigation groups the pages of a workbook. |
+| `consumption` | Where ParseISP uses the worksheet: `static`, `schedule`, `static+schedule`, or `out-of-flow` for a worksheet that no table uses. |
 
 Use relative paths in registry metadata; paths that escape their declared root are rejected.
 The registry also rejects duplicate IDs, titles, outputs, and renderable `(track, kind, nav_order)` positions.
+The titles of worksheet pages need to be unique only within their workbook and track.
 
 ### Titles and navigation labels
 
-- A Literate page's first heading equals its registry `title`, in sentence case.
+- A Literate page's first heading equals its registry `title`, in sentence case, except on worksheet pages and on the overview page of each workbook, whose `title` is `Overview`.
 - Shared pages use a plain topic title with no edition prefix.
 - Edition pages start their title with `2024 ISP: ` or `2026 ISP: `. The prefix keeps titles unique across the site, and the navigation drops it inside the edition section.
-- Workbook sheet pages use AEMO's sheet name exactly, and their `nav_order` follows the workbook's sheet order.
-- A static page's label in `docs/utils/navigation.jl` equals the page's first heading.
+- The `title` of a worksheet page is AEMO's sheet name exactly, and only its heading has the edition prefix. Its `nav_order` follows the workbook's sheet order.
+- A static page's label in `docs/utils/navigation.jl` equals the page's first heading, without the edition when the page is inside an edition section. `Home` and the `Overview` of each edition are the exceptions.
 
 ### Status and selection
 
@@ -275,17 +322,17 @@ ParseISP_DOCS_TRACK=isp2024 julia --project=docs docs/render_literate.jl
 Render one known page by its registry ID with:
 
 ```sh
-ParseISP_LITERATE_PAGES=isp2024-historical-trace-years julia --project=docs docs/render_literate.jl
+ParseISP_LITERATE_PAGES=isp2026-solar-and-wind-by-reference-year julia --project=docs docs/render_literate.jl
 ```
 
 ### Edition-parallel raw-source documentation
 
-Each edition uses the same two executable page contracts:
+Each edition has the same two pages about AEMO's files:
 
-- `isp<edition>-source-data` records the reports, files, selections, keys, fields, and units;
-- `isp<edition>-source-files` checks that the downloaded sources hold every selected worksheet and folder, and lists the reference years of each trace family from the source manifest.
+- `isp<edition>-source-data` lists the reports, files, selections, keys, fields, and units.
+- `isp<edition>-source-files` checks that the downloaded files contain every selected worksheet and folder, and lists the reference years of each trace family from the source manifest.
 
-Render the pair after changing source definitions. For 2026 ISP:
+Render both pages after changing source definitions. For the 2026 ISP:
 
 ```sh
 ParseISP_LITERATE_PAGES=isp2026-source-data,isp2026-source-files \
@@ -296,38 +343,30 @@ ParseISP_LITERATE_PAGES=isp2026-source-data,isp2026-source-files \
 
 `isp2024` and `isp2026` pages are placed automatically, grouped by `kind` under their track's section.
 `edition_navigation` in `docs/utils/navigation.jl` adds each edition's hand-written Overview, "New in <edition>", and Preprocessing workflow pages, and `registry_navigation` places the latest edition first and earlier editions under "Older editions".
-Published `shared` pages in the `source-data` layer are placed automatically under "Understand ParseISP and ISP data" in registry order.
+Published `shared` pages are placed automatically under "Understand ParseISP and ISP data" in the order of `nav_order`: the `source-data` layer under "ISP source data", and the `pisp-dataset` layer under "ParseISP datasets".
 `docs/make.jl` fails if any published registry page is not reachable from the built navigation.
 
-## Edition profiles and data preflight
+## Data folders and preflight
 
-`docs/utils/edition_profiles.jl`, loaded through `ParseISPDocUtils`, centralises local roots and schedule defaults used by documentation rendering.
-Relative environment-variable values are resolved from the repository root.
+`docs/utils/edition_profiles.jl` sets the data folders for each edition, relative to the repository root:
 
-| Edition | Environment variable | Default |
+| Root | 2024 ISP | 2026 ISP |
 | --- | --- | --- |
-| 2024 ISP | `ParseISP_DOCS_ISP2024_REPORT_ROOT` | `data/ISP24/pisp-reports` |
-| 2024 ISP | `ParseISP_DOCS_ISP2024_DOWNLOAD_ROOT` | `data/ISP24/pisp-downloads` |
-| 2024 ISP | `ParseISP_DOCS_ISP2024_OUTPUT_ROOT` | `data/ISP24/pisp-datasets` |
-| 2024 ISP | `ParseISP_DOCS_ISP2024_REFTRACE_TAG` | `ref4006` |
-| 2024 ISP | `ParseISP_DOCS_ISP2024_SCHEDULE_TAG` | `schedule-2030` |
-| 2026 ISP | `ParseISP_DOCS_ISP2026_DOWNLOAD_ROOT` | `data/ISP26/pisp-downloads` |
-| 2026 ISP | `ParseISP_DOCS_ISP2026_REPORT_ROOT` | `data/ISP26/pisp-reports` |
-| 2026 ISP | `ParseISP_DOCS_ISP2026_OUTPUT_ROOT` | Unset unless explicitly configured. |
-| 2026 ISP | `ParseISP_DOCS_ISP2026_REFTRACE_TAG` | Unset unless explicitly configured. |
-| 2026 ISP | `ParseISP_DOCS_ISP2026_SCHEDULE_TAG` | Unset unless explicitly configured. |
+| `report` | `data/ISP24/pisp-reports` | `data/ISP26/pisp-reports` |
+| `download` | `data/ISP24/pisp-downloads` | `data/ISP26/pisp-downloads` |
+| `output` | `data/ISP24/pisp-datasets` | `data/ISP26/pisp-datasets` |
 
-A `data_requirements` item is an inline TOML table with `root`, `path`, and `type`; `download` and `output` requirements also need an `edition` that the page declares.
+A `data_requirements` item is an inline TOML table with `root`, `path`, and `type`.
+`report`, `download`, and `output` requirements also need an `edition` that the page declares.
 The allowed roots are `repo`, `report`, `download`, and `output`, while the allowed types are `file`, `directory`, and `path`.
 
 ```toml
 data_requirements = [{ root = "download", edition = "2024", path = "2024-isp-inputs-and-assumptions-workbook.xlsx", type = "file" }]
 ```
 
-Data-dependent shared pages declare edition-qualified report and download requirements. Their preflight is mandatory for a selected Literate render: provide the declared roots, render the selected page, and inspect the generated Markdown. An absent root is not skipped by selected-page rendering.
-
-Before any Literate page runs, the renderer resolves each selected requirement through the relevant edition profile and checks its type.
-The render plan prints selected page IDs, track and edition scope, resolved profiles, and resolved requirements.
+Before any Literate page runs, the renderer checks that every file and folder that the selected pages declare exists and has the declared type.
+The render stops when one is missing, also for a single selected page, so provide the declared files first and inspect the generated Markdown afterwards.
+The render plan prints the selected page IDs, their track and editions, the data folders, and the path of each requirement.
 
 ## Validation commands
 
@@ -335,8 +374,8 @@ Run checks from the repository root.
 
 | Lifecycle action | Command | Reads and writes | Local ISP data required? |
 | --- | --- | --- | --- |
-| Package tests | `julia --project=. -e 'using Pkg; Pkg.test()'` | Reads the package and root test environment; writes normal Julia caches and temporary test artefacts. | No for fixture-based checks; local source-root checks skip when configured material is absent. |
-| Documentation check | `julia --project=docs docs/check.jl` | Checks source-link routing plus Literate page selection and data preflight without loading ParseISP or building the site. | No. |
+| Package tests | `julia --project=. -e 'using Pkg; Pkg.test()'` | Reads the package and `test/Project.toml`; writes normal Julia caches and temporary test artefacts. | No for fixture-based checks; local source-root checks skip when configured material is absent. |
+| Documentation check | `julia --project=docs docs/check.jl` | Checks the table rows of the generated pages, the trace inventory of the source manifests, and the code for source links, page selection, data preflight, and the page registry, without building the site. | No. |
 | Literate render | `julia --project=docs docs/render_literate.jl` | Reads registered sources and their declared data requirements; writes committed generated Markdown and extracted PNG figures under `docs/src/generated/`. | Yes for selected data-dependent pages. |
 | Local-link site build | `julia --project=docs docs/make.jl` | Reads maintained and committed generated Markdown; writes `docs/.documenter-source/` and `docs/build/`. | No. |
 | Public-link site build | `ParseISP_DOCS_LINK_TARGET=public julia --project=docs docs/make.jl` | Reads source-link mappings and documentation sources; writes staged public-link pages and `docs/build/`. | No. |
@@ -371,8 +410,7 @@ julia --project=docs docs/build_all.jl
 
 `docs/make.jl` never executes Literate pages.
 It requires every published registry output to exist, stages `docs/src/` under `docs/.documenter-source/`, and builds the site under `docs/build/`.
-It does not resolve or evaluate `data_requirements`; it builds from committed
-generated Markdown and therefore does not require local source roots.
+It builds from the committed generated Markdown and does not look for the files in `data_requirements`, so it needs no local ISP data.
 
 ## Source links and validation
 
@@ -389,27 +427,30 @@ ParseISP_DOCS_LINK_TARGET=public julia --project=docs docs/make.jl
 
 ### Literate page structure
 
-Use two complementary structures for executable documentation:
+The code of a page has two parts:
 
-1. **Setup block** — keep dependencies, edition-profile source selection, path configuration, and reusable helper definitions reader-visible near the start of the page. Add only a trailing `nothing #hide` to suppress the setup block's meaningless return value; do not hide the setup itself.
-2. **Section-local executable narrative** — keep each section's source selection, transformation, and rendered evidence together under that section's heading. Do not compute every table in one early hidden block for later headings to reference.
+1. **The setup block**, near the start of the page, loads the packages, selects the sources and paths, and defines the helpers. Keep it visible to the reader, and hide only its last line, `nothing #hide`, which stops the block from printing a meaningless value.
+2. **The code of each section** selects, transforms, and shows the data of that section under its own heading. Do not compute every table in one hidden block at the start, because the reader then cannot see where a table comes from.
 
-`docs/literate/isp2024/validation/temperature_data_coverage.jl` is the local reference pattern.
+`docs/literate/isp2026/reference/demand_components.jl` is an example of both.
+
+To add or change a page:
 
 1. Choose the page's reader purpose, track, edition scope, and data layer.
-2. Add or update the Literate source and its registry entry together. Published `shared` source-data pages, `isp2024`, and `isp2026` pages are placed automatically by their registry metadata.
-3. Declare every direct local input through typed `data_requirements` instead of embedding untracked path assumptions in the renderer.
-4. Use the edition profile for source or output roots in edition-specific Literate pages.
+2. Add or update the Literate source and its registry entry together. Published pages are placed automatically by their registry metadata.
+3. Declare every local file or folder that the page reads in `data_requirements`, instead of assuming its path in the renderer.
+4. Build source and output paths from `working_directory`, as the other pages do.
 5. Render the affected page, inspect its Markdown and figures, then run the appropriate site and source-link checks.
 6. Update related reference pages whenever a source, output, mapping, or support boundary changes.
 
-Executable validation and analysis pages should keep reader-facing evidence and interpretation with the code that computes them.
-Keep executable page work in the registered source under `docs/literate/` or in a shared helper under `docs/`; do not route a page through a repository-external script.
+On validation and analysis pages, keep each result and its interpretation together with the code that computes it.
+Keep the code of a page in its registered source under `docs/literate/` or in a shared helper under `docs/`, and not in a script outside the repository.
 
 ### Tables
 
 During rendering, `docs/render_literate.jl` routes bare `AbstractDataFrame` cell outputs through `ParseISPDocUtils.markdown_table`, so standalone tutorial and study scripts can end a cell with a plain `DataFrame` and still publish Markdown pipe tables.
-`ParseISPDocUtils.markdown_table` keeps intraword underscores bare (such as `id_bus_from`) so committed Markdown stays readable and matches GitHub Flavored Markdown; `docs/utils/source_links.jl` escapes intraword underscores in table rows when `docs/make.jl` stages Markdown for Documenter, preventing Julia's `Markdown` parser from italicising `_bus_`.
+`ParseISPDocUtils.markdown_table` does not escape underscores inside a word, such as `id_bus_from`, so the committed Markdown stays readable and matches GitHub Flavored Markdown.
+When `docs/make.jl` stages the Markdown for Documenter, `docs/utils/source_links.jl` escapes these underscores in table rows, because Julia's `Markdown` parser would otherwise show `_bus_` in italics.
 Tokens with non-intraword underscores (leading, trailing, or punctuation-adjacent such as `WIND_*`) are wrapped in a code span so neither GitHub nor Documenter treats them as emphasis.
 Code spans, links, and autolinks in a cell stay as written, and a bare URL becomes an autolink.
 Use `column_labels` for a reader-facing header in place of a column name.
@@ -418,19 +459,26 @@ Use `ParseISPDocUtils.markdown_code_table` or `ParseISPDocUtils.code_cell(parts.
 
 ### Capability and coverage claims
 
-`src/` changes daily. Do not enumerate specific supported or not-yet-supported features, table names, or schedule series in reader-facing prose. A closed list goes stale on the next unrelated commit, in either direction: an "only supports X" claim breaks the moment Y is added, and a "does not yet support Y" claim breaks the moment someone adds it. Describe behaviour at the level of the entry point instead. Name the function to call and the kind of output it produces, and point to that function's own docstring or the real schema definition for the current, authoritative list rather than duplicating it in Markdown.
+Do not list the features, tables, or schedules that ParseISP supports, or does not support yet, in reader-facing text.
+A change in `src/` can make such a list wrong without anyone noticing: both "only supports X" and "does not yet support Y" become false when someone adds Y.
+Instead, name the function to call and the kind of output it gives, and link to the function's docstring or the schema definition, which have the current list.
+
+The only exception is a warning box that a maintainer asks for, titled `… not yet supported`. It says what ParseISP gives now, what goes wrong in a study, and where AEMO gives the value. The change that adds the data also deletes the box, so search the docs for `not yet supported` when you add an output.
 
 ## Implementation locations
 
 | Concern | Source location |
 | --- | --- |
-| 2024 ISP source download targets | `src/scrappers/ParseISP-scrapper-2024files.jl` |
-| 2024 ISP trace configuration | `src/scrappers/ParseISP-scrapper-traces.jl` |
-| 2026 ISP source-asset download targets | `src/scrappers/ParseISP-scrapper-2026files.jl` |
-| 2026 ISP report-download targets | `src/scrappers/ParseISP-scrapper-2026reports.jl` |
+| Download targets of AEMO's files | `src/scrappers/ParseISP-scrapper-2024files.jl` and `src/scrappers/ParseISP-scrapper-2026files.jl` |
+| Download targets of AEMO's reports | `src/scrappers/ParseISP-scrapper-2024reports.jl` and `src/scrappers/ParseISP-scrapper-2026reports.jl` |
+| Download pages of the traces, for both editions | `src/scrappers/ParseISP-scrapper-traces.jl` |
 | Static and schedule schemas | `src/datamodel/` |
 | Exported filename mapping | `src/utils/writing/ParseISPutils-writing.jl` |
-| 2024 ISP scenario, bus, area, and weather-year mappings | [`src/parameters/general2024ISP.jl`](https://github.com/ARPST-UniMelb/ParseISP.jl/blob/main/src/parameters/general2024ISP.jl) |
-| ISP parser include aggregator | [`src/ParseISPparsers.jl`](https://github.com/ARPST-UniMelb/ParseISP.jl/blob/main/src/ParseISPparsers.jl) |
-| 2024 ISP domain readers and transformations | `src/parsers/ParseISP-2024{network,generation,storage,traces,demand,hydro,ev}.jl` |
-| 2024 ISP source specifications | `src/source_specs/ParseISP-2024*.jl` |
+| Area IDs and names of both editions, and 2024 ISP buses and scenarios | [`src/parameters/general2024ISP.jl`](https://github.com/ARPST-UniMelb/ParseISP.jl/blob/main/src/parameters/general2024ISP.jl) |
+| 2026 ISP buses | `ISP26_BUS_CONVENTION` in `src/parsers/ParseISP-2026network.jl` |
+| 2026 ISP scenarios | `src/parameters/scenarios2026ISP.jl` |
+| Historical years in RefYear4006 and RefYear5000 | `src/parameters/reftrace2024ISP.jl` and `src/parameters/reftrace2026ISP.jl` |
+| List of the parser files, in load order | [`src/ParseISPparsers.jl`](https://github.com/ARPST-UniMelb/ParseISP.jl/blob/main/src/ParseISPparsers.jl) |
+| Readers and transformations | `src/parsers/ParseISP-2024*.jl` and `src/parsers/ParseISP-2026*.jl` |
+| Table builders of both editions | `src/parsers/ParseISP-output-*.jl` |
+| Source specifications | `src/source_specs/ParseISP-2024*.jl` and `src/source_specs/ParseISP-2026*.jl`, with the worksheets in `src/source_specs/isp2024/` and `src/source_specs/isp2026/` |

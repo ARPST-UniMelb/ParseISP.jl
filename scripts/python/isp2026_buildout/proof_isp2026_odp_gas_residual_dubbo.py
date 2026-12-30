@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ODP gas buildout — Dubbo residual attribution and timing proof
+# # 2026 ISP ODP gas buildout — Dubbo residual attribution and timing proof
 #
 # This is a focused companion to `proof_isp2026_odp_gas_residual.py`.
 #
@@ -109,7 +109,7 @@ DUBBO_FACTSHEET_URL = (
 
 
 def effective_commissioning_date(value) -> pd.Timestamp:
-    """Apply the ISP 2026 model boundary to a source commissioning date."""
+    """Apply the 2026 ISP model boundary to a source commissioning date."""
     return max(pd.Timestamp(value), ISP2026_MODEL_START)
 
 

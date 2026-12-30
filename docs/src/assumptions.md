@@ -1,84 +1,86 @@
 # Assumptions and scope
 
-ParseISP produces structured ISP datasets from configured inputs.
-It does not solve a power-system optimisation problem, validate the economic plausibility of the resulting case, or certify that every input matches AEMO's latest published revision.
+ParseISP converts AEMO's ISP files into input tables for power-system models, and does not run a model itself.
+The points below limit what a study can conclude from the tables.
+This page describes the 2026 ISP. The [2024 ISP overview](editions/isp2024.md#Output-conventions) gives the differences of the 2024 ISP.
 
-ParseISP provides a reproducible transformation from its configured ISP sources and mappings to a documented dataset.
-The user decides whether the resulting representation and assumptions are valid for a particular study.
+## Network
 
-## Package boundary
+Each ISP subregion is one bus, and the tables contain no network inside a subregion.
+AEMO chose the subregions as parts of the network "that allow free-flowing energy through the transmission elements" ([2025 ISP Methodology, p. 13](../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=13)).
+Each `Line` row is a corridor between two subregions, or an option to expand one.
+A study of local congestion, voltage, or AC power flow needs a more detailed network.
 
-`build_ISP26_datasets` and `build_ISP24_datasets` download or read the ISP inputs, apply ParseISP's parsing and mapping rules, and write static and time-varying tables.
-The package does not run economic dispatch, security-constrained unit commitment, capacity expansion, production-cost modelling, or power flow.
+!!! warning "Transmission limits of renewable energy zones (REZs) are not yet supported"
+    These limits "represent the maximum generation that can be dispatched at any point in time within a REZ" ([2025 ISP Methodology, p. 21](../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=21)).
+    No ParseISP table contains them yet, so a model that uses only the tables can generate more in a zone than its network can carry.
+    AEMO gives the limits in the inputs workbook ([`Build limits - REZs`](generated/isp2026/reference/sources/inputs_and_assumptions/build-limits-rezs.md)).
 
-The `problem_type = "UC"` value in the problem table names the intended downstream study type.
-It does not mean that ParseISP has solved a unit-commitment problem.
+### Joint transfer limits
 
-## Network representation
+AEMO limits the total flow on some pairs of lines, as well as the flow on each line.
 
-ParseISP represents the NEM with one bus for each ISP subregion.
-Each bus has one representative coordinate and belongs to a NEM market area, and each edition's Source data page lists the subregions it reads.
-This suits aggregated planning studies, but it is not a nodal transmission model and has no intra-subregion topology.
+!!! warning "Joint transfer limits are not yet supported"
+    ParseISP currently gives only the limit of each line, and these limits can add up to more than AEMO's joint limit.
+    A model that follows AEMO needs its own constraint on the total flow of each pair.
 
-Line rows represent aggregated corridors and augmentation options.
-A study that needs detailed AC network constraints, voltage behaviour, or intra-regional congestion must add or substitute a more detailed network model.
+The table compares AEMO's joint limits with the ParseISP lines added together:
 
-## Static reliability treatment
+| Lines | Period | AEMO's joint limit, into / out of the region (MW) | ParseISP lines together, into / out of the region (MW) | Source of the joint limit |
+| --- | --- | --- | --- | --- |
+| South Australia: SNSW–CSA (Project EnergyConnect) and WNV–SESA (Heywood) | Before EnergyConnect Stage 2 | 750 / 700 | 800 / 800 | [`Network capability!K17`](generated/isp2026/reference/sources/inputs_and_assumptions/network-capability.md) |
+| | From EnergyConnect Stage 2 | 1,300 / 1,450 | 1,450 / 1,450 | [`Network capability!B63`](generated/isp2026/reference/sources/inputs_and_assumptions/network-capability.md) |
+| Tasmania: Basslink and Project Marinus, both TAS–SEV | From Marinus Stage 1 | 978 / 1,344 | 1,228 / 1,344 | [2026 ISP Appendix A5, p. 58](../../data/ISP26/pisp-reports/a5-network-investments.pdf#page=58) |
+| | From Marinus Stage 2 | 1,728 / 2,094 | 1,978 / 2,094 | [2026 ISP Appendix A5, p. 59](../../data/ISP26/pisp-reports/a5-network-investments.pdf#page=59) |
 
-Forced-outage and repair quantities are static fields on the output rows, and ParseISP writes no seasonal or year-by-year outage-rate schedules.
-A model that needs time-varying reliability should treat these fields as baseline inputs and add its own temporal outage model.
+The Tasmanian limits assume that "the largest single contingency in Tasmania is effectively limited to 500 MW" ([p. 58](../../data/ISP26/pisp-reports/a5-network-investments.pdf#page=58)).
 
-Generator, ESS, and line outage fields are not uniform across asset classes, so a field in `Generator` is not necessarily in `ESS` or `Line`.
+- **EnergyConnect Stage 2:** ParseISP raises the limit of SNSW–CSA on 1 November 2027, the date in the inputs workbook. AEMO's PLEXOS models raise this limit and the joint limit on 30 November 2027.
+- **Accelerated Transition:** AEMO's PLEXOS model raises both South Australian limits by 890 MW on 1 July 2042, when `WNV-SESA Option 1` is built.
 
-## DER interpretation
+## Outages
 
-The `DER` table is narrower than the general meaning of distributed energy resources.
-It holds the demand-side participation and EV rows linked to demand nodes.
-Rooftop PV is in `Generator`, and storage is in `ESS`.
+> "For ISP purposes, the unplanned outage rate assumptions, which incorporate long duration outages, are held constant past the first 10 years." ([2025 Inputs, Assumptions and Scenarios Report, p. 125](../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=125))
 
-## Generator `pmax` is not a capacity-factor denominator for solar and wind
+Within the first 10 years, AEMO's rates for coal and gas change from year to year.
+Black coal generators in NSW have a partial outage 31% of the time in FY2025–26 and 18% of the time in FY2027–28.
+AEMO also includes outages of more than five months, which add 0.9% of the time for coal.
 
-Do not use the static `pmax` or `capacity` of a `Generator` row to compute the capacity factor of solar or wind.
-Rooftop PV rows carry the Core capacity of one scenario and financial year, and `Generator_capacity_sched` gives the rooftop PV capacity of the studied scenario and period.
-Utility-scale solar and wind rows record only the capacity of existing farms, which the schedules exceed once the outlook's new build is included.
-Use each generator's scheduled capacity over the studied period instead.
+!!! warning "Yearly outage rates and long outages are not yet supported"
+    ParseISP currently gives each generator, storage, and line one set of outage rates and repair times for all years, without the outages of more than five months.
+    For thermal and hydro generators except new entrants, these are AEMO's values for the first year, FY2025–26.
+    The [`Generator Reliability Settings`](generated/isp2026/reference/sources/inputs_and_assumptions/generator-reliability-settings.md) sheet gives the rates of the later years and of the long outages.
 
-## Data vintage and external validation
+Solar PV and wind have no outage rate, because their outages "have been considered in the renewable generation profile" (`Generator Reliability Settings!B88`).
 
-The parser and downloader combine several source vintages, and each edition's Source data page lists the files, selections, keys, fields, and units.
-A reproducible study should still archive the exact downloaded files and record their checksums.
+## Fuel prices and emissions
 
-Package constants such as bus coordinates, trace-year mappings, generator trace filename exceptions, hydro mappings, and build-out templates are modelling assumptions to review.
-Some come directly from cited source material, and others are package mappings that align the published files with ParseISP's schema.
-[AEMO ISP source coverage and ownership](generated/shared/source-material/coverage-and-ownership.md) lists every package mapping.
+AEMO's fuel prices depend on the scenario and the financial year.
+In Step Change, the coal price of Eraring falls from \$7.02/GJ in FY2025–26 to \$5.69/GJ in FY2027–28 ([`Fuel Price Summary`](generated/isp2026/reference/sources/inputs_and_assumptions/fuel-price-summary.md)).
+The emissions of gas generators also depend on both, because AEMO assumes a different share of biomethane in the gas for each scenario and year ([`GPG emissions reduction - BioM`](generated/isp2026/reference/sources/inputs_and_assumptions/gpg-emissions-reduction-biom.md)).
+
+!!! warning "Fuel price and CO₂ schedules are not yet supported"
+    ParseISP currently gives each generator one fuel price (`Generator.cfuel`) and one emissions intensity (`Generator.co2`) for all scenarios and years.
+    `cfuel` is the Step Change price of FY2025–26, and the variable cost `Generator.cvar` uses it too.
+    The [operating cost tutorial](generated/isp2026/tutorials/operating-cost.md#Other-generators,-years,-and-costs) shows how to get the price and the emissions of another scenario or year.
+
+## Demand response, rooftop PV, and batteries
+
+The `DER` table contains only demand-side participation and the EV charging that can be reduced.
+Rooftop PV is in `Generator`, and batteries are in `ESS`.
+
+## Capacity factors of solar and wind
+
+The capacity factor of solar and wind is the output divided by the capacity in `Generator_capacity_sched`.
+The static `pmax` and `capacity` columns give a wrong capacity factor, because they leave out solar and wind farms built later, and give rooftop PV for only one scenario and one year.
+
+## Input files
+
+AEMO can replace the files on its website, as it did for the [2024 ISP in June 2026](editions/isp2024.md).
+Archive the downloaded files with their checksums, so that the study can be repeated.
 
 ## Where values come from
 
-ParseISP takes each output value from one of three places:
-
-- A **report-defined mapping** encodes a relationship stated in an AEMO report, such as the reference trace sequence.
-- A **workbook-derived value** is read from a named worksheet, range, or outlook column.
-- A **package default** comes from a ParseISP parameter dictionary and fills a field that the sources leave empty.
-
-[2026 ISP: Known issues in AEMO inputs](generated/isp2026/reference/known-issues-in-aemo-inputs.md) lists the issues found in the AEMO sources and how ParseISP handles each one. These include published values that look wrong, AEMO sources that disagree, and values missing from the sources. ParseISP keeps a value that an official project source shows to be wrong as published.
-
-[AEMO ISP source coverage and ownership](generated/shared/source-material/coverage-and-ownership.md) lists each source selection, parameter file, and mapping family and the page that documents it.
-Each edition's Reference and inputs section has the detailed parameter, build-out, and hydro references.
-
-## Practical review checklist
-
-Before using ParseISP output in a downstream study, check these questions:
-
-| Question | Why it matters |
-|---|---|
-| Which `reftrace`, `poe`, scenario IDs, and schedule tags were used? | They define the time-varying demand and VRE inputs. |
-| Were the input files freshly downloaded or reused from an existing `downloadpath`? | Reused inputs may not match the intended source vintage. |
-| Are `assets`, CSV, and Arrow settings consistent with the files being consumed? | Some schedule families may be omitted intentionally. |
-| Does the study require more network detail than the aggregated ParseISP representation? | ParseISP does not encode detailed nodal topology. |
-| Are forced-outage, cost, efficiency, hydro, and build-out constants acceptable for the study? | These values can materially affect downstream optimisation or reliability results. |
-| Are schedule values joined to the correct static table and scenario? | Schedule tables are overlays, not standalone assets. |
-
-## See also
-
-- [Domain concepts](concepts.md) explains the aggregated network and the static and schedule data model.
-- [2026 ISP: Source data](generated/isp2026/reference/source-data.md) and [2024 ISP: Source data](generated/isp2024/reference/source-data.md) identify each edition's source vintages and selections.
+Almost every value comes from an AEMO workbook, model, or report.
+A few, such as bus coordinates, come from ParseISP ([2026 ISP: Parameters and mappings](generated/isp2026/reference/parameters-and-mappings.md)).
+Where AEMO's 2026 files have missing, doubtful, or conflicting values, [Known issues in AEMO inputs](generated/isp2026/reference/known-issues-in-aemo-inputs.md) says which value ParseISP uses.

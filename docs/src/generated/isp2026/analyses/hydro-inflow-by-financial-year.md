@@ -4,46 +4,54 @@ EditURL = "../../../../literate/isp2026/analysis/hydro_inflow_by_financial_year.
 
 # 2026 ISP: Hydro inflow by financial year
 
-AEMO's 2026 ISP `RefYear5000` hydro traces give each financial year the natural inflow of one hydrological year.
-The totals below compare the financial years, first over all sources and then by NEM region, and measure how dry AEMO's dry year is against the other years.
+AEMO's `RefYear5000` hydro traces for the 2026 ISP give each financial year the inflow of one historical year, its hydrological year.
+The sections below compare the financial years for all 13 inflow traces together and for each region, and show how dry AEMO's dry year is.
 
 ## Which year is the dry year
 
-[2026 ISP PLEXOS Model Instructions, p. 6, Table 1](../../../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=6) gives each planning year one hydrological reference year.
-Planning year 2025–26 takes the 2006–07 dry year, 2026–27 takes 2010–11, and the 16-year sequence then repeats.
-The half-hourly traces start on 1 July 2026, so they do not cover 2025–26. Within them, the dry year appears once, as its repeat in **2041–42**.
-The model XML defines a `Run Mode` attribute with `Normal` and `Dry` values, but no object in the model sets it, so it does not change the inflows.
-[Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000) shows the hydrological year of every planning year.
+[2026 ISP PLEXOS Model Instructions, p. 6, Table 1](../../../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=6) gives a hydrological year to each financial year from FY2025–26 to FY2040–41, and this 16-year sequence then repeats.
+FY2025–26 has the inflow of the dry year FY2006–07, so the dry year returns in **FY2041–42**.
+The half-hourly traces start on 1 July 2026, so the comparison below contains the dry year only once, in FY2041–42.
+
+With the default reference year, FY2041–42 is also the only financial year of a ParseISP dataset that has the inflow of the dry year.
+For a study of the dry year in another financial year, `reftrace = [2015]` repeats the dry year's inflow in every financial year ([Weather and seasons](../../../editions/isp2026-preprocessing.md#Weather-and-seasons)).
+[Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000) shows the hydrological year of every financial year.
 
 ## Data
 
-The inflows come from the 13 natural inflow traces in `Traces/hydro/`, from the 2026 ISP Hydro traces archive, which the three scenarios share.
+The 13 inflow traces are in `Traces/hydro/`, from AEMO's 2026 ISP Hydro traces archive, and the three scenarios share them.
 
 | Trace family | Storages | Interval |
 |---|---|---|
 | `HalfHourlyNaturalInflow_*` | Blowering, Dartmouth, Eildon, Hume Dam, Koombaloomba Dam, Kuranda Weir | Half-hourly |
-| `MonthlyNaturalInflow_*` | 6 Snowy storages and the Hydro Tasmania scheme | Daily rows holding one value per month |
+| `MonthlyNaturalInflow_*` | 6 Snowy storages and the Hydro Tasmania scheme | Daily rows with one value for each month |
 
-Every value is a rate in m³/s.
-The Tasmania trace is the workbook's Hydro Tasmania scheme energy expressed as a flow at its 3.6 MW per m³/s, so its volume in GL equals its energy equivalent in GWh.
-`MaxEnergyYear_RefYear5000_Flat.csv` holds annual energy limits rather than inflows, and [Annual energy limits](#Annual-energy-limits) compares it separately.
+Every value is a flow in m³/s.
+The file names say natural inflow, but the inputs workbook's [Hydro Scheme Inflows](../reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md) sheet gives the water of Blowering, Dartmouth, Eildon, and Hume Dam as releases from the dams, and the water of Kareeya (Koombaloomba Dam) and Barron Gorge (Kuranda Weir) as outflows.
+In AEMO's PLEXOS model, each trace is the water that flows into the storage of its station, so the sections below call all of them inflow.
+For Tasmania, the workbook gives the energy of the Hydro Tasmania scheme, and the trace expresses this energy as a flow at 3.6 MW per m³/s, so its volume in GL equals its energy equivalent in GWh.
+`MaxEnergyYear_RefYear5000_Flat.csv` gives annual energy limits and not inflows, and [Annual energy limits](#Annual-energy-limits) compares them separately.
 
-Every trace covers the 25 financial years from 2026–27 to 2050–51.
-The 16-year sequence repeats inside them: 2042–43 to 2050–51 repeat 2026–27 to 2034–35, and 2040–41 repeats 2035–36, both using 2019–20.
-The comparison counts each hydrological year once, at the first financial year that uses it, which leaves 15 financial years from 2026–27 to 2041–42.
+The traces cover the 25 financial years from FY2026–27 to FY2050–51, in which some hydrological years occur twice.
+FY2042–43 to FY2050–51 repeat FY2026–27 to FY2034–35.
+FY2035–36 and FY2040–41 both have the inflow of FY2019–20, because AEMO had no hydrological data for FY2024–25.
+The comparison uses each hydrological year once, which leaves 15 financial years: FY2026–27 to FY2039–40, and FY2041–42.
 Every mean and rank below is over these 15 years.
-One gap falls inside the dry year: Kuranda Weir skips 1 July to 3 August 2041.
-Each missing day holds the previous value, as in ParseISP's hydro schedule.
-The Tumut and Tasmania net inflows include negative values, which are kept as published.
 
-Each financial year is summed in two units:
+Kuranda Weir has no values from 1 July to 3 August 2041, at the start of the dry year.
+Each missing day has the last value before the gap, as in ParseISP's schedules.
+Tumut and Tasmania have some negative values, which the totals include as published.
+ParseISP offsets them by default ([Negative hydro inflow](../../../api.md#Negative-hydro-inflow)).
 
-- **Volume (GL)**: the daily mean rate × 86,400 s, summed over the year.
-- **Energy equivalent (GWh)**: the same rate × the storage's released `Efficiency Incr` (MW per m³/s) × 24 h, summed over the year. `ParseISP.HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S` and `ParseISP.HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S` hold the coefficients.
+Each total is given in two units:
+
+- **Volume (GL)**: the mean flow of each day × 86,400 s, summed over the year.
+- **Energy equivalent (GWh)**: the mean flow of each day × the storage's `Efficiency Incr` in AEMO's PLEXOS model (MW per m³/s) × 24 h, summed over the year. [Hydro parameters and constants](../reference/hydro-parameters-and-constants.md) lists the efficiencies.
 
 The two units rank the years differently.
-A cubic metre at Geehi (4.26 MW per m³/s) is worth about 18 times one at Hume Dam (0.24 MW per m³/s), so volume is dominated by the large low-head Murray storages, and energy by high-head Tasmania and Snowy.
-The energy equivalent uses only the head storage's coefficient, so it understates the energy a Snowy cascade can generate.
+A cubic metre at Geehi (4.26 MW per m³/s) is worth about 18 times one at Hume Dam (0.24 MW per m³/s), so Hume Dam has 20% of the mean volume but only 2% of the mean energy.
+Tasmania has the largest share of both, with 44% of the volume and 66% of the energy.
+The energy equivalent counts water only at the storage that first receives it, so it is less than the energy that the Snowy cascades can generate from the same water.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -80,22 +88,10 @@ rounded(table, digits) = transform(
 )
 
 function hydro_year_label(start)
-    token = ParseISP._isp_hydro_clock_year(2026, start)
+    token = ParseISP._isp_hydro_clock_year(ISP26(), start)
     token isa Integer ? fy_label(token - 1) : "2006–07 dry"
 end
-````
 
-```@raw html
-</details>
-```
-
-Read one trace as one rate per day. A half-hourly trace keeps its daily mean and its last half-hour, because a missing day holds the last value before it.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
 function read_daily_rates(path, scenario)
     family = ParseISP._isp2026_hydro_trace_family(basename(path))
     table =
@@ -116,19 +112,7 @@ function read_daily_rates(path, scenario)
         rates = Dict(zip(dates, zip(mean_rate, last_rate))),
     )
 end
-````
 
-```@raw html
-</details>
-```
-
-Fill each missing day with the last value before it, as ParseISP's step schedule does.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
 function filled_daily_rates(rates, first_day, last_day)
     days = collect(first_day:Day(1):last_day)
     values = Float64[]
@@ -181,19 +165,7 @@ daily.gwh = daily.rate .* getindex.(Ref(EFFICIENCY), daily.storage) .* 24 ./ 1e3
 COMPARED_FYS = unique(hydro_year_label, FINANCIAL_YEARS)
 N_YEARS = length(COMPARED_FYS)
 filter!(:fy => in(COMPARED_FYS), daily)
-````
 
-```@raw html
-</details>
-```
-
-Rank 1 is the driest year.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
 rank_from_driest(values, value) = count(<(value), values) + 1
 ````
 
@@ -201,7 +173,7 @@ rank_from_driest(values, value) = count(<(value), values) + 1
 </details>
 ```
 
-The filled days are:
+The missing days in Kuranda Weir are the only gap in the 25 years:
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -225,7 +197,7 @@ combine(
 
 ## All sources by financial year
 
-The figure sets each financial year against the mean of the 15 years, in volume and in energy equivalent.
+The figure shows the total inflow of each financial year as a percentage of the 15-year mean, in volume and in energy equivalent.
 Each label gives the financial year and, in brackets, its hydrological year.
 
 ```@raw html
@@ -333,19 +305,19 @@ rounded(summary, 1)
 | Volume (GL) | 17292.4 | 86.5 | 2 | 2036–37 (2020–21) | 2038–39 (2022–23) | 108.9 |
 
 
-The rank counts from the driest year, so rank 1 is the driest of the 15.
+Rank 1 is the driest of the 15 years.
 
-- In energy, 2041–42 is the driest year, about a fifth below the mean.
-- In volume, it ranks only second driest, about 13% below the mean. 2036–37 (2020–21 hydrology) carries the least water.
-- 2026–27, the first year of the traces, takes the 2010–11 hydrology. It is the wettest year in energy, about a quarter above the mean.
+**Insights**
+
+- In energy, FY2041–42 is the driest year, about a fifth below the mean.
+- In volume, FY2041–42 is the second driest year, about 13% below the mean. FY2036–37, with the hydrology of FY2020–21, is the driest.
+- FY2026–27, the first year of the traces, has the hydrology of FY2010–11. It is the wettest year in energy, about a quarter above the mean.
 
 
 ## Checks against AEMO's tables
 
-The Snowy monthly traces start on 1 July 2020, so they also cover 2025–26, the planning year Table 1 gives the dry year.
-The table compares the six Snowy storages in 2025–26 with 2041–42, and 2041–42 with the closest other year in the window.
-
-The monthly traces other than Tasmania are the six Snowy storages.
+The monthly traces of the six Snowy storages start on 1 July 2020, so they also contain FY2025–26, which has the same dry year as FY2041–42.
+For these storages, the table compares FY2041–42 with FY2025–26, and then with the most similar of the other 14 financial years.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -389,12 +361,12 @@ rounded(
 | Closest other financial year against 2041–42 | 162.148 |
 
 
-2041–42 repeats 2025–26 exactly, and every other year differs from it by more than 100 GL in at least one storage.
+FY2041–42 repeats FY2025–26 exactly, and each of the other 14 years differs from it by more than 100 GL in at least one storage.
 
 
-The inputs workbook's [Hydro Scheme Inflows](../reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md) sheet gives each hydro scheme's annual inflow for every hydrological year, including a `2007 (Dry)` row.
-Six of its blocks are single storages with a half-hourly trace.
-The next table compares each of those storages, in each of the 15 financial years, with the workbook row for that year's hydrological year.
+The inputs workbook's [Hydro Scheme Inflows](../reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md) sheet gives the annual inflows, releases, or outflows of the hydro schemes for every hydrological year, including a `2007 (Dry)` row.
+Six of its tables are for a single storage that has a half-hourly trace.
+For each of these storages, the next table gives the largest difference between the trace and the workbook in the 15 years.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -431,7 +403,7 @@ scheme_check = filter(
 scheme_check.workbook_gl = [
     scheme_total(
         SCHEME_OF_STORAGE[row.storage],
-        ParseISP._isp_hydro_clock_year(2026, row.fy),
+        ParseISP._isp_hydro_clock_year(ISP26(), row.fy),
     ) for row in eachrow(scheme_check)
 ]
 scheme_check.difference_pct =
@@ -459,12 +431,12 @@ rounded(sort(worst, :storage), 2)
 | Kuranda Weir | 2.76 | 2041–42 |
 
 
-Each trace is within 0.4% of its workbook row in every year.
-The exception is Kuranda Weir in 2041–42, where the 34 held days put the year about 3% above the workbook value.
+The traces are within 0.4% of the workbook in every year, except for Kuranda Weir in FY2041–42.
+There, the value used for the 34 missing days makes the year about 3% higher than in the workbook.
 
 
 The workbook also gives the Hydro Tasmania scheme inflow in GWh.
-The last table compares it with the energy equivalent of the Tasmania trace in each of the 15 years.
+The last table gives the smallest and largest ratio of the Tasmania trace, in energy equivalent, to this inflow over the 15 years.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -479,8 +451,8 @@ tasmania = combine(
     :gwh => sum => :trace_gwh,
 )
 tasmania.workbook_gwh = [
-    scheme_total("Hydro Tasmania Scheme", ParseISP._isp_hydro_clock_year(2026, fy)) for
-    fy in tasmania.fy
+    scheme_total("Hydro Tasmania Scheme", ParseISP._isp_hydro_clock_year(ISP26(), fy))
+    for fy in tasmania.fy
 ]
 tasmania.ratio = tasmania.trace_gwh ./ tasmania.workbook_gwh
 rounded(
@@ -503,17 +475,19 @@ rounded(
 | 0.991 | 1.014 | 2041–42 | 2041–42 |
 
 
-The energy equivalent is within 1.5% of the workbook's scheme inflow in every year, and both give 2041–42 as the driest year.
+The energy equivalent is within 1.5% of the workbook in every year, and FY2041–42 is the driest year in both.
 
 
 ## Annual energy limits
 
 `MaxEnergyYear_RefYear5000_Flat.csv` gives an annual energy limit in GWh for 41 hydro units, with one row per financial year.
-ParseISP applies it only to the units without an inflow trace, such as the Kiewa stations.
-Its `Year` column names the year the financial year ends, so row 2027 is 2026–27.
-Rows 2020 and 2025 are identical, and read as ending years both are the 2019–20 hydrological year, which the 16-year cycle holds twice.
-Read as starting years, they would be 2020–21 and the 2006–07 dry year.
-The table sums the limits of all units, leaving out the Trevallyn `_summer` and `_winter` columns, from 2025–26 to 2041–42.
+ParseISP uses the limit only for the units without an inflow trace, which are those of Bogong / Mackay and West Kiewa.
+
+AEMO does not say whether the `Year` column gives the start or the end of the financial year.
+The limits show that it gives the end: they are lowest in rows 2026 and 2042, and the dry years are FY2025–26 and FY2041–42.
+Row 2027 is therefore FY2026–27.
+
+The table gives the sum of the limits of all 41 units from FY2025–26 to FY2041–42, without the Trevallyn `_summer` and `_winter` columns.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -579,18 +553,18 @@ rounded(
 | 2042 | 2041–42 | 2006–07 dry | 3283.5 | 65.9 |
 
 
-The limits are lowest in the dry year, at about two thirds of the mean, in rows 2026 and 2042, which are 2025–26 and 2041–42.
-Read as a starting year, row 2026 would place the drought in 2026–27.
-Read as an ending year, 2026–27 is row 2027, one of the higher limits.
+**Insights**
+
+- In the dry year, the limits are about two thirds of the 15-year mean.
+- FY2026–27, the wettest year in energy, also has one of the higher limits.
 
 
 ## By region
 
-Each storage is assigned to the NEM region of the stations it feeds.
-`ParseISP.HYDRO2026_TRACE_GENERATORS` and `ParseISP.HYDRO2026_ESS_TRACE_GENERATORS` list those stations, and the built `Generator.csv`, `ESS.csv`, and `Bus.csv` give their regions.
-Hume Dam feeds one station in NSW and one in VIC, so its inflow is split by their capacity, as ParseISP's hydro schedule splits it.
-Geehi feeds the Murray stations, which sit in the VIC region although the storage is in New South Wales.
-Tantangara and Talbingo feed Snowy 2.0 and Tumut 3, both in NSW.
+Each storage belongs to the region of the stations that use its water.
+Hume Dam supplies one station in NSW and one in VIC, so its inflow is divided between the two regions by capacity, as in `Generator_inflow_sched`.
+Geehi supplies Murray 1, which is in the VIC region although the storage is in New South Wales.
+Tantangara supplies Snowy 2.0, and Talbingo supplies Tumut 3, both in NSW.
 South Australia has no hydro inflow trace.
 
 ```@raw html
@@ -600,7 +574,7 @@ South Australia has no hydro inflow trace.
 ````julia
 isdir(dataset_root) || error(
     "Built 2026 static tables not found in $(dataset_root); build them with " *
-    "build_ISP26_datasets first.",
+    "build_datasets(ISP26()) first.",
 )
 area_names = Dict(id => String(name) for (name, id) in pairs(ParseISP.AREA_ID_BY_NAME))
 bus_region = Dict(
@@ -770,12 +744,14 @@ rounded(dry_by_region, 1)
 | TAS | 6202.3 | 70.4 | 1 | 6202.3 | 70.4 | 1 | 2041–42 (2006–07 dry) |
 
 
-The dry year is a Tasmanian and Snowy drought.
-Tasmania has its driest year, and NSW, whose inflow is mostly the Snowy storages, its second driest.
-Victoria and Queensland are above their means in 2041–42.
+**Insights**
 
-The table below gives each storage's inflow in 2026–27 and 2041–42 as a percentage of that storage's 15-year mean, with each year's rank from the driest.
-It shows where the regional totals come from.
+- The dry year is a drought in Tasmania and the Snowy scheme.
+- In energy, FY2041–42 is the driest year in Tasmania and the second driest in NSW, where the Snowy storages give most of the inflow.
+- In energy, Victoria and Queensland are above their means in FY2041–42.
+
+The next table shows which storages cause these regional results.
+It gives the inflow of each storage in FY2026–27 and FY2041–42 as a percentage of the storage's 15-year mean, and the rank of each year from the driest.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -828,15 +804,15 @@ rounded(storages, 1)
 | VIC | Geehi | 974.2 | 151.6 | 15 | 63.8 | 1 |
 
 
-In the dry year, Dartmouth has its largest inflow of the 15 years, about three times its mean, and the workbook's `2007 (Dry)` row gives the same value.
-This runs against the observed record. Total River Murray system inflow in the 2006–07 water year was 935 GL ([River Murray Water Resources Report, Issue 8, 12 October 2007](https://www.waterconnect.sa.gov.au/Content/Flow%20Reports/DEW/RM-Flow-Report-20071012.pdf)), the lowest in 116 years ([Issue 4, 17 August 2007](https://www.waterconnect.sa.gov.au/Content/Flow%20Reports/DEW/RM-Flow-Report-20070817.pdf)).
-Dartmouth Reservoir is one of the system's main storages. Its published inflow peaks in that year, when River Murray system inflow was at its lowest.
-Dartmouth and Eildon instead have their smallest inflow in 2026–27, but the wet Murray stations fed by Geehi keep Victoria's total above its mean in that year.
+In the dry year, the Dartmouth trace has its largest total of the 15 years, about three times its mean, and the workbook's `2007 (Dry)` row gives the same value.
+The trace gives the releases from Dartmouth Reservoir, so this total does not mean that the reservoir received more water in that year.
+The River Murray system, which includes Dartmouth Reservoir, received only 935 GL in the 2006–07 water year ([River Murray Water Resources Report, Issue 8, 12 October 2007](https://www.waterconnect.sa.gov.au/Content/Flow%20Reports/DEW/RM-Flow-Report-20071012.pdf)), the lowest in 116 years ([Issue 4, 17 August 2007](https://www.waterconnect.sa.gov.au/Content/Flow%20Reports/DEW/RM-Flow-Report-20070817.pdf)).
+In FY2026–27, the Dartmouth and Eildon traces have their smallest totals, but Geehi has its largest inflow and keeps Victoria's energy above its mean.
 
 
 ## Through the dry year
 
-The figure sets the monthly energy equivalent of the dry year against the range of the 15 years in each region.
+The figure compares the energy equivalent of the dry year in each month with the mean and the range of the 15 years.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -915,8 +891,9 @@ plot(
 
 ![](hydro-inflow-by-financial-year-fig-3.png)
 
-Split at 1 January, the dry year's shortfall is already present in its first half.
-The table gives each half of the dry year as a percentage of the same half's 15-year mean in energy, and its rank among the 15 years (1 is the lowest).
+The table divides the dry year at 1 January.
+It gives the energy of each half as a percentage of the 15-year mean of the same half, and its rank among the 15 years (1 is the lowest).
+The Snowy row is the sum of the six Snowy storages, which supply stations in both NSW and VIC.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -968,14 +945,14 @@ rounded(half_table, 0)
 | Snowy | 65.0 | 2 | 71.0 | 2 |
 
 
-TAS and NSW already have their lowest or second-lowest July to December of the 15 years.
-The Murray storages behave differently. Geehi, Hume Dam, and Eildon stay above 80% of their mean before January, then have their second-lowest January to June.
-The VIC total is above its mean in the first half because Dartmouth's dry-year inflow is the largest of the 15 years in both halves.
-Across all sources, April, June, and August are the lowest months of the 15 years.
+**Insights**
 
-The Snowy row sums the six Snowy storages, which feed stations in both NSW and VIC. Snowy inflow is low in both halves.
-The NSW January to June total is near its mean only because Tumut's January inflow is the largest of the 15 years.
-Talbingo, which feeds Tumut 3, has its lowest January to June.
+- Tasmania and NSW have their lowest July to December of the 15 years, so the shortage starts in the first half of the dry year.
+- Snowy inflow is low in both halves. NSW is near its mean from January to June only because Tumut has its largest January inflow of the 15 years.
+- Talbingo, which supplies Tumut 3, has its lowest January to June.
+- Geehi, Hume Dam, and Eildon stay above 80% of their mean from July to December, and then have their second-lowest January to June.
+- Victoria is above its mean from July to December because the Dartmouth trace has its largest total of the 15 years in both halves.
+- Over all sources, April, June, and August of the dry year are each the lowest of the 15 years for that month.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

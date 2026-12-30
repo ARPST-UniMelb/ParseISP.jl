@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS residual accounting — CNSW shallow proof
+# # 2026 ISP ESS residual accounting — CNSW shallow proof
 #
 # Residual identity:
 #
@@ -22,7 +22,7 @@
 # \mathrm{residual} = \mathrm{Core} - \mathrm{named}.
 # $$
 #
-# Scope: ISP 2026 · CNSW · shallow utility-scale storage · Step Change Core.
+# Scope: 2026 ISP · CNSW · shallow utility-scale storage · Step Change Core.
 # Core composition matches named under **FY-end Winter** (FY2026-27 → Winter
 # 2027). Winter 2026 is 0 for the first-year assets and is not the join.
 #
@@ -334,7 +334,7 @@ print("GATES: retirement path matches QPBESS then Bellambi; remainder exact.")
 #
 # ```text
 # technology_depth      = shallow   # generic 2 h rule unchanged
-# core_accounting_depth = medium    # ISP 2026 Core residual exception
+# core_accounting_depth = medium    # 2026 ISP Core residual exception
 # ```
 
 # %%

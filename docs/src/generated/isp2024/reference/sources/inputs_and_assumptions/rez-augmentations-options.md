@@ -6,14 +6,29 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`REZ Augmentations Options`.
+The `REZ Augmentations Options` worksheet gives the network upgrades that AEMO considers for each renewable energy zone, with the capacity that each one adds, its expected cost, and its lead time.
+The added capacity is the increase at times of high summer demand (`REZ Augmentations Options!B4`).
+The expected cost is in real 2023 dollars, for the first year in [`REZ Costs forecast`](rez-costs-forecast.md), which also gives the cost in later years.
+
+The `$M/MW` column divides the expected cost by the network capacity that the option adds, and not by the wind and solar capacity that the zone can hold, which [`Build limits`](build-limits.md) gives.
+It leaves out the system strength cost in the last column, which AEMO's model adds where that column gives a number, such as \$0.137 million per MW for N1.
+In seven rows, AEMO combines the option with another one:
+
+- **Option 1 of Q2 and of Q5:** AEMO divides the cost by the capacity of Options 1 and 2 together, because Option 2 energises the second circuit of the line at no extra cost.
+  Option 1 of Q2 costs \$651 million for 500 MW, or \$1.30 million per MW, and the column gives \$0.43 million per MW.
+- **Options 1A, 2A, 2B, 3A, and 3B of SWV1:** the `$M/MW` column adds the \$64 million of SWV1 Option 1, which they require, to the expected cost.
+  The expected cost column does not include it.
+
+For Option 1 of T3, the `$M/MW` column uses the cost without Marinus Link, \$434 million.
+With Marinus Link, the option costs \$201 million, or \$0.29 million per MW.
+Two projects are listed under two IDs, so adding both rows counts one project twice: Option 1 of N11 and of N12, and Option 1 of S8 and Option 2 of NSA1.
 
 
 ## How it is read
 
 ### QLD
 
-Table set ranges: title `REZ Augmentations Options!B10:B10`; notes `REZ Augmentations Options!B2:B9`; table `REZ Augmentations Options!B11:M34`.
+The table is in `REZ Augmentations Options!B11:M34`, its title is in `B10`, and its notes are in `B2:B9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -52,7 +67,7 @@ QLD: 23 rows × 12 columns [REZ Augmentations Options!B11:M34] (showing first 10
 
 ### NSW
 
-Table set ranges: title `REZ Augmentations Options!B36:B36`; notes `REZ Augmentations Options!B2:B9`; table `REZ Augmentations Options!B37:M66`.
+The table is in `REZ Augmentations Options!B37:M66`, its title is in `B36`, and its notes are in `B2:B9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -91,7 +106,7 @@ NSW: 29 rows × 12 columns [REZ Augmentations Options!B37:M66] (showing first 10
 
 ### SA
 
-Table set ranges: title `REZ Augmentations Options!B68:B68`; notes `REZ Augmentations Options!B2:B9`; table `REZ Augmentations Options!B69:M91`.
+The table is in `REZ Augmentations Options!B69:M91`, its title is in `B68`, and its notes are in `B2:B9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -130,7 +145,7 @@ SA: 22 rows × 12 columns [REZ Augmentations Options!B69:M91] (showing first 10 
 
 ### TAS
 
-Table set ranges: title `REZ Augmentations Options!B92:B92`; notes `REZ Augmentations Options!B2:B9`; table `REZ Augmentations Options!B93:M102`.
+The table is in `REZ Augmentations Options!B93:M102`, its title is in `B92`, and its notes are in `B2:B9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -168,7 +183,7 @@ TAS: 9 rows × 12 columns [REZ Augmentations Options!B93:M102]
 
 ### VIC
 
-Table set ranges: title `REZ Augmentations Options!B104:B104`; notes `REZ Augmentations Options!B2:B9`; table `REZ Augmentations Options!B105:M126`.
+The table is in `REZ Augmentations Options!B105:M126`, its title is in `B104`, and its notes are in `B2:B9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

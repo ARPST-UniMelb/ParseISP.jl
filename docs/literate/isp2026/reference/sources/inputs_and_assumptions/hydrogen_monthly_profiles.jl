@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Hydrogen monthly profiles`. Projections of monthly profiles of export/commodities hydrogen demand.
+# The `Hydrogen monthly profiles` worksheet gives the share of annual hydrogen consumption in each month, for exports and green commodities.
+# The profiles do not apply to domestic hydrogen, which AEMO assumes is not seasonal (`Hydrogen monthly profiles!B4`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +21,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### NEM monthly hydrogen consumption profiles (%)
 #
-# Table set ranges: title `Hydrogen monthly profiles!B2:AG2`; notes `Hydrogen monthly profiles!B3:AG6`; table `Hydrogen monthly profiles!B8:AG44`.
+# The table is in `Hydrogen monthly profiles!B8:AG44`, its title is in `B2:AG2`, and its notes are in `B3:AG6`.
 
 
 hydrogen_monthly_profiles_hydrogen_monthly_consumption_profiles = parse_table_set(
@@ -33,6 +34,10 @@ hydrogen_monthly_profiles_hydrogen_monthly_consumption_profiles = parse_table_se
 show_table(hydrogen_monthly_profiles_hydrogen_monthly_consumption_profiles)
 
 
+# ## How ParseISP uses it
+#
+# ParseISP uses these monthly shares to divide annual green-commodities hydrogen demand across calendar months in `Electrolyser_energy_sched` ([Monthly hydrogen energy](../../../../../editions/output-data-model.md#Monthly-hydrogen-energy)).
+#
 # ## Where to go next
 #
 # - [Inputs and assumptions workbook overview](overview.md)

@@ -6,64 +6,10 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Demand and Energy Forecasts`. Points readers to AEMO demand and energy forecasts; it does not embed a forecast data table.
+The `Demand and Energy Forecasts` worksheet contains no forecast values.
+It points to [AEMO's forecasting portal](https://forecasting.aemo.com.au/), which gives the energy consumption and the seasonal maximum demand of all scenarios (`Demand and Energy Forecasts!B4`).
+ParseISP's demand schedule comes from AEMO's half-hourly demand traces ([2024 ISP: Demand](../../../../../editions/isp2024.md#Demand)).
 
-
-## How it is read
-
-### Demand and Energy Forecasts
-
-Text source ranges: title `Demand and Energy Forecasts!B2:B2`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-demand_and_energy_forecasts_text_01_title =
-    read_source_range("Demand and Energy Forecasts", "B2:B2");
-````
-
-```@raw html
-</details>
-```
-
-### Source notes 2
-
-Text source ranges: title `Demand and Energy Forecasts!B4:B4`; notes `Demand and Energy Forecasts!B5:E6`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-demand_and_energy_forecasts_text_02_title =
-    read_source_range("Demand and Energy Forecasts", "B4:B4");
-demand_and_energy_forecasts_text_02_notes = [
-    read_source_range("Demand and Energy Forecasts", cell_range) for cell_range in ["B5:E6"]
-];
-````
-
-```@raw html
-</details>
-```
-
-### Source notes 3
-
-Text source ranges: title `Demand and Energy Forecasts!B8:B8`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-demand_and_energy_forecasts_text_03_title =
-    read_source_range("Demand and Energy Forecasts", "B8:B8");
-````
-
-```@raw html
-</details>
-```
 
 ## Where to go next
 

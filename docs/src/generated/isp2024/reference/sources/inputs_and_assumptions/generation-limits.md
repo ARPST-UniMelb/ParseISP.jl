@@ -6,48 +6,15 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Generation limits`. Generator operating limits — Coal minimum stable level (MW, existing generators).
+The `Generation limits` worksheet gives the minimum stable level of each existing coal unit, from AEMO's analysis of past generation and operation (`Generation limits!B4`).
+[`GPG Min Stable Level`](gpg-min-stable-level.md) gives the levels of gas units (`Generation limits!B5`).
 
 
 ## How it is read
 
-### Generator operating limits
-
-Text source ranges: title `Generation limits!B2:B2`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-generation_limits_text_01_title = read_source_range("Generation limits", "B2:B2");
-````
-
-```@raw html
-</details>
-```
-
-### Source notes 2
-
-Text source ranges: title `Generation limits!B4:B4`; notes `Generation limits!B5:I5`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-generation_limits_text_02_title = read_source_range("Generation limits", "B4:B4");
-generation_limits_text_02_notes =
-    [read_source_range("Generation limits", cell_range) for cell_range in ["B5:I5"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Coal minimum stable level
 
-Table set ranges: title `Generation limits!B7:B7`; notes none; table `Generation limits!B8:D52`.
+The table is in `Generation limits!B8:D52`, and its title is in `B7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -86,7 +53,7 @@ Coal minimum stable level: 44 rows × 3 columns [Generation limits!B8:D52] (show
 
 ## How ParseISP uses it
 
-`static`. Read by `coal_minimum_stable_generation`.
+ParseISP writes the levels to `Generator.pmin`.
 
 ## Where to go next
 

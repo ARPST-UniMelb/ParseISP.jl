@@ -4,7 +4,7 @@ EditURL = "../../../../literate/isp2026/tutorials/fixed_demand_by_bus.jl"
 
 # 2026 ISP: Fixed demand by bus
 
-The three fixed loads of a 2026 ISP build add up to one half-hourly demand per bus:
+The fixed demand of a bus is the sum of three loads in MW, which ParseISP writes in separate schedules:
 
 | Load | Schedule | Key | Step |
 | --- | --- | --- | --- |
@@ -12,10 +12,13 @@ The three fixed loads of a 2026 ISP build add up to one half-hourly demand per b
 | Arc furnaces for green steel | `Demand_furnace_sched.csv` | `id_dem` | Financial year |
 | Electrolyser baseload | `Electrolyser_load_sched.csv` | `id_ely` | Financial year |
 
-Each `Electrolyser_load_sched` value gives the fixed load in MW until the next row for the same `id_ely` and scenario.
-Flexible electrolyser load and coordinated EV charging (`EVVPP`) are not fixed loads. [Electrolysers and arc furnaces](../../../editions/output-data-model.md#Electrolysers-and-arc-furnaces) and [Choosing demand schedules](../../../editions/isp2026-demand-schedules.md#Choosing-demand-schedules) describe them.
+The subregional demand does not have rooftop PV subtracted, so a model also needs the available rooftop PV in the `RTPV_<subregion>` rows of `Generator_pmax_sched.csv` ([Which output contains each component](../../../editions/isp2026-demand-schedules.md#Which-output-contains-each-component)).
 
-The selection is Step Change, reference year 2017, and planning year 2045.
+The sum leaves out two loads that a model can move to other hours: flexible electrolysers ([Electrolysers and arc furnaces](../../../editions/output-data-model.md#Electrolysers-and-arc-furnaces)) and coordinated EV charging, `EVVPP` ([Choosing demand schedules](../../../editions/isp2026-demand-schedules.md#Choosing-demand-schedules)).
+It also leaves out AEMO's estimate of interconnector losses, for models that calculate the losses from flows.
+A model that keeps AEMO's half-hourly `EVVPP` charging, instead of optimising it, uses `Demand_load_modelling_poe50_sched.csv` in place of `Demand_load_poe50_sched.csv`.
+
+The example is for Step Change, reference year 2017, and planning year 2045.
 
 ````julia
 using DataFrames
@@ -38,7 +41,7 @@ read_schedule(name) = ParseISP.read_table(schedule_dir, name)
 ## Expand a step schedule to half-hours
 
 `Demand_furnace_sched` and `Electrolyser_load_sched` have a row only when a value changes, and the first row of each ID gives the value at the start of the folder's year.
-`ParseISP.filterSortTimeseriesData` expands such a schedule onto a regular grid: it starts each ID from its value at `START` and fills each later half-hour forward from the previous one.
+`ParseISP.filterSortTimeseriesData` repeats each value in every half-hour until the next row ([Reading schedules](reading-schedules.md#Filling-a-step-schedule-onto-a-time-grid)).
 It returns one column per ID, which `stack` turns into one row per ID and half-hour.
 
 ````julia
@@ -60,7 +63,7 @@ function half_hourly(name, id_field, ids)
 end
 ````
 
-The `NSA` arc furnace shows the expansion: its schedule rows below become 17,520 half-hourly values.
+The `NSA` arc furnace shows the expansion: its single schedule row below becomes 17,520 half-hourly values.
 
 ````julia
 demand = read_static("Demand")
@@ -158,8 +161,9 @@ means
 
 ## Plot one week
 
-The figure shows each load at the `NSA` bus for the week of 1 to 7 July 2045, then their sum.
-The arc furnace and the electrolyser baseload are flat lines, so the sum is the demand shifted up by a constant amount.
+In Step Change, `NSA` is the only bus with an arc-furnace load in 2045.
+The figure shows its three loads and their sum for the week of 1 to 7 July 2045.
+The arc furnace and the electrolyser baseload are constant, and together they add about 122 MW to every half-hour of the week.
 
 ````julia
 nsa_bus = only(filter(:name => ==("NSA"), bus)).id_bus
@@ -195,9 +199,9 @@ figure
 
 ## Electrolyser baseload by REZ
 
-`Electrolyser` has one `BASELOAD` row for each renewable energy zone (REZ) with electrolysers, so for baseload `id_ely` and the REZ in `id_rez` map one to one.
-`id_bus` is the node the REZ connects to, and several REZs share one bus, so a bus's baseload is the sum of its REZ rows.
-The table and figure use the value in force at 1 July 2045, the start of FY2045-46.
+`Electrolyser` has one `BASELOAD` row for each renewable energy zone (REZ) with electrolysers: `id_rez` is the REZ, and `id_bus` is the bus that the REZ connects to.
+Several REZs can connect to one bus, so the baseload of a bus is the sum of its REZs.
+The table and figure give the values on 1 July 2045, the start of FY2045–46.
 
 ````julia
 july = filter(:date => ==(DateTime(2045, 7, 1)), baseload_mw)
@@ -231,8 +235,8 @@ rez_by_bus
 | 15 | NSA | S5, S7 | 4.91 |
 
 
-Each bar is one bus, and each segment is one baseload `id_ely`, labelled with its REZ.
-A REZ with zero baseload in FY2045-46 has no segment.
+Each bar is one bus, and each segment is one REZ.
+A REZ without baseload in FY2045–46, such as Q1 or V7, has no segment.
 
 ````julia
 positions = Dict(id => index for (index, id) in enumerate(rez_by_bus.id_bus))

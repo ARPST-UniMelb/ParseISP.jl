@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Hydro Scheme Inflows`. Hydroelectric Storage Inflows (GWh) — Blowering, Eucumbene and Guthega (monthly Snowy scheme storage inflows by reference year, used to construct the Snowy hydro schedule).
+# The `Hydro Scheme Inflows` worksheet gives the monthly storage inflows of hydro schemes, in GWh.
+# The Queensland and Victorian schemes have long-term historical inflows (`Hydro Scheme Inflows!B5`), which do not change with the reference year.
+# The Snowy inflows are AEMO's interpretation of public data and can differ from the confidential data in AEMO's modelling (`Hydro Scheme Inflows!B32`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,15 +20,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Hydroelectric Storage Inflows (GWh)
-#
-# Text source ranges: title `Hydro Scheme Inflows!B2:B2`; notes none.
-
-hydro_scheme_inflows_text_01_title = read_source_range("Hydro Scheme Inflows", "B2:B2");
-
 # ### Hydroelectric Storage Inflows (GWh) — Queensland and Victoria schemes
 #
-# Table set ranges: title `Hydro Scheme Inflows!B4:B4`; notes `Hydro Scheme Inflows!B2:B2`, `Hydro Scheme Inflows!B5:B5`; table `Hydro Scheme Inflows!B6:O11`.
+# The table is in `Hydro Scheme Inflows!B6:O11`, its title is in `B4`, and its notes are in `B2` and `B5`.
 
 hydro_scheme_inflows_queensland_and_victoria_schemes = parse_table_set(
     "Hydro Scheme Inflows",
@@ -37,15 +33,9 @@ hydro_scheme_inflows_queensland_and_victoria_schemes = parse_table_set(
 )
 show_table(hydro_scheme_inflows_queensland_and_victoria_schemes)
 
-# ### Queensland
-#
-# Text source ranges: title `Hydro Scheme Inflows!B13:J13`; notes none.
-
-hydro_scheme_inflows_text_02_title = read_source_range("Hydro Scheme Inflows", "B13:J13");
-
 # ### Snowy scheme
 #
-# Table set ranges: title `Hydro Scheme Inflows!B31:B31`; notes `Hydro Scheme Inflows!B32:B33`; table `Hydro Scheme Inflows!B34:O47`.
+# The table is in `Hydro Scheme Inflows!B34:O47`, its title is in `B31`, and its notes are in `B32:B33`.
 
 hydro_scheme_inflows_table_02 = parse_table_set(
     "Hydro Scheme Inflows",
@@ -56,15 +46,9 @@ hydro_scheme_inflows_table_02 = parse_table_set(
 )
 show_table(hydro_scheme_inflows_table_02)
 
-# ### Snowy
-#
-# Text source ranges: title `Hydro Scheme Inflows!B49:B49`; notes none.
-
-hydro_scheme_inflows_text_03_title = read_source_range("Hydro Scheme Inflows", "B49:B49");
-
 # ### Hydroelectric Storage Inflows (GWh) — Tasmania
 #
-# Table set ranges: title `Hydro Scheme Inflows!B67:B67`; notes `Hydro Scheme Inflows!B2:B2`, `Hydro Scheme Inflows!B68:B68`; table `Hydro Scheme Inflows!B69:O82`.
+# The table is in `Hydro Scheme Inflows!B69:O82`, its title is in `B67`, and its notes are in `B2` and `B68`.
 
 hydro_scheme_inflows_tasmania = parse_table_set(
     "Hydro Scheme Inflows",
@@ -75,15 +59,10 @@ hydro_scheme_inflows_tasmania = parse_table_set(
 )
 show_table(hydro_scheme_inflows_tasmania)
 
-# ### Tasmania
-#
-# Text source ranges: title `Hydro Scheme Inflows!B84:B84`; notes none.
-
-hydro_scheme_inflows_text_04_title = read_source_range("Hydro Scheme Inflows", "B84:B84");
-
 # ## How ParseISP uses it
 #
-# `schedule`. Read by `hydro_scheme_inflows`.
+# ParseISP uses the Snowy scheme's monthly inflows for Blowering, Eucumbene, and Guthega to build the Murray 1, Murray 2, and Upper Tumut rows in `Generator_inflow_sched` and the Tumut 3 rows in `ESS_inflow_sched`.
+# [Hydro inflow](../../../../../editions/isp2024.md#Hydro-inflow) gives the conversion to MW.
 
 # ## Where to go next
 #

@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS — PLEXOS New Entrant buildability gate proof
+# # 2026 ISP ESS — PLEXOS New Entrant buildability gate proof
 #
 # Released ODP PLEXOS XML separates candidate existence from buildability. It
 # does not determine the Core residual. The XML shows that:

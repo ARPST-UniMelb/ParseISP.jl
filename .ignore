@@ -1,0 +1,4 @@
+# Read by ripgrep and by editors that search with it. Git still tracks these files.
+# Search them by naming the folder, for example `rg OCGT docs/src/generated`, or with `rg --no-ignore`.
+/docs/src/generated/
+/src/source_manifests/

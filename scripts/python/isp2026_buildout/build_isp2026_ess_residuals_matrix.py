@@ -10,7 +10,7 @@
 # ---
 
 # %% [markdown]
-# # Build ISP 2026 ESS residual matrix
+# # Build 2026 ISP ESS residual matrix
 #
 # Regenerates sibling gitignored CSVs used by the ESS residual proofs:
 #

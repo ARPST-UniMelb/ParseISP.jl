@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`EV V2G`. Vehicle to Grid battery characteristics.
+The `EV V2G` worksheet gives the power (`V2G_capacity (MW)`) and the energy (`V2G_depth (MWh)`) of the electric vehicle batteries that a retailer or aggregator can discharge to the grid, known as vehicle-to-grid (V2G).
+`FYE` is the year in which the financial year ends, so 2050 is FY2049–50.
+AEMO models V2G as storage, in addition to the customer batteries in [`Aggregated energy storages`](aggregated-energy-storages.md) (`EV V2G!B4`).
+The `VPP_CER_<subregion>` rows of `ESS` already contain both, so adding this worksheet to them counts V2G twice.
 
 
 ## How it is read
 
 ### Distributed Energy Resources: Vehicle to Grid battery characteristics
 
-Table set ranges: title `EV V2G!B2:B2`; notes `EV V2G!B3:B6`; table `EV V2G!B8:C9`.
+The table is in `EV V2G!B8:C9`, its title is in `B2`, and its notes are in `B3:B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -43,7 +46,7 @@ Distributed Energy Resources: Vehicle to Grid battery characteristics: 1 rows ×
 
 ### Consultant forecast mapping
 
-Table set ranges: title `EV V2G!B11:B11`; notes none; table `EV V2G!B12:E13`.
+The table is in `EV V2G!B12:E13`, and its title is in `B11`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -73,7 +76,7 @@ Consultant forecast mapping: 1 rows × 4 columns [EV V2G!B12:E13]
 
 ### Vehicle to grid (Capacity and depth)
 
-Table set ranges: title `EV V2G!B15:B15`; notes `EV V2G!B3:B6`; table `EV V2G!B18:F468`.
+The table is in `EV V2G!B18:F468`, its title is in `B15`, and its notes are in `B3:B6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

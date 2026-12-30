@@ -6,14 +6,16 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Hydrogen demand - Domestic`. Projections of domestic hydrogen demand.
+The `Hydrogen demand - Domestic` worksheet gives the projected additional domestic hydrogen consumption.
+The values leave out existing consumption (`Hydrogen demand - Domestic!B4`) and the hydrogen for green commodities.
+AEMO assumes that electrolysers in REZs make all of this hydrogen (`Hydrogen demand - Domestic!B5`), so its electricity in TWh is the consumption in Mt multiplied by the rate in kWh/kg of [Other hydrogen assumptions](other-hydrogen-assumptions.md).
 
 
 ## How it is read
 
-### Total additional REZ-based electrolytic domestic hydrogen consumption, excluding Green commodities (Mt of H2/annum) by NEM ISP subregion, region and scenario for financial years 2025-26 to 2054-55
+### Total additional REZ-based electrolytic domestic hydrogen consumption, excluding Green commodities (Mt of H2/annum)
 
-Table set ranges: title `Hydrogen demand - Domestic!B2:AH2`; notes `Hydrogen demand - Domestic!B3:AH6`; table `Hydrogen demand - Domestic!B8:AH53`.
+The table is in `Hydrogen demand - Domestic!B8:AH53`, its title is in `B2:AH2`, and its notes are in `B3:AH6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -49,6 +51,11 @@ Total additional REZ-based electrolytic domestic hydrogen consumption, excluding
 | CSA | SA | Slower Growth | 0.0001 | 0.0001 | 0.0001 | 0.0001 | 0.0001 | 0.0001 | 0.0002 | 0.0004 | 0.0008 | 0.0014 | 0.0017 | 0.0021 | 0.0024 | 0.0026 | 0.0028 | 0.003 | 0.0032 | 0.0035 | 0.0039 | 0.0044 | 0.0051 | 0.0059 | 0.0068 | 0.0078 | 0.0088 | 0.0095 | 0.0101 | 0.0106 | 0.011 | 0.0113 |
 | NSA | SA | Slower Growth | 0 | 0 | 0 | 0 | 0 | 0 | 0.0001 | 0.0002 | 0.0005 | 0.0008 | 0.001 | 0.0013 | 0.0014 | 0.0016 | 0.0017 | 0.0018 | 0.0019 | 0.0021 | 0.0023 | 0.0026 | 0.003 | 0.0035 | 0.0041 | 0.0047 | 0.0053 | 0.0057 | 0.0061 | 0.0063 | 0.0066 | 0.0068 |
 
+
+## How ParseISP uses it
+
+ParseISP converts this hydrogen to electricity and writes it to `Electrolyser_energy_sched`, in MWh for each month ([Electrolysers and arc furnaces](../../../../../editions/output-data-model.md#Electrolysers-and-arc-furnaces)).
+Each month gets a share in proportion to its number of days.
 
 ## Where to go next
 

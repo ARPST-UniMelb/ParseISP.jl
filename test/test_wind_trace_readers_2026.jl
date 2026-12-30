@@ -103,7 +103,7 @@ end
         historical_dates = Date(2022, 7, 1):Day(1):Date(2051, 12, 31)
         historical = daily_trace(historical_dates, fill(0.25, length(historical_dates)))
         dirs = Dict{Int,String}()
-        for ref in ParseISP._isp_reftrace_source_years(2026, years, :wind)
+        for ref in ParseISP._isp_reftrace_source_years(ISP26(), years, :wind)
             dir = joinpath(traces, "wind_$(ref)")
             dirs[ref] = dir
             ParseISP._write_trace_parquet(
@@ -158,14 +158,14 @@ end
             row = on_date(uncached, "Bell_Bay", date)
             @test row["01"] == published_value(source)
             @test row.source_reference_year ==
-                  ParseISP._isp_reftrace_selector(2026, date, :vre)
+                  ParseISP._isp_reftrace_selector(ISP26(), date, :vre)
             @test on_date(uncached, "ARWF1", date)["01"] == 0.25
         end
 
         # Once every year is cached, the read needs no source archive.
         reader(root; reference_year = 5000, target_years = years)
         rm(official_dir * ".parquet")
-        for ref in ParseISP._isp_reftrace_source_years(2026, [2051], :wind)
+        for ref in ParseISP._isp_reftrace_source_years(ISP26(), [2051], :wind)
             rm(dirs[ref] * ".parquet")
         end
         @test isequal(reader(root; reference_year = 5000, target_years = years), uncached)

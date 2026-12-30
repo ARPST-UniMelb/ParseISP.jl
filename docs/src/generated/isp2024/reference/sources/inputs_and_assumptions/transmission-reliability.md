@@ -6,14 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Transmission Reliability`. Transmission outage rates (outage-rate and repair-time assumptions for four inter-regional lines in Reliability Forecast modelling).
+The `Transmission Reliability` worksheet gives how much of the time four interconnectors have unplanned outages, and how long a repair takes.
+The rates are fractions although the header says `%`, so 0.0539 is 5.39%, and the repair times are in hours ([2023 IASR, p. 153](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=153)).
+AEMO applies these rates only in its reliability forecasts (`Transmission Reliability!B4`).
 
 
 ## How it is read
 
 ### Transmission Reliability
 
-Table set ranges: title `Transmission Reliability!B2:B2`; notes `Transmission Reliability!B3:B4`; table `Transmission Reliability!B6:G11`.
+The table is in `Transmission Reliability!B6:G11`, its title is in `B2`, and its notes are in `B3:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -47,7 +49,9 @@ Transmission Reliability: 4 rows × 6 columns [Transmission Reliability!B6:G11]
 
 ## How ParseISP uses it
 
-`static`. Read by `transmission_reliability`.
+ParseISP writes the outage rate and the repair time of each single credible contingency to `Line.fullout` and `Line.mttrfull`, without the reclassification events.
+The QNI rate is on the `QNI North` line (`NNSW->SQ`) only, because AEMO models these outages for power transfer between regions, and `QNI South` (`CNSW->NNSW`) is within NSW ([2023 IASR, p. 153](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=153)).
+Every other line has an outage rate of 0 and a repair time of 1 hour.
 
 ## Where to go next
 

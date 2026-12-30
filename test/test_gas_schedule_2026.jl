@@ -5,7 +5,7 @@ isdefined(@__MODULE__, :normalised_pipeline_fixture) ||
 
 @testset "Gas groups bind emitted IDs and preserve overlapping memberships" begin
     ts = ParseISP.ParseISPtimeStatic()
-    registry = ParseISP.StaticIDRegistry(2026)
+    registry = ParseISP.StaticIDRegistry(ISP26())
     ids = Dict(
         "group:Colongra" => 71,
         "GG CCGT with CCS" => 72,
@@ -76,7 +76,10 @@ isdefined(@__MODULE__, :normalised_pipeline_fixture) ||
         ),
         edition_inputs = (;),
         supplemental = (;),
-        context = (edition = 2026, static_id_registry = ParseISP.StaticIDRegistry(2026)),
+        context = (
+            edition = ISP26(),
+            static_id_registry = ParseISP.StaticIDRegistry(ISP26()),
+        ),
     )
     materialised =
         ParseISP._materialize_isp_static(prepared, (generator_grouping = :identical,))
@@ -113,7 +116,7 @@ end
             ts,
             ParseISP.GAS2026_OFFTAKE_GENERATORS,
             Dict("MEL CCGT" => 81),
-            ParseISP.StaticIDRegistry(2026),
+            ParseISP.StaticIDRegistry(ISP26()),
             nothing,
         )
         prepared = (

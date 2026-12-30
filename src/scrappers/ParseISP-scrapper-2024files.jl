@@ -101,7 +101,7 @@ const ISP24_MODEL_KEYS = (
     :isp24_model_wind_traces,
     :isp24_model_timeslice_traces,
 )
-# Model-package archives that 2024 builds read; standalone `download_ISP24_model` fetches all four.
+# Model-package archives that 2024 builds read; standalone `download_model` fetches all four.
 const ISP24_BUILD_MODEL_KEYS = (:isp24_model, :isp24_model_timeslice_traces)
 destination_filename(target::ISPFileTarget) =
     something(target.filename, last(split(split(target.url, '?'; limit = 2)[1], '/')))
@@ -213,10 +213,9 @@ function download_isp_targets(
     )
 end
 
-"""Download the 2024 ISP workbooks, outlook, and GIS file, and the 2019 workbook Generator
-commitment reads; return the destination paths. `download_ISP24_model` fetches the PLEXOS
-model package. Reuse existing files and complete manifest-backed sources unless
-`overwrite=true`."""
+"""
+Download the 2024 ISP workbooks, outlook, and GIS file, and the 2019 workbook Generator commitment reads; return the destination paths.
+"""
 download_isp2024_files(;
     outdir::AbstractString = DEFAULT_FILES_OUTDIR,
     overwrite::Bool = false,
@@ -233,9 +232,9 @@ download_isp2024_files(;
     download_function,
 )
 
-"""Download the 2024 ISP PLEXOS model package (the model, solar, wind, and timeslice zips)
-into `downloadpath`; return the destination paths. Reuse existing files and complete
-manifest-backed sources unless `overwrite=true`."""
+"""
+Download the 2024 ISP PLEXOS model package (the model, solar, wind, and timeslice zips) into `downloadpath`; return the destination paths.
+"""
 download_isp2024_model(;
     downloadpath::AbstractString = DEFAULT_FILES_OUTDIR,
     overwrite::Bool = false,

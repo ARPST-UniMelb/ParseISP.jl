@@ -6,8 +6,18 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`REZ cost forecasts`. Forecast of REZ augmentation costs.
-[Network and transmission assumptions](../../../../shared/source-material/network-and-transmission.md) explains the subject and how ParseISP uses it.
+The `REZ cost forecasts` worksheet gives the projected cost of each [REZ network upgrade](rez-augmentations-options.md), in real 2025 dollars for the whole upgrade and not per MW.
+The costs already include AEMO's projected cost changes from year to year (`REZ cost forecasts!B3:B5`), so applying an escalation rate again counts them twice.
+
+The Step Change cost of FY2025–26 is the same as the expected cost in [`REZ augmentations options`](rez-augmentations-options.md), or very close to it, except for these options:
+
+- **Option 2b of N9a and Option 2a of N9b:** this worksheet has the costs of the Draft 2026 ISP, which AEMO used in its model by mistake (`REZ cost forecasts!B48`).
+  They are \$528 million for N9a and \$599 million for N9b, and the updated costs in `REZ augmentations options` are \$327 million and \$636 million.
+  Option 2a of HCC1 is the same project as Option 2a of N9b.
+- **Option 1 of N5:** the cost is \$624 million here and \$1,140 million in `REZ augmentations options`.
+- **The four options of MN1:** the costs here leave out about \$23 million that ElectraNet has already spent, as AEMO's cost-benefit analysis does (`REZ augmentations options!I92:I95`).
+
+[Network and transmission assumptions](../../../../shared/source-material/network-and-transmission.md) describes the flow paths between subregions, whose upgrades have their own [cost forecasts](flow-path-cost-forecasts.md).
 
 
 ## How it is read

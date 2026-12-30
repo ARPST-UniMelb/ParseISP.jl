@@ -4,7 +4,8 @@ EditURL = "../../../../literate/isp2026/analysis/rez_weather_points.jl"
 
 # 2026 ISP: REZ weather-grid points
 
-Select ERA5 and NASA NEX-GDDP-CMIP6 grid points within AEMO's indicative 2026 REZ boundaries.
+The maps show which ERA5 and NASA NEX-GDDP-CMIP6 grid points fall within AEMO's indicative 2026 REZ boundaries.
+The grids have the same spacing but use different coordinates, so they can give different numbers of points for the same zone.
 
 ## AEMO reference map
 
@@ -18,7 +19,7 @@ Generation symbols show neither actual project locations nor where projects shou
 ## KML boundaries
 
 AEMO's [indicative REZ boundaries KMZ](https://www.aemo.com.au/-/media/files/major-publications/isp/2026/supporting-materials/indicative-rez-boundaries-2026-gis-data.kmz) contains the REZ polygons in `doc.kml`.
-Each REZ takes its ISP node from the input workbook's [Renewable energy zones table](../reference/sources/inputs_and_assumptions/renewable-energy-zones.md).
+The input workbook's [Renewable energy zones table](../reference/sources/inputs_and_assumptions/renewable-energy-zones.md) assigns each REZ to an ISP node.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -35,8 +36,8 @@ download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads")
 </details>
 ```
 
-KML coordinates are longitude, latitude, and altitude. Read the first two coordinates from every polygon part and interior ring.
-`makeValid` repairs the self-intersecting N2 New England polygon for point selection.
+The KML lists longitude, latitude, and altitude. The selection uses longitude and latitude for every polygon part and interior ring.
+N2 New England's polygon crosses itself, so `makeValid` repairs the geometry before selecting points.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -80,8 +81,8 @@ end;
 </details>
 ```
 
-The 15 ISP nodes use opaque shades grouped by NEM state.
-[NaturalEarth.jl](https://github.com/JuliaGeo/NaturalEarth.jl) supplies the Australian basemap; its first use downloads the data into Julia's cache.
+Colours identify the 15 ISP nodes and are grouped by NEM state.
+[NaturalEarth.jl](https://github.com/JuliaGeo/NaturalEarth.jl) supplies the Australian basemap. The first use downloads the basemap to Julia's cache.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -178,9 +179,9 @@ The workbook assigns no REZ to GG or MEL, so neither node has boundaries on this
 
 The regular [ERA5](https://confluence.ecmwf.int/spaces/CKB/pages/65237704/ERA5%2BWhat%2Bis%2Bthe%2Bspatial%2Breference) grid used here has 0.25° spacing, with longitudes such as 145.000, 145.250, and 145.500° E.
 [NASA NEX-GDDP-CMIP6](https://docs.openveda.cloud/user-guide/notebooks/veda-operations/generate-cmip6-virtual-zarr-historical.html) uses the same spacing, with longitudes such as 145.125, 145.375, and 145.625° E.
-Its points are shifted by 0.125° in latitude and longitude relative to ERA5. Use the coordinate arrays in the weather files when extracting data.
+The NASA points are offset from ERA5 by 0.125° in latitude and longitude, so use the coordinate arrays in the weather files to extract data.
 
-`covers` selects points inside each REZ or on its boundary, excluding polygon holes.
+The selection includes points inside each REZ and on its boundary, with points inside any polygon hole excluded.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -260,7 +261,7 @@ point_map(nasa, "NASA NEX-GDDP-CMIP6 points inside 2026 REZ boundaries")
 
 ### Point counts by REZ
 
-Count the selected points in each REZ for the two grids.
+The table gives the number of points in each REZ for both grids.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

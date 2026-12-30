@@ -6,32 +6,18 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Non-REZ Assumptions`.
+The `Non-REZ Assumptions` worksheet gives how much wind and solar AEMO's model can build in two areas that are not renewable energy zones (REZs), and what the connection costs.
+Both areas are close to existing 500 kV lines, so new farms there can avoid an expansion of the network, but the land is sensitive or the wind and sun are weaker (`Non-REZ Assumptions!B3`).
+The resource limit is 0, so AEMO adds a penalty of \$1 million for every MW, up to the land use limit, which is the same in every scenario (`Non-REZ Assumptions!B20`).
+AEMO adds the system strength cost in the last column to the connection cost, which gives \$367/kW in NSW and \$347/kW in VIC.
+For the same connections, [Connection Costs forecast](connection-costs-forecast.md) gives higher costs in FY2021–22: \$148 million in NSW and \$134 million in VIC.
 
 
 ## How it is read
 
-### Non-REZ Connection Assumptions
-
-Text source ranges: title `Non-REZ Assumptions!B2:B2`; notes `Non-REZ Assumptions!B3:B3`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-non_rez_assumptions_text_01_title = read_source_range("Non-REZ Assumptions", "B2:B2");
-non_rez_assumptions_text_01_notes =
-    [read_source_range("Non-REZ Assumptions", cell_range) for cell_range in ["B3:B3"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Candidates for connection of VRE outside REZs
 
-Table set ranges: title `Non-REZ Assumptions!B7:B7`; notes `Non-REZ Assumptions!B2:B3`, `Non-REZ Assumptions!B19:B20`; table `Non-REZ Assumptions!B8:H11`.
+The table is in `Non-REZ Assumptions!B8:H11`, its title is in `B7`, and its notes are in `B2:B3` and `B19:B20`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -63,7 +49,7 @@ Candidates for connection of VRE outside REZs: 2 rows × 7 columns [Non-REZ Assu
 
 ### Connection Costs for Wind and Solar outside REZs
 
-Table set ranges: title `Non-REZ Assumptions!B14:B14`; notes `Non-REZ Assumptions!B2:B3`, `Non-REZ Assumptions!B19:B19`, `Non-REZ Assumptions!B21:B21`; table `Non-REZ Assumptions!B15:I17`.
+The table is in `Non-REZ Assumptions!B15:I17`, its title is in `B14`, and its notes are in `B2:B3`, `B19`, and `B21`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -91,24 +77,6 @@ Connection Costs for Wind and Solar outside REZs: 2 rows × 8 columns [Non-REZ A
 | New South Wales Non-REZ | NSW | 500 | 600 | 20 | 138 | 230 | 137 |
 | Victoria Non-REZ | VIC | 500 | 600 | 20 | 126 | 210 | 137 |
 
-
-### Source notes 2
-
-Text source ranges: title `Non-REZ Assumptions!B19:B19`; notes `Non-REZ Assumptions!B20:B21`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-non_rez_assumptions_text_02_title = read_source_range("Non-REZ Assumptions", "B19:B19");
-non_rez_assumptions_text_02_notes =
-    [read_source_range("Non-REZ Assumptions", cell_range) for cell_range in ["B20:B21"]];
-````
-
-```@raw html
-</details>
-```
 
 ## Where to go next
 

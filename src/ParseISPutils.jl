@@ -100,19 +100,30 @@ end
 
 """Parse a finite capacity value, accepting source footnotes after the leading number."""
 function _isp_capacity_value(value, column, source_row; nonnegative::Bool = false)
-    text = _isp_cell_text(value)
-    isempty(text) && return missing
-    uppercase(text) in ("NA", "N/A") && return missing
-    matched = match(r"^\s*([+-]?(?:\d[\d,]*(?:\.\d*)?|\.\d+))", text)
-    matched === nothing &&
-        throw(ArgumentError("Invalid $(column) `$(value)` at source row $(source_row)."))
-    parsed = tryparse(Float64, replace(matched.captures[1], "," => ""))
-    parsed === nothing &&
-        throw(ArgumentError("Invalid $(column) `$(value)` at source row $(source_row)."))
-    isfinite(parsed) ||
-        throw(ArgumentError("$(column) must be finite at source row $(source_row)."))
-    nonnegative &&
-        parsed < 0 &&
-        throw(ArgumentError("$(column) must be non-negative at source row $(source_row)."))
+    if value isa Real && !(value isa Bool)
+        parsed = Float64(value)
+    else
+        text = _isp_cell_text(value)
+        isempty(text) && return missing
+        uppercase(text) in ("NA", "N/A") && return missing
+        matched = match(r"^\s*([+-]?(?:\d[\d,]*(?:\.\d*)?|\.\d+))", text)
+        matched === nothing && throw(
+            ArgumentError("Invalid $(column) `$(value)` at source row $(source_row)."),
+        )
+        parsed = tryparse(Float64, replace(matched.captures[1], "," => ""))
+        parsed === nothing && throw(
+            ArgumentError("Invalid $(column) `$(value)` at source row $(source_row)."),
+        )
+    end
+    if nonnegative
+        isfinite(parsed) && parsed >= 0 || throw(
+            ArgumentError(
+                "$(column) must be a finite non-negative value at source row $(source_row).",
+            ),
+        )
+    else
+        isfinite(parsed) ||
+            throw(ArgumentError("$(column) must be finite at source row $(source_row)."))
+    end
     return parsed
 end

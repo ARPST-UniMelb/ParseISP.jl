@@ -104,7 +104,7 @@ end
             normalised_static_tables(normalised_pipeline_fixture().generator_rows, 2026),
             (gas = gas,),
         )
-        registry = ParseISP.StaticIDRegistry(2026)
+        registry = ParseISP.StaticIDRegistry(ISP26())
         ParseISP.static_ids!(
             registry,
             :gas_basin,
@@ -115,7 +115,7 @@ end
             histories = (;),
             edition_inputs = (;),
             supplemental = (;),
-            context = (edition = 2026, static_id_registry = registry),
+            context = (edition = ISP26(), static_id_registry = registry),
         )
         ts = ParseISP._materialize_isp_static(prepared, (;)).ts
         ParseISP.validate_static_outputs(ts)
@@ -229,7 +229,7 @@ end
         ParseISP._write_isp_data(
             ts,
             (
-                edition = 2026,
+                edition = ISP26(),
                 output_root = root,
                 write_csv = true,
                 write_arrow = false,

@@ -6,32 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Electrification`. Electrification in all sectors excluding road transportation.
+The `Electrification` worksheet gives the electricity that replaces other fuels, such as gas for heating, cooking, and industrial processes.
+The values include transport (`Electrification!B4`), so adding the EV energy of the [`Battery & Plug-in EVs`](battery-plug-in-evs.md) worksheet counts road transport twice.
+The demand traces already contain electrification ([2023 ISP Methodology, p. 15](../../../../../../../data/ISP24/pisp-reports/2023-isp-methodology.pdf#page=15)), so adding the values to the demand schedule counts it twice.
+The `Electrification Alternatives` sensitivity is Step Change with slower and less widespread electrification of industry (`Electrification!B6`).
 
 
 ## How it is read
 
-### Electrification (TWh)
-
-Text source ranges: title `Electrification!B2:L2`; notes `Electrification!B3:B6`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-electrification_text_01_title = read_source_range("Electrification", "B2:L2");
-electrification_text_01_notes =
-    [read_source_range("Electrification", cell_range) for cell_range in ["B3:B6"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Consultant forecast mapping
 
-Table set ranges: title `Electrification!B8:B8`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B9:F10`.
+The table is in `Electrification!B9:F10`, its title is in `B8`, and its notes are in `B2:B6` and `K2:L2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -61,7 +46,7 @@ Consultant forecast mapping: 1 rows × 5 columns [Electrification!B9:F10]
 
 ### Electrification (TWh) — Progressive Change
 
-Table set ranges: title `Electrification!B12:B12`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B13:AG18`.
+The table is in `Electrification!B13:AG18`, its title is in `B12`, and its notes are in `B2:B6` and `K2:L2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -95,7 +80,7 @@ Electrification (TWh) — Progressive Change: 5 rows × 32 columns [Electrificat
 
 ### Electrification (TWh) — Step Change
 
-Table set ranges: title `Electrification!B20:B20`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B21:AG26`.
+The table is in `Electrification!B21:AG26`, its title is in `B20`, and its notes are in `B2:B6` and `K2:L2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -129,7 +114,7 @@ Electrification (TWh) — Step Change: 5 rows × 32 columns [Electrification!B21
 
 ### Electrification (TWh) — Green Energy Exports
 
-Table set ranges: title `Electrification!B28:B28`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B29:AG34`.
+The table is in `Electrification!B29:AG34`, its title is in `B28`, and its notes are in `B2:B6` and `K2:L2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -163,7 +148,7 @@ Electrification (TWh) — Green Energy Exports: 5 rows × 32 columns [Electrific
 
 ### Electrification (TWh) — Electrification Alternatives (Sensitivity)
 
-Table set ranges: title `Electrification!B36:B36`; notes `Electrification!B2:B6`, `Electrification!K2:L2`; table `Electrification!B37:AG42`.
+The table is in `Electrification!B37:AG42`, its title is in `B36`, and its notes are in `B2:B6` and `K2:L2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

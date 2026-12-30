@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Storage properties`. Battery storage to power ratio and round-trip efficiency.
+# The `Storage properties` worksheet gives the power, duration, and efficiency of batteries and pumped hydro, and the capital cost of on-site diesel storage.
+# The diesel storage cost applies only to storage beyond the 30 hours that the gas turbines of the inputs workbook already include (`Storage properties!B39`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +21,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Battery properties
 #
-# Table set ranges: title `Storage properties!B2:J2`; notes `Storage properties!B14:J19`; table `Storage properties!B4:J13`.
+# The table is in `Storage properties!B4:J13`, its title is in `B2:J2`, and its notes are in `B14:J19`.
 
 
 storage_properties_battery_properties = parse_table_set(
@@ -33,9 +34,28 @@ storage_properties_battery_properties = parse_table_set(
 )
 show_table(storage_properties_battery_properties)
 
+# The worksheet gives a round-trip efficiency of 0 for compressed air, but its charge and discharge efficiencies of 81% each give 66%.
+#
+# #### Battery auxiliary load
+#
+# > "Accounts for auxiliary load that downrates effective power and depth" (`Storage properties!B17`, on the maximum state of charge)
+#
+# The maximum state of charge of a large-scale battery is 100% minus its new-entrant auxiliary load in [`Auxiliary`](auxiliary.md#New-entrant-auxiliary-load).
+# The three 2026 ISP PLEXOS models use this limit as the `Battery` property `Max SoC`.
+# They also subtract the auxiliary load from `Charge Efficiency` and `Discharge Efficiency`:
+#
+# | Battery | Auxiliary load (%) | Maximum state of charge (%) | Workbook efficiency, each way (%) | PLEXOS efficiency, each way (%) |
+# | --- | --- | --- | --- | --- |
+# | 1 hour | 0.85 | 99.15 | 92 | 91.15 |
+# | 2 hours | 0.95 | 99.05 | 92 | 91.05 |
+# | 4 hours | 1.2 | 98.8 | 92.5 | 91.3 |
+# | 8 hours | 1.75 | 98.25 | 93 | 91.25 |
+#
+# AEMO has already subtracted auxiliary load from the PLEXOS efficiencies, so subtracting auxiliary load again from those values counts it twice.
+
 # ### Existing pumped-hydro properties
 #
-# Table set ranges: title `Storage properties!B21:E21`; notes `Storage properties!B31:E35`; table `Storage properties!B23:E30`.
+# The table is in `Storage properties!B23:E30`, its title is in `B21:E21`, and its notes are in `B31:E35`.
 
 
 storage_properties_existing_pumped_hydro_properties = parse_table_set(
@@ -49,7 +69,7 @@ show_table(storage_properties_existing_pumped_hydro_properties)
 
 # ### New entrant pumped-hydro properties
 #
-# Table set ranges: title `Storage properties!G21:J21`; notes `Storage properties!G22:J22`; table `Storage properties!G23:J27`.
+# The table is in `Storage properties!G23:J27`, its title is in `G21:J21`, and its notes are in `G22:J22`.
 
 
 storage_properties_new_entrant_pumped_hydro_properties = parse_table_set(
@@ -61,9 +81,29 @@ storage_properties_new_entrant_pumped_hydro_properties = parse_table_set(
 )
 show_table(storage_properties_new_entrant_pumped_hydro_properties)
 
+# #### Pumping efficiency
+#
+# > "Snowy 2.0 is proposed to have a cycle efficiency of 76%." ([NEM outlook and Snowy 2.0, p. 50](https://www.snowyhydro.com.au/wp-content/uploads/2018/01/MJA_ReportFinal_Jan2018.pdf#page=58), which AEMO cites for this value in `Storage properties!B32`)
+#
+# `Pumping efficiency` is the round-trip efficiency, which is the energy that a station generates divided by the energy that it used for pumping.
+# The report explains a cycle efficiency of 70% as "for every 1 MWh of pumping the amount of generation that results is 0.7 MWh".
+# In AEMO's three 2026 ISP PLEXOS models, the values of the other stations are also round-trip efficiencies:
+#
+# | Pumped hydro | `Pumping efficiency` (%) | PLEXOS properties (%) | Round trip in PLEXOS (%) |
+# | --- | --- | --- | --- |
+# | Snowy 2.0 | 76 | `Pump Efficiency` 76 | 76 |
+# | Tumut 3 (`Lower Tumut`) | 78 | `Pump Efficiency` 78 | 78 |
+# | Wivenhoe and Shoalhaven | 70 | `Pump Efficiency` 70 | 70 |
+# | Kidston | 80 | `Pump Efficiency` 80 | 80 |
+# | Borumba, Phoenix, and new pumped hydro | 76 | `Charge Efficiency` 75, `Discharge Efficiency` 99 | 74.25 |
+# | Cethana | 80 | `Charge Efficiency` 79, `Discharge Efficiency` 99 | 78.21 |
+#
+# `Pump Efficiency` is a property of PLEXOS's pumped storage model, where "the pump efficiency here is the storage round-trip efficiency" ([Zhang et al. (2020), section 3](https://doi.org/10.3389/fenrg.2020.527910)).
+# [Known issues in AEMO inputs](../../known-issues-in-aemo-inputs.md#Storage) lists the stations whose efficiencies differ between the worksheet and PLEXOS.
+
 # ### On-site diesel storage
 #
-# Table set ranges: title `Storage properties!B38:C38`; notes `Storage properties!B39:C39`, `Storage properties!B43:C45`; table `Storage properties!B41:C42`.
+# The table is in `Storage properties!B41:C42`, its title is in `B38:C38`, and its notes are in `B39:C39` and `B43:C45`.
 
 
 storage_properties_on_site_diesel_storage = parse_table_set(
@@ -77,7 +117,15 @@ show_table(storage_properties_on_site_diesel_storage)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `read_isp2026_battery_storage_properties`, `read_isp2026_existing_pumped_hydro_storage_properties`, `read_isp2026_new_entrant_pumped_hydro_storage_properties`.
+# The charge and discharge efficiencies of batteries go to `ESS.ch_eff` and `ESS.dch_eff`.
+# For large-scale batteries, these efficiencies and `ESS.emax` do not include the [auxiliary load](#Battery-auxiliary-load) that AEMO's PLEXOS models subtract.
+# For pumped hydro, ParseISP divides the [round-trip efficiency](#Pumping-efficiency) evenly between charging and discharging, so `ESS.ch_eff` and `ESS.dch_eff` both contain its square root.
+# The even division is ParseISP's convention, and AEMO's PLEXOS models put almost the whole loss on pumping.
+# The minimum state of charge of batteries goes to `ESS.emin`, and the annual degradation of New Entrant batteries goes to [`ESS.emax_derating_ann`](../../output-tables.md#Generic-BESS-energy-derating).
+# The durations of New Entrant batteries and New Entrant pumped hydro set their energy in `ESS_emax_sched`.
+# For coordinated customer storage (`VPP_CER_<subregion>`), `ESS.emax` and `ESS_emax_sched` contain the energy of AEMO's Core outlook multiplied by the maximum state of charge, 85%.
+# AEMO's battery forecast already contains the degradation of 1.6% per year (`Storage properties!B19`), so reducing this energy again counts the ageing twice.
+# For Tumut 3 (`Lower Tumut` in the worksheet), the installed capacity goes to `ESS.capacity` and `ESS.pmax`, and the pump capacity of 600 MW (`Storage properties!B33`) goes to `ESS.lmax`.
 
 # ## Where to go next
 #

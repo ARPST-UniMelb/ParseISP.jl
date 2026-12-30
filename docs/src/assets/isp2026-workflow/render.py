@@ -252,7 +252,7 @@ STEPS = [
     ),
     (
         "Demand response and EV",
-        ["IASR", "EV"],
+        ["IASR", "EV", "Traces"],
         [
             [
                 ("IASR", BLUE, 650),
@@ -260,8 +260,13 @@ STEPS = [
             ],
             [
                 ("The ", INK, 400),
+                ("ISP traces", GREEN, 650),
+                (" give EV charging by region.", INK, 400),
+            ],
+            [
+                ("The ", INK, 400),
                 ("EV workbook", BLUE, 650),
-                (" gives charging patterns and vehicle numbers.", INK, 400),
+                (" gives coordinated charging energy.", INK, 400),
             ],
         ],
         ["Static", "Schedules"],
@@ -436,7 +441,7 @@ def diagram_data_flow():
             "Hydrogen",
         ],
         "EV": ["Demand response and EV"],
-        "Traces": ["Weather", "Season", "Gas"],
+        "Traces": ["Demand response and EV", "Weather", "Season", "Gas"],
     }
     boxes, y = {}, 76
     for name in order:
@@ -622,7 +627,7 @@ def diagram_source_to_table():
                 "s:DataCentre",
             },
         ),
-        ("EV workbook", "exist", {"s:EVVPP", "s:DER"}),
+        ("EV workbook", "exist", {"s:EVVPP"}),
         ("2019 and 2024 IASR workbooks", "exist", {"Thermal"}),
         (
             "Core outlook",
@@ -646,6 +651,7 @@ def diagram_source_to_table():
                 "s:ESS",
                 "s:Line",
                 "s:Gas",
+                "s:DER",
             },
         ),
         ("ParseISP conventions", "conv", {"Bus", "Demand", "EVVPP", "DER"}),
@@ -750,7 +756,7 @@ def diagram_source_to_table():
     s.text(
         42,
         yl + 24,
-        "PLEXOS model: retiring units and dates, hydro inflows, and the generators in each gas zone. ISP traces: demand, coordinated EV charging, interconnector losses, rooftop solar, solar, wind, the seasonal timeslice, and daily gas limits.",
+        "PLEXOS model: retiring units and dates, hydro inflows, and the generators in each gas zone. ISP traces: demand, EV charging, interconnector losses, rooftop solar, solar, wind, the seasonal timeslice, and daily gas limits.",
         13,
         MUTED,
         italic=True,
@@ -758,7 +764,7 @@ def diagram_source_to_table():
     s.text(
         42,
         yl + 64,
-        "IASR workbook for Bus and demand: regional reference nodes, and each subregion's share of coordinated EV charging.",
+        "IASR workbook for Bus and demand: regional reference nodes, and each subregion's share of EV charging.",
         13,
         MUTED,
         italic=True,
@@ -806,12 +812,17 @@ def diagram_refyear5000():
     cw, th, x0 = 34, 28, 200
     s = Svg(x0 + cw * len(years) + 40, 470)
     s.text(
-        40, 44, "RefYear5000 · source weather year for each planning year", 14, INK, 650
+        40,
+        44,
+        "RefYear5000 · source weather year for each financial year",
+        14,
+        INK,
+        650,
     )
     s.text(
         40,
         64,
-        "Each planning year runs 1 July to 30 June. Cells show the AEMO RefYear token: 2015 = 2014–15 weather.",
+        "Each financial year runs 1 July to 30 June. Cells show the AEMO RefYear token: 2015 = 2014–15 weather.",
         11.5,
         MUTED,
     )

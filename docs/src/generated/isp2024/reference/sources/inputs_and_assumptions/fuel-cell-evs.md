@@ -6,32 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Fuel cell EVs`. Fuel cell electric vehicles uptake.
+The `Fuel cell EVs` worksheet gives the number of fuel cell electric vehicles (FCEVs) in use.
+These vehicles run on hydrogen, so the electricity in [`Battery & Plug-in EVs`](battery-plug-in-evs.md) does not include them.
+[`Sub-regional demand allocation`](sub-regional-demand-allocation.md) gives each subregion's share of these vehicles.
 
 
 ## How it is read
 
-### Distributed Energy Resources: Fuel Cell Electric Vehicles (FCEVs)
-
-Text source ranges: title `Fuel cell EVs!B2:B2`; notes `Fuel cell EVs!B3:B3`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-fuel_cell_evs_text_01_title = read_source_range("Fuel cell EVs", "B2:B2");
-fuel_cell_evs_text_01_notes =
-    [read_source_range("Fuel cell EVs", cell_range) for cell_range in ["B3:B3"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Consultant forecast mapping
 
-Table set ranges: title `Fuel cell EVs!B5:B5`; notes none; table `Fuel cell EVs!B6:E7`.
+The table is in `Fuel cell EVs!B6:E7`, and its title is in `B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -59,27 +43,9 @@ consultant forecast mapping: 1 rows × 4 columns [Fuel cell EVs!B6:E7]
 | Consultant's scenario name | Progressive Change | Step Change | Hydrogen Export |
 
 
-### FCEV uptake description
-
-Text source ranges: title `Fuel cell EVs!B8:B8`; notes `Fuel cell EVs!B9:B9`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-fuel_cell_evs_uptake_description_title = read_source_range("Fuel cell EVs", "B8:B8");
-fuel_cell_evs_uptake_description_notes =
-    [read_source_range("Fuel cell EVs", cell_range) for cell_range in ["B9:B9"]];
-````
-
-```@raw html
-</details>
-```
-
 ### FCEV (Uptake, Number of vehicles) — Progressive Change
 
-Table set ranges: title `Fuel cell EVs!B11:B11`; notes `Fuel cell EVs!B3:B3`, `Fuel cell EVs!B8:B9`; table `Fuel cell EVs!B12:AH17`.
+The table is in `Fuel cell EVs!B12:AH17`, its title is in `B11`, and its notes are in `B3` and `B8:B9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -113,7 +79,7 @@ FCEV (Uptake, Number of vehicles) — Progressive Change: 5 rows × 33 columns [
 
 ### FCEV (Uptake, Number of vehicles) — Step Change
 
-Table set ranges: title `Fuel cell EVs!B19:B19`; notes `Fuel cell EVs!B3:B3`, `Fuel cell EVs!B8:B9`; table `Fuel cell EVs!B20:AH25`.
+The table is in `Fuel cell EVs!B20:AH25`, its title is in `B19`, and its notes are in `B3` and `B8:B9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -147,7 +113,7 @@ FCEV (Uptake, Number of vehicles) — Step Change: 5 rows × 33 columns [Fuel ce
 
 ### FCEV (Uptake, Number of vehicles) — Green Energy Exports
 
-Table set ranges: title `Fuel cell EVs!B27:B27`; notes `Fuel cell EVs!B3:B3`, `Fuel cell EVs!B8:B9`; table `Fuel cell EVs!B28:AH33`.
+The table is in `Fuel cell EVs!B28:AH33`, its title is in `B27`, and its notes are in `B3` and `B8:B9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

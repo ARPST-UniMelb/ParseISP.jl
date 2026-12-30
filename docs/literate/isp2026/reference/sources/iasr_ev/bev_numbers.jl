@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `BEV_Numbers`. Vehicle counts for battery electric vehicles, by scenario, region, and financial year.
+# The `BEV_Numbers` worksheet gives the number of battery electric vehicles by vehicle type, scenario, region, and financial year.
+# [`Battery & Plug-in EVs`](../inputs_and_assumptions/battery-plug-in-evs.md) gives the total of battery electric and plug-in hybrid vehicles for each subregion.
+# The `WEM` tables are for Western Australia, which is not in the NEM.
 # [Electric vehicles](../../../../shared/source-material/electric-vehicles.md) explains the subject and how ParseISP uses it.
 
 using DataFrames
@@ -18,10 +20,6 @@ nothing #hide
 
 ParseISPDocUtils.sheet_spec_table(2026, "aemo-2025-iasr-ev-workbook.xlsx", "BEV_Numbers")
 #-
-
-# ## How ParseISP uses it
-#
-# `schedule`. Read by `_isp2026_ev_vehicle_numbers` when `build_ISP26_datasets` builds EV schedules.
 
 # ## Where to go next
 #

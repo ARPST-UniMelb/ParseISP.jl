@@ -6,7 +6,11 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Network capability`. Maximum forward and reverse [flow path](network-representation.md#Sub-regional-flow-path-representation) capability for capacity expansion modelling.
+The `Network capability` worksheet gives how much power each [flow path](network-representation.md#Sub-regional-flow-path-representation) between two subregions can transfer in each direction.
+It also gives the committed and anticipated projects that change these limits.
+The limits are for AEMO's capacity outlook model, at reference temperatures in the region that receives the power (`Network capability!B27:B28`).
+[Seasonal ratings and timeslices](../../../../../editions/seasonal-ratings-and-timeslices.md) explains which limit applies on each date.
+AEMO's time-sequential model uses constraint equations, in which the limits vary with generation, load, and weather (`Flow path augmentation options!B6`).
 [Network and transmission assumptions](../../../../shared/source-material/network-and-transmission.md) explains the subject and how ParseISP uses it.
 
 
@@ -14,9 +18,7 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ### Flow-path transfer capability
 
-Contains the 18 verified flow-path capability data rows; workbook headers are in rows 6–7.
-
-Table set ranges: title `Network capability!B2:K2`; notes `Network capability!B3:K4`; table `Network capability!B6:K25`.
+The table is in `Network capability!B6:K25`, its title is in `B2:K2`, and its notes are in `B3:K4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -56,12 +58,15 @@ Flow-path transfer capability: 18 rows × 10 columns [Network capability!B6:K25]
 | SNSW-CSA | 150 | 150 | 150 | 150 | 150 | 150 | Project EnergyConnect Stage 1 design limit. | Project EnergyConnect Stage 1 design limit. | WNV - SESA and SNSW - CSA combined maximum transfer limit is 750 MW in forward direction (import into SA) and 700 MW in reverse direction (export from SA). This transfer limit will increase with full capacity release of Project EnergyConnect (Stage 2 completion).  Additional transfer capacity is provided in a table below titled 'Notional transfer capability uplift between the sub-regions for committed and anticipated projects'. |
 
 
-Most capability cells are numbers, and the explanation of each flow path is in the `Notes` column (K), which is empty for 3 of the 18 flow paths.
-The `SNSW-CNSW` cells and the reverse `WNV-SNSW` cells are text, with the Snowy 2.0 condition after the value, for example `2700 (Snowy 2.0 generation or pump load <= 660)`.
+The condition on Snowy 2.0 beside the forward limits of `SNSW-CNSW` and the reverse limits of `WNV-SNSW` applies only until HumeLink is in service (`Network capability!K16`).
+AEMO says that the two limits from CNSW to SNW should not be used outside its capacity outlook model (`Network capability!K14:K15`).
+The 650 MW of `WNV-SESA` (Heywood) is its design limit, and it operated at 600 MW towards South Australia and 550 MW towards Victoria when AEMO published the workbook (`Network capability!K22`).
 
 ### Interconnector transfer capability
 
-Table set ranges: title `Network capability!B31:K31`; notes `Network capability!B32:K32`, `Network capability!B43:B46`; table `Network capability!B34:K42`.
+The table is in `Network capability!B34:K42`, its title is in `B31:K31`, and its notes are in `B32:K32` and `B43:B46`.
+
+AEMO includes this table for convenience and does not use it in the ISP (`Network capability!B32`).
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -98,7 +103,11 @@ Interconnector transfer capability: 7 rows × 10 columns [Network capability!B34
 
 ### Committed-project transfer capability uplift
 
-Table set ranges: title `Network capability!B49:N49`; notes none; table `Network capability!B51:N60`.
+The table is in `Network capability!B51:N60`, its title is in `B48:N48`, and its notes are in `B49:N49` and `B61:N70`.
+
+Each value adds to the limit of its flow path once the project is in service, and a negative value lowers the limit.
+The 250 MW from CNSW to SNW on the Southern limit is in both columns of the Waratah Super Battery and is one increase, so adding both counts it twice.
+AEMO also limits the total flow of SNSW-CSA and WNV-SESA ([Joint transfer limits](../../../../../assumptions.md#Joint-transfer-limits)).
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -108,9 +117,10 @@ Table set ranges: title `Network capability!B49:N49`; notes none; table `Network
 network_capability_committed_project_transfer_capability_uplift = parse_table_set(
     "Network capability",
     "Committed-project transfer capability uplift";
-    title_range = "B49:N49",
-    note_ranges = String[],
+    title_range = "B48:N48",
+    note_ranges = ["B49:N49", "B61:N70"],
     table_range = "B51:N60",
+    header_rows = 2,
 )
 show_table(network_capability_committed_project_transfer_capability_uplift)
 ````
@@ -119,24 +129,26 @@ show_table(network_capability_committed_project_transfer_capability_uplift)
 </details>
 ```
 
-Committed-project transfer capability uplift: 9 rows × 13 columns [Network capability!B51:N60]
+Committed-project transfer capability uplift: 8 rows × 12 columns [Network capability!B51:N60]
 
-| Flow paths (Forward power flow direction) | Project EnergyConnect | Project EnergyConnect (2) | Waratah Super Battery (WSB) network augmentations and System Integrity Protection Scheme (SIPS) control (Note 1) | Waratah Super Battery (WSB) network augmentations and System Integrity Protection Scheme (SIPS) control (Note 1) (2) | Waratah Super Battery network augmentations only (without WSB SIPS control) (Note 1) | Waratah Super Battery network augmentations only (without WSB SIPS control) (Note 1) (2) | Humelink | Humelink (2) | Western Renewables Link | Western Renewables Link (2) | Latrobe Valley reconfiguration (post Yallourn Power Station retirement) | Latrobe Valley reconfiguration (post Yallourn Power Station retirement) (2) |
-|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|
-| missing | Forward direction | Reverse direction | Forward direction | Reverse direction | Forward direction | Reverse direction | Forward direction | Reverse direction | Forward direction | Reverse direction | Forward direction | Reverse direction |
-| SNSW – CSA (Project EnergyConnect Stage 2) | 650 (Note 2) | 650 (Note 2) | missing | missing | missing | missing | missing | missing | missing | missing | missing | missing |
-| WNV – SESA (after completion of Project EnergyConnect Stage 2) | (Note 2) | (Note 2) | missing | missing | missing | missing | missing | missing | missing | missing | missing | missing |
-| CNSW – SNW Northern limit | missing | missing | 660 (Note 3) | (Note 4) | missing | missing | missing | missing | missing | missing | missing | missing |
-| CNSW – SNW Southern limit | missing | missing | 250 (Note 3) | (Note 4) | 250 | missing | missing | missing | missing | missing | missing | missing |
-| SNSW – CNSW | missing | missing | 250 (Note 3) | 0 | 0 | 0 | 2200 | 2200 | missing | missing | missing | missing |
-| CNSW – NNSW | missing | missing | 0 | 300 (Note 3) | 0 | 0 | missing | missing | missing | missing | missing | missing |
-| MEL – WNV | missing | missing | missing | missing | missing | missing | missing | missing | 695 (Note 5) | 695 (Note 6) | missing | missing |
-| SEV – MEL | missing | missing | missing | missing | missing | missing | missing | missing | missing | missing | -1775 (Note 7) | missing |
+| Flow paths (Forward power flow direction) | Project EnergyConnect — Forward direction | Project EnergyConnect — Reverse direction | Waratah Super Battery (WSB) network augmentations and System Integrity Protection Scheme (SIPS) control (Note 1) — Forward direction | Waratah Super Battery (WSB) network augmentations and System Integrity Protection Scheme (SIPS) control (Note 1) — Reverse direction | Waratah Super Battery network augmentations only (without WSB SIPS control) (Note 1) — Forward direction | Waratah Super Battery network augmentations only (without WSB SIPS control) (Note 1) — Reverse direction | Humelink — Forward direction | Humelink — Reverse direction | Western Renewables Link — Forward direction | Western Renewables Link — Reverse direction | Latrobe Valley reconfiguration (post Yallourn Power Station retirement) — Forward direction |
+|:--|:--|:--|:--|:--|--:|--:|--:|--:|:--|:--|:--|
+| SNSW – CSA (Project EnergyConnect Stage 2) | 650 (Note 2) | 650 (Note 2) | missing | missing | missing | missing | missing | missing | missing | missing | missing |
+| WNV – SESA (after completion of Project EnergyConnect Stage 2) | (Note 2) | (Note 2) | missing | missing | missing | missing | missing | missing | missing | missing | missing |
+| CNSW – SNW Northern limit | missing | missing | 660 (Note 3) | (Note 4) | missing | missing | missing | missing | missing | missing | missing |
+| CNSW – SNW Southern limit | missing | missing | 250 (Note 3) | (Note 4) | 250 | missing | missing | missing | missing | missing | missing |
+| SNSW – CNSW | missing | missing | 250 (Note 3) | 0 | 0 | 0 | 2200 | 2200 | missing | missing | missing |
+| CNSW – NNSW | missing | missing | 0 | 300 (Note 3) | 0 | 0 | missing | missing | missing | missing | missing |
+| MEL – WNV | missing | missing | missing | missing | missing | missing | missing | missing | 695 (Note 5) | 695 (Note 6) | missing |
+| SEV – MEL | missing | missing | missing | missing | missing | missing | missing | missing | missing | missing | -1775 (Note 7) |
 
 
 ### Sydney Ring generator coefficients
 
-Table set ranges: title `Network capability!B72:V72`; notes `Network capability!B73:V73`; table `Network capability!B75:V84`.
+The table is in `Network capability!B75:V84`, its title is in `B72:V72`, and its notes are in `B73:V73`.
+
+The coefficients divide the output of generators between the Northern and Southern limits from CNSW to SNW.
+In the existing network, for example, 80% of the output of Bayswater counts towards the Northern limit and 20% towards the Southern limit.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -173,7 +185,9 @@ Sydney Ring generator coefficients: 7 rows × 21 columns [Network capability!B75
 
 ### Reference temperatures
 
-Table set ranges: title `Network capability!B86:E86`; notes `Network capability!B87:E87`, `Network capability!B95:E95`; table `Network capability!B89:E94`.
+The table is in `Network capability!B89:E94`, its title is in `B86:E86`, and its notes are in `B87:E87` and `B95:E95`.
+
+Tasmania's demand peaks in cold weather, so its peak-demand temperature is 7.7 °C, and it has no typical summer temperature (`Network capability!B95`).
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -207,7 +221,12 @@ Reference temperatures: 5 rows × 4 columns [Network capability!B89:E94]
 
 ### Murraylink dynamic temperature-dependent transfer capability
 
-Table set ranges: title `Network capability!B97:B97`; notes `Network capability!B98:B98`, `Network capability!C99:D99`, `Network capability!B116:B117`; table `Network capability!B100:D115`.
+The table is in `Network capability!B100:D115`, its title is in `B97`, and its notes are in `B98`, `C99:D99`, and `B116:B117`.
+
+AEMO's time-sequential model limits Murraylink by the higher of the temperatures at Red Cliffs and Berri.
+The limit is 220 MW in each direction up to 38 °C, falls by 27.5 MW for each degree above 38 °C, and is zero from 46 °C.
+ParseISP uses the seasonal limits of the flow-path table instead: 220 MW towards South Australia, or 165 MW at peak demand, and 200 MW towards Victoria, or 100 MW at peak demand.
+A study of hourly heat limits therefore needs the temperatures at both places and this table.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -247,7 +266,10 @@ Murraylink dynamic temperature-dependent transfer capability: 15 rows × 3 colum
 
 ### Basslink static daily energy throughput limit
 
-Table set ranges: title `Network capability!B119:C119`; notes `Network capability!B120:C120`; table `Network capability!B122:C134`.
+The table is in `Network capability!B122:C134`, its title is in `B119:C119`, and its notes are in `B120:C120`.
+
+The limit covers flow in both directions, and AEMO applies it in its time-sequential model (`Network capability!B120`).
+A full day at Basslink's maximum of 594 MW would be 14,256 MWh, so Basslink cannot run at its maximum all day.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -286,7 +308,9 @@ Basslink static daily energy throughput limit: 12 rows × 2 columns [Network cap
 
 ### Committed and anticipated project timing
 
-Table set ranges: title `Network capability!B136:C136`; notes `Network capability!B137:C137`; table `Network capability!B139:C148`.
+The table is in `Network capability!B139:C148`, its title is in `B136:C136`, and its notes are in `B137:C137`.
+
+Each date is when the capacity is released, or when the project enters service if AEMO gives no release date (`Network capability!B151`).
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -324,17 +348,14 @@ Committed and anticipated project timing: 9 rows × 2 columns [Network capabilit
 
 ## How ParseISP uses it
 
-`static+schedule`. Read by `read_isp2026_network_capability`,
-`read_isp2026_network_capability_uplift`, `read_isp2026_network_capability_committed_projects`.
-
-The flow-path capability table sets each baseline Line's static capacity and its
-Peak/Summer/Winter capacity states. The committed-project uplift and project timing
-tables set dated capacity increases on those same baseline Lines. An increase applies
-to the Line's existing identity on its service date; it does not create a new Line.
-The Latrobe Valley reconfiguration and the Waratah Super Battery uplifts have no service
-date in the timing table, so their dates come from the PLEXOS model's step on the same
-corridor; the Waratah SIPS uplifts are removed on a later step. The WNV-SNSW reverse peak
-limit falls by 150 MW on 31 March 2032, when the VNI SIPS agreement ends.
+ParseISP writes the winter limits to `Line.fwcap` and `Line.rvcap`, and the limit on each date to `Line_fwcap_sched` and `Line_rvcap_sched`.
+A project in the uplift table changes the limits of an existing line and does not add a line.
+Project Marinus Stage 1 and the New England REZ Network Infrastructure Project are not in the uplift table, and have their own lines ([Flow path augmentation options](flow-path-augmentation-options.md)).
+The Latrobe Valley reconfiguration and the Waratah Super Battery are not in the timing table, so their dates come from AEMO's PLEXOS models.
+The Latrobe Valley reconfiguration lowers the limit from SEV to MEL by 1,775 MW in every season, as in the uplift table and those models.
+Note 7 gives other reductions: 1,175 MW at peak demand, 1,560 MW on a typical summer day, and 2,000 MW in winter (`Network capability!B70`).
+The increases from the control scheme (SIPS) of the Waratah Super Battery end on 1 July 2030, also the date in those models.
+The peak-demand limit from SNSW to WNV falls by 150 MW on 31 March 2032, when the VNI SIPS agreement ends (`Network capability!K18`).
 
 ## Where to go next
 

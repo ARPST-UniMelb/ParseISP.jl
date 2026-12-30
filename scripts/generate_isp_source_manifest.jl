@@ -346,23 +346,17 @@ source_records_2026(
 )
 
 function download_all_sources(edition::Integer, data_root::AbstractString, trace_links)
-    assets_fn, model_fn, filename_width, manifest_by_url =
-        edition == 2024 ?
-        (
-            ParseISP.download_isp2024_assets,
-            ParseISP.download_ISP24_model,
-            2,
-            ParseISP.ISP24_SOURCE_MANIFEST_BY_URL,
-        ) :
-        edition == 2026 ?
-        (
-            ParseISP.download_isp2026_assets,
-            ParseISP.download_ISP26_model,
-            3,
-            ParseISP.ISP26_SOURCE_MANIFEST_BY_URL,
-        ) : error("unsupported ISP edition: $(edition)")
-    assets_fn(outdir = data_root, data_root = data_root, overwrite = true)
-    model_fn(downloadpath = data_root, overwrite = true)
+    isp, filename_width, manifest_by_url =
+        edition == 2024 ? (ParseISP.ISP24(), 2, ParseISP.ISP24_SOURCE_MANIFEST_BY_URL) :
+        edition == 2026 ? (ParseISP.ISP26(), 3, ParseISP.ISP26_SOURCE_MANIFEST_BY_URL) :
+        error("unsupported ISP edition: $(edition)")
+    ParseISP.download_assets(
+        edition = isp,
+        outdir = data_root,
+        data_root = data_root,
+        overwrite = true,
+    )
+    ParseISP.download_model(edition = isp, downloadpath = data_root, overwrite = true)
     ParseISP.ISPTraceDownloader.download_traces(
         trace_links;
         options = ParseISP.ISPTraceDownloader.default_trace_download_options(

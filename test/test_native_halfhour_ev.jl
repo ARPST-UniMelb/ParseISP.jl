@@ -166,7 +166,7 @@ end
     ts.der = DataFrame(id_der = [21, 22], id_dem = [3, 4], tech = ["EV", "EV"])
     sources = (; profiles, vehicle_numbers, charging_shares, allocation_source)
 
-    inputs = ParseISP._isp2024_bind_ev_inputs(sources, ts)
+    inputs = ParseISP._isp_bind_ev_inputs(ISP24(), sources, ts)
     @test inputs.allocations.id_bus == [8, 9, 8, 9]
     @test inputs.der_ids.id_bus == [8, 9]
     @test inputs.der_ids.id_der == [21, 22]
@@ -189,4 +189,49 @@ end
     @test first_step.id_der == [21, 22]
     @test first_step.value == [0.6, 0.4]
     @test all(==(0.0), rows.value[rows.scenario .== 2])
+end
+
+@testset "2026 ISP EV demand reduction splits AEMO's regional EV trace" begin
+    mktempdir() do root
+        mkpath(joinpath(root, "Traces"))
+        header = ["Year", "Month", "Day", lpad.(1:48, 2, '0')...]
+        # 100 to 147 MW on 30 June and 200 to 247 MW on 1 July, in every region.
+        rows = [[2029, 6, 30, 100:147...], [2029, 7, 1, 200:247...]]
+        for region in ("NSW", "QLD", "SA", "TAS", "VIC")
+            file = "$(region)_RefYear_2011_STEP_CHANGE_POE50_EV.csv"
+            _write_test_csv(joinpath(root, "Traces", file), header, rows)
+        end
+        sa = Dict("CSA" => (0.5, 0.6), "NSA" => (0.3, 0.3), "SESA" => (0.2, 0.1))
+        shares = Dict(
+            (2, bus.name, fy) => get(sa, bus.name, (1.0, 1.0))[index] for
+            bus in ParseISP.ISP26_BUS_CONVENTION for
+            (index, fy) in enumerate((2028, 2029))
+        )
+        ev = (
+            traces = ParseISP._read_isp2026_ev_traces(root, [2], [2029]),
+            shares,
+            der_ids = DataFrame(subregion = ["CSA", "NSA", "SESA"], id_der = [21, 22, 23]),
+        )
+        problems = DataFrame(
+            scenario = [2, 2],
+            dstart = [DateTime(2029, 6, 30), DateTime(2029, 7, 1)],
+            dend = [DateTime(2029, 6, 30, 23, 30), DateTime(2029, 7, 1, 23, 30)],
+        )
+        function build(problems, tstep)
+            target = ParseISP.schema_to_dataframe(ParseISP.MOD_DER_PRED_MAX)
+            ParseISP._populate_isp_ev_der_schedule!(ISP26(), target, problems, ev, tstep)
+            return target
+        end
+        rows = build(problems, 30)
+        @test _native_ev_value(rows, 21, DateTime(2029, 6, 30)) == 50.0
+        @test _native_ev_value(rows, 23, DateTime(2029, 6, 30, 23, 30)) == 29.4
+        # 1 July takes the next financial year's shares.
+        @test _native_ev_value(rows, 21, DateTime(2029, 7, 1)) == 120.0
+        @test _native_ev_value(rows, 23, DateTime(2029, 7, 1, 23, 30)) == 24.7
+        total = combine(groupby(rows, :date), :value => sum => :value)
+        @test total.value ≈ [100:147; 200:247]
+
+        problems.dend = [DateTime(2029, 6, 30, 23), DateTime(2029, 7, 1, 23)]
+        @test _native_ev_value(build(problems, 60), 21, DateTime(2029, 6, 30)) == 50.25
+    end
 end

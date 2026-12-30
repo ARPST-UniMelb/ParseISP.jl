@@ -4,8 +4,8 @@ EditURL = "../../../../literate/shared/source_material/existing_generation_and_s
 
 # Existing generation and storage
 
-AEMO lists the existing generators and storage of the NEM, and the committed and anticipated projects that will join them, with their location, technology, capacity, and service dates.
-Storage technologies also have technical properties such as round-trip efficiency and the energy held per MW.
+AEMO lists the existing generators and storage of the NEM, and the committed, anticipated, and additional policy-supported projects that will join them, with their location, technology, capacity, and service dates.
+For storage, AEMO also gives properties such as the duration and the round-trip efficiency.
 
 ## Where it is published
 
@@ -15,8 +15,8 @@ The [2024 ISP source data](../../isp2024/reference/source-data.md) page lists th
 
 ## How ParseISP uses it
 
-Each existing, committed, or anticipated unit becomes a `Generator` or `ESS` row, with identical thermal units at one station merged into one row whose `n` counts them.
-Existing units are in service from the start of the study, and committed and anticipated projects start on their commissioning date.
-Each edition's preprocessing workflow, such as the [2026 ISP preprocessing workflow](../../../editions/isp2026-preprocessing.md#Existing-and-planned-projects), gives the rules for that edition.
-Package mappings fill in values that no AEMO table gives in ready form, and [AEMO ISP source coverage and ownership](coverage-and-ownership.md) lists each one.
-Each edition's preprocessing workflow names the ones its build uses.
+Existing and planned thermal, hydro, and storage assets become `Generator` and `ESS` rows, and identical thermal units at one station share one row whose `n` counts them.
+The solar farms of a subregion share the row `LSPV_<subregion>`, and its wind farms share `WIND_<subregion>`.
+Existing units are in service from the start of the study, and committed and anticipated thermal, hydro, and storage projects start on their commissioning date.
+The capacity of solar and wind farms changes at the start of a financial year.
+The [2026 ISP preprocessing workflow](../../../editions/isp2026-preprocessing.md#Existing-and-planned-projects) gives the rules for each kind of project.

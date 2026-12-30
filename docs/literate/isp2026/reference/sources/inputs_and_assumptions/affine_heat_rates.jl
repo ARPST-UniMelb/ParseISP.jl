@@ -3,7 +3,11 @@
 #
 # ## What this is
 #
-# `Affine Heat rates`. Heat rate curves for large thermal units.
+# The `Affine Heat rates` worksheet divides the fuel use of each thermal unit into two parts, at the higher heating value (`Affine Heat rates!B3`).
+# The no-load heat input applies in every hour that the unit is online, and the marginal heat rate applies to each MWh that it generates.
+# A unit with a no-load heat input therefore uses more fuel per MWh at low output than at full output, and [Operating cost](../../../tutorials/operating-cost.md#Other-generators,-years,-and-costs) gives the formula.
+# For the steam turbine of a combined-cycle station, the marginal heat rate is for exhaust heat from the gas turbines, and not for fuel (`Affine Heat rates!B4`).
+# The worksheet also labels Newport and Torrens Island B `CCGT - Steam Turbine`, but they are not combined-cycle stations, and their values are for gas ([Gas and steam generators](../../../../../editions/output-data-model.md#Gas-and-steam-generators)).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +24,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Existing generators — No load heat input (GJ/h) and marginal heat rate (GJ/MWh)
 #
-# Table set ranges: title `Affine Heat rates!B6:F6`; notes `Affine Heat rates!B3:B4`, `Affine Heat rates!B191:F192`; table `Affine Heat rates!B7:F190`.
+# The table is in `Affine Heat rates!B7:F190`, its title is in `B6:F6`, and its notes are in `B3:B4` and `B191:F192`.
 
 
 affine_heat_rates_existing_generator_affine_heat_rates = parse_table_set(
@@ -34,7 +38,10 @@ show_table(affine_heat_rates_existing_generator_affine_heat_rates)
 
 # ### New entrant technologies — No load heat input (GJ/h) and marginal heat rate (GJ/MWh)
 #
-# Table set ranges: title `Affine Heat rates!H6:K6`; notes `Affine Heat rates!B3:B3`, `Affine Heat rates!H29:K29`; table `Affine Heat rates!H7:K28`.
+# The no-load heat input is for one unit of the nominal capacity in this table.
+# New large OCGTs and new CCGTs have a larger unit size in [`Maximum capacity`](maximum-capacity.md) and in `Generator`, such as 265 MW instead of 244.3 MW for a large OCGT.
+#
+# The table is in `Affine Heat rates!H7:K28`, its title is in `H6:K6`, and its notes are in `B3` and `H29:K29`.
 
 
 affine_heat_rates_new_entrant_affine_heat_rates = parse_table_set(

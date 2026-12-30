@@ -6,34 +6,20 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-The `DSP` sheet is the demand-side participation forecast in the inputs and assumptions workbook.
-It repeats one block for each scenario, region, and season, with price bands as rows and financial years as columns.
-ParseISP reads the `$300 - $500`, `$500 - $1,000`, `$1,000 - $7,500`, `$7,500 +`, and `Reliability Response` rows of each block as the `DSP_BAND1` to `DSP_BAND4` and `DSP_BANDRR` bands.
+The `DSP` worksheet gives AEMO's forecast of demand-side participation (DSP), the demand reduction that AEMO expects from consumers when prices are high or reserves are low.
+Each value is a total, so a price band includes the bands below it, and `Reliability Response` includes all price bands (`DSP!B3` and `B4`).
+AEMO's maximum demand forecast is before this reduction (`DSP!B3`).
+The summer tables label the columns by financial year and the winter tables by calendar year.
+The reliability response in percent of peak demand is a fraction although its label says `%`, so 0.0244 is 2.44%.
+The summer values of New South Wales include the state's Peak Demand Reduction Scheme (`DSP!B5`).
 [Demand-side participation](../../../../shared/source-material/demand-side-participation.md) explains the subject and how ParseISP uses it.
 
 
 ## How it is read
 
-### Sheet description
+### Green Energy Exports — New South Wales, summer
 
-Text source ranges: title `DSP!B2:B2`; notes `DSP!B3:O5`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-dsp_description_title = read_source_range("DSP", "B2:B2");
-dsp_description_notes = [read_source_range("DSP", cell_range) for cell_range in ["B3:O5"]];
-````
-
-```@raw html
-</details>
-```
-
-### Green Energy Exports
-
-Table set ranges: title `DSP!B7:B7`; notes `DSP!B8:B9`, `DSP!B17:B17`; table `DSP!B10:AG16`.
+The table is in `DSP!B10:AG16`, its title is in `B7`, and its notes are in `B8:B9` and `B17`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -42,7 +28,7 @@ Table set ranges: title `DSP!B7:B7`; notes `DSP!B8:B9`, `DSP!B17:B17`; table `DS
 ````julia
 dsp_table_02 = parse_table_set(
     "DSP",
-    "Green Energy Exports";
+    "Green Energy Exports — New South Wales, summer";
     title_range = "B7:B7",
     note_ranges = ["B8:B9", "B17:B17"],
     table_range = "B10:AG16",
@@ -54,7 +40,7 @@ show_table(dsp_table_02)
 </details>
 ```
 
-Green Energy Exports: 6 rows × 32 columns [DSP!B10:AG16]
+Green Energy Exports — New South Wales, summer: 6 rows × 32 columns [DSP!B10:AG16]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -66,9 +52,9 @@ Green Energy Exports: 6 rows × 32 columns [DSP!B10:AG16]
 | Reliability response in % of peak demand\* | 0.024 | 0.0264 | 0.0287 | 0.0311 | 0.0334 | 0.0441 | 0.0534 | 0.0603 | 0.067 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0736 | 0.0756 | 0.078 | 0.0803 | 0.0827 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### Winter
+### Green Energy Exports — New South Wales, winter
 
-Table set ranges: title `DSP!B19:B19`; notes none; table `DSP!B20:AG26`.
+The table is in `DSP!B20:AG26`, and its title is in `B19`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -77,7 +63,7 @@ Table set ranges: title `DSP!B19:B19`; notes none; table `DSP!B20:AG26`.
 ````julia
 dsp_table_03 = parse_table_set(
     "DSP",
-    "Winter";
+    "Green Energy Exports — New South Wales, winter";
     title_range = "B19:B19",
     note_ranges = String[],
     table_range = "B20:AG26",
@@ -89,7 +75,7 @@ show_table(dsp_table_03)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B20:AG26]
+Green Energy Exports — New South Wales, winter: 6 rows × 32 columns [DSP!B20:AG26]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -101,9 +87,9 @@ Winter: 6 rows × 32 columns [DSP!B20:AG26]
 | Reliability response in % of peak demand | 0.0257 | 0.028 | 0.0303 | 0.0325 | 0.0348 | 0.0371 | 0.0394 | 0.0417 | 0.0439 | 0.0462 | 0.0485 | 0.0508 | 0.0531 | 0.0553 | 0.0576 | 0.0599 | 0.0622 | 0.0645 | 0.0668 | 0.069 | 0.0713 | 0.0736 | 0.0759 | 0.0782 | 0.0804 | 0.0827 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### Queensland
+### Green Energy Exports — Queensland, summer
 
-Table set ranges: title `DSP!B28:B28`; notes `DSP!B29:B29`; table `DSP!B30:AG36`.
+The table is in `DSP!B30:AG36`, its title is in `B28`, and its notes are in `B29`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -112,7 +98,7 @@ Table set ranges: title `DSP!B28:B28`; notes `DSP!B29:B29`; table `DSP!B30:AG36`
 ````julia
 dsp_table_04 = parse_table_set(
     "DSP",
-    "Queensland";
+    "Green Energy Exports — Queensland, summer";
     title_range = "B28:B28",
     note_ranges = ["B29:B29"],
     table_range = "B30:AG36",
@@ -124,7 +110,7 @@ show_table(dsp_table_04)
 </details>
 ```
 
-Queensland: 6 rows × 32 columns [DSP!B30:AG36]
+Green Energy Exports — Queensland, summer: 6 rows × 32 columns [DSP!B30:AG36]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -136,9 +122,9 @@ Queensland: 6 rows × 32 columns [DSP!B30:AG36]
 | Reliability response in % of peak demand | 0.0251 | 0.0274 | 0.0297 | 0.032 | 0.0343 | 0.0366 | 0.0389 | 0.0412 | 0.0435 | 0.0458 | 0.0481 | 0.0504 | 0.0528 | 0.0551 | 0.0574 | 0.0597 | 0.062 | 0.0643 | 0.0666 | 0.0689 | 0.0712 | 0.0735 | 0.0758 | 0.0781 | 0.0804 | 0.0827 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### Winter
+### Green Energy Exports — Queensland, winter
 
-Table set ranges: title `DSP!B38:B38`; notes none; table `DSP!B39:AG45`.
+The table is in `DSP!B39:AG45`, and its title is in `B38`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -147,7 +133,7 @@ Table set ranges: title `DSP!B38:B38`; notes none; table `DSP!B39:AG45`.
 ````julia
 dsp_table_05 = parse_table_set(
     "DSP",
-    "Winter";
+    "Green Energy Exports — Queensland, winter";
     title_range = "B38:B38",
     note_ranges = String[],
     table_range = "B39:AG45",
@@ -159,7 +145,7 @@ show_table(dsp_table_05)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B39:AG45]
+Green Energy Exports — Queensland, winter: 6 rows × 32 columns [DSP!B39:AG45]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -171,9 +157,9 @@ Winter: 6 rows × 32 columns [DSP!B39:AG45]
 | Reliability response in % of peak demand | 0.022 | 0.0244 | 0.0269 | 0.0293 | 0.0317 | 0.0341 | 0.0365 | 0.039 | 0.0414 | 0.0438 | 0.0462 | 0.0487 | 0.0511 | 0.0535 | 0.0559 | 0.0584 | 0.0608 | 0.0632 | 0.0656 | 0.068 | 0.0705 | 0.0729 | 0.0753 | 0.0777 | 0.0802 | 0.0826 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### South Australia
+### Green Energy Exports — South Australia, summer
 
-Table set ranges: title `DSP!B47:B47`; notes `DSP!B48:B48`; table `DSP!B49:AG55`.
+The table is in `DSP!B49:AG55`, its title is in `B47`, and its notes are in `B48`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -182,7 +168,7 @@ Table set ranges: title `DSP!B47:B47`; notes `DSP!B48:B48`; table `DSP!B49:AG55`
 ````julia
 dsp_table_06 = parse_table_set(
     "DSP",
-    "South Australia";
+    "Green Energy Exports — South Australia, summer";
     title_range = "B47:B47",
     note_ranges = ["B48:B48"],
     table_range = "B49:AG55",
@@ -194,7 +180,7 @@ show_table(dsp_table_06)
 </details>
 ```
 
-South Australia: 6 rows × 32 columns [DSP!B49:AG55]
+Green Energy Exports — South Australia, summer: 6 rows × 32 columns [DSP!B49:AG55]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -206,9 +192,9 @@ South Australia: 6 rows × 32 columns [DSP!B49:AG55]
 | Reliability response in % of peak demand | 0.0144 | 0.0171 | 0.0198 | 0.0225 | 0.0252 | 0.0279 | 0.0307 | 0.0334 | 0.0361 | 0.0388 | 0.0415 | 0.0442 | 0.047 | 0.0497 | 0.0524 | 0.0551 | 0.0578 | 0.0605 | 0.0633 | 0.066 | 0.0687 | 0.0714 | 0.0741 | 0.0768 | 0.0796 | 0.0823 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### Winter
+### Green Energy Exports — South Australia, winter
 
-Table set ranges: title `DSP!B57:B57`; notes none; table `DSP!B58:AG64`.
+The table is in `DSP!B58:AG64`, and its title is in `B57`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -217,7 +203,7 @@ Table set ranges: title `DSP!B57:B57`; notes none; table `DSP!B58:AG64`.
 ````julia
 dsp_table_07 = parse_table_set(
     "DSP",
-    "Winter";
+    "Green Energy Exports — South Australia, winter";
     title_range = "B57:B57",
     note_ranges = String[],
     table_range = "B58:AG64",
@@ -229,7 +215,7 @@ show_table(dsp_table_07)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B58:AG64]
+Green Energy Exports — South Australia, winter: 6 rows × 32 columns [DSP!B58:AG64]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -241,9 +227,9 @@ Winter: 6 rows × 32 columns [DSP!B58:AG64]
 | Reliability response in % of peak demand | 0.0178 | 0.0204 | 0.0229 | 0.0255 | 0.0281 | 0.0307 | 0.0333 | 0.0359 | 0.0385 | 0.041 | 0.0436 | 0.0462 | 0.0488 | 0.0514 | 0.054 | 0.0566 | 0.0591 | 0.0617 | 0.0643 | 0.0669 | 0.0695 | 0.0721 | 0.0747 | 0.0772 | 0.0798 | 0.0824 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### Tasmania
+### Green Energy Exports — Tasmania, summer
 
-Table set ranges: title `DSP!B66:B66`; notes `DSP!B67:B67`; table `DSP!B68:AG74`.
+The table is in `DSP!B68:AG74`, its title is in `B66`, and its notes are in `B67`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -252,7 +238,7 @@ Table set ranges: title `DSP!B66:B66`; notes `DSP!B67:B67`; table `DSP!B68:AG74`
 ````julia
 dsp_table_08 = parse_table_set(
     "DSP",
-    "Tasmania";
+    "Green Energy Exports — Tasmania, summer";
     title_range = "B66:B66",
     note_ranges = ["B67:B67"],
     table_range = "B68:AG74",
@@ -264,7 +250,7 @@ show_table(dsp_table_08)
 </details>
 ```
 
-Tasmania: 6 rows × 32 columns [DSP!B68:AG74]
+Green Energy Exports — Tasmania, summer: 6 rows × 32 columns [DSP!B68:AG74]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -276,9 +262,9 @@ Tasmania: 6 rows × 32 columns [DSP!B68:AG74]
 | Reliability response in % of peak demand | 0.0041 | 0.0072 | 0.0103 | 0.0134 | 0.0165 | 0.0196 | 0.0228 | 0.0259 | 0.029 | 0.0321 | 0.0352 | 0.0383 | 0.0414 | 0.0445 | 0.0477 | 0.0508 | 0.0539 | 0.057 | 0.0601 | 0.0632 | 0.0663 | 0.0694 | 0.0726 | 0.0757 | 0.0788 | 0.0819 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### Winter
+### Green Energy Exports — Tasmania, winter
 
-Table set ranges: title `DSP!B76:B76`; notes none; table `DSP!B77:AG83`.
+The table is in `DSP!B77:AG83`, and its title is in `B76`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -287,7 +273,7 @@ Table set ranges: title `DSP!B76:B76`; notes none; table `DSP!B77:AG83`.
 ````julia
 dsp_table_09 = parse_table_set(
     "DSP",
-    "Winter";
+    "Green Energy Exports — Tasmania, winter";
     title_range = "B76:B76",
     note_ranges = String[],
     table_range = "B77:AG83",
@@ -299,7 +285,7 @@ show_table(dsp_table_09)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B77:AG83]
+Green Energy Exports — Tasmania, winter: 6 rows × 32 columns [DSP!B77:AG83]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -311,9 +297,9 @@ Winter: 6 rows × 32 columns [DSP!B77:AG83]
 | Reliability response in % of peak demand | 0.0033 | 0.0064 | 0.0096 | 0.0127 | 0.0158 | 0.019 | 0.0221 | 0.0253 | 0.0284 | 0.0316 | 0.0347 | 0.0379 | 0.041 | 0.0441 | 0.0473 | 0.0504 | 0.0536 | 0.0567 | 0.0599 | 0.063 | 0.0661 | 0.0693 | 0.0724 | 0.0756 | 0.0787 | 0.0819 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### Victoria
+### Green Energy Exports — Victoria, summer
 
-Table set ranges: title `DSP!B85:B85`; notes `DSP!B86:B86`; table `DSP!B87:AG93`.
+The table is in `DSP!B87:AG93`, its title is in `B85`, and its notes are in `B86`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -322,7 +308,7 @@ Table set ranges: title `DSP!B85:B85`; notes `DSP!B86:B86`; table `DSP!B87:AG93`
 ````julia
 dsp_table_10 = parse_table_set(
     "DSP",
-    "Victoria";
+    "Green Energy Exports — Victoria, summer";
     title_range = "B85:B85",
     note_ranges = ["B86:B86"],
     table_range = "B87:AG93",
@@ -334,7 +320,7 @@ show_table(dsp_table_10)
 </details>
 ```
 
-Victoria: 6 rows × 32 columns [DSP!B87:AG93]
+Green Energy Exports — Victoria, summer: 6 rows × 32 columns [DSP!B87:AG93]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -346,9 +332,9 @@ Victoria: 6 rows × 32 columns [DSP!B87:AG93]
 | Reliability response in % of peak demand | 0.0248 | 0.0271 | 0.0294 | 0.0318 | 0.0341 | 0.0364 | 0.0387 | 0.041 | 0.0433 | 0.0456 | 0.048 | 0.0503 | 0.0526 | 0.0549 | 0.0572 | 0.0595 | 0.0619 | 0.0642 | 0.0665 | 0.0688 | 0.0711 | 0.0734 | 0.0757 | 0.0781 | 0.0804 | 0.0827 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### Winter
+### Green Energy Exports — Victoria, winter
 
-Table set ranges: title `DSP!B95:B95`; notes none; table `DSP!B96:AG102`.
+The table is in `DSP!B96:AG102`, and its title is in `B95`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -357,7 +343,7 @@ Table set ranges: title `DSP!B95:B95`; notes none; table `DSP!B96:AG102`.
 ````julia
 dsp_table_11 = parse_table_set(
     "DSP",
-    "Winter";
+    "Green Energy Exports — Victoria, winter";
     title_range = "B95:B95",
     note_ranges = String[],
     table_range = "B96:AG102",
@@ -369,7 +355,7 @@ show_table(dsp_table_11)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B96:AG102]
+Green Energy Exports — Victoria, winter: 6 rows × 32 columns [DSP!B96:AG102]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -381,9 +367,9 @@ Winter: 6 rows × 32 columns [DSP!B96:AG102]
 | Reliability response in % of peak demand | 0.0258 | 0.028 | 0.0303 | 0.0326 | 0.0349 | 0.0372 | 0.0394 | 0.0417 | 0.044 | 0.0463 | 0.0485 | 0.0508 | 0.0531 | 0.0554 | 0.0577 | 0.0599 | 0.0622 | 0.0645 | 0.0668 | 0.0691 | 0.0713 | 0.0736 | 0.0759 | 0.0782 | 0.0804 | 0.0827 | 0.085 | 0.085 | 0.085 | 0.085 | 0.085 |
 
 
-### Progressive Change
+### Progressive Change — New South Wales, summer
 
-Table set ranges: title `DSP!B105:B105`; notes `DSP!B106:B107`, `DSP!B115:B115`; table `DSP!B108:AG114`.
+The table is in `DSP!B108:AG114`, its title is in `B105`, and its notes are in `B106:B107` and `B115`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -392,7 +378,7 @@ Table set ranges: title `DSP!B105:B105`; notes `DSP!B106:B107`, `DSP!B115:B115`;
 ````julia
 dsp_table_12 = parse_table_set(
     "DSP",
-    "Progressive Change";
+    "Progressive Change — New South Wales, summer";
     title_range = "B105:B105",
     note_ranges = ["B106:B107", "B115:B115"],
     table_range = "B108:AG114",
@@ -404,7 +390,7 @@ show_table(dsp_table_12)
 </details>
 ```
 
-Progressive Change: 6 rows × 32 columns [DSP!B108:AG114]
+Progressive Change — New South Wales, summer: 6 rows × 32 columns [DSP!B108:AG114]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -416,9 +402,9 @@ Progressive Change: 6 rows × 32 columns [DSP!B108:AG114]
 | Reliability response in % of peak demand\* | 0.0244 | 0.0244 | 0.0244 | 0.0244 | 0.0335 | 0.0455 | 0.0596 | 0.0639 | 0.0682 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 | 0.0726 |
 
 
-### Winter
+### Progressive Change — New South Wales, winter
 
-Table set ranges: title `DSP!B117:B117`; notes none; table `DSP!B118:AG124`.
+The table is in `DSP!B118:AG124`, and its title is in `B117`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -427,7 +413,7 @@ Table set ranges: title `DSP!B117:B117`; notes none; table `DSP!B118:AG124`.
 ````julia
 dsp_table_13 = parse_table_set(
     "DSP",
-    "Winter";
+    "Progressive Change — New South Wales, winter";
     title_range = "B117:B117",
     note_ranges = String[],
     table_range = "B118:AG124",
@@ -439,7 +425,7 @@ show_table(dsp_table_13)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B118:AG124]
+Progressive Change — New South Wales, winter: 6 rows × 32 columns [DSP!B118:AG124]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -451,9 +437,9 @@ Winter: 6 rows × 32 columns [DSP!B118:AG124]
 | Reliability response in % of peak demand | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 |
 
 
-### Queensland
+### Progressive Change — Queensland, summer
 
-Table set ranges: title `DSP!B126:B126`; notes `DSP!B127:B127`; table `DSP!B128:AG134`.
+The table is in `DSP!B128:AG134`, its title is in `B126`, and its notes are in `B127`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -462,7 +448,7 @@ Table set ranges: title `DSP!B126:B126`; notes `DSP!B127:B127`; table `DSP!B128:
 ````julia
 dsp_table_14 = parse_table_set(
     "DSP",
-    "Queensland";
+    "Progressive Change — Queensland, summer";
     title_range = "B126:B126",
     note_ranges = ["B127:B127"],
     table_range = "B128:AG134",
@@ -474,7 +460,7 @@ show_table(dsp_table_14)
 </details>
 ```
 
-Queensland: 6 rows × 32 columns [DSP!B128:AG134]
+Progressive Change — Queensland, summer: 6 rows × 32 columns [DSP!B128:AG134]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -486,9 +472,9 @@ Queensland: 6 rows × 32 columns [DSP!B128:AG134]
 | Reliability response in % of peak demand | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 | 0.0255 |
 
 
-### Winter
+### Progressive Change — Queensland, winter
 
-Table set ranges: title `DSP!B136:B136`; notes none; table `DSP!B137:AG143`.
+The table is in `DSP!B137:AG143`, and its title is in `B136`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -497,7 +483,7 @@ Table set ranges: title `DSP!B136:B136`; notes none; table `DSP!B137:AG143`.
 ````julia
 dsp_table_15 = parse_table_set(
     "DSP",
-    "Winter";
+    "Progressive Change — Queensland, winter";
     title_range = "B136:B136",
     note_ranges = String[],
     table_range = "B137:AG143",
@@ -509,7 +495,7 @@ show_table(dsp_table_15)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B137:AG143]
+Progressive Change — Queensland, winter: 6 rows × 32 columns [DSP!B137:AG143]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -521,9 +507,9 @@ Winter: 6 rows × 32 columns [DSP!B137:AG143]
 | Reliability response in % of peak demand | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 | 0.0224 |
 
 
-### South Australia
+### Progressive Change — South Australia, summer
 
-Table set ranges: title `DSP!B145:B145`; notes `DSP!B146:B146`; table `DSP!B147:AG153`.
+The table is in `DSP!B147:AG153`, its title is in `B145`, and its notes are in `B146`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -532,7 +518,7 @@ Table set ranges: title `DSP!B145:B145`; notes `DSP!B146:B146`; table `DSP!B147:
 ````julia
 dsp_table_16 = parse_table_set(
     "DSP",
-    "South Australia";
+    "Progressive Change — South Australia, summer";
     title_range = "B145:B145",
     note_ranges = ["B146:B146"],
     table_range = "B147:AG153",
@@ -544,7 +530,7 @@ show_table(dsp_table_16)
 </details>
 ```
 
-South Australia: 6 rows × 32 columns [DSP!B147:AG153]
+Progressive Change — South Australia, summer: 6 rows × 32 columns [DSP!B147:AG153]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -556,9 +542,9 @@ South Australia: 6 rows × 32 columns [DSP!B147:AG153]
 | Reliability response in % of peak demand | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 | 0.0148 |
 
 
-### Winter
+### Progressive Change — South Australia, winter
 
-Table set ranges: title `DSP!B155:B155`; notes none; table `DSP!B156:AG162`.
+The table is in `DSP!B156:AG162`, and its title is in `B155`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -567,7 +553,7 @@ Table set ranges: title `DSP!B155:B155`; notes none; table `DSP!B156:AG162`.
 ````julia
 dsp_table_17 = parse_table_set(
     "DSP",
-    "Winter";
+    "Progressive Change — South Australia, winter";
     title_range = "B155:B155",
     note_ranges = String[],
     table_range = "B156:AG162",
@@ -579,7 +565,7 @@ show_table(dsp_table_17)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B156:AG162]
+Progressive Change — South Australia, winter: 6 rows × 32 columns [DSP!B156:AG162]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -591,9 +577,9 @@ Winter: 6 rows × 32 columns [DSP!B156:AG162]
 | Reliability response in % of peak demand | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 | 0.0183 |
 
 
-### Tasmania
+### Progressive Change — Tasmania, summer
 
-Table set ranges: title `DSP!B164:B164`; notes `DSP!B165:B165`; table `DSP!B166:AG172`.
+The table is in `DSP!B166:AG172`, its title is in `B164`, and its notes are in `B165`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -602,7 +588,7 @@ Table set ranges: title `DSP!B164:B164`; notes `DSP!B165:B165`; table `DSP!B166:
 ````julia
 dsp_table_18 = parse_table_set(
     "DSP",
-    "Tasmania";
+    "Progressive Change — Tasmania, summer";
     title_range = "B164:B164",
     note_ranges = ["B165:B165"],
     table_range = "B166:AG172",
@@ -614,7 +600,7 @@ show_table(dsp_table_18)
 </details>
 ```
 
-Tasmania: 6 rows × 32 columns [DSP!B166:AG172]
+Progressive Change — Tasmania, summer: 6 rows × 32 columns [DSP!B166:AG172]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -626,9 +612,9 @@ Tasmania: 6 rows × 32 columns [DSP!B166:AG172]
 | Reliability response in % of peak demand | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 | 0.0042 |
 
 
-### Winter
+### Progressive Change — Tasmania, winter
 
-Table set ranges: title `DSP!B174:B174`; notes none; table `DSP!B175:AG181`.
+The table is in `DSP!B175:AG181`, and its title is in `B174`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -637,7 +623,7 @@ Table set ranges: title `DSP!B174:B174`; notes none; table `DSP!B175:AG181`.
 ````julia
 dsp_table_19 = parse_table_set(
     "DSP",
-    "Winter";
+    "Progressive Change — Tasmania, winter";
     title_range = "B174:B174",
     note_ranges = String[],
     table_range = "B175:AG181",
@@ -649,7 +635,7 @@ show_table(dsp_table_19)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B175:AG181]
+Progressive Change — Tasmania, winter: 6 rows × 32 columns [DSP!B175:AG181]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -661,9 +647,9 @@ Winter: 6 rows × 32 columns [DSP!B175:AG181]
 | Reliability response in % of peak demand | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 | 0.0033 |
 
 
-### Victoria
+### Progressive Change — Victoria, summer
 
-Table set ranges: title `DSP!B183:B183`; notes `DSP!B184:B184`; table `DSP!B185:AG191`.
+The table is in `DSP!B185:AG191`, its title is in `B183`, and its notes are in `B184`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -672,7 +658,7 @@ Table set ranges: title `DSP!B183:B183`; notes `DSP!B184:B184`; table `DSP!B185:
 ````julia
 dsp_table_20 = parse_table_set(
     "DSP",
-    "Victoria";
+    "Progressive Change — Victoria, summer";
     title_range = "B183:B183",
     note_ranges = ["B184:B184"],
     table_range = "B185:AG191",
@@ -684,7 +670,7 @@ show_table(dsp_table_20)
 </details>
 ```
 
-Victoria: 6 rows × 32 columns [DSP!B185:AG191]
+Progressive Change — Victoria, summer: 6 rows × 32 columns [DSP!B185:AG191]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -696,9 +682,9 @@ Victoria: 6 rows × 32 columns [DSP!B185:AG191]
 | Reliability response in % of peak demand | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 | 0.0253 |
 
 
-### Winter
+### Progressive Change — Victoria, winter
 
-Table set ranges: title `DSP!B193:B193`; notes none; table `DSP!B194:AG200`.
+The table is in `DSP!B194:AG200`, and its title is in `B193`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -707,7 +693,7 @@ Table set ranges: title `DSP!B193:B193`; notes none; table `DSP!B194:AG200`.
 ````julia
 dsp_table_21 = parse_table_set(
     "DSP",
-    "Winter";
+    "Progressive Change — Victoria, winter";
     title_range = "B193:B193",
     note_ranges = String[],
     table_range = "B194:AG200",
@@ -719,7 +705,7 @@ show_table(dsp_table_21)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B194:AG200]
+Progressive Change — Victoria, winter: 6 rows × 32 columns [DSP!B194:AG200]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -731,9 +717,9 @@ Winter: 6 rows × 32 columns [DSP!B194:AG200]
 | Reliability response in % of peak demand | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 | 0.0261 |
 
 
-### Step Change
+### Step Change — New South Wales, summer
 
-Table set ranges: title `DSP!B203:B203`; notes `DSP!B204:B205`, `DSP!B213:B213`; table `DSP!B206:AG212`.
+The table is in `DSP!B206:AG212`, its title is in `B203`, and its notes are in `B204:B205` and `B213`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -742,7 +728,7 @@ Table set ranges: title `DSP!B203:B203`; notes `DSP!B204:B205`, `DSP!B213:B213`;
 ````julia
 dsp_table_22 = parse_table_set(
     "DSP",
-    "Step Change";
+    "Step Change — New South Wales, summer";
     title_range = "B203:B203",
     note_ranges = ["B204:B205", "B213:B213"],
     table_range = "B206:AG212",
@@ -754,7 +740,7 @@ show_table(dsp_table_22)
 </details>
 ```
 
-Step Change: 6 rows × 32 columns [DSP!B206:AG212]
+Step Change — New South Wales, summer: 6 rows × 32 columns [DSP!B206:AG212]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -766,9 +752,9 @@ Step Change: 6 rows × 32 columns [DSP!B206:AG212]
 | Reliability response in % of peak demand\* | 0.0244 | 0.0251 | 0.0258 | 0.0265 | 0.0335 | 0.0449 | 0.0545 | 0.0607 | 0.0668 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 | 0.0729 |
 
 
-### Winter
+### Step Change — New South Wales, winter
 
-Table set ranges: title `DSP!B215:B215`; notes none; table `DSP!B216:AG222`.
+The table is in `DSP!B216:AG222`, and its title is in `B215`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -777,7 +763,7 @@ Table set ranges: title `DSP!B215:B215`; notes none; table `DSP!B216:AG222`.
 ````julia
 dsp_table_23 = parse_table_set(
     "DSP",
-    "Winter";
+    "Step Change — New South Wales, winter";
     title_range = "B215:B215",
     note_ranges = String[],
     table_range = "B216:AG222",
@@ -789,7 +775,7 @@ show_table(dsp_table_23)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B216:AG222]
+Step Change — New South Wales, winter: 6 rows × 32 columns [DSP!B216:AG222]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -801,9 +787,9 @@ Winter: 6 rows × 32 columns [DSP!B216:AG222]
 | Reliability response in % of peak demand | 0.0261 | 0.0267 | 0.0273 | 0.028 | 0.0286 | 0.0292 | 0.0299 | 0.0305 | 0.0311 | 0.0318 | 0.0324 | 0.033 | 0.0336 | 0.0343 | 0.0349 | 0.0355 | 0.0362 | 0.0368 | 0.0374 | 0.0381 | 0.0387 | 0.0393 | 0.04 | 0.0406 | 0.0412 | 0.0419 | 0.0425 | 0.0425 | 0.0425 | 0.0425 | 0.0425 |
 
 
-### Queensland
+### Step Change — Queensland, summer
 
-Table set ranges: title `DSP!B224:B224`; notes `DSP!B225:B225`; table `DSP!B226:AG232`.
+The table is in `DSP!B226:AG232`, its title is in `B224`, and its notes are in `B225`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -812,7 +798,7 @@ Table set ranges: title `DSP!B224:B224`; notes `DSP!B225:B225`; table `DSP!B226:
 ````julia
 dsp_table_24 = parse_table_set(
     "DSP",
-    "Queensland";
+    "Step Change — Queensland, summer";
     title_range = "B224:B224",
     note_ranges = ["B225:B225"],
     table_range = "B226:AG232",
@@ -824,7 +810,7 @@ show_table(dsp_table_24)
 </details>
 ```
 
-Queensland: 6 rows × 32 columns [DSP!B226:AG232]
+Step Change — Queensland, summer: 6 rows × 32 columns [DSP!B226:AG232]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -836,9 +822,9 @@ Queensland: 6 rows × 32 columns [DSP!B226:AG232]
 | Reliability response in % of peak demand | 0.0252 | 0.0259 | 0.0265 | 0.0272 | 0.0279 | 0.0285 | 0.0292 | 0.0299 | 0.0305 | 0.0312 | 0.0319 | 0.0325 | 0.0332 | 0.0339 | 0.0345 | 0.0352 | 0.0359 | 0.0365 | 0.0372 | 0.0378 | 0.0385 | 0.0392 | 0.0398 | 0.0405 | 0.0412 | 0.0418 | 0.0425 | 0.0425 | 0.0425 | 0.0425 | 0.0425 |
 
 
-### Winter
+### Step Change — Queensland, winter
 
-Table set ranges: title `DSP!B234:B234`; notes none; table `DSP!B235:AG241`.
+The table is in `DSP!B235:AG241`, and its title is in `B234`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -847,7 +833,7 @@ Table set ranges: title `DSP!B234:B234`; notes none; table `DSP!B235:AG241`.
 ````julia
 dsp_table_25 = parse_table_set(
     "DSP",
-    "Winter";
+    "Step Change — Queensland, winter";
     title_range = "B234:B234",
     note_ranges = String[],
     table_range = "B235:AG241",
@@ -859,7 +845,7 @@ show_table(dsp_table_25)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B235:AG241]
+Step Change — Queensland, winter: 6 rows × 32 columns [DSP!B235:AG241]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -871,9 +857,9 @@ Winter: 6 rows × 32 columns [DSP!B235:AG241]
 | Reliability response in % of peak demand | 0.0221 | 0.0229 | 0.0237 | 0.0245 | 0.0252 | 0.026 | 0.0268 | 0.0276 | 0.0284 | 0.0292 | 0.03 | 0.0307 | 0.0315 | 0.0323 | 0.0331 | 0.0339 | 0.0347 | 0.0354 | 0.0362 | 0.037 | 0.0378 | 0.0386 | 0.0394 | 0.0401 | 0.0409 | 0.0417 | 0.0425 | 0.0425 | 0.0425 | 0.0425 | 0.0425 |
 
 
-### South Australia
+### Step Change — South Australia, summer
 
-Table set ranges: title `DSP!B243:B243`; notes `DSP!B244:B244`; table `DSP!B245:AG251`.
+The table is in `DSP!B245:AG251`, its title is in `B243`, and its notes are in `B244`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -882,7 +868,7 @@ Table set ranges: title `DSP!B243:B243`; notes `DSP!B244:B244`; table `DSP!B245:
 ````julia
 dsp_table_26 = parse_table_set(
     "DSP",
-    "South Australia";
+    "Step Change — South Australia, summer";
     title_range = "B243:B243",
     note_ranges = ["B244:B244"],
     table_range = "B245:AG251",
@@ -894,7 +880,7 @@ show_table(dsp_table_26)
 </details>
 ```
 
-South Australia: 6 rows × 32 columns [DSP!B245:AG251]
+Step Change — South Australia, summer: 6 rows × 32 columns [DSP!B245:AG251]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -906,9 +892,9 @@ South Australia: 6 rows × 32 columns [DSP!B245:AG251]
 | Reliability response in % of peak demand | 0.0146 | 0.0157 | 0.0168 | 0.0179 | 0.0189 | 0.02 | 0.0211 | 0.0221 | 0.0232 | 0.0243 | 0.0254 | 0.0264 | 0.0275 | 0.0286 | 0.0296 | 0.0307 | 0.0318 | 0.0329 | 0.0339 | 0.035 | 0.0361 | 0.0371 | 0.0382 | 0.0393 | 0.0404 | 0.0414 | 0.0425 | 0.0425 | 0.0425 | 0.0425 | 0.0425 |
 
 
-### Winter
+### Step Change — South Australia, winter
 
-Table set ranges: title `DSP!B253:B253`; notes none; table `DSP!B254:AG260`.
+The table is in `DSP!B254:AG260`, and its title is in `B253`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -917,7 +903,7 @@ Table set ranges: title `DSP!B253:B253`; notes none; table `DSP!B254:AG260`.
 ````julia
 dsp_table_27 = parse_table_set(
     "DSP",
-    "Winter";
+    "Step Change — South Australia, winter";
     title_range = "B253:B253",
     note_ranges = String[],
     table_range = "B254:AG260",
@@ -929,7 +915,7 @@ show_table(dsp_table_27)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B254:AG260]
+Step Change — South Australia, winter: 6 rows × 32 columns [DSP!B254:AG260]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -941,9 +927,9 @@ Winter: 6 rows × 32 columns [DSP!B254:AG260]
 | Reliability response in % of peak demand | 0.0182 | 0.0191 | 0.0201 | 0.021 | 0.0219 | 0.0229 | 0.0238 | 0.0247 | 0.0257 | 0.0266 | 0.0276 | 0.0285 | 0.0294 | 0.0304 | 0.0313 | 0.0322 | 0.0332 | 0.0341 | 0.035 | 0.036 | 0.0369 | 0.0378 | 0.0388 | 0.0397 | 0.0406 | 0.0416 | 0.0425 | 0.0425 | 0.0425 | 0.0425 | 0.0425 |
 
 
-### Tasmania
+### Step Change — Tasmania, summer
 
-Table set ranges: title `DSP!B262:B262`; notes `DSP!B263:B263`; table `DSP!B264:AG270`.
+The table is in `DSP!B264:AG270`, its title is in `B262`, and its notes are in `B263`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -952,7 +938,7 @@ Table set ranges: title `DSP!B262:B262`; notes `DSP!B263:B263`; table `DSP!B264:
 ````julia
 dsp_table_28 = parse_table_set(
     "DSP",
-    "Tasmania";
+    "Step Change — Tasmania, summer";
     title_range = "B262:B262",
     note_ranges = ["B263:B263"],
     table_range = "B264:AG270",
@@ -964,7 +950,7 @@ show_table(dsp_table_28)
 </details>
 ```
 
-Tasmania: 6 rows × 32 columns [DSP!B264:AG270]
+Step Change — Tasmania, summer: 6 rows × 32 columns [DSP!B264:AG270]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -976,9 +962,9 @@ Tasmania: 6 rows × 32 columns [DSP!B264:AG270]
 | Reliability response in % of peak demand | 0.0041 | 0.0056 | 0.0071 | 0.0086 | 0.01 | 0.0115 | 0.013 | 0.0145 | 0.0159 | 0.0174 | 0.0189 | 0.0204 | 0.0218 | 0.0233 | 0.0248 | 0.0263 | 0.0277 | 0.0292 | 0.0307 | 0.0322 | 0.0336 | 0.0351 | 0.0366 | 0.0381 | 0.0395 | 0.041 | 0.0425 | 0.0425 | 0.0425 | 0.0425 | 0.0425 |
 
 
-### Winter
+### Step Change — Tasmania, winter
 
-Table set ranges: title `DSP!B272:B272`; notes none; table `DSP!B273:AG279`.
+The table is in `DSP!B273:AG279`, and its title is in `B272`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -987,7 +973,7 @@ Table set ranges: title `DSP!B272:B272`; notes none; table `DSP!B273:AG279`.
 ````julia
 dsp_table_29 = parse_table_set(
     "DSP",
-    "Winter";
+    "Step Change — Tasmania, winter";
     title_range = "B272:B272",
     note_ranges = String[],
     table_range = "B273:AG279",
@@ -999,7 +985,7 @@ show_table(dsp_table_29)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B273:AG279]
+Step Change — Tasmania, winter: 6 rows × 32 columns [DSP!B273:AG279]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -1011,9 +997,9 @@ Winter: 6 rows × 32 columns [DSP!B273:AG279]
 | Reliability response in % of peak demand | 0.0033 | 0.0048 | 0.0063 | 0.0078 | 0.0094 | 0.0109 | 0.0124 | 0.0139 | 0.0154 | 0.0169 | 0.0184 | 0.0199 | 0.0214 | 0.0229 | 0.0244 | 0.0259 | 0.0274 | 0.0289 | 0.0304 | 0.032 | 0.0335 | 0.035 | 0.0365 | 0.038 | 0.0395 | 0.041 | 0.0425 | 0.0425 | 0.0425 | 0.0425 | 0.0425 |
 
 
-### Victoria
+### Step Change — Victoria, summer
 
-Table set ranges: title `DSP!B281:B281`; notes `DSP!B282:B282`; table `DSP!B283:AG289`.
+The table is in `DSP!B283:AG289`, its title is in `B281`, and its notes are in `B282`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -1022,7 +1008,7 @@ Table set ranges: title `DSP!B281:B281`; notes `DSP!B282:B282`; table `DSP!B283:
 ````julia
 dsp_table_30 = parse_table_set(
     "DSP",
-    "Victoria";
+    "Step Change — Victoria, summer";
     title_range = "B281:B281",
     note_ranges = ["B282:B282"],
     table_range = "B283:AG289",
@@ -1034,7 +1020,7 @@ show_table(dsp_table_30)
 </details>
 ```
 
-Victoria: 6 rows × 32 columns [DSP!B283:AG289]
+Step Change — Victoria, summer: 6 rows × 32 columns [DSP!B283:AG289]
 
 | Price band | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -1046,9 +1032,9 @@ Victoria: 6 rows × 32 columns [DSP!B283:AG289]
 | Reliability response in % of peak demand | 0.0253 | 0.0259 | 0.0266 | 0.0273 | 0.0279 | 0.0286 | 0.0292 | 0.0299 | 0.0306 | 0.0312 | 0.0319 | 0.0326 | 0.0332 | 0.0339 | 0.0345 | 0.0352 | 0.0359 | 0.0365 | 0.0372 | 0.0379 | 0.0385 | 0.0392 | 0.0398 | 0.0405 | 0.0412 | 0.0418 | 0.0425 | 0.0425 | 0.0425 | 0.0425 | 0.0425 |
 
 
-### Winter
+### Step Change — Victoria, winter
 
-Table set ranges: title `DSP!B291:B291`; notes none; table `DSP!B292:AG298`.
+The table is in `DSP!B292:AG298`, and its title is in `B291`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -1057,7 +1043,7 @@ Table set ranges: title `DSP!B291:B291`; notes none; table `DSP!B292:AG298`.
 ````julia
 dsp_table_31 = parse_table_set(
     "DSP",
-    "Winter";
+    "Step Change — Victoria, winter";
     title_range = "B291:B291",
     note_ranges = String[],
     table_range = "B292:AG298",
@@ -1069,7 +1055,7 @@ show_table(dsp_table_31)
 </details>
 ```
 
-Winter: 6 rows × 32 columns [DSP!B292:AG298]
+Step Change — Victoria, winter: 6 rows × 32 columns [DSP!B292:AG298]
 
 | Price band | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 | 2037 | 2038 | 2039 | 2040 | 2041 | 2042 | 2043 | 2044 | 2045 | 2046 | 2047 | 2048 | 2049 | 2050 | 2051 | 2052 | 2053 | 2054 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -1083,7 +1069,9 @@ Winter: 6 rows × 32 columns [DSP!B292:AG298]
 
 ## How ParseISP uses it
 
-`schedule`. Read by `dsp_green_energy_exports_nsw_summer`, `dsp_green_energy_exports_nsw_winter`, `dsp_green_energy_exports_qld_summer`, `dsp_green_energy_exports_qld_winter`, `dsp_green_energy_exports_sa_summer`, `dsp_green_energy_exports_sa_winter`, `dsp_green_energy_exports_tas_summer`, `dsp_green_energy_exports_tas_winter`, `dsp_green_energy_exports_vic_summer`, `dsp_green_energy_exports_vic_winter`, `dsp_progressive_change_nsw_summer`, `dsp_progressive_change_nsw_winter`, `dsp_progressive_change_qld_summer`, `dsp_progressive_change_qld_winter`, `dsp_progressive_change_sa_summer`, `dsp_progressive_change_sa_winter`, `dsp_progressive_change_tas_summer`, `dsp_progressive_change_tas_winter`, `dsp_progressive_change_vic_summer`, `dsp_progressive_change_vic_winter`, `dsp_step_change_nsw_summer`, `dsp_step_change_nsw_winter`, `dsp_step_change_qld_summer`, `dsp_step_change_qld_winter`, `dsp_step_change_sa_summer`, `dsp_step_change_sa_winter`, `dsp_step_change_tas_summer`, `dsp_step_change_tas_winter`, `dsp_step_change_vic_summer`, `dsp_step_change_vic_winter`.
+The price bands `$300 - $500`, `$500 - $1,000`, `$1,000 - $7,500`, and `$7,500 +` are the `DSP_BAND1` to `DSP_BAND4` rows of `DER`, and `Reliability Response` is the `DSP_BANDRR` row.
+ParseISP subtracts the total of the band below, so `DER_pred_sched` gives only the MW that each band adds.
+[Demand-side participation, EVs, and rooftop PV](../../../../../editions/isp2024.md#Demand-side-participation,-EVs,-and-rooftop-PV) gives the price of each band in `DER.cost_red`.
 
 ## Where to go next
 

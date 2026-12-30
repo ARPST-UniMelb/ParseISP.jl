@@ -412,17 +412,13 @@ function resolve_requirement_path(requirement; repo_root, profile_for)
         repo_root
     else
         profile = profile_for(requirement.edition)
-        candidate = if requirement.root == "report"
-            getproperty(profile, :report_root)
+        if requirement.root == "report"
+            profile.report_root
         elseif requirement.root == "download"
-            getproperty(profile, :download_root)
+            profile.download_root
         else
-            getproperty(profile, :output_root)
+            profile.output_root
         end
-        candidate === nothing && error(
-            "edition $(requirement.edition) does not define a $(requirement.root) root for requirement $(requirement.path)",
-        )
-        candidate
     end
 
     resolved = normpath(joinpath(root, requirement.path))

@@ -13,7 +13,7 @@ const _ISP26_FY_2026_2050 = [
 register_source_specs!(
     _isp2026_xlsx_source(
         id = :core_capacity_outlook,
-        consumer = :read_isp2026_core_capacity_outlook,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "Capacity",
         cell_range = "A3:AC7737",
@@ -27,11 +27,11 @@ register_source_specs!(
     ),
     _isp2026_xlsx_source(
         id = :core_dispatchable_built_outlook,
-        consumer = :read_isp2026_core_dispatchable_built_outlook,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "Dispatchable Built",
         cell_range = "A3:AB6058",
-        description = "2026 ISP core dispatchable capacity built outlook.",
+        description = "Hidden sheet of cumulative dispatchable capacity built (MW) by financial year from 2026-27 in the 2026 ISP Core development paths; the first value is a total, not that year's build.",
         columns = _isp2026_outlook_columns(
             ["CDP", "Region", "subregions", "Technology"],
             _ISP26_FY_2026_2050,
@@ -41,11 +41,11 @@ register_source_specs!(
     ),
     _isp2026_xlsx_source(
         id = :core_dispatchable_retired_outlook,
-        consumer = :read_isp2026_core_dispatchable_retired_outlook,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "Dispatchable Retired",
         cell_range = "A3:AB5513",
-        description = "2026 ISP core dispatchable capacity retired outlook.",
+        description = "Hidden sheet of cumulative dispatchable capacity retired (MW, as negative values) by financial year from 2026-27 in the 2026 ISP Core development paths; the first value is a total.",
         columns = _isp2026_outlook_columns(
             ["CDP", "Region", "Subregions", "Technology"],
             _ISP26_FY_2026_2050,
@@ -55,7 +55,7 @@ register_source_specs!(
     ),
     _isp2026_xlsx_source(
         id = :core_storage_capacity_outlook,
-        consumer = :read_isp2026_core_storage_capacity_outlook,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "Storage Capacity",
         cell_range = "A3:AB3432",
@@ -69,7 +69,7 @@ register_source_specs!(
     ),
     _isp2026_xlsx_source(
         id = :core_storage_energy_outlook,
-        consumer = :read_isp2026_core_storage_energy_outlook,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "Storage Energy",
         cell_range = "A3:AB3420",
@@ -83,7 +83,7 @@ register_source_specs!(
     ),
     _isp2026_xlsx_source(
         id = :core_electrolyzer_capacity_outlook,
-        consumer = :read_isp2026_core_electrolyzer_capacity_outlook,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "Electrolyzer Capacity",
         cell_range = "A3:AC1577",
@@ -97,7 +97,7 @@ register_source_specs!(
     ),
     _isp2026_xlsx_source(
         id = :core_electrolyzer_load_outlook,
-        consumer = :read_isp2026_core_electrolyzer_load_outlook,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "Electrolyzer Load",
         cell_range = "A3:AC2102",
@@ -111,7 +111,7 @@ register_source_specs!(
     ),
     _isp2026_xlsx_source(
         id = :core_rez_generation_capacity,
-        consumer = :read_isp2026_core_rez_generation_capacity,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "REZ Generation Capacity",
         cell_range = "A3:AC8787",
@@ -125,7 +125,7 @@ register_source_specs!(
     ),
     _isp2026_xlsx_source(
         id = :core_retirements,
-        consumer = :read_isp2026_core_retirements,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "Retirements",
         cell_range = "A3:AA632",
@@ -149,8 +149,6 @@ register_source_specs!(
         source_family = :renewable_energy_zones,
     ),
 )
-
-"""Concrete 2026 ISP core CDP and Step Change sensitivity source specifications."""
 
 const _ISP26_CDP_PROJECT_COLUMNS = [
     "Central to North Queensland Reinforcement (Stage 1)",
@@ -185,7 +183,7 @@ const _ISP26_AVAILABLE_CDP_COLUMN_NAMES = ["CDP"]
 register_source_specs!(
     _isp2026_xlsx_source(
         id = :core_cdps,
-        consumer = :read_isp2026_core_cdps,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "CDPs",
         cell_range = "A3:Z38",
@@ -195,7 +193,7 @@ register_source_specs!(
     ),
     _isp2026_xlsx_source(
         id = :core_available_cdps,
-        consumer = :read_isp2026_core_available_cdps,
+        consumer = :read_isp2026_core_outlook,
         workbook = _ISP26_CORE_WORKBOOK,
         worksheet = "Available CDPs",
         cell_range = "A3:A38",
@@ -333,7 +331,7 @@ function _isp2026_sensitivity_spec(;
         description = "2026 ISP Step Change $(sensitivity.label) sensitivity $(worksheet) table.",
         columns = columns,
         source_family = source_family,
-        consumer = Symbol("read_isp2026_sensitivity_$(id_suffix)"),
+        consumer = :read_isp2026_sensitivity_outlook,
     )
 end
 

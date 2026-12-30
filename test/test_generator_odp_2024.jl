@@ -100,7 +100,8 @@ using DataFrames
         (built = built, retired = retired),
         sources,
     )
-    result = ParseISP.build_isp2024_thermal_odp_integerisation_table(residual, sources)
+    pool(source) = ParseISP._isp2024_thermal_pool(sources, source)
+    result = ParseISP._thermal_odp_integerisation_table(residual, pool)
     large = result[
         (result.subregion .== "NQ") .& (result.candidate_technology .== "OCGT (large GT)"),
         :,
@@ -129,10 +130,7 @@ using DataFrames
         (broken.subregion .== "CQ") .& (broken.financial_year .== "2026-27"),
         :residual_mw,
     ] .= 120.0
-    @test_throws ArgumentError ParseISP.build_isp2024_thermal_odp_integerisation_table(
-        broken,
-        sources,
-    )
+    @test_throws ArgumentError ParseISP._thermal_odp_integerisation_table(broken, pool)
 end
 
 @testset "2024 Biomass source labels and per-unit output" begin

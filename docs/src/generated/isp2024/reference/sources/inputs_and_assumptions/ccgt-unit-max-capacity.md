@@ -6,32 +6,14 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`CCGT Unit Max Capacity`.
+The `CCGT Unit Max Capacity` worksheet gives the capacity of each gas turbine and steam turbine in the six combined-cycle stations that AEMO's time-sequential model divides into turbines.
 
 
 ## How it is read
 
-### CCGTs Modelled as separate gas and steam turbines  (Time-Sequential Model)
-
-Text source ranges: title `CCGT Unit Max Capacity!B2:B2`; notes `CCGT Unit Max Capacity!B3:B4`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-ccgt_unit_max_capacity_text_01_title = read_source_range("CCGT Unit Max Capacity", "B2:B2");
-ccgt_unit_max_capacity_text_01_notes =
-    [read_source_range("CCGT Unit Max Capacity", cell_range) for cell_range in ["B3:B4"]];
-````
-
-```@raw html
-</details>
-```
-
 ### CCGTs Modelled as separate gas and steam turbines (Time-Sequential Model) — Existing generators
 
-Table set ranges: title `CCGT Unit Max Capacity!B6:B6`; notes `CCGT Unit Max Capacity!B2:B4`; table `CCGT Unit Max Capacity!B7:E23`.
+The table is in `CCGT Unit Max Capacity!B7:E23`, its title is in `B6`, and its notes are in `B2:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -70,7 +52,7 @@ CCGTs Modelled as separate gas and steam turbines (Time-Sequential Model) — Ex
 
 ## How ParseISP uses it
 
-`static`. Read by `ccgt_unit_maximum_capacity`.
+ParseISP writes these capacities to `Generator.capacity` in the rows of the gas turbines (`type` `CCGT-GT`) and the steam turbines (`CCGT-ST`).
 
 ## Where to go next
 

@@ -4,7 +4,8 @@ EditURL = "../../../../literate/isp2026/analysis/network_map.jl"
 
 # 2026 ISP: Subregions and reference-node network
 
-AEMO divides the NEM into 15 ISP subregions, each a model node, and names a reference substation and voltage for each in the [Sub-regional reference nodes table](../reference/sources/inputs_and_assumptions/network-representation.md#Sub-regional-reference-nodes) of the 2026 ISP Inputs and Assumptions Workbook (`Network representation!B26:D41`).
+AEMO represents the NEM as 15 subregions, each a node in the ISP model.
+The 2026 ISP Inputs and Assumptions Workbook names each node's reference substation and voltage in the [Sub-regional reference nodes table](../reference/sources/inputs_and_assumptions/network-representation.md#Sub-regional-reference-nodes) (`Network representation!B26:D41`).
 
 ## Original AEMO figure
 
@@ -29,7 +30,7 @@ download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads")
 
 ## Subregional boundaries and flow paths
 
-`download_isp2026_assets(; outdir = download_root)` includes the subregional KMZ alongside the other 2026 reference assets.
+`download_assets(ISP26(); outdir = download_root)` downloads the subregional boundaries in KMZ format with the other 2026 reference assets.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -218,7 +219,8 @@ The subregion boundaries come from AEMO's [indicative subregional boundaries KMZ
 AEMO's other GIS dataset, the indicative REZ boundaries, is mapped in [REZ weather-grid points](rez-weather-points.md).
 [NaturalEarth.jl](https://github.com/JuliaGeo/NaturalEarth.jl) supplies the country basemap.
 Black dots mark the model reference substations at the coordinates stored in ParseISP, which locate each named site in Geoscience Australia's National Electricity Infrastructure substation layer ([DOI 10.26186/150022](https://doi.org/10.26186/150022)).
-Each black line is a [transmission corridor](../../shared/source-material/network-and-transmission.md) between two subregions' reference substations. It represents the AEMO flow paths between those subregions, listed with their circuits in the [Sub-regional flow-path representation table](../reference/sources/inputs_and_assumptions/network-representation.md#Sub-regional-flow-path-representation), and the matching [baseline Lines in `Line.csv`](../reference/output-tables.md#Line).
+Each black line connects two reference substations to show the [transmission corridor](../../shared/source-material/network-and-transmission.md) between their subregions.
+The workbook's [Sub-regional flow-path representation table](../reference/sources/inputs_and_assumptions/network-representation.md#Sub-regional-flow-path-representation) gives the AEMO flow paths and their circuits. ParseISP represents those flow paths as [baseline lines in `Line.csv`](../reference/output-tables.md#Line).
 
 ## Reference substations and coordinates
 
@@ -266,7 +268,8 @@ DataFrame([name => string.(column) for (name, column) in pairs(eachcol(reference
 
 ## Line endpoint coordinates
 
-The baseline `Line.latitude` and `Line.longitude` string columns each contain the from/to Bus coordinates, in `id_bus_from;id_bus_to` order. `Line.length` is the great-circle distance in km between the same two reference substations.
+The baseline `Line.latitude` and `Line.longitude` columns each give the coordinates of the two endpoint buses as a string, in `id_bus_from;id_bus_to` order.
+`Line.length` is the great-circle distance in km between the same two reference substations.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -311,7 +314,7 @@ DataFrame([name => string.(column) for (name, column) in pairs(eachcol(line_endp
 | CSA-NSA | -34.80784814 | 138.52315881 | -32.53699598 | 137.8130075 |
 
 
-The two CNSW–SNW Lines and the parallel NNSW–SQ and NNSW–SQ (Terranora) Lines share coordinates but keep their own electrical identities and limits.
+The two CNSW–SNW lines share a pair of endpoints, as do NNSW–SQ and NNSW–SQ (Terranora). Each line keeps its own identity and limits.
 Candidate augmentations, including Project Marinus, have blank coordinate strings.
 
 ## Reading the AEMO figure

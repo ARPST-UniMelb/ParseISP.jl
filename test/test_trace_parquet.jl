@@ -86,7 +86,7 @@ end
         )
         prepared = (edition_inputs = (root = root, subregions = ["CNSW"]),)
         weather = ParseISP.prepare_isp_weather(
-            Val(2026),
+            ISP26(),
             prepared,
             request,
             2017,
@@ -114,7 +114,7 @@ end
         end
         prepared = (edition_inputs = (root = root, subregions = ["CSA", "NSA", "SESA"]),)
         weather(options = (;)) = ParseISP.prepare_isp_weather(
-            Val(2026),
+            ISP26(),
             prepared,
             merge(
                 (
@@ -204,15 +204,7 @@ end
                 target_years = [2025],
             )
         end
-        options = (reference_year = 2017, poe = 10, target_years = [2026, 2028])
-        stats = Dict{Symbol,Any}(:row_group_loads => [])
-        pair = ParseISP._read_isp2026_demand_pair(root, 2; options..., stats)
-        @test isequal(pair.operational_demand, demand_float32_roundtrip(sparse[1]))
-        @test isequal(pair.distributed_pv, demand_float32_roundtrip(sparse[2]))
-        # One dataset open per subregion, loading only the requested years' row groups.
-        @test stats[:dataset_opens] == length(directories)
-        @test stats[:row_groups_loaded] ==
-              length(directories) * length(options.target_years)
+        target_years = [2026, 2028]
         for mixed in (false, true)
             if mixed
                 directory = write_demand_parquet_fixture(
@@ -227,28 +219,29 @@ end
             profiles = ParseISP._isp2026_demand_profiles(
                 root,
                 [2],
-                options.target_years,
+                target_years,
                 2017,
                 10,
                 ["CNSW", "MEL"];
+                demand = true,
+                rooftop = true,
                 stats,
             )
-            for (field, selection) in
-                ((:demand, (rooftop = false,)), (:rooftop, (demand = false,)))
+            for field in (:demand, :rooftop)
                 expected = ParseISP._isp2026_demand_profiles(
                     root,
                     [2],
-                    options.target_years,
+                    target_years,
                     2017,
                     10,
                     ["CNSW", "MEL"];
-                    selection...,
+                    demand = field == :demand,
+                    rooftop = field == :rooftop,
                 )
                 @test isequal(getproperty(profiles, field), getproperty(expected, field))
             end
             @test stats[:dataset_opens] == (mixed ? 1 : 2)
-            @test stats[:row_groups_loaded] ==
-                  (mixed ? 1 : 2) * length(options.target_years)
+            @test stats[:row_groups_loaded] == (mixed ? 1 : 2) * length(target_years)
         end
     end
 end
@@ -643,49 +636,16 @@ end
 
 @testset "Trace storage policy states and incremental acquisition" begin
     @test_throws ArgumentError ParseISP._validate_trace_formats([:arrow])
-    @test_logs (:warn, r"add_trace_formats.*deprecated") @test_throws ArgumentError ParseISP.build_ISP24_datasets(;
-        years = [2030],
-        add_trace_formats = [:parquet],
-        remove_trace_formats = [:parquet],
-    )
-    @test_logs (:warn, r"add_trace_formats.*deprecated") @test_throws ArgumentError ParseISP.build_ISP26_datasets(;
-        years = [2030],
-        add_trace_formats = [:parquet],
-        remove_trace_formats = [:parquet],
-    )
-    for deprecated_value in (true, false)
-        @test_logs (
-            :warn,
-            r"write_traces.*deprecated.*always built.*build_isp2024_static_datasets",
-        ) @test_throws ArgumentError ParseISP.build_ISP24_datasets(;
-            years = [2030],
-            write_traces = deprecated_value,
-            remove_trace_formats = [:parquet],
-        )
-        @test_logs (
-            :warn,
-            r"write_traces.*deprecated.*always built.*build_isp2026_static_datasets",
-        ) @test_throws ArgumentError ParseISP.build_ISP26_datasets(;
-            years = [2030],
-            write_traces = deprecated_value,
-            remove_trace_formats = [:parquet],
-        )
-    end
-    @test_logs @test_throws ArgumentError ParseISP.build_ISP24_datasets(;
+    @test_logs @test_throws ArgumentError build_datasets(
+        edition = ISP24(),
         years = [2030],
         remove_trace_formats = [:parquet],
     )
-    @test_logs @test_throws ArgumentError ParseISP.build_ISP26_datasets(;
+    @test_logs @test_throws ArgumentError build_datasets(
+        edition = ISP26(),
         years = [2030],
         remove_trace_formats = [:parquet],
     )
-    mktempdir() do root
-        @test_logs (:warn, r"add_trace_formats.*deprecated") ParseISP.extract_downloads(;
-            data_root = root,
-            extract_traces = false,
-            add_trace_formats = [:parquet],
-        )
-    end
     for zip_exists in (false, true),
         csv_exists in (false, true),
         parquet_exists in (false, true),
@@ -878,7 +838,7 @@ end
             end
             CSV.write(path, raw)
         end
-        loader(spec, poe; kwargs...) = ParseISP._isp2024_normalized_profiles(
+        loader(spec, poe; kwargs...) = ParseISP._isp2024_demand_profiles(
             root,
             spec,
             2017,
@@ -938,7 +898,7 @@ end
         )
         prepared = (edition_inputs = (paths = (traces_dir = root,),),)
         weather = ParseISP.prepare_isp_weather(
-            Val(2024),
+            ISP24(),
             prepared,
             request,
             2017,

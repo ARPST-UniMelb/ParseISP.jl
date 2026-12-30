@@ -1,5 +1,5 @@
 function _isp_demand_trace_filename(
-    ::Val{2024},
+    ::ISP24,
     directory::AbstractString,
     filename::AbstractString,
 )
@@ -27,10 +27,9 @@ end
 const _ISP24_DSP_REGION_ORDER = ["QLD", "NSW", "VIC", "TAS", "SA"]
 const _ISP24_DSP_SEASON_ORDER = [("SUM", :summer), ("WIN", :winter)]
 
-# Use the NEM market price cap (MPC) as this edition's Demand VOLL convention.
-# AEMC lists the 2024–25 cap at $17,500/MWh:
+# The NEM market price cap (MPC) for 2024–25, $17,500/MWh:
 # https://www.aemc.gov.au/news-centre/media-releases/2024-25-market-price-cap-now-available
-const _ISP24_DEMAND_VOLL_PER_MWH = 17500.0
+const _ISP24_MARKET_PRICE_CAP_PER_MWH = 17500.0
 
 # The AER 2024 NEM residential value of customer reliability, $41.48/kWh (AER 2024 VCR final
 # report, Table 1, PDF p. 8):
@@ -43,7 +42,7 @@ const _AER_2024_VCR_PER_MWH = 41480.0
 # ParseISP keeps the five IASR bands and costs each at its lower price.
 # NOTE: Costing Reliability Response, and so EV demand reduction, at `_AER_2024_VCR_PER_MWH`
 # is a maintainer decision.
-# NOTE: The ISP 2026 counterpart costs each band at its upper price.
+# NOTE: The 2026 ISP counterpart costs each band at its upper price.
 const ISP24_DSP_PRICE_BANDS = [
     "\$300 - \$500" => 300.0,
     "\$500 - \$1,000" => 500.0,
@@ -108,20 +107,12 @@ function _isp2024_dsp_availability(inputs_workbook::ISP2024InputsWorkbook)::Data
     return DataFrame(rows)
 end
 
-function _isp2024_dsp_dates(inputs_workbook::ISP2024InputsWorkbook)::DataFrame
-    labels(season) = names(
-        _isp2024_dsp_source_table(
-            inputs_workbook,
-            first(keys(ParseISP.ISP24_SCENARIO_ID_BY_NAME)),
-            "QLD",
-            season,
-        ),
-    )[2:end]
-    return dsp_dates(_ISP24_DSP_REGION_ORDER, labels("SUMMER"), labels("WINTER"))
+function _build_isp2024_dsp_inputs(inputs_workbook::ISP2024InputsWorkbook)::NamedTuple
+    availability = incremental_dsp_availability(_isp2024_dsp_availability(inputs_workbook))
+    dates = dsp_dates(
+        _ISP24_DSP_REGION_ORDER,
+        unique(availability.period[availability.season .== :summer]),
+        unique(availability.period[availability.season .== :winter]),
+    )
+    return (availability = availability, dates = dates)
 end
-
-"""Build incremental 2024 ISP DSP availability and state dates."""
-_build_isp2024_dsp_inputs(inputs_workbook::ISP2024InputsWorkbook)::NamedTuple = (
-    availability = incremental_dsp_availability(_isp2024_dsp_availability(inputs_workbook)),
-    dates = _isp2024_dsp_dates(inputs_workbook),
-)

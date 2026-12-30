@@ -1,10 +1,10 @@
 using Test, Dates, DataFrames, CSV
 
 @testset "ISP fixed Timeslice repeats regional states by calendar date" begin
-    @test ParseISP._isp_timeslice_source_year(2024, 2017) == 2036
-    @test ParseISP._isp_timeslice_source_year(2024, 2015) == 2034
-    @test ParseISP._isp_timeslice_source_year(2026, 2017) == 2032
-    @test ParseISP._isp_timeslice_source_year(2026, 2015) == 2030
+    @test ParseISP._isp_timeslice_source_year(ISP24(), 2017) == 2036
+    @test ParseISP._isp_timeslice_source_year(ISP24(), 2015) == 2034
+    @test ParseISP._isp_timeslice_source_year(ISP26(), 2017) == 2032
+    @test ParseISP._isp_timeslice_source_year(ISP26(), 2015) == 2030
 
     released = DataFrame(
         date = [
@@ -32,7 +32,7 @@ using Test, Dates, DataFrames, CSV
         (DateTime(2032, 3, 1), "NSW", :summer),
         (DateTime(2032, 4, 1), "NSW", :winter),
     ]
-    for (edition, composite, ref) in ((2024, 4006, 2020), (2026, 5000, 2024))
+    for (edition, composite, ref) in ((ISP24(), 4006, 2020), (ISP26(), 5000, 2024))
         @test ParseISP._isp_timeslice(released, edition, composite, 2030:2031) === released
         @test_throws ArgumentError ParseISP._isp_timeslice(
             released,
@@ -44,7 +44,7 @@ using Test, Dates, DataFrames, CSV
         @test collect(zip(projected.date, projected.nem_region, projected.state)) ==
               expected
     end
-    projected = ParseISP._isp_timeslice(released, 2024, 2020, 2030:2030)
+    projected = ParseISP._isp_timeslice(released, ISP24(), 2020, 2030:2030)
     from_nonleap = ParseISP._repeat_timeslice_year(projected, 2030, 2035:2035)
     vic = ParseISP.timeslice_region_transitions(from_nonleap)["VIC"]
     @test ParseISP.step_value_at(vic, DateTime(2036, 2, 29), :winter) == :peak
@@ -66,7 +66,7 @@ end
         windows = [(dstart = DateTime(2030, 2, 1), dend = DateTime(2030, 2, 5, 23, 30))]
         prepare(reftrace, timeslice) = ParseISP._prepare_isp_timeslice_schedules(
             root,
-            2026,
+            ISP26(),
             (; reftrace, timeslice, effective_tables = [:ess_pmax], assets = [:ESS]),
             windows,
             nothing,
@@ -93,37 +93,38 @@ end
 @testset "Hydrological year of a single reference year" begin
     # Table 1 pairs 2014-15 demand and VRE with the 2006-07 dry year, and 2026 ISP pairs
     # 2024-25 with 2019-20.
-    for edition in (2024, 2026)
+    for edition in (ISP24(), ISP26())
         @test ParseISP._isp_hydro_year_for_reference(edition, 2015) == "2007 (Dry)"
         @test ParseISP._isp_hydro_year_for_reference(edition, 2017) == 2017
     end
-    @test ParseISP._isp_hydro_year_for_reference(2026, 2025) == 2020
-    @test_throws ArgumentError ParseISP._isp_hydro_year_for_reference(2024, 2025)
+    @test ParseISP._isp_hydro_year_for_reference(ISP26(), 2025) == 2020
+    @test_throws ArgumentError ParseISP._isp_hydro_year_for_reference(ISP24(), 2025)
 end
 
 @testset "Hydro clock extends before the sequence starts" begin
     # The released Snowy and `MaxEnergyYear` files start before 2025-26 on the same cycle.
-    @test ParseISP._isp_hydro_clock_year(2026, 2024) == 2020
+    @test ParseISP._isp_hydro_clock_year(ISP26(), 2024) == 2020
     # 2024 ISP: FY2029-30 is the dry year, and FY2024-25 takes 2018-19.
-    @test ParseISP._isp_hydro_clock_year(2024, 2029) == "2007 (Dry)"
-    @test ParseISP._isp_hydro_clock_year(2024, 2024) == 2019
-    @test ParseISP._isp_hydro_clock_year(2024, 2034) == 2015
+    @test ParseISP._isp_hydro_clock_year(ISP24(), 2029) == "2007 (Dry)"
+    @test ParseISP._isp_hydro_clock_year(ISP24(), 2024) == 2019
+    @test ParseISP._isp_hydro_clock_year(ISP24(), 2034) == 2015
 end
 
 @testset "Rolling reference selectors" begin
-    selector(date, clock = :reference) = ParseISP._isp_reftrace_selector(2026, date, clock)
+    selector(date, clock = :reference) =
+        ParseISP._isp_reftrace_selector(ISP26(), date, clock)
     # Table 1: FY2025-26 takes 2015 and FY2026-27 takes 2011.
     @test selector(Date(2025, 7, 1)) == selector(Date(2026, 6, 30)) == 2015
     @test selector(Date(2026, 7, 1)) == 2011
     @test all(selector(Date(y, 7, 1)) == selector(Date(y + 16, 7, 1)) for y = 2025:2040)
     # Each clock reads its own column: rooftop PV takes 2019 in FY2039-40.
     @test selector(Date(2039, 7, 1), :rooftop_pv) == 2019
-    @test [p.selector for p in ParseISP._isp_reftrace_plan(2026, [2026], :demand)] == [2015, 2011]
+    @test [p.selector for p in ParseISP._isp_reftrace_plan(ISP26(), [2026], :demand)] == [2015, 2011]
     # The plan starts with the sequence, so 2025 holds July to December only.
-    @test [p.start_date for p in ParseISP._isp_reftrace_plan(2026, [2025], :demand)] == [Date(2025, 7, 1)]
-    @test ParseISP._isp_reftrace_source_years(2026, [2030, 2035, 2040], :wind) ==
+    @test [p.start_date for p in ParseISP._isp_reftrace_plan(ISP26(), [2025], :demand)] == [Date(2025, 7, 1)]
+    @test ParseISP._isp_reftrace_source_years(ISP26(), [2030, 2035, 2040], :wind) ==
           [2014, 2015, 2019, 2020, 2024, 2025]
-    @test ParseISP._isp_reftrace_source_years(2026, [2030], :hydro) == [5000]
+    @test ParseISP._isp_reftrace_source_years(ISP26(), [2030], :hydro) == [5000]
 end
 
 function rolling_fixture(root, family, ref; target_year = 2028, asset = "Alpha", poe = 10)
@@ -192,7 +193,7 @@ end
             @test isequal(table, parquet)
             if family == :solar
                 identities = ParseISP._read_isp_reftrace_cache(
-                    ParseISP._isp_reftrace_cache_path(root, 2026, :solar, 2028);
+                    ParseISP._isp_reftrace_cache_path(root, ISP26(), :solar, 2028);
                     columns = [:source_file, :asset, :technology, :source_reference_year],
                 )
                 @test unique(identities) == DataFrame(
@@ -229,8 +230,13 @@ end
             rolling_fixture(root, :rooftop_pv, ref; target_year = 2028, poe)
         end
 
-        rooftop_path =
-            ParseISP._isp_reftrace_cache_path(root, 2026, :rooftop_pv, 2028; scenario = 2)
+        rooftop_path = ParseISP._isp_reftrace_cache_path(
+            root,
+            ISP26(),
+            :rooftop_pv,
+            2028;
+            scenario = 2,
+        )
         first = ParseISP.read_isp2026_distributed_pv_demand_traces(
             root,
             2;

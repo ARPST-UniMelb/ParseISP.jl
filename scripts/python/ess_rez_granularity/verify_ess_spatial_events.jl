@@ -49,7 +49,7 @@ function verify_ess_spatial_events(edition; factors = nothing)
         ),
     )
     regions = edition == 2024 ? ParseISP.AREA_BY_BUS : ParseISP._ISP26_BUS_NEM_REGION
-    dstart, dend = ParseISP._isp_schedule_bounds(Val(edition))
+    dstart, dend = ParseISP._isp_schedule_bounds(edition == 2024 ? ISP24() : ISP26())
     boundaries = [DateTime(y, 7, 1) for y = year(dstart):year(dend)]
     events(table, names) = ParseISP._storage_stock_seasonal_pmax_events(
         table,

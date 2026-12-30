@@ -25,87 +25,15 @@ function _isp2026_vre_financial_year_starts(
     return starts
 end
 
-"""Return the requested utility-VRE FY starts as a set; `nothing` selects every FY."""
-_isp2026_vre_requested_fy_starts(financial_year_starts) =
-    financial_year_starts === nothing ? nothing : Set(Int.(financial_year_starts))
-
 function _isp2026_requested_vre_financial_years(
     table::DataFrame,
     label::AbstractString;
     requested_financial_years = nothing,
 )
-    available = [
-        parse(Int, first(split(String(column), "-"))) for
-        column in _core_outlook_fy_columns(table, label)
-    ]
+    available = _core_outlook_fy_starts(table, label)
     requested_financial_years === nothing && return available
-    requested = _isp2026_vre_requested_fy_starts(requested_financial_years)
+    requested = Set(Int.(requested_financial_years))
     return [fy for fy in available if fy in requested]
-end
-
-function _isp2026_vre_validate_outlook_tables(
-    tables::AbstractDict{<:Integer,<:DataFrame},
-    label::AbstractString;
-    rez::Bool = false,
-)
-    isempty(tables) && throw(ArgumentError("$(label) must not be empty."))
-    for (scenario_id, table) in tables
-        scenario = isp2026_scenario_label(Int(scenario_id))
-        hasproperty(table, :CDP) || throw(
-            ArgumentError("$(label) for scenario $(scenario_id) has no `CDP` column."),
-        )
-        all(==(String(_ISP26_ODP)), String.(table[!, :CDP])) || throw(
-            ArgumentError(
-                "$(label) for scenario $(scenario_id) must contain only the literal " *
-                "`$(_ISP26_ODP)` development path.",
-            ),
-        )
-        hasproperty(table, :sensitivity) && throw(
-            ArgumentError(
-                "$(label) for scenario $(scenario_id) carries sensitivity provenance; " *
-                "a sensitivity table cannot be used as a core scenario.",
-            ),
-        )
-        hasproperty(table, :scenario_id) &&
-            !all(
-                value -> value !== missing && Int(value) == Int(scenario_id),
-                table[!, :scenario_id],
-            ) &&
-            throw(
-                ArgumentError(
-                    "$(label) for scenario $(scenario_id) has contradictory `scenario_id` provenance.",
-                ),
-            )
-        hasproperty(table, :scenario) &&
-            !all(
-                value -> value !== missing && String(value) == String(scenario),
-                table[!, :scenario],
-            ) &&
-            throw(
-                ArgumentError(
-                    "$(label) for scenario $(scenario_id) has contradictory `scenario` provenance.",
-                ),
-            )
-        _isp_column(table, (rez ? "REZ" : "Subregion",), label; required = true)
-        _isp_column(table, ("Technology",), label; required = true)
-        _core_outlook_fy_columns(table, label)
-    end
-    return nothing
-end
-
-function _isp2026_vre_nonnegative(
-    value,
-    table::DataFrame,
-    row::Integer,
-    source_label::AbstractString,
-    field::Symbol,
-)
-    value === missing && throw(
-        ArgumentError(
-            "Source $(source_label) has a missing `$(field)` at $(_isp_source_row(table, row)).",
-        ),
-    )
-    return _core_outlook_mw(value, table, row, source_label, field)
 end
 
 # Keep split-REZ parent identities aligned with their canonical source IDs.
@@ -140,11 +68,7 @@ function _isp2026_vre_rez_split_aliases(
         for value in unique(skipmissing(table[!, :asset]))
             asset = String(value)
             for child in keys(_ISP26_REZ_SPLIT_PARENTS)
-                (
-                    asset == child ||
-                    startswith(asset, "$(child)_") ||
-                    startswith(asset, "REZ_$(child)_")
-                ) || continue
+                _isp2026_vre_matches_rez(asset, child) || continue
                 push!(trace_children, child)
             end
         end
@@ -187,10 +111,8 @@ function _isp2026_vre_rez_split_aliases(
             names[id] = name
         end
     end
-    virtual_ids = union(
-        Set(intersect(observed, trace_children)),
-        Set(intersect(observed, keys(_ISP26_REZ_SPLIT_SUBREGIONS))),
-    )
+    virtual_ids =
+        intersect(observed, union(trace_children, keys(_ISP26_REZ_SPLIT_SUBREGIONS)))
     aggregate_ids = setdiff(observed, virtual_ids)
     trace_ids = Dict{String,Vector{String}}()
     for id in setdiff(virtual_ids, trace_children)
@@ -232,6 +154,16 @@ function _isp2026_vre_rez_identity(
     by_id = Dict{String,NamedTuple}()
     by_name = Dict{String,String}()
     ambiguous_names = Set{String}()
+    function record_name!(name, id)
+        name === missing && return
+        text = String(name)
+        if haskey(by_name, text)
+            push!(ambiguous_names, text)
+            delete!(by_name, text)
+        elseif !(text in ambiguous_names)
+            by_name[text] = String(id)
+        end
+    end
     for row in axes(identity, 1)
         id = _isp_optional_text(identity[row, id_column])
         subregion = _isp_optional_text(identity[row, subregion_column])
@@ -251,15 +183,8 @@ function _isp2026_vre_rez_identity(
         name =
             name_column === nothing ? missing :
             _isp_optional_text(identity[row, name_column])
-        if name !== missing
-            name = String(name)
-            if haskey(by_name, name)
-                push!(ambiguous_names, name)
-                delete!(by_name, name)
-            elseif !(name in ambiguous_names)
-                by_name[name] = String(id)
-            end
-        end
+        name = name === missing ? missing : String(name)
+        record_name!(name, id)
         by_id[String(id)] = (
             subregion = String(subregion),
             name = name,
@@ -275,19 +200,13 @@ function _isp2026_vre_rez_identity(
         )
         haskey(by_id, alias) && continue
         name = get(alias_names, alias, missing)
+        name = name === missing ? missing : String(name)
         by_id[alias] = (
             subregion = get(alias_subregions, alias, by_id[parent].subregion),
-            name = name === missing ? missing : String(name),
+            name = name,
             source_row = missing,
         )
-        name === missing && continue
-        name = String(name)
-        if haskey(by_name, name)
-            push!(ambiguous_names, name)
-            delete!(by_name, name)
-        elseif !(name in ambiguous_names)
-            by_name[name] = String(alias)
-        end
+        record_name!(name, alias)
     end
     for parent in replace_parents
         delete!(by_id, String(parent))
@@ -300,55 +219,41 @@ end
 _isp2026_vre_matches_rez(asset::AbstractString, rez::AbstractString) =
     asset == rez || startswith(asset, "$(rez)_") || startswith(asset, "REZ_$(rez)_")
 
-function _isp2026_vre_rez_id(asset::AbstractString, rez_ids)
-    matches = String[]
-    for rez in rez_ids
-        prefix = String(rez)
-        _isp2026_vre_matches_rez(asset, prefix) && push!(matches, prefix)
-    end
-    length(matches) == 1 && return only(matches)
-    isempty(matches) && return nothing
-    throw(
-        ArgumentError(
-            "2026 ISP utility-VRE trace asset `$(asset)` matches multiple REZ identities " *
-            "($(join(sort(matches), ", "))).",
-        ),
-    )
-end
-
 function _isp2026_vre_trace_rez_ids(asset::AbstractString, identity, trace_ids)
+    function single_match(matches, label)
+        isempty(matches) && return nothing
+        length(matches) == 1 && return only(matches)
+        throw(
+            ArgumentError(
+                "2026 ISP utility-VRE trace asset `$(asset)` matches multiple " *
+                "$(label) ($(join(sort(matches), ", "))).",
+            ),
+        )
+    end
     distribution_matches = [
         rez for (prefix, rez) in _ISP26_DISTRIBUTION_REZ_TRACE_IDS if
         asset == prefix || startswith(asset, "$(prefix)_")
     ]
-    if !isempty(distribution_matches)
-        length(distribution_matches) == 1 || throw(
-            ArgumentError(
-                "2026 ISP utility-VRE trace asset `$(asset)` matches multiple " *
-                "Distribution REZ identities.",
-            ),
-        )
-        rez = only(distribution_matches)
-        haskey(identity.by_id, rez) || throw(
+    distribution_rez = single_match(distribution_matches, "Distribution REZ identities")
+    if distribution_rez !== nothing
+        haskey(identity.by_id, distribution_rez) || throw(
             ArgumentError(
                 "2026 ISP utility-VRE trace asset `$(asset)` maps to unknown " *
-                "Distribution REZ identity `$(rez)`.",
+                "Distribution REZ identity `$(distribution_rez)`.",
             ),
         )
-        return [rez]
+        return [distribution_rez]
     end
-    direct = _isp2026_vre_rez_id(asset, keys(identity.by_id))
+    direct_matches = [
+        String(rez) for
+        rez in keys(identity.by_id) if _isp2026_vre_matches_rez(asset, String(rez))
+    ]
+    direct = single_match(direct_matches, "REZ identities")
     direct !== nothing && return [direct]
-    matches =
+    split_matches =
         [parent for parent in keys(trace_ids) if _isp2026_vre_matches_rez(asset, parent)]
-    isempty(matches) && return String[]
-    length(matches) == 1 || throw(
-        ArgumentError(
-            "2026 ISP utility-VRE trace asset `$(asset)` matches multiple split " *
-            "REZ profile identities ($(join(sort(matches), ", "))).",
-        ),
-    )
-    return trace_ids[only(matches)]
+    parent = single_match(split_matches, "split REZ profile identities")
+    return parent === nothing ? String[] : trace_ids[parent]
 end
 
 # The three supported Core scenarios model one `<SUB> SAT - Distributed Resources`
@@ -383,63 +288,29 @@ const _ISP26_DISTRIBUTED_SOLAR_SUBREGIONS = (
     "WNV",
 )
 
-# Keep distributed-resource profile keys aligned with their subregions.
+# AEMO ships `Distributed_Resources_<SUB>_SAT` traces for all 15 subregions, but NQ and
+# SESA are omitted because REZ capacity covers their Core solar with no material
+# distributed-solar residual.
 const _ISP26_DISTRIBUTED_SOLAR_PROFILE_SUBREGIONS = Dict(
-    "Distributed_Resources_CNSW" => "CNSW",
-    "Distributed_Resources_CQ" => "CQ",
-    "Distributed_Resources_CSA" => "CSA",
-    "Distributed_Resources_GG" => "GG",
-    "Distributed_Resources_MEL" => "MEL",
-    "Distributed_Resources_NNSW" => "NNSW",
-    "Distributed_Resources_NSA" => "NSA",
-    "Distributed_Resources_SEV" => "SEV",
-    "Distributed_Resources_SNSW" => "SNSW",
-    "Distributed_Resources_SNW" => "SNW",
-    "Distributed_Resources_SQ" => "SQ",
-    "Distributed_Resources_TAS" => "TAS",
-    "Distributed_Resources_WNV" => "WNV",
+    "Distributed_Resources_$(sub)" => sub for
+    sub in _ISP26_DISTRIBUTED_SOLAR_SUBREGIONS if !(sub in ("NQ", "SESA"))
 )
 
-# NOTE: These exact SQ projects have no canonical IASR REZ, but their modelled
-# MW is already present in the Core REZ solar totals. Subtracting them again
-# creates the characteristic negative SQ residual. The future projects also
-# carry Q8 OCLimit/ResourceLimit memberships in the released PLEXOS XML. Keep
-# this as an exact released-source exception list; do not infer that every
-# project with `REZ ID = Not Applicable` is embedded in a REZ.
-const _ISP26_REZ_EMBEDDED_SOLAR_PROJECTS = Set([
-    "MARYRSF1",
-    "OAKEY1SF",
-    "OAKEY2SF",
-    "WARWSF1",
-    "WARWSF2",
-    "YARANSF1",
-    "KINGASF1",
-    "Punch's Creek Renewable Energy Solar Farm",
-    "GUSF1",
-])
+# NOTE: Some AEMO 2026 traces have fractions above 1.0, such as 1.001 in
+# `Bomen_SAT_RefYear2017.csv` (source row 2743, half-hour 20) and up to about 1.048941 in
+# REZ CST traces. The fractions are kept as AEMO publishes them and are not clipped to 1.0.
+# A fraction above 1.0 is either an error in the AEMO trace or a sign that the aggregate's
+# VRE mix does not match its traces after thinning, which is worth investigating rather
+# than hiding.
+const ISP26_UTILITY_VRE_SOURCE_UNIT = "fraction"
+
+const _ISP26_SOLAR_REZ_TRACE_TECHNOLOGY = "SAT"
 
 # NOTE: 2026 ISP publishes WH for onshore REZ profiles and WFX (fixed) and WFL (floating) for
 # offshore REZ profiles. The 2026 PLEXOS models allow both offshore kinds in V8 and V9 and only
 # floating in N10 and N11, whose WFX objects point at the WFL trace. WM is a companion trace,
 # not the schedule profile.
 const _ISP26_WIND_REZ_TRACE_PATTERN = r"_(WH|WFL|WFX)(_|$)"
-
-function _isp2026_vre_validate_profile_unit(
-    value,
-    table::DataFrame,
-    row::Integer,
-    source_label::AbstractString,
-)
-    unit = _isp_optional_text(value)
-    unit === missing && return nothing
-    lowercase(String(unit)) == ISP26_UTILITY_VRE_SOURCE_UNIT || throw(
-        ArgumentError(
-            "Source $(source_label) has unsupported utility-VRE trace unit `$(unit)` at " *
-            "$(_isp_source_row(table, row)); expected `$(ISP26_UTILITY_VRE_SOURCE_UNIT)`.",
-        ),
-    )
-    return nothing
-end
 
 """Return `asset_key => (; generator, trace_key, technology)` for every named VRE station: its
 PLEXOS generator, named by its IASR ID, and the trace stem `trace_by_generator` gives it."""
@@ -464,40 +335,6 @@ end
 _isp2026_vre_trace_stem(asset, technology::Symbol, trace_kind) =
     technology == :solar ? "$(asset)_$(trace_kind)" : String(asset)
 
-"""Return the REZ IDs and distributed-solar key of one source trace, or `nothing` for a trace
-that is neither."""
-function _isp2026_vre_classify_trace_asset(
-    asset::AbstractString,
-    technology::Symbol,
-    trace_kind::Union{Nothing,String},
-    source::AbstractString,
-    identity,
-    split_trace_ids::AbstractDict,
-)
-    rez_ids = _isp2026_vre_trace_rez_ids(asset, identity, split_trace_ids)
-    # Fixed (WFX) and floating (WFL) offshore traces keep separate profiles, matching the
-    # targets from `_split_offshore_rez_targets`.
-    offshore = technology == :wind ? match(r"_(WF[LX])(_|$)", asset) : nothing
-    offshore === nothing || (rez_ids = ["$(rez)_$(offshore[1])" for rez in rez_ids])
-    distributed =
-        technology == :solar ?
-        get(_ISP26_DISTRIBUTED_SOLAR_PROFILE_SUBREGIONS, asset, nothing) : nothing
-    isempty(rez_ids) && distributed === nothing && return nothing
-    if technology == :solar
-        trace_kind in ("SAT", "FFP", "CST") || throw(
-            ArgumentError(
-                "Source $(source) has unsupported solar trace technology `$(trace_kind)`. ",
-            ),
-        )
-        !isempty(rez_ids) &&
-            trace_kind != _ISP26_SOLAR_REZ_TRACE_TECHNOLOGY &&
-            return nothing
-    elseif !isempty(rez_ids) && !occursin(_ISP26_WIND_REZ_TRACE_PATTERN, asset)
-        return nothing
-    end
-    return (rez_ids = String.(rez_ids), distributed = distributed)
-end
-
 """Return `(trace_key, rez_backed)` for each profile one source trace feeds: its stem when a
 station in `station_keys` reads it, and its REZ or distributed-solar target."""
 function _isp2026_vre_trace_profile_keys(
@@ -512,19 +349,29 @@ function _isp2026_vre_trace_profile_keys(
     keys = Tuple{String,Bool}[]
     stem = _isp2026_vre_trace_stem(asset, technology, trace_kind)
     (stem, technology) in station_keys && push!(keys, (stem, false))
-    classification = _isp2026_vre_classify_trace_asset(
-        asset,
-        technology,
-        trace_kind,
-        source,
-        identity,
-        split_trace_ids,
-    )
-    classification === nothing && return keys
-    for rez in classification.rez_ids
-        push!(keys, (rez, true))
+    rez_ids = _isp2026_vre_trace_rez_ids(asset, identity, split_trace_ids)
+    # Fixed (WFX) and floating (WFL) offshore traces keep separate profiles, matching the
+    # targets from `_split_offshore_rez_targets`.
+    offshore = technology == :wind ? match(r"_(WF[LX])(_|$)", asset) : nothing
+    offshore === nothing || (rez_ids = ["$(rez)_$(offshore[1])" for rez in rez_ids])
+    distributed =
+        technology == :solar ?
+        get(_ISP26_DISTRIBUTED_SOLAR_PROFILE_SUBREGIONS, asset, nothing) : nothing
+    isempty(rez_ids) && distributed === nothing && return keys
+    if technology == :solar
+        trace_kind in ("SAT", "FFP", "CST") || throw(
+            ArgumentError(
+                "Source $(source) has unsupported solar trace technology `$(trace_kind)`. ",
+            ),
+        )
+        !isempty(rez_ids) && trace_kind != _ISP26_SOLAR_REZ_TRACE_TECHNOLOGY && return keys
+    elseif !isempty(rez_ids) && !occursin(_ISP26_WIND_REZ_TRACE_PATTERN, asset)
+        return keys
     end
-    classification.distributed === nothing || push!(keys, (String(asset), true))
+    for rez in rez_ids
+        push!(keys, (String(rez), true))
+    end
+    distributed === nothing || push!(keys, (String(asset), true))
     return keys
 end
 
@@ -536,8 +383,7 @@ function _isp2026_vre_validate_trace_manifest(
     stations::AbstractDict,
     rez_targets::DataFrame,
     reference_year::Integer,
-    target_years;
-    financial_year_starts = nothing,
+    requested_fys,
 )
     station_keys =
         Set((station.trace_key, station.technology) for station in values(stations))
@@ -593,7 +439,6 @@ function _isp2026_vre_validate_trace_manifest(
         )
     end
 
-    requested_fys = _isp2026_vre_requested_fy_starts(financial_year_starts)
     for target in eachrow(rez_targets)
         requested_fys !== nothing &&
             !(Int(target.financial_year_start) in requested_fys) &&
@@ -608,4 +453,54 @@ function _isp2026_vre_validate_trace_manifest(
         )
     end
     return nothing
+end
+
+_isp2026_without_rez_pieces(rows::DataFrame, ::Nothing) = rows
+_isp2026_without_rez_pieces(rows::DataFrame, pieces::DataFrame) =
+    rows[.!in.(String.(rows.asset_key), Ref(Set(String.(pieces.asset_key)))), :]
+
+"""
+Replace each utility-VRE aggregate row with its REZ-resolution `pieces` rows plus the aggregate itself as the subregion remainder. A station takes its IASR MW as static `capacity`/`pmax`, and REZ and remainder rows take zero, so the static MW of each group equals its aggregate's.
+"""
+function _isp2026_rez_vre_generator_rows(
+    aggregates::DataFrame,
+    pieces::DataFrame,
+    catalogue::DataFrame,
+)::DataFrame
+    unknown = setdiff(Set(pieces.aggregate), Set(String.(aggregates.asset_key)))
+    isempty(unknown) || throw(
+        ArgumentError("2026 utility-VRE pieces reference unknown aggregates $(unknown)."),
+    )
+    names = Dict(String(row.asset_key) => String(row.name) for row in eachrow(catalogue))
+    rows = similar(aggregates, 0)
+    for aggregate in eachrow(aggregates)
+        key = String(aggregate.asset_key)
+        members = pieces[pieces.aggregate .== key, :]
+        station_mw = sum(members.capacity_mw; init = 0.0)
+        abs(station_mw - Float64(aggregate.pmax)) <= _MW_MWH_TOLERANCE || throw(
+            ArgumentError(
+                "2026 utility-VRE stations of `$(key)` total $(station_mw) MW, but the " *
+                "aggregate has $(aggregate.pmax) MW.",
+            ),
+        )
+        values = NamedTuple(aggregate)
+        for piece in eachrow(members)
+            push!(
+                rows,
+                merge(
+                    values,
+                    (
+                        asset_key = piece.asset_key,
+                        name = piece.kind == :station ? names[piece.asset_key] :
+                               piece.asset_key,
+                        alias = piece.asset_key,
+                        capacity = piece.capacity_mw,
+                        pmax = piece.capacity_mw,
+                    ),
+                ),
+            )
+        end
+        push!(rows, merge(values, (capacity = 0.0, pmax = 0.0)))
+    end
+    return rows
 end

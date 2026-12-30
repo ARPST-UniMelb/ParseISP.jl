@@ -3,7 +3,15 @@
 #
 # ## What this is
 #
-# `Build limits - PHES`. Modelled limitations for PHES impacting build constraints within the expansion modelling.
+# The `Build limits - PHES` worksheet gives the maximum capacity of new pumped hydro in each subregion.
+# The limits do not include Snowy 2.0 and Borumba, which AEMO models as specific projects (`Build limits - PHES!B23` and `B29`).
+# AEMO combines the 6-hour and 12-hour options of the Entura report into one 8-hour option (`Build limits - PHES!B6`).
+# `BOTN - Cethana` is one project in Tasmania, with 750 MW and 20 hours of storage (`Storage properties!H24:H25`), so it is separate from the three storage durations.
+# Some limits are higher than the estimates in the Entura report, because AEMO raised them so that proposed projects fit (`Build limits - PHES!B25` and `B30`).
+#
+# AEMO first simulates a few selected years, and can then leave out the options that are not built in them ([2023 ISP Methodology, p. 47](../../../../../../../data/ISP24/pisp-reports/2023-isp-methodology.pdf#page=47)).
+# Of the options in this worksheet, AEMO's published PLEXOS models can build no 8-hour pumped hydro, except in NNSW and CQ in Progressive Change.
+# For 24-hour pumped hydro, they allow more than this worksheet in two subregions: 1,500 MW instead of 700 MW in VIC, and up to 400 MW instead of 0 in CQ.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -20,7 +28,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Initial Build limits - Pumped Hydro Energy Storage (PHES) (MW)
 #
-# Table set ranges: title `Build limits - PHES!B2:B2`; notes `Build limits - PHES!B3:B6`, `Build limits - PHES!B22:K30`; table `Build limits - PHES!B8:H21`.
+# The table is in `Build limits - PHES!B8:H21`, its title is in `B2`, and its notes are in `B3:B6` and `B22:K30`.
 
 build_limits_phes_initial = parse_table_set(
     "Build limits - PHES",
@@ -30,27 +38,7 @@ build_limits_phes_initial = parse_table_set(
     table_range = "B8:H21",
     header_rows = 2,
 )
-show_table(build_limits_phes_initial)
-
-# ### Source notes 1
-#
-# Text source ranges: title `Build limits - PHES!B25:B25`; notes none.
-
-build_limits_phes_text_01_title = read_source_range("Build limits - PHES", "B25:B25");
-
-# ### Source notes 2
-#
-# Text source ranges: title `Build limits - PHES!B27:B27`; notes none.
-
-build_limits_phes_text_02_title = read_source_range("Build limits - PHES", "B27:B27");
-
-# ### Source notes 3
-#
-# Text source ranges: title `Build limits - PHES!B29:B29`; notes `Build limits - PHES!B30:B30`.
-
-build_limits_phes_text_03_title = read_source_range("Build limits - PHES", "B29:B29");
-build_limits_phes_text_03_notes =
-    [read_source_range("Build limits - PHES", cell_range) for cell_range in ["B30:B30"]];
+show_table(build_limits_phes_initial; max_rows = 12)
 
 # ## Where to go next
 #

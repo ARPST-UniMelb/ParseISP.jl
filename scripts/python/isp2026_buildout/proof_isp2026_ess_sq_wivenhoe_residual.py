@@ -11,7 +11,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS ODP residual — SQ medium / Wivenhoe scheme energy
+# # 2026 ISP ESS ODP residual — SQ medium / Wivenhoe scheme energy
 #
 # Core assigns 2,850 MWh to each Wivenhoe unit in FY2026-27 (5,700 MWh total),
 # while IASR lists 3,000 MWh per unit. This explains the −300 MWh SQ medium

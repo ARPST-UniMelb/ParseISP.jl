@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `ICE_Numbers`. Vehicle counts for internal-combustion-engine vehicles, by scenario, region, and financial year.
+# The `ICE_Numbers` worksheet gives the number of internal combustion engine vehicles by vehicle type, scenario, region, and financial year.
+# The five worksheets with vehicle numbers together give the whole vehicle fleet, so a study can calculate the share of electric vehicles from them.
+# The `WEM` tables are for Western Australia, which is not in the NEM.
 # [Electric vehicles](../../../../shared/source-material/electric-vehicles.md) explains the subject and how ParseISP uses it.
 
 using DataFrames

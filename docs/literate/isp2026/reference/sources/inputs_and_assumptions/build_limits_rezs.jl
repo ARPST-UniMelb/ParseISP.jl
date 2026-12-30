@@ -3,7 +3,7 @@
 #
 # ## What this is
 #
-# `Build limits - REZs`. Modelled limitations for REZs impacting build constraints within the expansion modelling.
+# The `Build limits - REZs` worksheet gives how much wind and solar AEMO's model can build in each renewable energy zone (REZ), and how much power the network can transfer out of each zone.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +20,17 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Initial REZ resource limits
 #
-# Table set ranges: title `Build limits - REZs!B2:Q2`; notes `Build limits - REZs!B3:Q4`, `Build limits - REZs!B60:Q62`; table `Build limits - REZs!B6:Q59`.
+# "Resource limits can be exceeded if a land use penalty factor is incurred by the model, up to an assumed land use limit" ([2025 ISP Methodology, p. 21](../../../../../../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=21)).
+# The penalty is \$0.3 million per MW in the zones on land, and \$1 million per MW in N0 and V0, which are not REZs and have a resource limit of 0.
+# Where the land use limit is lower than the resource limit, as for wind in N2, AEMO raises it to the resource limit.
+# `High` and `Medium` are two classes of wind resource, each with its own limit, so the wind limit of a zone is their sum.
+# Offshore, the worksheet gives limits for five zones, but AEMO's published PLEXOS models can build only in V8 and V9, and in Accelerated Transition also in N10 and N11.
+#
+# Until the end of FY2029–30, the connections pipeline is also a build limit for new farms, including committed and anticipated ones.
+# AEMO's note says that the limit includes existing farms too (`Build limits - REZs!B62`), but its PLEXOS models do not count them, and N4 has a limit of 0 although it contains existing farms.
+# Q8a, Q8b, and Q8c share one pipeline limit, and so do N9a and N9b, so adding their rows counts the same projects more than once.
+#
+# The table is in `Build limits - REZs!B6:Q59`, its title is in `B2:Q2`, and its notes are in `B3:Q4` and `B60:Q62`.
 
 
 build_limits_rezs_initial_rez_resource_limits = parse_table_set(
@@ -35,7 +45,9 @@ show_table(build_limits_rezs_initial_rez_resource_limits)
 
 # ### Initial REZ transmission limits
 #
-# Table set ranges: title `Build limits - REZs!B64:N64`; notes `Build limits - REZs!B116:N119`; table `Build limits - REZs!B66:N115`.
+# These are "total transmission limits rather than surplus hosting capacity" ([2025 Inputs, Assumptions and Scenarios Report, p. 172](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=172)), so existing farms use part of them.
+#
+# The table is in `Build limits - REZs!B66:N115`, its title is in `B64:N64`, and its notes are in `B116:N119`.
 
 
 build_limits_rezs_initial_rez_transmission_limits = parse_table_set(
@@ -50,7 +62,10 @@ show_table(build_limits_rezs_initial_rez_transmission_limits)
 
 # ### REZ transmission modifiers
 #
-# Table set ranges: title `Build limits - REZs!B121:F121`; notes none; table `Build limits - REZs!B123:F132`.
+# Each increase adds to the limit of a zone or a group when its project is complete, so Project EnergyConnect raises the limit of S2 from 130 MW to 930 MW.
+# For CopperString 2032, the table gives 1,500 MW, but [`REZ augmentations options`](rez-augmentations-options.md) and AEMO's PLEXOS models give 1,400 MW.
+#
+# The table is in `Build limits - REZs!B123:F132`, and its title is in `B121:F121`.
 
 
 build_limits_rezs_rez_transmission_modifiers = parse_table_set(
@@ -64,7 +79,10 @@ show_table(build_limits_rezs_rez_transmission_modifiers)
 
 # ### REZ group constraints
 #
-# Table set ranges: title `Build limits - REZs!B136:K136`; notes none; table `Build limits - REZs!B138:K265`.
+# In each group, the generation, loads, and flows, each multiplied by the factor in front of it, together stay within the limit of the group.
+# A zone such as Q1 has its own limit and is also in a group, and then both limits apply.
+#
+# The table is in `Build limits - REZs!B138:K265`, and its title is in `B136:K136`.
 
 
 build_limits_rezs_rez_group_constraints = parse_table_set(
@@ -79,7 +97,7 @@ show_table(build_limits_rezs_rez_group_constraints)
 
 # ### REZ transmission limit constraints
 #
-# Table set ranges: title `Build limits - REZs!B267:K267`; notes none; table `Build limits - REZs!B269:K317`.
+# The table is in `Build limits - REZs!B269:K317`, and its title is in `B267:K267`.
 
 
 build_limits_rezs_rez_transmission_limit_constraints = parse_table_set(
@@ -94,7 +112,7 @@ show_table(build_limits_rezs_rez_transmission_limit_constraints)
 
 # ### REZ secondary transmission limits
 #
-# Table set ranges: title `Build limits - REZs!B319:K319`; notes none; table `Build limits - REZs!B321:K335`.
+# The table is in `Build limits - REZs!B321:K335`, and its title is in `B319:K319`.
 
 
 build_limits_rezs_rez_secondary_transmission_limits = parse_table_set(
@@ -109,7 +127,10 @@ show_table(build_limits_rezs_rez_secondary_transmission_limits)
 
 # ### Non-REZ connections pipeline build limits
 #
-# Table set ranges: title `Build limits - REZs!B337:E337`; notes `Build limits - REZs!B355:E356`; table `Build limits - REZs!B338:E354`.
+# These limits apply until the end of FY2029–30, and they include committed, anticipated, and other new projects outside the REZs.
+# AEMO's note says that they include existing projects too (`Build limits - REZs!B356`), but its PLEXOS models do not count the existing solar and wind farms.
+#
+# The table is in `Build limits - REZs!B338:E354`, its title is in `B337:E337`, and its notes are in `B355:E356`.
 
 
 build_limits_rezs_non_rez_connections_pipeline_build_limits = parse_table_set(
@@ -124,7 +145,9 @@ show_table(build_limits_rezs_non_rez_connections_pipeline_build_limits)
 
 # ### REZ technology-specific access-right limits
 #
-# Table set ranges: title `Build limits - REZs!B358:G358`; notes `Build limits - REZs!B364:G368`; table `Build limits - REZs!B360:G363`.
+# The three limits of N5 add up to 4,265 MW, more than the 3.56 GW of access rights, because AEMO counts hybrid projects under more than one technology (`Build limits - REZs!B366`).
+#
+# The table is in `Build limits - REZs!B360:G363`, its title is in `B358:G358`, and its notes are in `B364:G368`.
 
 
 build_limits_rezs_rez_technology_specific_access_right_limits = parse_table_set(

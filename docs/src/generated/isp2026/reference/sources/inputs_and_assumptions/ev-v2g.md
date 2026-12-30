@@ -6,7 +6,10 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`EV V2G`. Vehicle to Grid battery characteristics.
+The `EV V2G` worksheet gives the power (`Capacity`, in MW) and the energy (`Depth`, in MWh) of the electric vehicle batteries that a retailer or aggregator can discharge to the grid, known as vehicle-to-grid (V2G).
+AEMO models V2G as storage, in addition to the customer batteries in [`Aggregated energy storages`](aggregated-energy-storages.md) (`EV V2G!B4`).
+The `VPP_CER_<subregion>` rows of `ESS` already contain both, so adding this worksheet to them counts V2G twice.
+The `WEM` rows are for Western Australia, which is not in the NEM.
 [Electric vehicles](../../../../shared/source-material/electric-vehicles.md) explains the subject and how ParseISP uses it.
 
 
@@ -14,7 +17,7 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ### Consultant forecast mapping
 
-Table set ranges: title `EV V2G!B8:E8`; notes none; table `EV V2G!B9:E10`.
+The table is in `EV V2G!B9:E10`, and its title is in `B8:E8`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -44,7 +47,7 @@ Consultant forecast mapping: 1 rows × 4 columns [EV V2G!B9:E10]
 
 ### Vehicle-to-grid capacity
 
-Table set ranges: title `EV V2G!B12:AH12`; notes `EV V2G!B13:AH13`; table `EV V2G!B14:AH62`.
+The table is in `EV V2G!B14:AH62`, its title is in `B12:AH12`, and its notes are in `B13:AH13`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -83,7 +86,7 @@ Vehicle-to-grid capacity: 48 rows × 33 columns [EV V2G!B14:AH62] (showing first
 
 ### Vehicle-to-grid depth
 
-Table set ranges: title `EV V2G!B64:AH64`; notes `EV V2G!B65:AH65`; table `EV V2G!B67:AH115`.
+The table is in `EV V2G!B67:AH115`, its title is in `B64:AH64`, and its notes are in `B65:AH65`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

@@ -4,9 +4,9 @@ EditURL = "../../../../literate/isp2026/validation/timeslice_reference_years.jl"
 
 # 2026 ISP: Timeslice calendars in the built schedules
 
-`reftrace` selects both the weather traces and the regional Timeslice calendar of Hot Day, Typical Summer, and Winter.
-`5000` uses AEMO's published rolling calendar. `2017` [repeats one regional calendar template](../../../editions/seasonal-ratings-and-timeslices.md#Repeat-one-Timeslice-reference-year) in every financial year.
-This page compares the 2035 Step Change schedules that one build wrote for both reference years:
+Changing `reftrace` changes both the weather traces and the calendar of Hot Day, Typical Summer, and Winter used for seasonal ratings.
+`5000` uses AEMO's rolling calendar, while `2017` [repeats one regional calendar template](../../../editions/seasonal-ratings-and-timeslices.md#Repeat-one-Timeslice-reference-year) in each financial year.
+The generator and line examples use Step Change. The file comparison covers all scenarios in the two 2035 folders.
 
 - `ODP/ref5000/schedule-2035`
 - `ODP/ref2017/schedule-2035`
@@ -33,7 +33,7 @@ DAYS = collect(Date(YEAR, 1, 1):Day(1):Date(YEAR, 12, 31))
 
 isdir(dataset_root) || error(
     "2026 ISP dataset root does not exist: $(dataset_root). Build one with " *
-    "build_ISP26_datasets.",
+    "build_datasets(ISP26()).",
 )
 
 schedule_path(reference, file) =
@@ -64,9 +64,8 @@ format_days(days) = join(Dates.format.(days, "d u"), ", ")
 
 ## Queensland's Hot Days in each calendar
 
-AEMO's `timeslice_RefYear5000.csv` dates each region's state for the whole rolling sequence.
-The `2017` template is the 2032–33 window of that file, the slot that Table 1 of the PLEXOS Model Instructions gives 2016–17 weather.
-A day in 2035 takes the state of the same month and day in that window.
+AEMO's `timeslice_RefYear5000.csv` gives the dates of each region's states throughout the rolling sequence.
+With `reftrace = [2017]`, each day in 2035 takes the state of the same month and day in FY2032–33, the period that Table 1 of the PLEXOS Model Instructions assigns to FY2016–17 weather.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -107,7 +106,7 @@ hot_days = Dict(
 
 Townsville Power Station (`YABULU`) is a gas-fired generator in North Queensland, so its seasonal `pmax` follows Queensland's state.
 Hot Day selects its Summer Peak rating, the lowest of its three seasonal ratings.
-Each row is a date on which either schedule changes and shows the `pmax` that each schedule holds from that date.
+The table gives each schedule's `pmax` at the dates where either schedule starts or changes.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -166,14 +165,14 @@ MW_LABELS = ["Date", ("$(reference) (MW)" for reference in REFERENCES)...]
 | 2035-12-22 | 155.0 | 155.0 |
 
 
-Each schedule holds the Summer Peak rating on exactly its own calendar's Hot Days.
+In the two 2035 schedules, the Summer Peak rating applies exactly on the Hot Days of the corresponding calendar.
 
 
 ## Terranora into Queensland
 
-The forward direction of `NNSW-SQ (Terranora)` flows from northern New South Wales into southern Queensland, so its limit follows Queensland's state.
-The IASR network sheet gives this direction 0 MW on Hot Days.
-Each row is the first Hot Day of one calendar that is not a Hot Day in the other and shows each schedule's forward limit on that date.
+The forward direction of `NNSW-SQ (Terranora)` goes from northern New South Wales into southern Queensland, so the limit follows Queensland's calendar.
+The IASR network sheet gives a 0 MW forward limit on Hot Days.
+The table gives both forward limits on the first date when each calendar selects Hot Day and the other calendar selects a different state.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -208,9 +207,10 @@ rename(terranora_examples, MW_LABELS)
 
 Demand, EVVPP load and charging limits, and hydro inflow follow the weather traces.
 Storage `pmax`, line limits, and line counts follow the Timeslice calendar.
-Generator `pmax` follows both.
-A line count falls to 0 only on a day when both limits of the line are 0 MW. In 2035, the count files match although the limits differ.
-Every schedule that follows neither is the same file in both folders.
+Generator `pmax` follows the weather traces and the calendar.
+A line count drops to 0 only when both directional limits are 0 MW.
+In 2035 the two folders have identical line and circuit counts, even though the transfer limits differ.
+In this build, the schedules independent of the weather traces and the calendar are identical in the two folders.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

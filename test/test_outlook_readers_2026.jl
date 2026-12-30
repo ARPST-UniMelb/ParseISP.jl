@@ -171,58 +171,47 @@ end
         end
 
         core = _isp2026_test_core(root, 2)
-        capacity = ParseISP.read_isp2026_core_capacity_outlook(core)
+        capacity = ParseISP.read_isp2026_core_outlook(core, :capacity)
         @test all(==("Step Change"), capacity.scenario)
-        for (id, reader) in (
-            (:core_capacity_outlook, ParseISP.read_isp2026_core_capacity_outlook),
-            (
-                :core_dispatchable_built_outlook,
-                ParseISP.read_isp2026_core_dispatchable_built_outlook,
-            ),
-            (
-                :core_dispatchable_retired_outlook,
-                ParseISP.read_isp2026_core_dispatchable_retired_outlook,
-            ),
+        for (id, kind) in (
+            (:core_capacity_outlook, :capacity),
+            (:core_dispatchable_built_outlook, :dispatchable_built),
+            (:core_dispatchable_retired_outlook, :dispatchable_retired),
         )
-            table = reader(core)
+            table = ParseISP.read_isp2026_core_outlook(core, kind)
             fy_names = _outlook_names(id)
             fy_offset = length(fy_names) - _outlook_label_count(id)
             @test table.source_row == [4, 5, 6]
             @test table[!, Symbol(fy_names[end])] == [marker + 10r + fy_offset for r = 1:3]
         end
 
-        storage_capacity = ParseISP.read_isp2026_core_storage_capacity_outlook(core)
+        storage_capacity = ParseISP.read_isp2026_core_outlook(core, :storage_capacity)
         @test Symbol("storage category") in propertynames(storage_capacity)
-        storage_energy = ParseISP.read_isp2026_core_storage_energy_outlook(core)
+        storage_energy = ParseISP.read_isp2026_core_outlook(core, :storage_energy)
         @test :Technology in propertynames(storage_energy)
-        rez_capacity = ParseISP.read_isp2026_core_rez_generation_capacity(core)
+        rez_capacity = ParseISP.read_isp2026_core_outlook(core, :rez_capacity)
         @test Symbol("REZ Name") in propertynames(rez_capacity)
 
-        for (kind, reader) in (
-            (:rez_capacity, ParseISP.read_isp2026_core_rez_generation_capacity),
-            (
-                :electrolyzer_capacity,
-                ParseISP.read_isp2026_core_electrolyzer_capacity_outlook,
-            ),
-            (:electrolyzer_load, ParseISP.read_isp2026_core_electrolyzer_load_outlook),
-        )
-            ParseISP._ensure_core_outlook_table(root, 2026, kind)
-            expected = select(reader(core), Not(:source_row))
+        for kind in (:rez_capacity, :electrolyzer_capacity, :electrolyzer_load)
+            ParseISP._ensure_core_outlook_table(root, ISP26(), kind)
+            expected =
+                select(ParseISP.read_isp2026_core_outlook(core, kind), Not(:source_row))
             @test isequal(
-                ParseISP.read_core_outlook_aux(root, 2026, kind; scenario_ids = [2]),
+                ParseISP.read_core_outlook_aux(root, ISP26(), kind; scenario_ids = [2]),
                 expected,
             )
         end
 
-        cdps = ParseISP.read_isp2026_core_cdps(core)
+        cdps = ParseISP.read_isp2026_core_outlook(core, :cdps)
         @test all(==(2), cdps.scenario_id)
         @test "CDP4 (ODP)" in cdps.CDP
         @test "CDP14" in cdps.CDP
         @test count(ismissing, cdps[!, Symbol(_outlook_names(:core_cdps)[3])]) >= 1
 
-        available_cdps = ParseISP.read_isp2026_core_available_cdps(core)
+        available_cdps = ParseISP.read_isp2026_core_outlook(core, :available_cdps)
         @test "CDP4 (ODP)" in available_cdps.CDP
         @test "CDP14" in available_cdps.CDP
+        @test_throws ArgumentError ParseISP.read_isp2026_core_outlook(core, :unknown_kind)
     end
 
     # A workbook without the `CDP4 (ODP)` label must fail rather than select no path.
@@ -235,8 +224,8 @@ end
             odp = "CDP4",
         )
         core = _isp2026_test_core(root, 2)
-        @test_throws ArgumentError ParseISP.read_isp2026_core_cdps(core)
-        @test_throws ArgumentError ParseISP.read_isp2026_core_available_cdps(core)
+        @test_throws ArgumentError ParseISP.read_isp2026_core_outlook(core, :cdps)
+        @test_throws ArgumentError ParseISP.read_isp2026_core_outlook(core, :available_cdps)
     end
 
     # Sensitivity identities are distinct source contracts, but all six use the
@@ -251,7 +240,7 @@ end
             marker,
         )
         sensitivity = _isp2026_test_sensitivity(root, :constrained_delivery)
-        capacity = ParseISP.read_isp2026_sensitivity_capacity(sensitivity)
+        capacity = ParseISP.read_isp2026_sensitivity_outlook(sensitivity, :capacity)
         @test all(==("Step Change"), capacity.scenario)
         @test all(==(label), capacity.sensitivity)
         fy_names = _outlook_names(:core_capacity_outlook)
@@ -259,18 +248,24 @@ end
         fy_offset = length(fy_names) - _outlook_label_count(:core_capacity_outlook)
         @test capacity[!, fy_column] == [marker + 10r + fy_offset for r = 1:3]
 
-        storage_capacity = ParseISP.read_isp2026_sensitivity_storage_capacity(sensitivity)
+        storage_capacity =
+            ParseISP.read_isp2026_sensitivity_outlook(sensitivity, :storage_capacity)
         @test Symbol("storage category") in propertynames(storage_capacity)
-        storage_energy = ParseISP.read_isp2026_sensitivity_storage_energy(sensitivity)
+        storage_energy =
+            ParseISP.read_isp2026_sensitivity_outlook(sensitivity, :storage_energy)
         @test :Technology in propertynames(storage_energy)
-        rez_capacity =
-            ParseISP.read_isp2026_sensitivity_rez_generation_capacity(sensitivity)
+        rez_capacity = ParseISP.read_isp2026_sensitivity_outlook(sensitivity, :rez_capacity)
         @test Symbol("REZ Name") in propertynames(rez_capacity)
-        cdps = ParseISP.read_isp2026_sensitivity_cdps(sensitivity)
+        cdps = ParseISP.read_isp2026_sensitivity_outlook(sensitivity, :cdps)
         @test all(==("Constrained Delivery"), cdps.sensitivity)
         @test "CDP4 (ODP)" in cdps.CDP
-        available_cdps = ParseISP.read_isp2026_sensitivity_available_cdps(sensitivity)
+        available_cdps =
+            ParseISP.read_isp2026_sensitivity_outlook(sensitivity, :available_cdps)
         @test "CDP4 (ODP)" in available_cdps.CDP
+        @test_throws ArgumentError ParseISP.read_isp2026_sensitivity_outlook(
+            sensitivity,
+            :unknown_kind,
+        )
     end
 
     # Static REZ identity table, distinct from the outlook/CDP tables above.

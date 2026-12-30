@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Economic Growth Forecasts`. Forecasts of Gross State Product (GSP) and Household Disposable Income (HDI).
+# The `Economic Growth Forecasts` worksheet gives forecasts of Gross State Product (GSP) and Household Disposable Income (HDI), in real FY2022–23 dollars.
+# AEMO uses them as an input to its demand forecasts ([2023 IASR, p. 72](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=72)), so the demand schedule already includes their effect.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,18 +19,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Economic Growth Forecasts
-#
-# Text source ranges: title `Economic Growth Forecasts!B2:L2`; notes `Economic Growth Forecasts!B3:B5`.
-
-economic_growth_forecasts_text_01_title =
-    read_source_range("Economic Growth Forecasts", "B2:L2");
-economic_growth_forecasts_text_01_notes =
-    [read_source_range("Economic Growth Forecasts", cell_range) for cell_range in ["B3:B5"]];
-
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Economic Growth Forecasts!B7:B7`; notes none; table `Economic Growth Forecasts!B8:E9`.
+# The table is in `Economic Growth Forecasts!B8:E9`, and its title is in `B7`.
 
 economic_growth_forecasts_consultant_forecast_mapping = parse_table_set(
     "Economic Growth Forecasts",
@@ -40,16 +32,9 @@ economic_growth_forecasts_consultant_forecast_mapping = parse_table_set(
 )
 show_table(economic_growth_forecasts_consultant_forecast_mapping)
 
-# ### Gross State Product ($ millions, real 2022-23)
-#
-# Text source ranges: title `Economic Growth Forecasts!B11:B11`; notes none.
-
-economic_growth_forecasts_text_02_title =
-    read_source_range("Economic Growth Forecasts", "B11:B11");
-
 # ### Gross State Product (\$ millions, real 2022-23) — Progressive Change
 #
-# Table set ranges: title `Economic Growth Forecasts!B13:B13`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B11:B11`; table `Economic Growth Forecasts!B14:AG19`.
+# The table is in `Economic Growth Forecasts!B14:AG19`, its title is in `B13`, and its notes are in `B3:B5` and `B11`.
 
 economic_growth_forecasts_gross_state_product_progressive_change = parse_table_set(
     "Economic Growth Forecasts",
@@ -62,7 +47,7 @@ show_table(economic_growth_forecasts_gross_state_product_progressive_change)
 
 # ### Gross State Product (\$ millions, real 2022-23) — Step Change
 #
-# Table set ranges: title `Economic Growth Forecasts!B21:B21`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B11:B11`; table `Economic Growth Forecasts!B22:AG27`.
+# The table is in `Economic Growth Forecasts!B22:AG27`, its title is in `B21`, and its notes are in `B3:B5` and `B11`.
 
 economic_growth_forecasts_gross_state_product_step_change = parse_table_set(
     "Economic Growth Forecasts",
@@ -75,7 +60,7 @@ show_table(economic_growth_forecasts_gross_state_product_step_change)
 
 # ### Gross State Product (\$ millions, real 2022-23) — Green Energy Exports
 #
-# Table set ranges: title `Economic Growth Forecasts!B29:B29`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B11:B11`; table `Economic Growth Forecasts!B30:AG35`.
+# The table is in `Economic Growth Forecasts!B30:AG35`, its title is in `B29`, and its notes are in `B3:B5` and `B11`.
 
 economic_growth_forecasts_gross_state_product_green_energy_exports = parse_table_set(
     "Economic Growth Forecasts",
@@ -86,16 +71,9 @@ economic_growth_forecasts_gross_state_product_green_energy_exports = parse_table
 )
 show_table(economic_growth_forecasts_gross_state_product_green_energy_exports)
 
-# ### Household Disposable Income ($ millions, real 2022-23)
-#
-# Text source ranges: title `Economic Growth Forecasts!B37:B37`; notes none.
-
-economic_growth_forecasts_text_03_title =
-    read_source_range("Economic Growth Forecasts", "B37:B37");
-
 # ### Household Disposable Income (\$ millions, real 2022-23) — Progressive Change
 #
-# Table set ranges: title `Economic Growth Forecasts!B39:B39`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B37:B37`; table `Economic Growth Forecasts!B40:AG45`.
+# The table is in `Economic Growth Forecasts!B40:AG45`, its title is in `B39`, and its notes are in `B3:B5` and `B37`.
 
 economic_growth_forecasts_household_disposable_income_progressive_change = parse_table_set(
     "Economic Growth Forecasts",
@@ -108,7 +86,7 @@ show_table(economic_growth_forecasts_household_disposable_income_progressive_cha
 
 # ### Household Disposable Income (\$ millions, real 2022-23) — Step Change
 #
-# Table set ranges: title `Economic Growth Forecasts!B47:B47`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B37:B37`; table `Economic Growth Forecasts!B48:AG53`.
+# The table is in `Economic Growth Forecasts!B48:AG53`, its title is in `B47`, and its notes are in `B3:B5` and `B37`.
 
 economic_growth_forecasts_household_disposable_income_step_change = parse_table_set(
     "Economic Growth Forecasts",
@@ -121,7 +99,7 @@ show_table(economic_growth_forecasts_household_disposable_income_step_change)
 
 # ### Household Disposable Income (\$ millions, real 2022-23) — Green Energy Exports
 #
-# Table set ranges: title `Economic Growth Forecasts!B55:B55`; notes `Economic Growth Forecasts!B3:B5`, `Economic Growth Forecasts!B37:B37`; table `Economic Growth Forecasts!B56:AG61`.
+# The table is in `Economic Growth Forecasts!B56:AG61`, its title is in `B55`, and its notes are in `B3:B5` and `B37`.
 
 economic_growth_forecasts_household_disposable_income_green_energy_exports =
     parse_table_set(

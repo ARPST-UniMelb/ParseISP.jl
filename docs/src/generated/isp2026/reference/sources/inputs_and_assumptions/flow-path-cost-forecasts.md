@@ -6,8 +6,12 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Flow path cost forecasts`. Forecast of flow path augmentation costs.
-[Network and transmission assumptions](../../../../shared/source-material/network-and-transmission.md) explains the subject and how ParseISP uses it.
+The `Flow path cost forecasts` worksheet gives the projected cost of the [flow path augmentation options](flow-path-augmentation-options.md) in each financial year, in real 2025 dollars.
+The costs already include AEMO's projected cost changes from year to year (`Flow path cost forecasts!B3:B4`), so applying an escalation rate again counts them twice.
+Committed and anticipated projects and non-network options have no forecast.
+The cost of `CQ-NQ Option 4` is about half the \$1,850 million in `Flow path augmentation options`, because AEMO subtracts \$920 million of replacement work that the option avoids ([2026 ISP Appendix A5, p. 67](../../../../../../../data/ISP26/pisp-reports/a5-network-investments.pdf#page=67)).
+The costs of the CSA-NSA options leave out about \$23 million that ElectraNet has already spent, which `Flow path augmentation options` includes.
+[Network and transmission assumptions](../../../../shared/source-material/network-and-transmission.md) gives an overview of flow paths, their limits, and upgrade options.
 
 
 ## How it is read

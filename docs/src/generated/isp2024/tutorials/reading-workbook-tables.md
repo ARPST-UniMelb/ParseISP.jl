@@ -4,7 +4,8 @@ EditURL = "../../../../literate/isp2024/tutorials/reading_workbook_tables.jl"
 
 # 2024 ISP: Reading inputs workbook tables
 
-`ParseISP.read_isp2024_inputs_workbook` opens the 2024 ISP Inputs and Assumptions workbook once and reads each table ParseISP knows into memory. This page lists the tables, reads one, finds its source spec, and turns it into a `DataFrame`.
+`ParseISP.read_isp2024_inputs_workbook` opens the 2024 ISP Inputs and Assumptions workbook once and reads tables from it into memory.
+The function needs only the workbook, not a dataset build.
 
 ````julia
 using ParseISP
@@ -17,7 +18,8 @@ download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads")
 
 ## Open the workbook
 
-`path` is the downloaded `2024-isp-inputs-and-assumptions-workbook.xlsx`, by default in `data/ISP24/pisp-downloads/`.
+`path` is the downloaded `2024-isp-inputs-and-assumptions-workbook.xlsx`.
+The call in [Build workflow](../../../editions/isp2024.md#Build-workflow) downloads it to `download_root`, and `ParseISP.download_assets(ISP24(); outdir = download_root)` does so without a build.
 
 ````julia
 path = joinpath(download_root, "2024-isp-inputs-and-assumptions-workbook.xlsx")
@@ -26,7 +28,10 @@ wb = P.read_isp2024_inputs_workbook(path)
 
 ## List the tables
 
-`wb.tables` maps each source id to one table. By default the reader keeps only the tables a ParseISP builder uses. `tables = :all` also reads the tables that are catalogued for documentation only.
+Each table has an ID, such as `:maximum_capacity_additional`.
+By default, `wb.tables` contains only the tables that a ParseISP build uses.
+To also read the tables that ParseISP documents but does not use, pass `tables = :all`.
+[Source data](../reference/source-data.md#Inputs-and-assumptions-workbook) lists the worksheet and cell range of each table, with its ID written as words, such as `Maximum Capacity Additional`.
 
 ````julia
 ids = sort!(collect(keys(wb.tables)))
@@ -34,7 +39,7 @@ length(ids)
 ````
 
 ````
-73
+76
 ````
 
 ````julia
@@ -94,6 +99,9 @@ foreach(id -> println(repr(id)), ids)
 :generator_retirements
 :gpg_min_stable_level_new_entrant_minimum_stable_levels
 :gpg_minimum_stable_generation
+:hydro_climate_factor_median_north_queensland
+:hydro_climate_factor_median_south_qld_nsw_vic
+:hydro_climate_factor_median_tasmania
 :hydro_scheme_inflows
 :max_ramp_rates_new_entrant_maximum_ramp_rates
 :maximum_capacity_additional
@@ -120,7 +128,17 @@ foreach(id -> println(repr(id)), ids)
 
 ## Read one table
 
-`wb[id]` returns a `NamedTuple` with three parts. `cells` holds the cell values, `title` holds the title text from the workbook, and `notes` holds associated workbook text: notes, footnotes, sources, qualifications and contextual headings such as scenario or section labels. Notes may include the table's own year headers to interpret an annotation; the source spec's description states the column relationship. Note strings omit empty cells and do not preserve their positions. An unknown id throws an error that suggests `tables = :all`.
+`wb[id]` returns a `NamedTuple` with three parts:
+
+- `cells` contains the values of the table.
+- `title` contains AEMO's title of the table.
+- `notes` contains the text around the table, such as footnotes, sources, and scenario labels.
+
+`notes` does not show which column each note came from.
+When `notes` includes the year headers of the table, the `description` in the [source spec](#Find-the-source-spec) says which columns they refer to.
+
+AEMO's notes explain what the values mean, so it helps to read them first.
+The notes below, for example, say that these projects are not in AEMO's February 2024 Generation Information as existing, committed, or anticipated projects, and that AEMO includes them in its modelling under policy frameworks.
 
 ````julia
 id = :maximum_capacity_additional
@@ -168,14 +186,15 @@ size(t.cells)
 
 ## Find the source spec
 
-`P.source_spec(id, edition)` returns the spec that tells the reader where the table is. All spec fields are written in ParseISP's source, not read from the workbook. `description` is a label that ParseISP writes. `t.title` is AEMO's own wording.
+`P.source_spec(id, edition)` returns the source spec of a table, which gives its worksheet and cell range, so you can find the table in the workbook.
+`description` is ParseISP's label for the table, and `t.title` is AEMO's own wording.
 
 ````julia
 edition = 2024
 spec = P.source_spec(id, edition)
 ````
 
-`dump` prints every field of the spec. This 2024 ISP spec lists no expected `columns`.
+`dump` prints every field of the spec.
 
 ````julia
 dump(spec)
@@ -208,11 +227,12 @@ Maximum capacity, Generator nameplate capacity — Additional projects
 
 ````
 
-`consumer` names the ParseISP reader that uses the table. It is `nothing` for a table that is catalogued for documentation only.
+`consumer` names the part of ParseISP that uses the table.
+It is `nothing` for a table that ParseISP documents but does not use.
 
 ## Get a DataFrame
 
-`P.read_xlsx_with_header` takes the first row of `cells` as the column names.
+`P.read_xlsx_with_header` uses the first row of `cells` as the column names.
 
 ````julia
 df = P.read_xlsx_with_header(wb, spec)

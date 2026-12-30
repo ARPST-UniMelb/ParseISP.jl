@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `End use fuel consumption data`. Data for end-use fuel consumption by scenario across the NEM chart, identified by multi-sectoral modelling conducted by CSIRO (Figure 1 in IASR).
+# The `End use fuel consumption data` worksheet gives the annual use of electricity and of other fuels in the NEM regions, from CSIRO's multi-sectoral modelling (Figure 1 in the [2025 IASR, p. 22](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=22)).
+# The electricity in these tables differs from AEMO's demand forecast, so it does not give the annual energy of the demand schedules.
+# `Other fossil fuels` are coal, lignite, LPG, and oil (`End use fuel consumption data!B39`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +22,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### End-use fuel consumption by scenario (petajoules [PJ]/year) — Slower Growth
 #
-# Table set ranges: title `End use fuel consumption data!B4:AF4`; notes `End use fuel consumption data!B2:B2`, `End use fuel consumption data!B39:B39`; table `End use fuel consumption data!B6:AF15`.
+# The table is in `End use fuel consumption data!B6:AF15`, its title is in `B4:AF4`, and its notes are in `B2` and `B39`.
 
 
 end_use_fuel_consumption_data_end_use_fuel_consumption_slower_growth = parse_table_set(
@@ -34,7 +36,7 @@ show_table(end_use_fuel_consumption_data_end_use_fuel_consumption_slower_growth)
 
 # ### End-use fuel consumption by scenario (petajoules [PJ]/year) — Step Change
 #
-# Table set ranges: title `End use fuel consumption data!B4:AF4`; notes `End use fuel consumption data!B2:B2`, `End use fuel consumption data!B39:B39`; table `End use fuel consumption data!B17:AF26`.
+# The table is in `End use fuel consumption data!B17:AF26`, its title is in `B4:AF4`, and its notes are in `B2` and `B39`.
 
 
 end_use_fuel_consumption_data_end_use_fuel_consumption_step_change = parse_table_set(
@@ -48,7 +50,7 @@ show_table(end_use_fuel_consumption_data_end_use_fuel_consumption_step_change)
 
 # ### End-use fuel consumption by scenario (petajoules [PJ]/year) — Accelerated Transition
 #
-# Table set ranges: title `End use fuel consumption data!B4:AF4`; notes `End use fuel consumption data!B2:B2`, `End use fuel consumption data!B39:B39`; table `End use fuel consumption data!B28:AF37`.
+# The table is in `End use fuel consumption data!B28:AF37`, its title is in `B4:AF4`, and its notes are in `B2` and `B39`.
 
 
 end_use_fuel_consumption_data_end_use_fuel_consumption_accelerated_transition =

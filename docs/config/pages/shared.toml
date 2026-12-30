@@ -1,6 +1,6 @@
 [[page]]
 id = "shared-source-coverage-ledger"
-title = "AEMO ISP source coverage and ownership"
+title = "2024 ISP: Sources, parameters, and mappings"
 kind = "reference"
 track = "shared"
 editions = ["2024", "2026"]
@@ -323,3 +323,17 @@ related_reference_pages = [
     "generated/isp2024/reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md",
     "generated/isp2026/reference/sources/inputs_and_assumptions/hydro-scheme-inflows.md",
 ]
+
+[[page]]
+id = "shared-reading-tables-and-csv-export"
+title = "Reading tables and exporting to CSV"
+kind = "tutorial"
+track = "shared"
+editions = ["2024", "2026"]
+data_layer = "pisp-dataset"
+source = "literate/shared/tutorials/reading_tables_and_csv_export.jl"
+output = "generated/shared/tutorials/reading-tables-and-csv-export.md"
+status = "published"
+nav_order = 10
+snapshot = true
+related_reference_pages = ["quickstart.md", "editions/output-data-model.md", "api.md"]

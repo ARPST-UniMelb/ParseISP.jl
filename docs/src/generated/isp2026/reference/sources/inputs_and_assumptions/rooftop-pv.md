@@ -6,10 +6,13 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-The `Rooftop PV` sheet gives the rooftop PV capacity and generation forecast, by scenario
-and region.
-It excludes PV non-scheduled generation (PVNSG), which the `PVNSG` sheet gives.
-[Rooftop PV in the Generator tables](../../../tutorials/rooftop-pv-generators.md) shows that ParseISP's `RTPV_<subregion>` generators cover both parts.
+The `Rooftop PV` worksheet gives the capacity and annual generation of rooftop PV, the systems below 100 kW.
+It excludes PV non-scheduled generation (PVNSG), which the [`PVNSG`](pvnsg.md) worksheet gives.
+ParseISP's `RTPV_<subregion>` generators cover both ([Rooftop PV in the Generator tables](../../../tutorials/rooftop-pv-generators.md)).
+The capacity is at 30 June, the end of the financial year, and the energy is the generation of the whole year (`Rooftop PV!B5`).
+Using the capacity on 30 June to calculate the annual capacity factor therefore understates it when capacity grows during the year.
+The capacity is degraded (`Rooftop PV!B12`), so it already includes the loss of output as panels age, and reducing it again counts the ageing twice.
+The `WEM` rows are for Western Australia, which is not in the NEM.
 [Demand and distributed resources](../../../../shared/source-material/demand-and-distributed-resources.md) explains the subject and how ParseISP uses it.
 
 
@@ -17,7 +20,7 @@ It excludes PV non-scheduled generation (PVNSG), which the `PVNSG` sheet gives.
 
 ### Consultant forecast mapping
 
-Table set ranges: title `Rooftop PV!B8:E8`; notes `Rooftop PV!B2:B4`, `Rooftop PV!M2:N2`; table `Rooftop PV!B9:E10`.
+The table is in `Rooftop PV!B9:E10`, its title is in `B8:E8`, and its notes are in `B2:B4` and `M2:N2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -45,9 +48,9 @@ Consultant forecast mapping: 1 rows × 4 columns [Rooftop PV!B9:E10]
 | Consultant's scenario name | CSIRO | Average of GEM and CSIRO | Average of GEM and CSIRO |
 
 
-### Rooftop PV capacity
+### Rooftop PV capacity (MW degraded)
 
-Table set ranges: title `Rooftop PV!B12:AH12`; notes `Rooftop PV!B13:AH13`; table `Rooftop PV!B15:AH63`.
+The table is in `Rooftop PV!B15:AH63`, its title is in `B12:AH12`, and its notes are in `B13:AH13`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -56,7 +59,7 @@ Table set ranges: title `Rooftop PV!B12:AH12`; notes `Rooftop PV!B13:AH13`; tabl
 ````julia
 rooftop_pv_rooftop_pv_capacity = parse_table_set(
     "Rooftop PV",
-    "Rooftop PV capacity";
+    "Rooftop PV capacity (MW degraded)";
     title_range = "B12:AH12",
     note_ranges = ["B13:AH13"],
     table_range = "B15:AH63",
@@ -68,7 +71,7 @@ show_table(rooftop_pv_rooftop_pv_capacity)
 </details>
 ```
 
-Rooftop PV capacity: 48 rows × 33 columns [Rooftop PV!B15:AH63] (showing first 10 of 48 rows)
+Rooftop PV capacity (MW degraded): 48 rows × 33 columns [Rooftop PV!B15:AH63] (showing first 10 of 48 rows)
 
 | Subregion | Region | Scenario | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 | 2054-55 |
 |:--|:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -84,9 +87,9 @@ Rooftop PV capacity: 48 rows × 33 columns [Rooftop PV!B15:AH63] (showing first 
 | NSA | SA | Slower Growth | 122.3799 | 127.1814 | 132.0088 | 136.8365 | 141.6781 | 145.9018 | 147.8094 | 149.5469 | 151.0193 | 152.3842 | 153.6661 | 155.0522 | 156.6539 | 158.5574 | 160.6269 | 162.9262 | 165.1918 | 167.0297 | 168.4609 | 172.1131 | 175.8396 | 179.998 | 184.7468 | 190.2023 | 195.9507 | 202.0085 | 207.859 | 213.5382 | 219.0563 | 224.4145 |
 
 
-### Rooftop PV energy
+### Rooftop PV energy (GWh)
 
-Table set ranges: title `Rooftop PV!B65:AH65`; notes `Rooftop PV!B66:AH66`; table `Rooftop PV!B68:AH116`.
+The table is in `Rooftop PV!B68:AH116`, its title is in `B65:AH65`, and its notes are in `B66:AH66`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -95,7 +98,7 @@ Table set ranges: title `Rooftop PV!B65:AH65`; notes `Rooftop PV!B66:AH66`; tabl
 ````julia
 rooftop_pv_rooftop_pv_energy = parse_table_set(
     "Rooftop PV",
-    "Rooftop PV energy";
+    "Rooftop PV energy (GWh)";
     title_range = "B65:AH65",
     note_ranges = ["B66:AH66"],
     table_range = "B68:AH116",
@@ -107,7 +110,7 @@ show_table(rooftop_pv_rooftop_pv_energy)
 </details>
 ```
 
-Rooftop PV energy: 48 rows × 33 columns [Rooftop PV!B68:AH116] (showing first 10 of 48 rows)
+Rooftop PV energy (GWh): 48 rows × 33 columns [Rooftop PV!B68:AH116] (showing first 10 of 48 rows)
 
 | Subregion | Region | Scenario | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 | 2054-55 |
 |:--|:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|

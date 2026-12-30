@@ -6,32 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Battery & Plug-in EVs`. Battery and plug-in electric vehicles uptake and energy consumption for driving purposes.
+The `Battery & Plug-in EVs` worksheet gives the number of battery and plug-in hybrid electric vehicles in use, and the electricity that they use for driving.
+The demand schedules already contain this electricity, because the charging is "already accounted for in AEMO's forecast demand traces" ([2023 ISP Methodology, p. 35](../../../../../../../data/ISP24/pisp-reports/2023-isp-methodology.pdf#page=35)).
+[`Sub-regional demand allocation`](sub-regional-demand-allocation.md) gives each subregion's share of this electricity.
+The `DEM_<subregion>_EV` rows of `DER` come from the 2023 IASR EV workbook, which divides the forecast by vehicle type and charging type ([Demand-side participation, EVs, and rooftop PV](../../../../../editions/isp2024.md#Demand-side-participation,-EVs,-and-rooftop-PV)).
 
 
 ## How it is read
 
-### Source notes 1
-
-Text source ranges: title `Battery & Plug-in EVs!B2:Q2`; notes `Battery & Plug-in EVs!B3:B4`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-battery_and_plug_in_evs_text_01_title = read_source_range("Battery & Plug-in EVs", "B2:Q2");
-battery_and_plug_in_evs_text_01_notes =
-    [read_source_range("Battery & Plug-in EVs", cell_range) for cell_range in ["B3:B4"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Consultant forecast mapping
 
-Table set ranges: title `Battery & Plug-in EVs!B7:B7`; notes none; table `Battery & Plug-in EVs!B8:E9`.
+The table is in `Battery & Plug-in EVs!B8:E9`, and its title is in `B7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -59,28 +44,9 @@ Consultant forecast mapping: 1 rows × 4 columns [Battery & Plug-in EVs!B8:E9]
 | Consultant's scenario name | Progressive Change | Step Change | Hydrogen Export |
 
 
-### Aggregated BEV and PHEV (Energy, GWh)
-
-Text source ranges: title `Battery & Plug-in EVs!B11:B11`; notes `Battery & Plug-in EVs!B12:B12`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-battery_and_plug_in_evs_text_02_title =
-    read_source_range("Battery & Plug-in EVs", "B11:B11");
-battery_and_plug_in_evs_text_02_notes =
-    [read_source_range("Battery & Plug-in EVs", cell_range) for cell_range in ["B12:B12"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Aggregated BEV and PHEV (Energy, GWh) — Progressive Change
 
-Table set ranges: title `Battery & Plug-in EVs!B14:B14`; notes `Battery & Plug-in EVs!P2:Q2`, `Battery & Plug-in EVs!B3:B4`, `Battery & Plug-in EVs!B11:B12`; table `Battery & Plug-in EVs!B15:AH20`.
+The table is in `Battery & Plug-in EVs!B15:AH20`, its title is in `B14`, and its notes are in `P2:Q2`, `B3:B4`, and `B11:B12`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -114,7 +80,7 @@ Aggregated BEV and PHEV (Energy, GWh) — Progressive Change: 5 rows × 33 colum
 
 ### Aggregated BEV and PHEV (Energy, GWh) — Step Change
 
-Table set ranges: title `Battery & Plug-in EVs!B22:B22`; notes `Battery & Plug-in EVs!P2:Q2`, `Battery & Plug-in EVs!B3:B4`, `Battery & Plug-in EVs!B11:B12`; table `Battery & Plug-in EVs!B23:AH28`.
+The table is in `Battery & Plug-in EVs!B23:AH28`, its title is in `B22`, and its notes are in `P2:Q2`, `B3:B4`, and `B11:B12`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -148,7 +114,7 @@ Aggregated BEV and PHEV (Energy, GWh) — Step Change: 5 rows × 33 columns [Bat
 
 ### Aggregated BEV and PHEV (Energy, GWh) — Green Energy Exports
 
-Table set ranges: title `Battery & Plug-in EVs!B30:B30`; notes `Battery & Plug-in EVs!P2:Q2`, `Battery & Plug-in EVs!B3:B4`, `Battery & Plug-in EVs!B11:B12`; table `Battery & Plug-in EVs!B31:AH36`.
+The table is in `Battery & Plug-in EVs!B31:AH36`, its title is in `B30`, and its notes are in `P2:Q2`, `B3:B4`, and `B11:B12`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -180,28 +146,9 @@ Aggregated BEV and PHEV (Energy, GWh) — Green Energy Exports: 5 rows × 33 col
 | VIC | 62.3644 | 127.9962 | 301.9201 | 633.4185 | 1106.9815 | 1755.5948 | 2570.1015 | 3536.2989 | 4753.6686 | 6155.8994 | 7510.3913 | 8867.7483 | 10215.5771 | 11637.1617 | 12992.9642 | 14383.3734 | 15774.1208 | 17215.5727 | 18560.5763 | 19944.912 | 21334.6254 | 22783.8564 | 24113.5295 | 24990.6938 | 25379.7715 | 25826.0024 | 26140.2794 | 26518.7402 | 26888.7206 | 27346.6577 | 27626.0878 | 28087.3049 |
 
 
-### Aggregated BEV and PHEV (Uptake, Number of vehicles)
-
-Text source ranges: title `Battery & Plug-in EVs!B38:B38`; notes `Battery & Plug-in EVs!B39:B39`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-battery_and_plug_in_evs_text_03_title =
-    read_source_range("Battery & Plug-in EVs", "B38:B38");
-battery_and_plug_in_evs_text_03_notes =
-    [read_source_range("Battery & Plug-in EVs", cell_range) for cell_range in ["B39:B39"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Aggregated BEV and PHEV (Uptake, Number of vehicles) — Progressive Change
 
-Table set ranges: title `Battery & Plug-in EVs!B41:B41`; notes `Battery & Plug-in EVs!P2:Q2`, `Battery & Plug-in EVs!B3:B4`, `Battery & Plug-in EVs!B38:B39`; table `Battery & Plug-in EVs!B42:AH47`.
+The table is in `Battery & Plug-in EVs!B42:AH47`, its title is in `B41`, and its notes are in `P2:Q2`, `B3:B4`, and `B38:B39`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -235,7 +182,7 @@ Aggregated BEV and PHEV (Uptake, Number of vehicles) — Progressive Change: 5 r
 
 ### Aggregated BEV and PHEV (Uptake, Number of vehicles) — Step Change
 
-Table set ranges: title `Battery & Plug-in EVs!B49:B49`; notes `Battery & Plug-in EVs!P2:Q2`, `Battery & Plug-in EVs!B3:B4`, `Battery & Plug-in EVs!B38:B39`; table `Battery & Plug-in EVs!B50:AH55`.
+The table is in `Battery & Plug-in EVs!B50:AH55`, its title is in `B49`, and its notes are in `P2:Q2`, `B3:B4`, and `B38:B39`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -269,7 +216,7 @@ Aggregated BEV and PHEV (Uptake, Number of vehicles) — Step Change: 5 rows × 
 
 ### Aggregated BEV and PHEV (Uptake, Number of vehicles) — Green Energy Exports
 
-Table set ranges: title `Battery & Plug-in EVs!B57:B57`; notes `Battery & Plug-in EVs!P2:Q2`, `Battery & Plug-in EVs!B3:B4`, `Battery & Plug-in EVs!B38:B39`; table `Battery & Plug-in EVs!B58:AH63`.
+The table is in `Battery & Plug-in EVs!B58:AH63`, its title is in `B57`, and its notes are in `P2:Q2`, `B3:B4`, and `B38:B39`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Build Costs - PEM`.
+# The `Build Costs - PEM` worksheet gives the capital cost of proton exchange membrane (PEM) electrolysers, in \$/kW and real 2023 dollars.
+# The costs are overnight costs in low-cost zones (`Build Costs - PEM!B3`), and the cost in another place also needs its factor from [Costs Summary - PEM](costs-summary-pem.md).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,17 +19,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Overview
-#
-# Text source ranges: title `Build Costs - PEM!B2:E2`; notes `Build Costs - PEM!B3:E3`.
-
-build_costs_pem_overview_title = read_source_range("Build Costs - PEM", "B2:E2");
-build_costs_pem_overview_notes =
-    [read_source_range("Build Costs - PEM", cell_range) for cell_range in ["B3:E3"]];
-
 # ### Scenario mapping
 #
-# Table set ranges: title `Build Costs - PEM!N2:Q2`; notes none; table `Build Costs - PEM!N3:Q4`.
+# The table is in `Build Costs - PEM!N3:Q4`, and its title is in `N2:Q2`.
 
 build_costs_pem_scenario_mapping = parse_table_set(
     "Build Costs - PEM",
@@ -41,7 +34,7 @@ show_table(build_costs_pem_scenario_mapping)
 
 # ### Capital cost projections (\$/kW), real 2023 dollars — Build cost (\$/kW)
 #
-# Table set ranges: title `Build Costs - PEM!B6:AJ6`; notes `Build Costs - PEM!B2:B3`; table `Build Costs - PEM!B7:AJ10`.
+# The table is in `Build Costs - PEM!B7:AJ10`, its title is in `B6:AJ6`, and its notes are in `B2:B3`.
 
 build_costs_pem_build_cost = parse_table_set(
     "Build Costs - PEM",
@@ -51,12 +44,6 @@ build_costs_pem_build_cost = parse_table_set(
     table_range = "B7:AJ10",
 )
 show_table(build_costs_pem_build_cost)
-
-# ### Formula helpers
-#
-# Source block: role `helper`; range `Build Costs - PEM!A6:A11`.
-
-build_costs_pem_formula_helpers = read_source_range("Build Costs - PEM", "A6:A11");
 
 # ## Where to go next
 #

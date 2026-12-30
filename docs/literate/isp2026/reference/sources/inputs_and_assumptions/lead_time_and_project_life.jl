@@ -3,7 +3,11 @@
 #
 # ## What this is
 #
-# `Lead time and project life`. Modelled limitations impacting build timings within the expansion modelling.
+# The `Lead time and project life` worksheet gives the shortest time before a new project of each technology can operate (`Lead time and project life!B3`), and the length of its life.
+# The total lead time is the sum of the development, lead, and construction times, rounded to whole years (`Lead time and project life!B32`).
+# AEMO counts it from the date of its Generation Information, the list of projects that the ISP uses (`Lead time and project life!B35`).
+# Onshore wind, batteries, and large-scale solar PV have a development time of 0 because of the existing development activity in these technologies (`Lead time and project life!B30`).
+# The economic life is the time in which a project pays off its build cost, and the technical life is the time before it needs a refurbishment or retires (`Lead time and project life!B33:B34`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +24,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Lead times and project lives
 #
-# Table set ranges: title `Lead time and project life!B2:H2`; notes `Lead time and project life!B3:H4`, `Lead time and project life!B28:H35`; table `Lead time and project life!B6:H27`.
+# The table is in `Lead time and project life!B6:H27`, its title is in `B2:H2`, and its notes are in `B3:H4` and `B28:H35`.
 
 
 lead_time_and_project_life_lead_times_and_project_lives = parse_table_set(
@@ -33,6 +37,10 @@ lead_time_and_project_life_lead_times_and_project_lives = parse_table_set(
 show_table(lead_time_and_project_life_lead_times_and_project_lives)
 
 
+# ## How ParseISP uses it
+#
+# ParseISP uses the technical life of batteries, 20 years, and their annual degradation to calculate the average energy of New Entrant batteries in `ESS_emax_sched` ([Generic BESS energy derating](../../output-tables.md#Generic-BESS-energy-derating)).
+#
 # ## Where to go next
 #
 # - [Inputs and assumptions workbook overview](overview.md)

@@ -3,7 +3,7 @@
 #
 # ## What this is
 #
-# `Hydrogen monthly profiles`. Projections of monthly profiles of export/commodities hydrogen demand.
+# The `Hydrogen monthly profiles` worksheet gives the share of annual domestic hydrogen consumption in each month.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,18 +18,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### NEM monthly hydrogen consumption profiles
-#
-# Text source ranges: title `Hydrogen monthly profiles!B2:B2`; notes `Hydrogen monthly profiles!B3:B5`.
-
-hydrogen_monthly_profiles_text_01_title =
-    read_source_range("Hydrogen monthly profiles", "B2:B2");
-hydrogen_monthly_profiles_text_01_notes =
-    [read_source_range("Hydrogen monthly profiles", cell_range) for cell_range in ["B3:B5"]];
-
 # ### NEM monthly hydrogen consumption profiles — Consultant forecast mapping
 #
-# Table set ranges: title `Hydrogen monthly profiles!B7:B7`; notes `Hydrogen monthly profiles!B2:B5`; table `Hydrogen monthly profiles!B8:E9`.
+# The table is in `Hydrogen monthly profiles!B8:E9`, its title is in `B7`, and its notes are in `B2:B5`.
 
 hydrogen_monthly_profiles_consultant_forecast_mapping = parse_table_set(
     "Hydrogen monthly profiles",
@@ -42,7 +33,7 @@ show_table(hydrogen_monthly_profiles_consultant_forecast_mapping)
 
 # ### NEM monthly hydrogen consumption profiles — Progressive Change
 #
-# Table set ranges: title `Hydrogen monthly profiles!B11:B11`; notes `Hydrogen monthly profiles!B2:B5`; table `Hydrogen monthly profiles!B12:AH24`.
+# The table is in `Hydrogen monthly profiles!B12:AH24`, its title is in `B11`, and its notes are in `B2:B5`.
 
 hydrogen_monthly_profiles_progressive_change = parse_table_set(
     "Hydrogen monthly profiles",
@@ -55,7 +46,7 @@ show_table(hydrogen_monthly_profiles_progressive_change)
 
 # ### NEM monthly hydrogen consumption profiles — Step Change
 #
-# Table set ranges: title `Hydrogen monthly profiles!B27:B27`; notes `Hydrogen monthly profiles!B2:B5`; table `Hydrogen monthly profiles!B28:AH40`.
+# The table is in `Hydrogen monthly profiles!B28:AH40`, its title is in `B27`, and its notes are in `B2:B5`.
 
 hydrogen_monthly_profiles_step_change = parse_table_set(
     "Hydrogen monthly profiles",
@@ -68,7 +59,7 @@ show_table(hydrogen_monthly_profiles_step_change)
 
 # ### NEM monthly hydrogen consumption profiles — Green Energy Exports
 #
-# Table set ranges: title `Hydrogen monthly profiles!B43:B43`; notes `Hydrogen monthly profiles!B2:B5`; table `Hydrogen monthly profiles!B44:AH56`.
+# The table is in `Hydrogen monthly profiles!B44:AH56`, its title is in `B43`, and its notes are in `B2:B5`.
 
 hydrogen_monthly_profiles_green_energy_exports = parse_table_set(
     "Hydrogen monthly profiles",

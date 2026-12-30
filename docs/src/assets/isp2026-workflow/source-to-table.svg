@@ -48,7 +48,6 @@
 <rect x="24" y="191" width="4" height="42" rx="2" fill="#3A6788"/>
 <text x="42.0" y="217.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">EV workbook</text>
 <circle cx="1319.0" cy="212.0" r="10.5" fill="#3A6788"/>
-<circle cx="2007.0" cy="212.0" r="10.5" fill="#3A6788"/>
 <rect x="24" y="239" width="2032" height="42" rx="8" fill="#EDF3F8" fill-opacity="0.6"/>
 <rect x="24" y="239" width="4" height="42" rx="2" fill="#3A6788"/>
 <text x="42.0" y="265.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">2019 and 2024 IASR workbooks</text>
@@ -81,6 +80,7 @@
 <circle cx="1663.0" cy="404.0" r="10.5" fill="#2C7564"/>
 <circle cx="1749.0" cy="404.0" r="10.5" fill="#2C7564"/>
 <circle cx="1921.0" cy="404.0" r="10.5" fill="#2C7564"/>
+<circle cx="2007.0" cy="404.0" r="10.5" fill="#2C7564"/>
 <rect x="24" y="431" width="2032" height="42" rx="8" fill="#F1F2F4" fill-opacity="0.6"/>
 <rect x="24" y="431" width="4" height="42" rx="2" fill="#5E6772"/>
 <text x="42.0" y="457.0" font-size="14.5" fill="#1D2127" font-weight="600" text-anchor="start">ParseISP conventions</text>
@@ -91,6 +91,6 @@
 <line x1="1175.0" y1="70" x2="1175.0" y2="476" stroke="#E6E2DA" stroke-width="1.4"/>
 <circle cx="48" cy="500" r="7" fill="#5E6772"/>
 <text x="62.0" y="504.0" font-size="13.5" fill="#5E6772" font-weight="400" text-anchor="start">The source contributes to that part of the dataset. Schedules record how values change over time.</text>
-<text x="42.0" y="528.0" font-size="13" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">PLEXOS model: retiring units and dates, hydro inflows, and the generators in each gas zone. ISP traces: demand, coordinated EV charging, interconnector losses, rooftop solar, solar, wind, the seasonal timeslice, and daily gas limits.</text>
-<text x="42.0" y="568.0" font-size="13" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">IASR workbook for Bus and demand: regional reference nodes, and each subregion's share of coordinated EV charging.</text>
+<text x="42.0" y="528.0" font-size="13" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">PLEXOS model: retiring units and dates, hydro inflows, and the generators in each gas zone. ISP traces: demand, EV charging, interconnector losses, rooftop solar, solar, wind, the seasonal timeslice, and daily gas limits.</text>
+<text x="42.0" y="568.0" font-size="13" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">IASR workbook for Bus and demand: regional reference nodes, and each subregion's share of EV charging.</text>
 <text x="42.0" y="548.0" font-size="13" fill="#5E6772" font-weight="400" text-anchor="start" font-style="italic">Core outlook and IASR combine for new entrants: new capacity = Core capacity − IASR named capacity.</text></svg>

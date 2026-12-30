@@ -90,7 +90,7 @@ const ISP26_MODEL_KEYS = (
     :isp26_model_timeslice_traces,
 )
 # Model-package archives that 2026 builds read (`RefYear5000` solar is composed from
-# per-reference-year archives); standalone `download_ISP26_model` fetches all five.
+# per-reference-year archives); standalone `download_model` fetches all five.
 const ISP26_BUILD_MODEL_KEYS = (
     :isp26_model,
     :isp26_model_hydro_traces,
@@ -98,10 +98,9 @@ const ISP26_BUILD_MODEL_KEYS = (
     :isp26_model_timeslice_traces,
 )
 
-"""Download the 2026 ISP workbooks, outlook, and GIS files, and the historical workbooks
-Generator commitment reads; return the destination paths. `download_ISP26_model` fetches the
-PLEXOS model package. Reuse existing files and complete manifest-backed sources unless
-`overwrite=true`."""
+"""
+Download the 2026 ISP workbooks, outlook, and GIS files, and the historical workbooks Generator commitment reads; return the destination paths.
+"""
 download_isp2026_files(;
     outdir::AbstractString = DEFAULT_FILES_OUTDIR,
     overwrite::Bool = false,
@@ -118,9 +117,9 @@ download_isp2026_files(;
     download_function,
 )
 
-"""Download the 2026 ISP PLEXOS model package (the model, hydro, solar, wind, and timeslice
-zips) into `downloadpath`; return the destination paths. Reuse existing files and complete
-manifest-backed sources unless `overwrite=true`."""
+"""
+Download the 2026 ISP PLEXOS model package (the model, hydro, solar, wind, and timeslice zips) into `downloadpath`; return the destination paths.
+"""
 download_isp2026_model(;
     downloadpath::AbstractString = DEFAULT_FILES_OUTDIR,
     overwrite::Bool = false,

@@ -3,7 +3,13 @@
 #
 # ## What this is
 #
-# `Carbon Budgets`. Global mean temperature increases by 2100 aligned with each scenario, and cumulative carbon budgets over the period to 2050.
+# The `Carbon Budgets` worksheet gives the total emissions, in Mt CO₂-e, that AEMO allows from the NEM in each scenario, and from the electricity sector of NSW, QLD, SA, and VIC.
+# It also gives the global warming by 2100 that each scenario assumes.
+# The 2030 budget and the long-term budget of a scenario apply at the same time, and the long-term budget also covers the years to FY2029–30, so the two are not added.
+# The row for 2035 is an emissions limit for FY2034–35 alone, in Mt CO₂-e, although its label says reduction target.
+# The 2030 budgets replace the 418 Mt CO₂-e that the 2025 IASR gives for every scenario ([p. 51](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=51)), and AEMO's 2026 ISP PLEXOS models use them.
+# The percentages in the second table are reductions from 2005 levels in the whole economy of each state (`Carbon Budgets!B13`), and the third table converts them to budgets for its electricity sector (`B23`).
+# `SA1` and `VIC1` are SA and VIC with a footnote number, because their targets are for calendar years (`B21`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,9 +26,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### NEM-wide carbon budgets
 #
-# Sets cumulative NEM-wide carbon budgets by scenario.
-#
-# Table set ranges: title `Carbon Budgets!B2:E2`; notes `Carbon Budgets!B3:E3`; table `Carbon Budgets!B5:E9`.
+# The table is in `Carbon Budgets!B5:E9`, its title is in `B2:E2`, and its notes are in `B3:E3`.
 
 
 carbon_budgets_nem_wide_carbon_budgets = parse_table_set(
@@ -36,9 +40,7 @@ show_table(carbon_budgets_nem_wide_carbon_budgets)
 
 # ### State carbon targets
 #
-# Records jurisdictional carbon targets used by the workbook.
-#
-# Table set ranges: title `Carbon Budgets!B12:G12`; notes `Carbon Budgets!B13:G13`, `Carbon Budgets!B20:G21`; table `Carbon Budgets!B15:G19`.
+# The table is in `Carbon Budgets!B15:G19`, its title is in `B12:G12`, and its notes are in `B13:G13` and `B20:G21`.
 
 
 carbon_budgets_state_carbon_targets = parse_table_set(
@@ -52,9 +54,7 @@ show_table(carbon_budgets_state_carbon_targets)
 
 # ### Converted state carbon budgets
 #
-# Expresses state carbon targets in the workbook carbon-budget form.
-#
-# Table set ranges: title `Carbon Budgets!B12:G12`; notes `Carbon Budgets!B23:D23`, `Carbon Budgets!B30:D31`; table `Carbon Budgets!B25:D29`.
+# The table is in `Carbon Budgets!B25:D29`, its title is in `B12:G12`, and its notes are in `B23:D23` and `B30:D31`.
 
 
 carbon_budgets_converted_state_carbon_budgets = parse_table_set(

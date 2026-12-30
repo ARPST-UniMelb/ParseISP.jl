@@ -1,10 +1,11 @@
 #src # NOTE: Purpose: Document the released hydro trace and model mappings that control the 2026 build.
 # # 2026 ISP: Hydro parameters and constants
 #
-# ParseISP uses package constants to connect hydro generators and pumped-hydro storage with the hydro traces of the released 2026 ISP PLEXOS model, to convert those traces to MW, and to build the pumped-hydro `ESS` rows.
-# These values directly affect `Generator_inflow_sched`, `ESS_inflow_sched`, and the static `Generator` and `ESS` tables.
+# These tables show which hydro stations use each AEMO inflow trace in the 2026 ISP, how ParseISP converts the trace to MW, and which values ParseISP uses for pumped hydro.
+# The assignments and the conversion efficiencies come from AEMO's PLEXOS models.
+# `Generator_inflow_sched` and `ESS_inflow_sched` give the resulting inflow, and the [output data model](../../../editions/output-data-model.md#Hydro-inflow-schedules) explains what the MW mean.
 #
-# [Hydro inflows and energy constraints](../../shared/source-material/hydro-inflows-and-energy-constraints.md) describes the subject, and the [output data model](../../../editions/output-data-model.md#Hydro-inflow-schedules) defines the inflow schedules and their unit.
+# [Hydro inflows and energy constraints](../../shared/source-material/hydro-inflows-and-energy-constraints.md) shows where AEMO publishes the inflows and the annual energy limits.
 
 using ParseISP
 using DataFrames
@@ -17,14 +18,16 @@ nothing #hide
 
 # ## Hydro trace assignments
 #
-# `ParseISP.HYDRO2026_TRACE_GENERATORS` assigns each released inflow trace, named by its storage, to the generators that storage feeds.
-# Each entry is one `Generator -[Head Storage]-> Storage` membership set from the released `2026 ISP <scenario> Model.xml`, and the scenario files carry identical memberships for all built units.
-# `ParseISP.HYDRO2026_UNBUILT_HEAD_GENERATORS` lists PLEXOS-only head generators with no IASR row (`Hydro Tas NS flexibility`, attached to `Hydro TAS` in Step Change and Accelerated Transition), which ParseISP skips when checking head-storage memberships and reading storage energy.
-# The generators are listed by their static `Generator.alias`.
+# AEMO names each inflow trace after the storage that receives the water.
+# The table gives the generators that use the water of each storage, as in `Generator.alias`, and their efficiency, which is `Efficiency Incr` in the PLEXOS model.
+# ParseISP multiplies the trace (m³/s) by the efficiency (MW per m³/s) and divides the result between the generators by capacity.
+# For example, 10 m³/s at Geehi is 42.58 MW for the ten units of Murray 1 together.
 #
-# `ParseISP.HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S` holds the released `Efficiency Incr` of each storage's generators in MW per m³/s.
-# The model carries one flat value per generator, the scenario files agree, and every generator under a storage carries the same value, so the constant records it once per storage.
-# A trace value in m³/s times this coefficient gives the storage's inflow in MW, which `Generator_inflow_sched` splits across the storage's generators by capacity.
+# The models of the three scenarios give the same generators and efficiencies, with one exception.
+# In Step Change and Accelerated Transition, `Hydro Tas NS flexibility` also uses the Tasmanian storage.
+# The inputs workbook does not list this generator, so ParseISP has no row for it (`ParseISP.HYDRO2026_UNBUILT_HEAD_GENERATORS`).
+#
+# `ParseISP.HYDRO2026_TRACE_GENERATORS` and `ParseISP.HYDRO2026_TRACE_EFFICIENCY_MW_PER_M3S` contain the table.
 
 hydro_trace_assignments = DataFrame([
     (
@@ -36,12 +39,15 @@ hydro_trace_assignments = DataFrame([
 ])
 hydro_trace_assignments
 
-# ## Storage-fed inflow traces
+# ## Inflow traces of pumped hydro
 #
-# `ParseISP.HYDRO2026_ESS_TRACE_GENERATORS` assigns the traces whose storage feeds an `ESS` row, listed by `ESS.alias`.
-# `Tantangara` feeds the Snowy 2.0 units, its released `Head Storage` members.
-# `Talbingo`'s released members are the Tumut 3 units, and ParseISP builds Tumut 3 as one pumped-hydro `ESS`, so the trace feeds that row.
-# `ParseISP.HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S` holds the released `Efficiency Incr` of each, and `ESS_inflow_sched` splits the resulting MW across the storage's `ESS` units by `emax`.
+# Two of the inflow traces are for storages that supply pumped hydro, so their inflow is in `ESS_inflow_sched`:
+#
+# - **`Tantangara`** supplies the six units of Snowy 2.0.
+# - **`Talbingo`** supplies Tumut 3, which ParseISP builds as [one pumped-hydro row](#Tumut-3-and-pumped-hydro-storage).
+#
+# The table gives the units as in `ESS.alias`, and ParseISP divides the inflow of a storage between its units by `emax`.
+# `ParseISP.HYDRO2026_ESS_TRACE_GENERATORS` and `ParseISP.HYDRO2026_ESS_TRACE_EFFICIENCY_MW_PER_M3S` contain the table.
 
 ess_trace_assignments = DataFrame([
     (
@@ -53,20 +59,21 @@ ess_trace_assignments = DataFrame([
 ])
 ess_trace_assignments
 
-# A trace that resolves to neither a generator nor an `ESS` group stops the build.
 
 # ## Hydro cascades
 #
-# `ParseISP.HYDRO2026_CASCADE_DOWNSTREAM` lists, for each storage, the storage below it that receives its releases in the released model, spelled as the trace filenames spell them.
-# With `cascade_hydro_inflow = true` (the default), a storage below others receives their water as well as its own trace, and its units' `Generator.emax` adds their volumes ([details](hydro-storage-and-cascades.md#How-ParseISP-represents-cascades)).
+# In AEMO's PLEXOS model, the water that leaves some storages flows to the storage of a station below.
+# With `cascade_hydro_inflow = true`, the default, ParseISP adds the inflow of every storage above to the inflow of the lower storage.
+# For Murray 2 and Upper Tumut 2, it also adds the volume of the storages above to `Generator.emax` ([details](hydro-storage-and-cascades.md#How-ParseISP-represents-cascades)).
+# The table gives the links, which are in `ParseISP.HYDRO2026_CASCADE_DOWNSTREAM`.
 
 DataFrame([
     (upstream = from, downstream = to) for
     (from, to) in sort(collect(ParseISP.HYDRO2026_CASCADE_DOWNSTREAM); by = last)
 ])
 
-# `ParseISP.HYDRO2026_CASCADE_ONLY_GENERATORS` names the storages that have no natural inflow trace and receive only the water above them, with their released `Head Storage` members.
-# `ParseISP.HYDRO2026_CASCADE_ONLY_EFFICIENCY_MW_PER_M3S` holds their released `Efficiency Incr`.
+# Murray 2 has no natural inflow trace and receives only the water from Geehi.
+# The table gives its storage, generators, and efficiency, from `ParseISP.HYDRO2026_CASCADE_ONLY_GENERATORS` and `ParseISP.HYDRO2026_CASCADE_ONLY_EFFICIENCY_MW_PER_M3S`.
 
 DataFrame([
     (
@@ -79,12 +86,12 @@ DataFrame([
 
 # ## Annual energy limits
 #
-# The released `MaxEnergyYear_RefYear5000_Flat.csv` names its columns with the same aliases as the static `Generator` table, so each annual limit joins to its generator by alias and needs no name table.
-# A station that has both an inflow trace and an annual column takes the inflow trace, so the two never write the same generator.
-# [Hydro storage, energy limits and cascades](hydro-storage-and-cascades.md) compares these limits with the storages and describes the stations limited only by an annual energy limit.
+# AEMO's `MaxEnergyYear_RefYear5000_Flat.csv` gives an annual energy limit for 41 hydro units, each in a column with the same name as `Generator.alias`.
+# When a unit also has an inflow trace, ParseISP uses only the trace.
+# [Hydro storage, energy limits, and cascades](hydro-storage-and-cascades.md) compares these limits with the storages and describes the stations limited only by an annual energy limit.
 #
-# `ParseISP.HYDRO2026_MAX_ENERGY_SEASONAL_SUFFIXES` lists the column suffixes that mark seasonal columns beside the Trevallyn units' unsuffixed columns.
-# The release does not state how a seasonal column relates to its unsuffixed sibling, so ParseISP collects these columns and does not use them.
+# The file also has seasonal columns for the four Trevallyn units, and AEMO does not say how they relate to the annual columns.
+# ParseISP uses none of the Trevallyn columns, because these units have an inflow trace.
 
 Markdown.parse(
     "The seasonal suffixes are " *
@@ -94,13 +101,16 @@ Markdown.parse(
 
 # ## Hydrological reference years
 #
-# AEMO publishes the 2026 ISP hydro traces only as `RefYear5000`, so ParseISP reads them as published without composing them from historical years.
-# [Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000) shows the hydrological year of each planning year, including the dry year.
+# AEMO publishes the hydro traces of the 2026 ISP only as `RefYear5000`, which gives each financial year the inflow of one hydrological year.
+# With a historical reference year, the inflow of one of these hydrological years repeats in every financial year ([Weather and seasons](../../../editions/isp2026-preprocessing.md#Weather-and-seasons)).
+# [Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000) shows the hydrological year of each financial year, including the dry year.
 # [Hydro inflow by financial year](../analyses/hydro-inflow-by-financial-year.md) compares the inflow of each financial year in these traces.
 
-# ## Hydro Scheme Inflows blocks
+# ## Hydro Scheme Inflows worksheet
 #
-# `ParseISP.read_isp2026_hydro_scheme_inflows` reads the physical blocks of the inputs workbook's [Hydro Scheme Inflows](sources/inputs_and_assumptions/hydro-scheme-inflows.md) worksheet listed in `_ISP26_HYDRO_SCHEME_BLOCKS`, and keeps each block's name and unit.
+# The inputs workbook's [Hydro Scheme Inflows](sources/inputs_and_assumptions/hydro-scheme-inflows.md) worksheet has one table for each hydro scheme, in GL or GWh.
+# The ParseISP schedules use the hydro traces and not this worksheet.
+# `ParseISP.read_isp2026_hydro_scheme_inflows` reads the eight tables for a comparison with the traces, as in [Hydro inflow by financial year](../analyses/hydro-inflow-by-financial-year.md#Checks-against-AEMO's-tables).
 
 hydro_scheme_blocks = DataFrame([
     (source_id = String(source_id), hydro_source = hydro_source, unit = unit) for
@@ -110,17 +120,16 @@ hydro_scheme_blocks
 
 # ## Hydro generator category and turbine
 #
-# The 2026 inputs workbook labels every conventional hydro station `Hydro`.
-# For these stations ParseISP takes the reservoir, run-of-river, or pumped-storage category for `Generator.tech` and the turbine type for `Generator.type` from the 2024 ISP station table `ParseISP.PROPERTIES_BY_STATION`.
-# `ParseISP.ISP24_STATION_BY_ISP26_HYDRO_STATION` maps the 2026 station names that the 2024 table spells differently.
+# The 2026 inputs workbook gives only `Hydro` for every conventional hydro station.
+# ParseISP therefore takes the category (reservoir, run-of-river, or pumped storage) for `Generator.tech` and the turbine type for `Generator.type` from its 2024 ISP station table, `ParseISP.PROPERTIES_BY_STATION`.
+# Two station names have another spelling in that table (`ParseISP.ISP24_STATION_BY_ISP26_HYDRO_STATION`):
 
 DataFrame([
     (station_2026 = name_2026, station_2024 = name_2024) for (name_2026, name_2024) in
     sort(collect(ParseISP.ISP24_STATION_BY_ISP26_HYDRO_STATION); by = first)
 ])
 
-# `ParseISP.HYDRO2026_TURBINE_OVERRIDES` replaces the turbine type of a station.
-# Meadowbank's turbine was replaced with an Andritz Kaplan unit in 2015 ([Meadowbank Power Station](https://en.wikipedia.org/wiki/Meadowbank_Power_Station)).
+# Meadowbank's turbine was replaced with an Andritz Kaplan unit in 2015 ([Meadowbank Power Station](https://en.wikipedia.org/wiki/Meadowbank_Power_Station)), so ParseISP changes its turbine type (`ParseISP.HYDRO2026_TURBINE_OVERRIDES`):
 
 DataFrame([
     (
@@ -133,11 +142,13 @@ DataFrame([
 
 # ## Tumut 3 and pumped-hydro storage
 #
-# The released inventory labels Tumut 3 `Hydro`, so the workbook data would give one generator per unit.
-# ParseISP relabels the station named by `_ISP26_TUMUT3_STATION` as pumped hydro and builds it as one pumped-hydro `ESS` row instead.
-# Tumut 3 is absent from the Core storage outlook, so its row takes its power and energy from the Storage properties row `Lower Tumut`, and its charging limit from `_ISP26_TUMUT3_PUMP_CAPACITY_MW`.
-# Footnote 2 of [Storage properties](sources/inputs_and_assumptions/storage-properties.md), cell `B33`, gives Tumut 3's pumping capacity.
-# When the `Lower Tumut` row has no storage duration, the duration is `_ISP26_LOWER_TUMUT_2024_EMAX_MWH` divided by the row's installed capacity, using the 2024 ISP Tumut 3 energy.
+# The inputs workbook lists Tumut 3 as `Hydro`, although the station can also pump.
+# ParseISP builds it as one pumped-hydro row in `ESS` and not as six generators.
+# AEMO's Core storage outlook does not include Tumut 3, so its values come from the [Storage properties](sources/inputs_and_assumptions/storage-properties.md) worksheet, where its name is `Lower Tumut`:
+#
+# - **Power:** the installed capacity of `Lower Tumut`.
+# - **Charging power:** the pump capacity in footnote 2, cell `B33`.
+# - **Energy:** the 60,000 MWh of Tumut 3 in ParseISP's 2024 ISP storage table, because the worksheet gives no storage duration for `Lower Tumut`.
 
 storage_spec = ParseISP.source_spec(:battery_storage_properties, 2026)
 inputs_path = ParseISP.source_path(download_root, storage_spec)
@@ -168,12 +179,12 @@ DataFrame([
     ),
 ])
 
-# `_PUMPED_HYDRO_STORED_ENERGY_PERCENT` is a ParseISP decision, not an AEMO input.
-# Every pumped-hydro `ESS` row starts at and never falls below this share of `emax`, through `eini` and `emin`, because the IASR pumped hydro tables publish no minimum storage level.
+# `_PUMPED_HYDRO_STORED_ENERGY_PERCENT` is a ParseISP choice, because the workbook's pumped-hydro tables give no minimum storage level.
+# Every pumped-hydro row of `ESS` starts with this share of `emax` (`eini`) and cannot go below it (`emin`).
 #
-# `_ISP26_PHES_PROPERTY_STATIONS` maps inventory station names to the Storage properties row of a different spelling.
-# `_ISP26_PHES_2024_TYPE_KEYS` maps 2026 pumped-hydro names to the 2024 ISP storage table `ParseISP.PARAMETERS_BY_PUMPED_STORAGE`, which supplies `ESS.type`.
-# A named pumped-hydro station without an entry is `DEEP`.
+# The first table below gives the stations that have another name in the Storage properties worksheet (`_ISP26_PHES_PROPERTY_STATIONS`).
+# The second gives `ESS.type`, which comes from ParseISP's 2024 ISP storage table (`_ISP26_PHES_2024_TYPE_KEYS` and `ParseISP.PARAMETERS_BY_PUMPED_STORAGE`).
+# Named pumped hydro that is not in the second table is `DEEP`.
 
 DataFrame([
     (station = station, storage_properties_row = row) for
@@ -188,13 +199,3 @@ DataFrame([
         ess_type = ParseISP.PARAMETERS_BY_PUMPED_STORAGE[key][9],
     ) for (name, key) in sort(collect(ParseISP._ISP26_PHES_2024_TYPE_KEYS); by = first)
 ])
-
-# ## Where the values are used
-#
-# `ParseISP.read_isp2026_hydro_inflow_sources` reads the released traces and annual limits with `HYDRO2026_TRACE_GENERATORS`, `HYDRO2026_ESS_TRACE_GENERATORS`, both efficiency tables, and `HYDRO2026_MAX_ENERGY_SEASONAL_SUFFIXES`, and applies the cascade tables when `cascade_hydro_inflow = true`.
-# `ParseISP._isp2026_hydro_storage_emax!` uses `HYDRO2026_UNBUILT_HEAD_GENERATORS` and the cascade tables for `Generator.emax`.
-# `ParseISP.build_isp2026_generator_hydro_inflow` writes `Generator_inflow_sched` from the generator groups, and `ParseISP.build_isp2026_ess_hydro_inflow` writes `ESS_inflow_sched` from the `ESS` groups.
-# The station-name and turbine tables set the hydro `Generator` rows, and the Tumut 3 and pumped-hydro constants set the pumped-hydro `ESS` rows.
-#
-# These constants are active modelling inputs.
-# Changing a trace assignment, efficiency, station name, or storage constant can change generated tables even when the downloaded source data is unchanged.

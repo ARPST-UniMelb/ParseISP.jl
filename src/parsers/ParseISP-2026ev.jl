@@ -1,5 +1,3 @@
-"""Source-faithful 2026 ISP EV readers and normalized source contracts."""
-
 const ISP26_EV_SCENARIO_ID_BY_NAME =
     Dict(scenario.label => scenario.id for scenario in ISP26_SCENARIOS)
 #! format: off
@@ -12,6 +10,9 @@ const ISP26_EV_STATE_CODE_BY_NAME = Dict(
     "WEM"              => "WEM",
 )
 #! format: on
+const _ISP26_EV_SUBREGIONAL_COLUMNS = [:Region, :Subregion, :Scenario]
+const _ISP26_EV_SUBREGIONAL_FINANCIAL_YEAR_COLUMNS =
+    Symbol.([_ISP26_EV_SUBREGIONAL_FINANCIAL_YEARS...])
 
 """Read an EV worksheet as a named table and retain its Excel data-row numbers."""
 function _read_isp2026_ev_table(
@@ -39,18 +40,6 @@ read_isp2026_ev_subregional_energy(inputs_workbook::ISP2026InputsWorkbook) =
         source_spec(:isp2026_ev_subregional_energy, 2026),
     )
 
-read_isp2026_ev_subregional_uptake(inputs_workbook::ISP2026InputsWorkbook) =
-    _read_isp2026_ev_table(
-        inputs_workbook,
-        source_spec(:isp2026_ev_subregional_uptake, 2026),
-    )
-
-read_isp2026_fcev_subregional_uptake(inputs_workbook::ISP2026InputsWorkbook) =
-    _read_isp2026_ev_table(
-        inputs_workbook,
-        source_spec(:isp2026_fcev_subregional_uptake, 2026),
-    )
-
 read_isp2026_ev_v2g_capacity(inputs_workbook::ISP2026InputsWorkbook) =
     _read_isp2026_ev_table(inputs_workbook, source_spec(:isp2026_ev_v2g_capacity, 2026))
 
@@ -73,10 +62,6 @@ function _isp2026_ev_source_row(table::AbstractDataFrame, row, index::Integer)
     :source_row in propertynames(table) && row.source_row !== missing ?
     Int(row.source_row) : index
 end
-
-const _ISP26_EV_SUBREGIONAL_COLUMNS = [:Region, :Subregion, :Scenario]
-const _ISP26_EV_SUBREGIONAL_FINANCIAL_YEAR_COLUMNS =
-    Symbol.([_ISP26_EV_SUBREGIONAL_FINANCIAL_YEARS...])
 
 function _normalize_isp2026_ev_subregional_long(
     table::AbstractDataFrame,
@@ -137,7 +122,6 @@ function _normalize_isp2026_ev_subregional_long(
     return result
 end
 
-"""Normalize source-faithful BEV/PHEV energy values, retaining GWh units in the family."""
 normalize_isp2026_ev_subregional_energy(table::AbstractDataFrame)::DataFrame =
     _normalize_isp2026_ev_subregional_long(
         table,
@@ -145,31 +129,12 @@ normalize_isp2026_ev_subregional_energy(table::AbstractDataFrame)::DataFrame =
         "subregional energy",
     )
 
-"""Normalize source-faithful BEV/PHEV vehicle counts, retaining vehicle units in the family."""
-normalize_isp2026_ev_subregional_uptake(table::AbstractDataFrame)::DataFrame =
-    _normalize_isp2026_ev_subregional_long(
-        table,
-        "bev_phev_uptake_vehicles",
-        "subregional vehicle uptake",
-    )
-
-"""Normalize source-only FCEV uptake while retaining vehicle units."""
-normalize_isp2026_fcev_subregional_uptake(table::AbstractDataFrame)::DataFrame =
-    _normalize_isp2026_ev_subregional_long(
-        table,
-        "fcev_uptake_vehicles",
-        "FCEV subregional uptake",
-    )
-
-"""Normalize source-only V2G participating-battery capacity in MW."""
 normalize_isp2026_ev_v2g_capacity(table::AbstractDataFrame)::DataFrame =
     _normalize_isp2026_ev_subregional_long(table, "v2g_capacity_mw", "V2G capacity")
 
-"""Normalize source-only V2G available energy depth in MWh."""
 normalize_isp2026_ev_v2g_depth(table::AbstractDataFrame)::DataFrame =
     _normalize_isp2026_ev_subregional_long(table, "v2g_depth_mwh", "V2G depth")
 
-"""Keep only source subregions represented by the accepted 2026 ISP NEM Bus mapping."""
 function select_isp2026_ev_nem_subregions(
     table::AbstractDataFrame;
     bus_names = _ISP26_BUS_NAMES,
@@ -200,55 +165,24 @@ function select_isp2026_ev_nem_subregions(
     return selected
 end
 
-_isp2026_ev_profiles(ev::ISP2026EVWorkbook)::DataFrame = ev_profiles(
-    ev,
-    (
-        (:weekend, source_spec(:isp2026_ev_profile_weekend, 2026)),
-        (:weekday, source_spec(:isp2026_ev_profile_weekday, 2026)),
-    );
-    state_code_by_name = ISP26_EV_STATE_CODE_BY_NAME,
-)
-
-function _isp2026_ev_vehicle_numbers(
-    ev::ISP2026EVWorkbook;
-    sheets = ("BEV_Numbers", "PHEV_Numbers"),
-)::DataFrame
-    value_columns = Dict(
-        "BEV_Numbers" => :number_bev,
-        "PHEV_Numbers" => :number_phev,
-        "FCEV_Numbers" => :number_fcev,
+function select_isp2026_ev_nem_state_rows(table::DataFrame)::DataFrame
+    _require_columns(table, (:state,), "2026 ISP detailed EV source")
+    allowed = Set(("QLD", "NSW", "VIC", "TAS", "SA", "WEM"))
+    unknown = setdiff(Set(String.(table.state)), allowed)
+    isempty(unknown) || throw(
+        ArgumentError(
+            "2026 ISP detailed EV source contains unknown states: " *
+            "$(join(sort!(collect(unknown)), ", ")).",
+        ),
     )
-    for sheet_name in sheets
-        haskey(value_columns, sheet_name) || throw(
-            ArgumentError(
-                "Unsupported scheduled/reconciled EV number sheet $(repr(sheet_name)).",
-            ),
-        )
-    end
-    return ev_vehicle_numbers(
-        ev,
-        [
-            (source_spec(Symbol(lowercase(sheet)), 2026), value_columns[sheet]) for
-            sheet in sheets
-        ];
-        scenario_id_by_name = ISP26_EV_SCENARIO_ID_BY_NAME,
-        state_code_by_name = ISP26_EV_STATE_CODE_BY_NAME,
-    )
+    return DataFrame(table[String.(table.state) .!= "WEM", :])
 end
-
-_isp2026_ev_charging_shares(ev::ISP2026EVWorkbook)::DataFrame = ev_charging_shares(
-    ev,
-    source_spec(:isp2026_ev_charge_type, 2026);
-    scenario_id_by_name = ISP26_EV_SCENARIO_ID_BY_NAME,
-    state_code_by_name = ISP26_EV_STATE_CODE_BY_NAME,
-)
 
 function _isp2026_ev_bus_metadata(buses::AbstractDataFrame)
     _require_columns(buses, (:id_bus, :name), "2026 ISP EV Bus identities")
     allunique(buses.id_bus) || throw(ArgumentError("2026 ISP EV Bus IDs must be unique."))
     allunique(buses.name) || throw(ArgumentError("2026 ISP EV Bus names must be unique."))
-    state_by_subregion =
-        Dict(String(row.name) => String(row.nem_region) for row in ISP26_BUS_CONVENTION)
+    state_by_subregion = _ISP26_BUS_NEM_REGION
     id_by_subregion = Dict(String(row.name) => Int(row.id_bus) for row in eachrow(buses))
     order_by_subregion =
         Dict(String(row.name) => Int(row.output_order) for row in ISP26_BUS_CONVENTION)
@@ -260,7 +194,6 @@ function _isp2026_ev_bus_metadata(buses::AbstractDataFrame)
     return state_by_subregion, id_by_subregion, order_by_subregion
 end
 
-"""Derive NEM subregional EV allocation shares from direct 2026 ISP energy."""
 function build_isp2026_ev_subregional_allocations(
     energy::AbstractDataFrame,
     buses::AbstractDataFrame,
@@ -351,24 +284,48 @@ function build_isp2026_ev_subregional_allocations(
     return DataFrame(rows)
 end
 
-function select_isp2026_ev_nem_state_rows(table::DataFrame)::DataFrame
-    _require_columns(table, (:state,), "2026 ISP detailed EV source")
-    allowed = Set(("QLD", "NSW", "VIC", "TAS", "SA", "WEM"))
-    unknown = setdiff(Set(String.(table.state)), allowed)
-    isempty(unknown) || throw(
-        ArgumentError(
-            "2026 ISP detailed EV source contains unknown states: " *
-            "$(join(sort!(collect(unknown)), ", ")).",
-        ),
+_isp2026_ev_profiles(ev::ISP2026EVWorkbook)::DataFrame = ev_profiles(
+    ev,
+    (
+        (:weekend, source_spec(:isp2026_ev_profile_weekend, 2026)),
+        (:weekday, source_spec(:isp2026_ev_profile_weekday, 2026)),
+    );
+    state_code_by_name = ISP26_EV_STATE_CODE_BY_NAME,
+)
+
+function _isp2026_ev_vehicle_numbers(
+    ev::ISP2026EVWorkbook;
+    sheets = ("BEV_Numbers", "PHEV_Numbers"),
+)::DataFrame
+    value_columns = Dict(
+        "BEV_Numbers" => :number_bev,
+        "PHEV_Numbers" => :number_phev,
+        "FCEV_Numbers" => :number_fcev,
     )
-    return DataFrame(table[String.(table.state) .!= "WEM", :])
+    for sheet_name in sheets
+        haskey(value_columns, sheet_name) || throw(
+            ArgumentError(
+                "Unsupported scheduled/reconciled EV number sheet $(repr(sheet_name)).",
+            ),
+        )
+    end
+    return ev_vehicle_numbers(
+        ev,
+        [
+            (source_spec(Symbol(lowercase(sheet)), 2026), value_columns[sheet]) for
+            sheet in sheets
+        ];
+        scenario_id_by_name = ISP26_EV_SCENARIO_ID_BY_NAME,
+        state_code_by_name = ISP26_EV_STATE_CODE_BY_NAME,
+    )
 end
 
-"""Read the 2026 EV workbook in one open."""
-function read_isp2026_ev_workbook(root::AbstractString; tables::Symbol = :used)
-    path = source_path(root, source_spec(:bev_numbers, 2026))
-    return ISP2026EVWorkbook(_read_edition_workbook(2026, path, _ISP26_EV_WORKBOOK; tables))
-end
+_isp2026_ev_charging_shares(ev::ISP2026EVWorkbook)::DataFrame = ev_charging_shares(
+    ev,
+    source_spec(:isp2026_ev_charge_type, 2026);
+    scenario_id_by_name = ISP26_EV_SCENARIO_ID_BY_NAME,
+    state_code_by_name = ISP26_EV_STATE_CODE_BY_NAME,
+)
 
 """Return regional TOU Dynamic (`EVVPP`) charging energy in GWh by `(scenario, state,
 financial year start)`: each vehicle category's `BEV_PHEV_Consumption (GWh)` times its
@@ -412,17 +369,25 @@ end
 
 """Read the 2026 ISP EV source tables once, before static identities exist. `inputs_workbook` is
 the shared inputs-workbook read."""
-function _isp2026_read_ev_inputs(input_root::AbstractString, inputs_workbook)::NamedTuple
+function _build_isp2026_ev_inputs(input_root::AbstractString, inputs_workbook)::NamedTuple
     ev = read_isp2026_ev_workbook(input_root)
     charging_shares = select_isp2026_ev_nem_state_rows(_isp2026_ev_charging_shares(ev))
     return (
         energy = normalize_isp2026_ev_subregional_energy(
             read_isp2026_ev_subregional_energy(inputs_workbook),
         ),
-        profiles = select_isp2026_ev_nem_state_rows(_isp2026_ev_profiles(ev)),
-        vehicle_numbers = select_isp2026_ev_nem_state_rows(_isp2026_ev_vehicle_numbers(ev)),
-        charging_shares = charging_shares,
         evvpp_energy_gwh = _isp2026_evvpp_regional_energy(ev, charging_shares),
+    )
+end
+
+"""Return each subregion's share of its region's EV energy by `(scenario, subregion, financial
+year start)`."""
+function _isp2026_ev_energy_shares(energy::DataFrame, buses::DataFrame)
+    name_by_bus = Dict(Int(row.id_bus) => String(row.name) for row in eachrow(buses))
+    return Dict(
+        (Int(row.scenario), name_by_bus[Int(row.id_bus)], Int(row.financial_year)) =>
+            Float64(row.share) for
+        row in eachrow(build_isp2026_ev_subregional_allocations(energy, buses))
     )
 end
 
@@ -430,13 +395,8 @@ end
 subregion's EV energy `shares` and `energy` (MWh) by `(scenario, subregion, financial year
 start)`, each region's `state` and reference-node Bus `ref_by_region`, and `evvpp_ids`."""
 function _isp2026_bind_evvpp_inputs(sources::NamedTuple, ts)::NamedTuple
-    allocations = build_isp2026_ev_subregional_allocations(sources.energy, ts.bus)
-    name_by_bus = Dict(Int(row.id_bus) => String(row.name) for row in eachrow(ts.bus))
-    shares = Dict(
-        (Int(row.scenario), name_by_bus[Int(row.id_bus)], Int(row.financial_year)) =>
-            Float64(row.share) for row in eachrow(allocations)
-    )
-    state = Dict(String(row.name) => String(row.nem_region) for row in ISP26_BUS_CONVENTION)
+    shares = _isp2026_ev_energy_shares(sources.energy, ts.bus)
+    state = _ISP26_BUS_NEM_REGION
     energy = Dict(
         key =>
             sources.evvpp_energy_gwh[(key[1], state[key[2]], key[3])] * share * 1000.0
@@ -455,9 +415,59 @@ function _isp2026_bind_evvpp_inputs(sources::NamedTuple, ts)::NamedTuple
     )
 end
 
-"""Bind already-read 2026 ISP EV sources to the final Bus and EV DER identities."""
-_isp2026_bind_ev_inputs(sources::NamedTuple, ts)::NamedTuple = bind_ev_inputs(
-    sources,
-    build_isp2026_ev_subregional_allocations(sources.energy, ts.bus),
-    ts,
+function _isp_bind_ev_inputs(::ISP26, sources::NamedTuple, ts)::NamedTuple
+    subregions = select(ts.bus, :id_bus, :name => :subregion)
+    return (
+        traces = sources.traces,
+        shares = _isp2026_ev_energy_shares(sources.energy, ts.bus),
+        der_ids = sort!(innerjoin(ev_der_ids(ts), subregions; on = :id_bus), :id_der),
+    )
+end
+
+# NOTE: AEMO publishes half-hourly EV charging for each region only. The 2026 PLEXOS models have
+# no EV object, because the load of each subregion (`OPSO_MODELLING_PVLITE`) already contains the
+# charging. The 2024 ISP inputs workbook converts regional EV forecasts to subregions by EV energy
+# (`Sub-regional demand allocation`, `B3` and `B127`). Version 7.2 replaced that sheet with the EV
+# energy of each subregion (`Change Log`, row 511; `Battery & Plug-in EVs`, `B14:AH62`). This
+# energy covers all charging types together, so the split assumes that the subregions of a region
+# have the same mix of charging types.
+"""Split regional `EV` traces into subregions by EV energy share, in MW to three decimals."""
+function _isp2026_ev_der_profiles(traces::DataFrame, shares::AbstractDict)::DataFrame
+    parts = map(ISP26_BUS_CONVENTION) do bus
+        part = traces[traces.subregion .== bus.nem_region, :]
+        share = [
+            shares[(scenario, bus.name, financial_year_start_year(date))] for
+            (scenario, date) in zip(part.scenario, part.date)
+        ]
+        for column in _NORMALIZED_HALF_HOUR_COLUMNS
+            part[!, column] = round.(part[!, column] .* share; digits = 3)
+        end
+        part.subregion .= bus.name
+        return part
+    end
+    return vcat(parts...)
+end
+
+# NOTE: The `EV` trace holds the four static charging types. AEMO models TOU Dynamic charging in
+# `EVVPP` and Vehicle to Grid as PLEXOS batteries, and publishes no half-hourly trace of the
+# energy that Vehicle to Grid and Vehicle to Home cars use for driving.
+function _populate_isp_ev_der_schedule!(
+    ::ISP26,
+    target::DataFrame,
+    problems::DataFrame,
+    ev::NamedTuple,
+    tstep::Integer,
 )
+    dates = Date(minimum(problems.dstart)):Day(1):Date(maximum(problems.dend))
+    return _populate_trace_schedule!(
+        target,
+        sort(problems, [:scenario, :dstart]),
+        ev.der_ids,
+        _isp2026_ev_der_profiles(ev.traces[in(dates).(ev.traces.date), :], ev.shares),
+        :id_der,
+        "EV DER IDs",
+        "EV profiles";
+        _ISP26_EV_TRACE...,
+        tstep,
+    )
+end

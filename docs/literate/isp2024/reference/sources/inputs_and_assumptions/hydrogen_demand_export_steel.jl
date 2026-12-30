@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Hydrogen demand_Export&Steel`.
+# The `Hydrogen demand_Export&Steel` worksheet gives the projected hydrogen demand for exports and green steel, and the electricity demand for green steel.
+# The electricity for green steel supplies arc furnaces, an inflexible load in addition to the flexible electrolysers that make the hydrogen (`Hydrogen demand_Export&Steel!B32`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,20 +19,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Total hydrogen export from NEM electrolysers (Mt of H2)
-#
-# Text source ranges: title `Hydrogen demand_Export&Steel!B4:B4`; notes `Hydrogen demand_Export&Steel!B5:B5`.
-
-hydrogen_demand_export_and_steel_text_02_title =
-    read_source_range("Hydrogen demand_Export&Steel", "B4:B4");
-hydrogen_demand_export_and_steel_text_02_notes = [
-    read_source_range("Hydrogen demand_Export&Steel", cell_range) for
-    cell_range in ["B5:B5"]
-];
-
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Hydrogen demand_Export&Steel!B7:B7`; notes none; table `Hydrogen demand_Export&Steel!B8:E9`.
+# The table is in `Hydrogen demand_Export&Steel!B8:E9`, and its title is in `B7`.
 
 hydrogen_demand_export_and_steel_consultant_forecast_mapping = parse_table_set(
     "Hydrogen demand_Export&Steel",
@@ -44,7 +34,7 @@ show_table(hydrogen_demand_export_and_steel_consultant_forecast_mapping)
 
 # ### Total hydrogen export from NEM electrolysers (Mt of H2) — Progressive Change
 #
-# Table set ranges: title `Hydrogen demand_Export&Steel!B11:B11`; notes `Hydrogen demand_Export&Steel!B4:B5`; table `Hydrogen demand_Export&Steel!B12:AH13`.
+# The table is in `Hydrogen demand_Export&Steel!B12:AH13`, its title is in `B11`, and its notes are in `B4:B5`.
 
 hydrogen_demand_export_and_steel_export_progressive_change = parse_table_set(
     "Hydrogen demand_Export&Steel",
@@ -57,7 +47,7 @@ show_table(hydrogen_demand_export_and_steel_export_progressive_change)
 
 # ### Total hydrogen export from NEM electrolysers (Mt of H2) — Step Change
 #
-# Table set ranges: title `Hydrogen demand_Export&Steel!B15:B15`; notes `Hydrogen demand_Export&Steel!B4:B5`; table `Hydrogen demand_Export&Steel!B16:AH17`.
+# The table is in `Hydrogen demand_Export&Steel!B16:AH17`, its title is in `B15`, and its notes are in `B4:B5`.
 
 hydrogen_demand_export_and_steel_export_step_change = parse_table_set(
     "Hydrogen demand_Export&Steel",
@@ -70,7 +60,7 @@ show_table(hydrogen_demand_export_and_steel_export_step_change)
 
 # ### Total hydrogen export from NEM electrolysers (Mt of H2) — Green Energy Exports
 #
-# Table set ranges: title `Hydrogen demand_Export&Steel!B19:B19`; notes `Hydrogen demand_Export&Steel!B4:B5`; table `Hydrogen demand_Export&Steel!B20:AH21`.
+# The table is in `Hydrogen demand_Export&Steel!B20:AH21`, its title is in `B19`, and its notes are in `B4:B5`.
 
 hydrogen_demand_export_and_steel_export_green_energy_exports = parse_table_set(
     "Hydrogen demand_Export&Steel",
@@ -81,20 +71,9 @@ hydrogen_demand_export_and_steel_export_green_energy_exports = parse_table_set(
 )
 show_table(hydrogen_demand_export_and_steel_export_green_energy_exports)
 
-# ### Additional hydrogen demand for green steel production (Mt of H2)
-#
-# Text source ranges: title `Hydrogen demand_Export&Steel!B23:B23`; notes `Hydrogen demand_Export&Steel!B24:B24`.
-
-hydrogen_demand_export_and_steel_text_03_title =
-    read_source_range("Hydrogen demand_Export&Steel", "B23:B23");
-hydrogen_demand_export_and_steel_text_03_notes = [
-    read_source_range("Hydrogen demand_Export&Steel", cell_range) for
-    cell_range in ["B24:B24"]
-];
-
 # ### Additional hydrogen demand for green steel production (Mt of H2) — Green Energy Exports
 #
-# Table set ranges: title `Hydrogen demand_Export&Steel!B26:B26`; notes `Hydrogen demand_Export&Steel!B23:B24`; table `Hydrogen demand_Export&Steel!B27:AH28`.
+# The table is in `Hydrogen demand_Export&Steel!B27:AH28`, its title is in `B26`, and its notes are in `B23:B24`.
 
 hydrogen_demand_export_and_steel_green_steel_hydrogen_green_energy_exports =
     parse_table_set(
@@ -106,20 +85,9 @@ hydrogen_demand_export_and_steel_green_steel_hydrogen_green_energy_exports =
     )
 show_table(hydrogen_demand_export_and_steel_green_steel_hydrogen_green_energy_exports)
 
-# ### Electricity demand for green steel production (TWh)
-#
-# Text source ranges: title `Hydrogen demand_Export&Steel!B31:B31`; notes `Hydrogen demand_Export&Steel!B32:B33`.
-
-hydrogen_demand_export_and_steel_text_04_title =
-    read_source_range("Hydrogen demand_Export&Steel", "B31:B31");
-hydrogen_demand_export_and_steel_text_04_notes = [
-    read_source_range("Hydrogen demand_Export&Steel", cell_range) for
-    cell_range in ["B32:B33"]
-];
-
 # ### Electricity demand for green steel production (TWh) — Green Energy Exports
 #
-# Table set ranges: title `Hydrogen demand_Export&Steel!B35:B35`; notes `Hydrogen demand_Export&Steel!B31:B33`; table `Hydrogen demand_Export&Steel!B36:AH37`.
+# The table is in `Hydrogen demand_Export&Steel!B36:AH37`, its title is in `B35`, and its notes are in `B31:B33`.
 
 hydrogen_demand_export_and_steel_green_steel_electricity_green_energy_exports =
     parse_table_set(

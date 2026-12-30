@@ -6,16 +6,18 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`New Electrolyser Data Summary`. Summary (calculated) of the new entrant electrolyser technical data.
+The `New Electrolyser Data Summary` worksheet summarises the location, technical data, and costs of each new entrant electrolyser, calculated from other worksheets.
+The build cost, the fixed operating cost (`FOM`), and the connection cost already include the factor in the column `Locational Cost Factors`, so multiplying them by it again counts it twice.
+The build cost is also reduced by the 5% auxiliary load, so it is lower than the cost in [Build costs](build-costs.md) multiplied by the factor.
+The build cost and the pipeline cost are for Step Change in FY2025–26, and the connection cost does not depend on the scenario or the year, although its header names both.
+The balance of plant, the WACC, and the minimum utilisation factor are fractions although their headers say `%`, so 0.054 is 5.4%.
 
 
 ## How it is read
 
-### Generator Summary - New Entrants Electrolyser; scenario-dependent columns use row 6 scenario labels and row 7 financial-year headers
+### Generator Summary - New Entrants Electrolyser
 
-Summarises technical and cost data for new entrant electrolysers.
-
-Table set ranges: title `New Electrolyser Data Summary!B2:AQ2`; notes `New Electrolyser Data Summary!B5:AQ7`; table `New Electrolyser Data Summary!B5:AQ67`.
+The table is in `New Electrolyser Data Summary!B5:AQ67`, its title is in `B2:AQ2`, and its notes are in `B5:AQ7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

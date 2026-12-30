@@ -6,14 +6,14 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Water for Hydrogen`. Projections of treated water required for electrolytic hydrogen production.
+The `Water for Hydrogen` worksheet gives the projected volume of treated water that electrolysers need.
 
 
 ## How it is read
 
 ### Water required for hydrogen production (ML of water/annum)
 
-Table set ranges: title `Water for Hydrogen!B2:AH2`; notes `Water for Hydrogen!B3:AH5`; table `Water for Hydrogen!B7:AH52`.
+The table is in `Water for Hydrogen!B7:AH52`, its title is in `B2:AH2`, and its notes are in `B3:AH5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

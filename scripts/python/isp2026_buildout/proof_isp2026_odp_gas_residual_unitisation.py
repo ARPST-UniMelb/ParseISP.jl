@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ODP gas buildout — Flexible-gas unitisation proof
+# # 2026 ISP ODP gas buildout — Flexible-gas unitisation proof
 #
 # This is a focused companion to:
 #

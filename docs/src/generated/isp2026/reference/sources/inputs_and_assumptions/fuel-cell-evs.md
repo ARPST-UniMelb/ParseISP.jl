@@ -6,7 +6,10 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Fuel cell EVs`. Fuel cell electric vehicles uptake.
+The `Fuel cell EVs` worksheet gives the number of fuel cell electric vehicles (FCEVs) in use.
+These vehicles run on hydrogen, so the electricity in [`Battery & Plug-in EVs`](battery-plug-in-evs.md) does not include them.
+[`FCEV_Numbers`](../iasr_ev/fcev-numbers.md) gives the numbers by vehicle type.
+The `WEM` rows are for Western Australia, which is not in the NEM.
 [Electric vehicles](../../../../shared/source-material/electric-vehicles.md) explains the subject and how ParseISP uses it.
 
 
@@ -14,7 +17,7 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ### Consultant forecast mapping
 
-Table set ranges: title `Fuel cell EVs!B7:E7`; notes none; table `Fuel cell EVs!B8:E9`.
+The table is in `Fuel cell EVs!B8:E9`, and its title is in `B7:E7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -44,7 +47,7 @@ Consultant forecast mapping: 1 rows × 4 columns [Fuel cell EVs!B8:E9]
 
 ### Fuel-cell EV uptake
 
-Table set ranges: title `Fuel cell EVs!B11:AH11`; notes `Fuel cell EVs!B12:AH12`; table `Fuel cell EVs!B14:AH62`.
+The table is in `Fuel cell EVs!B14:AH62`, its title is in `B11:AH11`, and its notes are in `B12:AH12`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

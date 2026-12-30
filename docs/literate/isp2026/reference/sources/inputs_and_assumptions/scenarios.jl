@@ -3,10 +3,9 @@
 #
 # ## What this is
 #
-# The `Scenarios` sheet summarises the settings of each 2026 ISP scenario.
+# The `Scenarios` worksheet summarises the settings of each 2026 ISP scenario.
 # ParseISP's scenario IDs are 1 for Slower Growth, 2 for Step Change, and 3 for Accelerated Transition.
-# AEMO describes Step Change as a refinement of the 2023 IASR scenario of the same name ([2025 IASR, p. 18](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=18)), Slower Growth as the successor to Progressive Change ([p. 19](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=19)), and Accelerated Transition as a refinement of Green Energy Exports ([p. 20](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=20)).
-# [Scenarios and sensitivities](../../../../shared/source-material/scenarios-and-sensitivities.md) explains the subject and how ParseISP uses it.
+# [Scenarios and sensitivities](../../../../shared/source-material/scenarios-and-sensitivities.md) gives the climate pathway of each scenario, and matches the scenarios of the 2024 ISP and the 2026 ISP.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -23,9 +22,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Scenario parameters
 #
-# Compares the main parameter settings across the three ISP scenarios.
-#
-# Table set ranges: title `Scenarios!B2:E2`; notes `Scenarios!B3:E3`, `Scenarios!B29:E29`; table `Scenarios!B5:E28`.
+# The table is in `Scenarios!B5:E28`, its title is in `B2:E2`, and its notes are in `B3:E3` and `B29:E29`.
 
 
 scenarios_scenario_parameters = parse_table_set(

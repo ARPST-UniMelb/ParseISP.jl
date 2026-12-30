@@ -3,7 +3,10 @@
 #
 # ## What this is
 #
-# `Power System Constraints`.
+# The `Power System Constraints` worksheet gives the minimum number of large synchronous units that AEMO's market modelling keeps online in each region for power system security.
+# The 1 and 2 at the end of the headers, as in `TAS2`, are note numbers, and AEMO applies no minimum in Tasmania (`Power System Constraints!B40`).
+# The numbers are planning assumptions and not operational advice (`Power System Constraints!B39`).
+# The numbers fall because AEMO expects other sources, such as synchronous condensers, to provide the security services ([2023 IASR, p. 154](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=154)).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,18 +21,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Power System Constraints - Synchronous Generating Units
-#
-# Text source ranges: title `Power System Constraints!B2:B2`; notes `Power System Constraints!B3:B3`.
-
-power_system_constraints_text_01_title =
-    read_source_range("Power System Constraints", "B2:B2");
-power_system_constraints_text_01_notes =
-    [read_source_range("Power System Constraints", cell_range) for cell_range in ["B3:B3"]];
-
 # ### Synchronous Generating Units — Synchronous unit commitment requirement, all scenarios except Green Energy Exports
 #
-# Table set ranges: title `Power System Constraints!B6:B6`; notes `Power System Constraints!B2:B3`, `Power System Constraints!B38:B42`; table `Power System Constraints!B7:G20`.
+# The table is in `Power System Constraints!B7:G20`, its title is in `B6`, and its notes are in `B2:B3` and `B38:B42`.
 
 power_system_constraints_all_scenarios_except_green_energy_exports = parse_table_set(
     "Power System Constraints",
@@ -43,7 +37,7 @@ show_table(power_system_constraints_all_scenarios_except_green_energy_exports)
 
 # ### Synchronous Generating Units — Synchronous unit commitment requirement, Green Energy Exports
 #
-# Table set ranges: title `Power System Constraints!B22:B22`; notes `Power System Constraints!B2:B3`, `Power System Constraints!B38:B42`; table `Power System Constraints!B23:G36`.
+# The table is in `Power System Constraints!B23:G36`, its title is in `B22`, and its notes are in `B2:B3` and `B38:B42`.
 
 power_system_constraints_green_energy_exports = parse_table_set(
     "Power System Constraints",
@@ -54,16 +48,6 @@ power_system_constraints_green_energy_exports = parse_table_set(
     header_rows = 2,
 )
 show_table(power_system_constraints_green_energy_exports)
-
-# ### Notes
-#
-# Text source ranges: title `Power System Constraints!B38:B38`; notes `Power System Constraints!B39:G43`.
-
-power_system_constraints_notes_title =
-    read_source_range("Power System Constraints", "B38:B38");
-power_system_constraints_notes_notes = [
-    read_source_range("Power System Constraints", cell_range) for cell_range in ["B39:G43"]
-];
 
 # ## Where to go next
 #

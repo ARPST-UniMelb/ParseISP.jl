@@ -3,10 +3,8 @@
 ParseISP builds a 2026 ISP dataset from four groups of AEMO material.
 The Inputs, Assumptions and Scenarios Report (IASR) workbooks list the existing and planned assets and their parameters.
 The Core outlook, published for each scenario, gives the capacity that AEMO's optimal development path builds and retires each year.
-The PLEXOS model of each scenario, published as the 2026 ISP Model archive, gives exact retirement dates, and the 2026 ISP Hydro traces archive gives hydro inflows.
+The PLEXOS model of each scenario, published as the 2026 ISP Model archive, gives exact retirement dates and the capacity of named solar and wind farms, and the 2026 ISP Hydro traces archive gives hydro inflows.
 The ISP traces give demand and renewable output for each historical reference year, and the seasonal timeslice.
-Minimum up and down times for thermal generators come from the 2024 IASR workbook, and minimum up times also come from the 2019 IASR workbook.
-A few rules follow AEMO's published reports rather than a workbook.
 The build produces static tables, which list the assets and their fixed attributes, and schedules, which record how those assets change over time.
 
 The [2026 ISP source-data reference](../generated/isp2026/reference/source-data.md) identifies the source files and selections, the [parameters and mappings reference](../generated/isp2026/reference/parameters-and-mappings.md) defines the package conventions, and the [output data model](output-data-model.md) and the [output-tables reference](../generated/isp2026/reference/output-tables.md) describe the resulting tables.
@@ -19,101 +17,113 @@ Maintainers can see which source feeds each output table in the [2026 ISP pipeli
 ### Existing and planned projects
 
 Existing units are in service from the start of the study.
-Committed and anticipated thermal, hydro and storage projects start on their IASR commissioning date.
-Named solar and wind farms, built or not yet built, take their PLEXOS capacity in each financial year and the trace their PLEXOS `Rating` names. The rest of the Core outlook's solar and wind capacity takes the REZ traces.
+Committed and anticipated thermal, hydro, and storage projects start on their IASR commissioning date.
+A latitude and longitude of 0 in `Generator` mean that ParseISP has no location for the generator, as for Bayswater and most other coal stations.
+Every storage row has the coordinates of its bus.
+For each named solar or wind farm, built or not yet built, AEMO's PLEXOS model gives the capacity in each financial year and the availability trace (`Rating`).
+The rest of the solar and wind capacity in the Core outlook uses the traces of the renewable energy zones (REZs).
 
-The 2026 workbook has no `Min Up&Down Times` worksheet, so ParseISP reuses the 2024 parser logic. It takes the 2024 ISP station values, falls back to the 2019 IASR values, and follows renamed stations through a legacy mapping.
-The 2024 ISP gives one shared `Min Up/Down Time (h)` in `Min Up&Down Times!B8:E25`, so its value is both the up and the down time. The 2019 workbook gives only minimum up times, and using the 2019 up time as the down time is a ParseISP decision based on that shared 2024 column.
-With that mapping, a station with no value gets 0 h; without it, both fields stay missing.
+The 2026 workbook has no minimum up and down times, so ParseISP takes them from two earlier workbooks:
+
+- **2024 ISP workbook:** `Min Up&Down Times!B8:E25` gives one value for both times (`Min Up/Down Time (h)`).
+- **2019 workbook:** `Generation limits!O9:Q69` gives only a minimum up time. ParseISP uses it for stations that the 2024 workbook does not list. Because the 2024 workbook has one value for both times, ParseISP also uses the 2019 up time as the down time.
+
+A station in neither workbook has 0 h for both times, and so does every New Entrant generator.
 
 ### Network
 
 IASR gives today's transfer limits, the committed network projects with their service dates, and the upgrade options with the capacity each adds.
-The Core outlook says when each upgrade is built on the development path.
+The Core outlook gives the financial year in which each upgrade is built on the development path, and the PLEXOS model gives the date in that year.
+ParseISP uses 1 July when the model gives no date.
 
 ### New entrants
 
 New capacity is the Core outlook's capacity minus the capacity of the units IASR names.
-IASR gives the technology, cost and unit size of each new unit, so new thermal capacity comes in whole units.
-New storage is shared among the storage options ParseISP allows in that region.
-New battery storage counts at its average capacity over its technical life, a derating for degradation that follows the 2025 Inputs, Assumptions and Scenarios Report.
-[2026 ISP build-out defaults](../generated/isp2026/reference/buildout-defaults.md) gives the sources and rules of these new-entrant reconstructions.
+IASR gives the technology, cost, and unit size of each new unit, so new thermal capacity comes in whole units.
+New storage is divided between the storage options that AEMO's PLEXOS model allows in that subregion and scenario.
+AEMO reduces the storage capacity of new batteries to the average over their life, and ParseISP does the same ([Named BESS and generic new-entrant storage](../concepts.md#Named-BESS-and-generic-new-entrant-storage)).
+[2026 ISP build-out defaults](../generated/isp2026/reference/buildout-defaults.md) gives the sources and rules for new thermal generators and storage.
 New solar and wind capacity follows the Core outlook, and its output follows the weather traces.
-Rooftop solar and home battery capacity also come from the Core outlook.
+The capacities of rooftop PV and coordinated customer storage also come from the Core outlook.
 [Rooftop PV in the Generator tables](../generated/isp2026/tutorials/rooftop-pv-generators.md) shows how the rooftop PV rows follow the Core outlook and the `PV_TOT` traces.
 
 ### Retirements
 
-The PLEXOS model gives each retiring unit and its date.
-The Core outlook and IASR confirm the list.
-The Core outlook gives the capacity each station retires each year, and IASR gives closure years for stations the Core outlook does not list.
+The Core outlook gives the capacity that each station retires in each financial year, and the IASR closure years show which other stations retire.
+The PLEXOS model of each scenario gives the date on which each generating unit and battery retires.
 
 ### Demand response and EVs
 
 IASR gives demand response by price band and electric-vehicle (EV) energy by subregion.
-The IASR EV workbook adds charging profiles, vehicle numbers and charging-type shares.
-Coordinated EV charging (`EVVPP`, TOU Dynamic in the EV workbook) is taken out of demand and published in its own `EVVPP` tables; the [output data model](output-data-model.md#Demand-and-coordinated-EV-charging) lists them.
+The ISP traces give the half-hourly EV charging of each region, and the IASR EV workbook gives the yearly energy of coordinated EV charging.
+ParseISP subtracts coordinated EV charging (`EVVPP`, TOU Dynamic in the EV workbook) from `Demand_load`, but not from `Demand_load_modelling`, and writes it to its own [`EVVPP` tables](isp2026-demand-schedules.md#Coordinated-EV-charging-(EVVPP)-outputs).
 
 ### Weather and seasons
 
-The RefYear5000 traces give each planning year the weather of one historical year.
-ParseISP assembles demand, coordinated EV charging (`EVVPP`), rooftop solar, solar, and wind from the ISP reference-year traces, and reads hydro inflow from the hydro trace archive, where AEMO publishes it only as RefYear5000.
-A build with another reference year reads the hydrological year that Table 1 of the 2026 ISP PLEXOS Model Instructions pairs with it from the RefYear5000 traces, and places it in every planning year.
+With `reftrace = [5000]`, the default, each financial year has the weather of one historical year, in the sequence that [Creating RefYear5000](#Creating-RefYear5000) shows.
+ParseISP combines AEMO's traces of these historical years for demand, coordinated EV charging (`EVVPP`), rooftop PV, solar, and wind.
+AEMO publishes the hydro inflow only as RefYear5000, so ParseISP reads this trace for every build.
 
-Some released natural inflow traces contain negative rates, for Tasmania and Tumut.
-The released model sets no storage loss rate, and no 2026 ISP document explains them.
-By default ParseISP nets each negative run against nearby positive inflow, conserving volume.
-`net_negative_hydro_inflow = false` keeps the source rates.
+With a historical year, such as `reftrace = [2017]`, the inflow of one hydrological year repeats in every financial year.
+[Table 1 of the 2026 ISP PLEXOS Model Instructions](../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=6) gives the hydrological year of each reference year, and ParseISP takes its first copy in the trace, starting from FY2025–26.
+The hydrological year is the same as the reference year, except that `2015` has the dry year FY2006–07 and `2025` has FY2019–20 ([examples](seasonal-ratings-and-timeslices.md#Repeat-one-Timeslice-reference-year)).
 
-The traces are each storage's local inflow, while PLEXOS passes the water released from a storage on to the storage below.
-By default ParseISP gives a storage below others their natural inflow as well, at its own efficiency, and adds their volumes to its units' `Generator.emax`, before any netting.
-`cascade_hydro_inflow = false` keeps each storage's own trace ([details](../generated/isp2026/reference/hydro-storage-and-cascades.md#How-ParseISP-represents-cascades)).
+By default, the inflow differs from AEMO's traces in two ways:
 
-The ISP timeslice trace says when each region is in its hot-day, summer or winter state.
-That state switches thermal generators, hydro generators, and storage between their seasonal ratings and sets line limits.
+- **Negative inflow:** AEMO's natural inflow traces for Tasmania and Tumut [contain negative values](../generated/isp2026/reference/known-issues-in-aemo-inputs.md#Negative-hydro-inflow). ParseISP offsets the negative values with the positive inflow around them, so the total volume stays the same. `net_negative_hydro_inflow = false` keeps AEMO's values.
+- **Cascades:** each trace gives only the natural inflow of its own storage, and AEMO's PLEXOS model passes the water released from a storage to the storage below. ParseISP instead gives the lower storage the natural inflow of the storages above it as well, at the efficiency of the lower storage, and adds their volumes to `Generator.emax` of its units. A model that passes water from one station to the next needs `cascade_hydro_inflow = false`, so that it does not count the water twice ([details](../generated/isp2026/reference/hydro-storage-and-cascades.md#How-ParseISP-represents-cascades)).
+
+AEMO applied a climate factor to the hydro inflow of the 2024 ISP and removed it for the 2026 ISP.
+`climate_factor_hydro_inflow = true` multiplies the 2026 inflow by the 2024 factor ([details](../api.md#Hydro-climate-factor), [effect](../generated/isp2026/validation/hydro-climate-factor.md)).
+ParseISP applies the cascades and the climate factor before it offsets the negative values.
+
+AEMO's Timeslice trace gives the state of each region on each date: hot day, typical summer, or winter.
+The state selects the seasonal rating of thermal generators, hydro generators, and storage, and the limits of lines ([Seasonal ratings and timeslices](seasonal-ratings-and-timeslices.md)).
 
 ### Static tables, then schedules
 
-Static tables are built once for each build.
-Bus, Demand and `EVVPP` rows follow ParseISP's list of 2026 ISP subregions.
-`Bus.ref` marks each region's reference-node bus from the IASR regional reference nodes table.
-Schedules are built for each requested year or full-day date range, reference weather trace and scenario, and refer to static assets by identifier.
-Only the two demand schedules and the `EVVPP` load schedule vary with the probability of exceedance (POE).
+A build writes the static tables once, and a set of schedules for each reference year and each planning year or date range.
+The schedules refer to the assets by ID ([Joining schedules to static tables](../generated/isp2026/tutorials/joining-schedules-to-static-tables.md)).
+Only the two demand schedules and the `EVVPP` load schedule change with the probability of exceedance (POE).
+`Demand_icl` also has a file for POE10 and a file for POE50, but their values are the same, because AEMO's `ICL` traces are the same for both levels.
 
 ## Creating RefYear5000
 
-[![RefYear5000 source weather year for each planning year from 2025–26 to 2050–51, in rows for demand, rooftop PV, solar and wind, and hydro inflow. The sequence repeats every 16 years. Rooftop PV uses 2019 and 2018 in 2039–40 and 2040–41, and hydro uses the 2007 dry year in 2025–26 and 2020 in 2040–41.](../assets/isp2026-workflow/refyear5000.svg)](../assets/isp2026-workflow/refyear5000.svg)
+> "AEMO optimises expansion decisions across multiple historical weather years known as reference years to account for short- and medium-term weather diversity." ([2026 ISP PLEXOS Model Instructions, p. 5](../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=5))
 
-Each planning year runs from 1 July to 30 June and takes the traces of one historical financial year.
-The sequence follows [2026 ISP PLEXOS Model Instructions, page 6, Table 1](../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=6) and repeats every 16 planning years from 1 July 2025.
+[![RefYear5000 source weather year for each financial year from 2025–26 to 2050–51, in rows for demand, rooftop PV, solar and wind, and hydro inflow. The sequence repeats every 16 years. Rooftop PV uses 2019 and 2018 in 2039–40 and 2040–41, and hydro uses the 2007 dry year in 2025–26 and 2020 in 2040–41.](../assets/isp2026-workflow/refyear5000.svg)](../assets/isp2026-workflow/refyear5000.svg)
+
+Each financial year takes the traces of one historical financial year.
+The sequence follows [2026 ISP PLEXOS Model Instructions, page 6, Table 1](../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=6) and repeats every 16 financial years from 1 July 2025.
 A calendar year therefore switches source on 1 July: in 2030, January–June uses `RefYear2014` (FY2013–14), and July–December uses `RefYear2015` (FY2014–15).
-`build_ISP26_datasets(reftrace = [5000], years = [2030, 2035, 2040])` selects this rolling trace by model date.
+`build_datasets(ISP26(); reftrace = [5000], years = [2030, 2035, 2040])` builds three planning years with this sequence.
+[2026 ISP: Solar and wind by reference year](../generated/isp2026/analyses/solar-and-wind-by-reference-year.md) compares the solar and wind output of these years.
 
-| Family | Source for `reftrace = 5000` |
+| Traces | Source with `reftrace = [5000]` |
 | --- | --- |
-| Operational demand, `EVVPP`, and `ICL` | Historical demand traces, selected with the general reference-year clock; scenario, POE, and subregion stay separate |
-| Utility solar and wind | Historical availability traces, selected with the same clock. [Three wind sites](../generated/isp2026/reference/known-issues-in-aemo-inputs.md#Wind-availability-at-three-sites) read AEMO's published `5000` traces for every reference year. |
-| Rooftop PV | Historical `PV_TOT` traces in the demand archives, selected with the rooftop PV clock |
-| Hydro | AEMO's published `5000` traces at their original cadence |
-| DNSP, gas, and load subtractor | AEMO's published `5000` traces |
-| Timeslice | AEMO's published `5000` calendar. A [historical `reftrace`](seasonal-ratings-and-timeslices.md#Repeat-one-Timeslice-reference-year) repeats the selected regional calendar template. |
+| Demand, `EVVPP`, and `ICL` | AEMO's traces of each historical year, in the order of Table 1 |
+| Utility-scale solar and wind | AEMO's traces of each historical year, in the order of Table 1. [Three wind sites](../generated/isp2026/reference/known-issues-in-aemo-inputs.md#Wind-availability-at-three-sites) use AEMO's published `5000` traces, for every `reftrace`. |
+| Rooftop PV | AEMO's `PV_TOT` traces of each historical year, in the order of AEMO's published `5000` rooftop PV traces |
+| Hydro | AEMO's published `5000` traces. A historical `reftrace` repeats the inflow of one hydrological year from these traces. |
+| Gas | AEMO's published `5000` traces, for every `reftrace` |
+| Timeslice | AEMO's published `5000` calendar. A [historical `reftrace`](seasonal-ratings-and-timeslices.md#Repeat-one-Timeslice-reference-year) repeats the calendar of one financial year. |
 
-Hydro uses the 2006–07 dry year for 2025–26 and 2019–20 for 2040–41; ParseISP reads the published hydro traces without reconstructing inflows.
-[Hydro inflow by financial year](../generated/isp2026/analyses/hydro-inflow-by-financial-year.md) compares the inflow of every financial year in these traces and shows how dry the dry year is.
-Rooftop PV has its own clock, because AEMO's published `5000` rooftop PV traces differ from Table 1 in two planning years: 2039–40 uses 2018–19 instead of 2023–24, and 2040–41 uses 2017–18 instead of 2024–25.
-ParseISP uses those published rooftop PV weather years.
+Hydro inflow and rooftop PV use a different historical year from demand in these financial years:
 
-In the POE10 comparison from FY2026–27 to FY2050–51, the historical compositions match AEMO's published `5000` traces to within 0.5 MW per half-hour for operational demand across all subregions and scenarios, and 1 MW per half-hour for rooftop PV across all areas and scenarios.
-Utility solar and the other 203 wind sites match within publication rounding, 0.000501 capacity factor per half-hour.
-The [rooftop PV year-by-year comparison](../generated/isp2026/validation/reftrace5000-rooftop-year-by-year.md) shows the rooftop PV evidence.
+- **Hydro inflow:** FY2025–26 has the inflow of the dry year FY2006–07, which the sequence repeats in FY2041–42. FY2040–41 has the inflow of FY2019–20, because AEMO had no hydrological data for FY2024–25 when it built the model. [Hydro inflow by financial year](../generated/isp2026/analyses/hydro-inflow-by-financial-year.md) shows how dry the dry year is.
+- **Rooftop PV:** AEMO's published `5000` traces differ from Table 1 in two financial years, and ParseISP follows the traces. FY2039–40 uses FY2018–19 instead of FY2023–24, and FY2040–41 uses FY2017–18 instead of FY2024–25.
 
-Composition selects existing model dates without interpolation or resampling.
-A calendar-year 2025 request returns July–December only, because January–June precedes the sequence, and rolling reader requests need `target_years`.
+AEMO publishes `5000` traces of demand and rooftop PV only for POE10, and no `5000` trace of `EVVPP` or `ICL`, so ParseISP combines the historical traces instead.
+They give demand, `EVVPP`, and `ICL` for POE10 and POE50, and `Demand_load_modelling` also for POE90.
 
-CSV and Parquet sources use the same selection plan.
-ParseISP prepares the required historical years, and the published wind archive for the three wind sites.
-It composes the traces when a build reads them and caches each year under `Traces/refyear5000/`, partitioned by family and target year, demand also by scenario and POE, and rooftop PV by scenario.
-ParseISP reuses existing caches. Remove the relevant cache files after replacing a constituent source or changing source selection.
-Rows retain the original `source_file` and `source_row`. The mapped weather year is `source_reference_year`, and the requested identity and output paths stay `5000`.
-AEMO's published `5000` profiles provide a reference for checking the historical compositions.
-A historical reference year, such as `reftrace = [2017]`, reads that year's source directly, except for the three wind sites, and a low-level reader called without a reference year reads AEMO's published model files.
+For POE10, ParseISP's combined traces are close to AEMO's `5000` traces from FY2026–27 to FY2050–51.
+In every half-hour, demand differs by no more than 0.5 MW in each subregion and scenario, and rooftop PV by no more than 1 MW in each area and scenario.
+Solar and the other 203 wind sites are the same, apart from rounding.
+
+The 2026 ISP schedules run from 1 July 2026 to 30 June 2050, so 2026 has only July–December, and 2050 has only January–June.
+
+ParseISP keeps each combined year in `Traces/refyear5000/`, for example `demand_scenario2_poe10_2030.parquet`, and later builds use this file again.
+A build does not check whether AEMO has replaced a trace on its website.
+A build uses the new version only after the older ZIP, CSV, and Parquet files of that trace, and the combined files of the affected years, are deleted.
+With a historical reference year, such as `reftrace = [2017]`, demand, `EVVPP`, `ICL`, rooftop PV, solar, and wind come directly from the traces of that year, except for the three wind sites.
+Hydro inflow, gas, and the Timeslice calendar still come from the `5000` traces.

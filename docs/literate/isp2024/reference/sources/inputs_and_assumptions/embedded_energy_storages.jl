@@ -3,7 +3,11 @@
 #
 # ## What this is
 #
-# `Embedded energy storages`. Embedded consumer energy storage (battery) forecast.
+# The `Embedded energy storages` worksheet gives the power and energy of all customer batteries in homes and businesses, whether or not a retailer or aggregator operates them.
+# AEMO's demand forecast already includes the effect of the batteries that no aggregator operates, and AEMO models the others like a virtual power plant (VPP) (`Embedded energy storages!B10`).
+# The demand schedules and the `VPP_CER_<subregion>` rows of `ESS` therefore already contain these batteries, so adding the worksheet as storage counts them twice.
+# The energy is degraded (`Embedded energy storages!B41`), so it already includes the loss of capacity as batteries age, and reducing it again counts the ageing twice.
+# [`Sub-regional demand allocation`](sub-regional-demand-allocation.md) gives each subregion's share of these batteries.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,18 +22,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Source notes 1
-#
-# Text source ranges: title `Embedded energy storages!B2:T2`; notes `Embedded energy storages!B3:B3`.
-
-embedded_energy_storages_text_01_title =
-    read_source_range("Embedded energy storages", "B2:T2");
-embedded_energy_storages_text_01_notes =
-    [read_source_range("Embedded energy storages", cell_range) for cell_range in ["B3:B3"]];
-
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Embedded energy storages!B5:B5`; notes `Embedded energy storages!B2:B3`; table `Embedded energy storages!B6:E7`.
+# The table is in `Embedded energy storages!B6:E7`, its title is in `B5`, and its notes are in `B2:B3`.
 
 embedded_energy_storages_consultant_forecast_mapping = parse_table_set(
     "Embedded energy storages",
@@ -40,29 +35,9 @@ embedded_energy_storages_consultant_forecast_mapping = parse_table_set(
 )
 show_table(embedded_energy_storages_consultant_forecast_mapping)
 
-# ### Embedded energy storages (small-scale batteries, MW)
-#
-# Text source ranges: title `Embedded energy storages!B9:B9`; notes `Embedded energy storages!B10:B10`.
-
-embedded_energy_storages_text_02_title =
-    read_source_range("Embedded energy storages", "B9:B9");
-embedded_energy_storages_text_02_notes = [
-    read_source_range("Embedded energy storages", cell_range) for cell_range in ["B10:B10"]
-];
-
-# ### Source notes 3
-#
-# Text source ranges: title `Embedded energy storages!B12:B12`; notes `Embedded energy storages!B13:B13`.
-
-embedded_energy_storages_text_03_title =
-    read_source_range("Embedded energy storages", "B12:B12");
-embedded_energy_storages_text_03_notes = [
-    read_source_range("Embedded energy storages", cell_range) for cell_range in ["B13:B13"]
-];
-
 # ### Battery power (MW) of Embedded battery installations by NEM region — Progressive Change
 #
-# Table set ranges: title `Embedded energy storages!B15:B15`; notes `Embedded energy storages!B2:B3`, `Embedded energy storages!B9:B13`; table `Embedded energy storages!B16:AH21`.
+# The table is in `Embedded energy storages!B16:AH21`, its title is in `B15`, and its notes are in `B2:B3` and `B9:B13`.
 
 embedded_energy_storages_battery_power_progressive_change = parse_table_set(
     "Embedded energy storages",
@@ -75,7 +50,7 @@ show_table(embedded_energy_storages_battery_power_progressive_change)
 
 # ### Battery power (MW) of Embedded battery installations by NEM region — Step Change
 #
-# Table set ranges: title `Embedded energy storages!B23:B23`; notes `Embedded energy storages!B2:B3`, `Embedded energy storages!B9:B13`; table `Embedded energy storages!B24:AH29`.
+# The table is in `Embedded energy storages!B24:AH29`, its title is in `B23`, and its notes are in `B2:B3` and `B9:B13`.
 
 embedded_energy_storages_battery_power_step_change = parse_table_set(
     "Embedded energy storages",
@@ -88,7 +63,7 @@ show_table(embedded_energy_storages_battery_power_step_change)
 
 # ### Battery power (MW) of Embedded battery installations by NEM region — Green Energy Exports
 #
-# Table set ranges: title `Embedded energy storages!B31:B31`; notes `Embedded energy storages!B2:B3`, `Embedded energy storages!B9:B13`; table `Embedded energy storages!B32:AH37`.
+# The table is in `Embedded energy storages!B32:AH37`, its title is in `B31`, and its notes are in `B2:B3` and `B9:B13`.
 
 embedded_energy_storages_battery_power_green_energy_exports = parse_table_set(
     "Embedded energy storages",
@@ -99,26 +74,9 @@ embedded_energy_storages_battery_power_green_energy_exports = parse_table_set(
 )
 show_table(embedded_energy_storages_battery_power_green_energy_exports)
 
-# ### Embedded energy storages (small-scale batteries, degraded MWh)
-#
-# Text source ranges: title `Embedded energy storages!B39:B39`; notes none.
-
-embedded_energy_storages_text_04_title =
-    read_source_range("Embedded energy storages", "B39:B39");
-
-# ### Source notes 5
-#
-# Text source ranges: title `Embedded energy storages!B41:B41`; notes `Embedded energy storages!B42:B42`.
-
-embedded_energy_storages_text_05_title =
-    read_source_range("Embedded energy storages", "B41:B41");
-embedded_energy_storages_text_05_notes = [
-    read_source_range("Embedded energy storages", cell_range) for cell_range in ["B42:B42"]
-];
-
 # ### Storage capacity (degraded MWh) of Embedded battery installations by NEM region — Progressive Change
 #
-# Table set ranges: title `Embedded energy storages!B44:B44`; notes `Embedded energy storages!B2:B3`, `Embedded energy storages!B39:B42`; table `Embedded energy storages!B45:AH50`.
+# The table is in `Embedded energy storages!B45:AH50`, its title is in `B44`, and its notes are in `B2:B3` and `B39:B42`.
 
 embedded_energy_storages_storage_capacity_progressive_change = parse_table_set(
     "Embedded energy storages",
@@ -131,7 +89,7 @@ show_table(embedded_energy_storages_storage_capacity_progressive_change)
 
 # ### Storage capacity (degraded MWh) of Embedded battery installations by NEM region — Step Change
 #
-# Table set ranges: title `Embedded energy storages!B52:B52`; notes `Embedded energy storages!B2:B3`, `Embedded energy storages!B39:B42`; table `Embedded energy storages!B53:AH58`.
+# The table is in `Embedded energy storages!B53:AH58`, its title is in `B52`, and its notes are in `B2:B3` and `B39:B42`.
 
 embedded_energy_storages_storage_capacity_step_change = parse_table_set(
     "Embedded energy storages",
@@ -144,7 +102,7 @@ show_table(embedded_energy_storages_storage_capacity_step_change)
 
 # ### Storage capacity (degraded MWh) of Embedded battery installations by NEM region — Green Energy Exports
 #
-# Table set ranges: title `Embedded energy storages!B60:B60`; notes `Embedded energy storages!B2:B3`, `Embedded energy storages!B39:B42`; table `Embedded energy storages!B61:AH66`.
+# The table is in `Embedded energy storages!B61:AH66`, its title is in `B60`, and its notes are in `B2:B3` and `B39:B42`.
 
 embedded_energy_storages_storage_capacity_green_energy_exports = parse_table_set(
     "Embedded energy storages",

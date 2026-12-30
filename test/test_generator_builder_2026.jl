@@ -33,9 +33,10 @@ isdefined(@__MODULE__, :normalised_pipeline_fixture) ||
         overwrite = false,
         save_auxiliary_csv = false,
     )
-    @test first(ParseISP._isp_build_request(2026, options)).effective_poes == [10, 50]
-    @test first(ParseISP._isp_build_request(2026, merge(options, (assets = [:Line],)))).effective_poes ==
-          [10]
+    @test first(ParseISP._isp_build_request(ISP26(), options)).effective_poes == [10, 50]
+    @test first(
+        ParseISP._isp_build_request(ISP26(), merge(options, (assets = [:Line],))),
+    ).effective_poes == [10]
 end
 
 @testset "Shared static materialisation keeps normalised rows" begin
@@ -45,7 +46,10 @@ end
         static_tables,
         histories = (;),
         edition_inputs = (;),
-        context = (; edition = 2026, static_id_registry = ParseISP.StaticIDRegistry(2026)),
+        context = (;
+            edition = ISP26(),
+            static_id_registry = ParseISP.StaticIDRegistry(ISP26()),
+        ),
         supplemental = (
             network = static_tables.network,
             generator = static_tables.generator,
@@ -68,7 +72,8 @@ end
         @test_skip "Set PARSEISP_2026_INPUT_ROOT to a directory holding the released 2026 ISP downloads. Set PARSEISP_RUN_BUILDER_2026_INTEGRATION=1 to run this builder regression against them."
     else
         output_root = mktempdir()
-        ParseISP.build_ISP26_datasets(
+        ParseISP.build_datasets(
+            edition = ISP26(),
             downloadpath = input_root,
             reftrace = [2017, 2020],
             poe = [10, 50],
@@ -128,7 +133,8 @@ end
         @test_skip "Set PARSEISP_2026_INPUT_ROOT to a directory holding the released 2026 ISP downloads. Set PARSEISP_RUN_BUILDER_2026_INTEGRATION=1 to run this builder regression against them."
     else
         output_root = mktempdir()
-        ParseISP.build_ISP26_datasets(
+        ParseISP.build_datasets(
+            edition = ISP26(),
             downloadpath = input_root,
             reftrace = [2020],
             poe = [10],

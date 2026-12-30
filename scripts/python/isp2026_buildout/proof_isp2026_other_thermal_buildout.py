@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 other-thermal buildout — proof and algorithm
+# # 2026 ISP other-thermal buildout — proof and algorithm
 #
 # This notebook extends the **same thermal reconstruction contract used by the gas proof**
 # to the remaining thermal Generator classes across **all released 2026 Core development

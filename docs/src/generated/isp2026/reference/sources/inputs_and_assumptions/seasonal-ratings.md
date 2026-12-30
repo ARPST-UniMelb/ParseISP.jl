@@ -6,14 +6,16 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Seasonal ratings`. Winter and summer ratings for existing, committed, advanced and new entrant generators.
+The `Seasonal ratings` worksheet gives the power that each generator and storage unit can dispatch on a hot day (Summer Peak), on other summer days (Summer Typical), and in winter.
+Existing and planned units have ratings in MW, and new technologies have a percentage of the nameplate capacity.
+[Seasonal ratings and timeslices](../../../../../editions/seasonal-ratings-and-timeslices.md) explains which rating applies on each date.
 
 
 ## How it is read
 
-### New generation technology seasonal ratings (% of nameplate); seasonal definitions apply to columns C:E, and the hot-day rule applies to Summer Peak (column C)
+### New generation technologies (% of nameplate)
 
-Table set ranges: title `Seasonal ratings!B9:E9`; notes `Seasonal ratings!B6:B7`, `Seasonal ratings!C11:E11`, `Seasonal ratings!B33:E36`; table `Seasonal ratings!B11:E32`.
+The table is in `Seasonal ratings!B11:E32`, its title is in `B9:E9`, and its notes are in `B6:B7`, `C11:E11`, and `B33:E36`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -22,7 +24,7 @@ Table set ranges: title `Seasonal ratings!B9:E9`; notes `Seasonal ratings!B6:B7`
 ````julia
 seasonal_ratings_new_generation_technology_seasonal_ratings = parse_table_set(
     "Seasonal ratings",
-    "New generation technology seasonal ratings (% of nameplate); seasonal definitions apply to columns C:E, and the hot-day rule applies to Summer Peak (column C)";
+    "New generation technologies (% of nameplate)";
     title_range = "B9:E9",
     note_ranges = ["B6:B7", "C11:E11", "B33:E36"],
     table_range = "B11:E32",
@@ -34,7 +36,7 @@ show_table(seasonal_ratings_new_generation_technology_seasonal_ratings)
 </details>
 ```
 
-New generation technology seasonal ratings (% of nameplate); seasonal definitions apply to columns C:E, and the hot-day rule applies to Summer Peak (column C): 21 rows × 4 columns [Seasonal ratings!B11:E32] (showing first 10 of 21 rows)
+New generation technologies (% of nameplate): 21 rows × 4 columns [Seasonal ratings!B11:E32] (showing first 10 of 21 rows)
 
 | Technology Type | Summer Peak (% of nameplate) | Summer Typical (% of nameplate) | Winter (% of nameplate) |
 |:--|--:|--:|--:|
@@ -52,7 +54,7 @@ New generation technology seasonal ratings (% of nameplate); seasonal definition
 
 ### Existing, committed, anticipated, and additional generator seasonal ratings
 
-Table set ranges: title `Seasonal ratings!B42:AI42`; notes none; table `Seasonal ratings!B43:AI770`.
+The table is in `Seasonal ratings!B43:AI770`, and its title is in `B42:AI42`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -92,6 +94,12 @@ Existing, committed, anticipated, and additional generator seasonal ratings: 726
 | ER01 | Eraring | Existing | NSW | 660 | 660 | 660 | 660 | 0 | 0 | 0 | 0 | 0 | 0 | 672 | 672 | 672 | 672 | 0 | 0 | 0 | 0 | 0 | 0 | 720 | 720 | 720 | 720 | 0 | 0 | 0 | 0 | 0 | 0 |
 | ER02 | Eraring | Existing | NSW | 660 | 660 | 660 | 660 | 0 | 0 | 0 | 0 | 0 | 0 | 672 | 672 | 672 | 672 | 0 | 0 | 0 | 0 | 0 | 0 | 720 | 720 | 720 | 720 | 0 | 0 | 0 | 0 | 0 | 0 |
 
+
+## How ParseISP uses it
+
+The ratings set `Generator_pmax_sched` for thermal and hydro generators, and `ESS_pmax_sched` for batteries and pumped hydro.
+The static `Generator.pmax` and `ESS.pmax` contain the highest rating of one year, or the rated power of a unit that has no rating or is not yet in service (`n = 0`) ([ParseISP schedule dates and year labels](../../../../../editions/seasonal-ratings-and-timeslices.md#ParseISP-schedule-dates-and-year-labels)).
+For solar and wind, ParseISP uses AEMO's availability traces, which already include the effect of the season (`Seasonal ratings!B36`).
 
 ## Where to go next
 

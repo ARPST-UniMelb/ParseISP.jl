@@ -6,10 +6,12 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-The `DSP` sheet is the demand-side participation forecast in the inputs and assumptions workbook.
-Each row names its region, price band, scenario, and season, followed by cumulative MW for each year.
-The summer section labels its columns by financial year and the winter section by calendar year.
-ParseISP reads the `$300-$500`, `$500-$7500`, `$7500+`, and `Reliability Response` MW rows as the `DSP_BAND1`, `DSP_BAND2`, `DSP_BAND3`, and `DSP_BANDRR` bands, and does not read the reliability-response rows given as a percentage of peak demand.
+The `DSP` worksheet gives AEMO's forecast of demand-side participation (DSP), the demand reduction that AEMO expects from consumers when prices are high or reserves are low.
+Each value is a total, so a price band includes the bands below it, and `Reliability Response` includes all price bands (`DSP!B3` and `B4`).
+AEMO's maximum demand forecast is before this reduction (`DSP!B3`).
+The summer table labels the columns by financial year and the winter table by calendar year.
+The forecast leaves out the NSW Peak Demand Reduction Scheme, because the scheme no longer reduces demand in response to high prices or low reserves.
+AEMO includes the scheme's effect in the demand forecast instead (`DSP!B5`).
 [Demand-side participation](../../../../shared/source-material/demand-side-participation.md) explains the subject and how ParseISP uses it.
 
 
@@ -17,7 +19,7 @@ ParseISP reads the `$300-$500`, `$500-$7500`, `$7500+`, and `Reliability Respons
 
 ### Summer demand-side participation
 
-Table set ranges: title `DSP!B7:AI7`; notes none; table `DSP!B9:AI84`.
+The table is in `DSP!B9:AI84`, and its title is in `B7:AI7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -56,7 +58,7 @@ Summer demand-side participation: 75 rows × 34 columns [DSP!B9:AI84] (showing f
 
 ### Winter demand-side participation
 
-Table set ranges: title `DSP!B87:AI87`; notes none; table `DSP!B89:AI164`.
+The table is in `DSP!B89:AI164`, and its title is in `B87:AI87`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -92,6 +94,12 @@ Winter demand-side participation: 75 rows × 34 columns [DSP!B89:AI164] (showing
 | QLD | Reliability Response | Slower Growth | Winter | 143.58 | 143.66 | 143.25 | 134.28 | 131.52 | 133.51 | 135.53 | 137.15 | 139.3 | 141.7 | 144.98 | 148.17 | 151.36 | 153.63 | 156.26 | 158.49 | 160.83 | 163.16 | 164.87 | 167.08 | 169.57 | 171.57 | 173.98 | 176.83 | 178.62 | 180.36 | 183.35 | 184.77 | 186.22 | 187.82 |
 | QLD | Reliability Response in % of Peak Demand\* | Slower Growth | Winter | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 | 1.67 |
 
+
+## How ParseISP uses it
+
+The price bands `$300-$500`, `$500-$7500`, and `$7500+` are the `DSP_BAND1` to `DSP_BAND3` rows of `DER`, and `Reliability Response` is the `DSP_BANDRR` row.
+ParseISP subtracts the total of the band below, so `DER_pred_sched` gives only the MW that each band adds.
+[Demand-side participation price bands](../../../../../editions/isp2026-der.md#Demand-side-participation-price-bands) shows this calculation and gives the price of each band in `DER.cost_red`.
 
 ## Where to go next
 

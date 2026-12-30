@@ -3,7 +3,8 @@
 #
 # ## What this is
 #
-# `Coal and Biomass price`. Coal fuel price for each coal generator.
+# The `Coal and Biomass price` worksheet gives the coal price of each coal power station and one price for biomass, in real June 2025 dollars per GJ.
+# The biomass price is AEMO's own assumption, and is the same in every scenario and year (`Coal and Biomass price!B4`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +21,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Coal fuel price (\$/GJ, real Jun 2025 dollars)
 #
-# Table set ranges: title `Coal and Biomass price!B8:AG8`; notes `Coal and Biomass price!B2:B3`; table `Coal and Biomass price!B9:AG54`.
+# The table is in `Coal and Biomass price!B9:AG54`, its title is in `B8:AG8`, and its notes are in `B2:B3`.
 
 
 coal_and_biomass_price_coal_fuel_prices = parse_table_set(
@@ -34,7 +35,7 @@ show_table(coal_and_biomass_price_coal_fuel_prices)
 
 # ### Biomass fuel prices
 #
-# Table set ranges: title `Coal and Biomass price!B57:AG57`; notes `Coal and Biomass price!B4:B4`; table `Coal and Biomass price!B58:AG61`.
+# The table is in `Coal and Biomass price!B58:AG61`, its title is in `B57:AG57`, and its notes are in `B4`.
 
 
 coal_and_biomass_price_biomass_fuel_prices = parse_table_set(

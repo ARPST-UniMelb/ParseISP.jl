@@ -6,35 +6,18 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Regional Build Costs Summary`. Summary (calculated) of regional build costs for a selectable scenario / technology.
+The `Regional Build Costs Summary` worksheet gives the [build cost](build-costs.md) of a selected technology in each place, already multiplied by its [locational cost factor](locational-cost-factors.md).
+AEMO's file has solar thermal in Green Energy Exports selected for large-scale renewables, and 8-hour pumped hydro in Progressive Change for thermal generation and storage.
+The cost of another technology or scenario is its cost in `Build costs` multiplied by its factor in `Locational Cost Factors`.
+The costs leave out the grid connection (`Regional Build Costs Summary!B3`).
+Pumped hydro has a cost of 0 in GG, SNW, and SESA because AEMO gives no pumped hydro factor for these subregions.
 
 
 ## How it is read
 
-### Source notes 1
-
-Text source ranges: title `Regional Build Costs Summary!B2:B2`; notes `Regional Build Costs Summary!B3:B5`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-regional_build_costs_summary_text_01_title =
-    read_source_range("Regional Build Costs Summary", "B2:B2");
-regional_build_costs_summary_text_01_notes = [
-    read_source_range("Regional Build Costs Summary", cell_range) for
-    cell_range in ["B3:B5"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Large-scale renewables — technology and scenario drop-down selection
 
-Table set ranges: title `Regional Build Costs Summary!B7:B7`; notes none; table `Regional Build Costs Summary!B9:C10`.
+The table is in `Regional Build Costs Summary!B9:C10`, and its title is in `B7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -64,7 +47,7 @@ Large-scale renewables — technology and scenario drop-down selection: 1 rows �
 
 ### Large-scale renewables — regional build costs (\$/kW, real 2023 dollars) for the saved drop-down selection (B10:C10)
 
-Table set ranges: title none; notes `Regional Build Costs Summary!B2:B4`; table `Regional Build Costs Summary!B12:AM55`.
+The table is in `Regional Build Costs Summary!B12:AM55`, and its notes are in `B2:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -101,26 +84,9 @@ Large-scale renewables — regional build costs (\$/kW, real 2023 dollars) for t
 | Solar Thermal (15hrs Storage) | Green Energy Exports | North West NSW | NNSW | NSW Medium | 1.0599 | 7395.1157 | 7217.1796 | 6976.9092 | 6687.9047 | 6422.7005 | 6218.6973 | 6022.6276 | 5798.2241 | 5572.6872 | 5378.8842 | 5236.0819 | 5101.2132 | 4987.8781 | 4871.1429 | 4772.5414 | 4672.8065 | 4579.8717 | 4463.1365 | 4346.4014 | 4216.066 | 4104.9976 | 3989.3958 | 3897.5943 | 3810.3263 | 3740.0585 | 3673.1908 | 3610.8565 | 3549.6556 | 3498.6548 | 3448.7873 | 3398.9199 | 3350.1858 |
 
 
-### Technology helper list
-
-Source block: role `helper`; range `Regional Build Costs Summary!AY18:AY39`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-regional_build_costs_summary_helper =
-    read_source_range("Regional Build Costs Summary", "AY18:AY39");
-````
-
-```@raw html
-</details>
-```
-
 ### Thermal generation and storage — technology and scenario drop-down selection
 
-Table set ranges: title `Regional Build Costs Summary!B58:B58`; notes none; table `Regional Build Costs Summary!B60:C61`.
+The table is in `Regional Build Costs Summary!B60:C61`, and its title is in `B58`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -150,7 +116,7 @@ Thermal generation and storage — technology and scenario drop-down selection: 
 
 ### Thermal generation and storage — regional build costs (\$/kW, real 2023 dollars) for the saved drop-down selection (B61:C61)
 
-Table set ranges: title none; notes `Regional Build Costs Summary!B2:B4`; table `Regional Build Costs Summary!B63:AM75`.
+The table is in `Regional Build Costs Summary!B63:AM75`, and its notes are in `B2:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

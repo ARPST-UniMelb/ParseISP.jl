@@ -3,8 +3,8 @@ picks a historical reference year per financial year, and the trace for a target
 those years' rows."""
 
 """Sequence row for the financial year that starts on 1 July `financial_year_start`."""
-function _isp_reftrace_row(edition::Integer, financial_year_start::Integer)
-    reftrace = _isp_reftrace(Val(Int(edition)))
+function _isp_reftrace_row(edition::ISPEdition, financial_year_start::Integer)
+    reftrace = _isp_reftrace(edition)
     offset = Int(financial_year_start) - reftrace.cycle_start
     return reftrace.sequence[mod(offset, length(reftrace.sequence))+1]
 end
@@ -15,8 +15,7 @@ end
 # exactly, the Snowy and Tasmania traces by volume). 2024 ISP's RefYear4006 `MaxEnergyYear`
 # starts in FY2019-20, and its rows before FY2024-25 match the rows 14 years later within 3.1%.
 # The hydro clock therefore runs backwards on the cycle rather than rejecting those dates.
-"""Hydrological reference year of the financial year from 1 July `financial_year_start`."""
-_isp_hydro_clock_year(edition::Integer, financial_year_start::Integer) =
+_isp_hydro_clock_year(edition::ISPEdition, financial_year_start::Integer) =
     _isp_reftrace_row(edition, financial_year_start).hydro
 
 # NOTE: Table 1 of both editions' PLEXOS Model Instructions (p. 6) pairs 2014-15 demand and VRE
@@ -27,31 +26,30 @@ _isp_hydro_clock_year(edition::Integer, financial_year_start::Integer) =
 # 2006-07 dry-year inflow even though the traces also carry 2014-15 hydrology (2024 ISP
 # FY2034-35, 2026 ISP FY2030-31), and 2026 ISP's `reftrace=2025` takes the 2019-20 inflow.
 """Return the hydrological reference year `edition`'s Table 1 pairs with `reference_year`."""
-function _isp_hydro_year_for_reference(edition::Integer, reference_year::Integer)
+function _isp_hydro_year_for_reference(edition::ISPEdition, reference_year::Integer)
     reference = Int(reference_year)
-    sequence = _isp_reftrace(Val(Int(edition))).sequence
+    sequence = _isp_reftrace(edition).sequence
     for row in sequence
         row.reference == reference && row.hydro != reference && return row.hydro
     end
     any(row -> row.reference == reference, sequence) && return reference
     throw(
         ArgumentError(
-            "Reference year $(reference) has no hydrological year in the $(edition) ISP " *
+            "Reference year $(reference) has no hydrological year in the $(_isp_year(edition)) ISP " *
             "rolling reference years sequence.",
         ),
     )
 end
 
-"""Historical reference year that `clock` takes for `date` in `edition`'s sequence."""
-function _isp_reftrace_selector(edition::Integer, date::Date, clock::Symbol)
+function _isp_reftrace_selector(edition::ISPEdition, date::Date, clock::Symbol)
     start = month(date) >= 7 ? year(date) : year(date) - 1
     return getproperty(_isp_reftrace_row(edition, start), clock)
 end
 
 """Half-year periods of `years` within the sequence, with each period's source reference
 year for `family`."""
-function _isp_reftrace_plan(edition::Integer, years, family::Symbol)
-    reftrace = _isp_reftrace(Val(Int(edition)))
+function _isp_reftrace_plan(edition::ISPEdition, years, family::Symbol)
+    reftrace = _isp_reftrace(edition)
     first_date = Date(reftrace.first_financial_year, 7, 1)
     last_date =
         reftrace.last_financial_year === nothing ? nothing :
@@ -71,17 +69,17 @@ function _isp_reftrace_plan(edition::Integer, years, family::Symbol)
     ]
 end
 
-function _isp_reftrace_source_years(edition::Integer, years, family::Symbol)
+function _isp_reftrace_source_years(edition::ISPEdition, years, family::Symbol)
     plan = _isp_reftrace_plan(edition, years, family)
     return first(plan).mode === :compose ? sort!(unique(Int[p.selector for p in plan])) :
-           [_isp_reftrace(Val(Int(edition))).reference_year]
+           [_isp_reftrace(edition).reference_year]
 end
 
 """Reference years whose source traces a build of `years` must extract: each requested
 historical year, and for the synthetic year the source years of every target year whose
 per-year cache is missing."""
-function _isp_reftrace_extraction_years(edition::Integer, root, years, request)
-    reftrace = _isp_reftrace(Val(Int(edition)))
+function _isp_reftrace_extraction_years(edition::ISPEdition, root, years, request)
+    reftrace = _isp_reftrace(edition)
     tables = request.effective_tables
     any(in(tables), (:dem_load, :dem_load_modelling, :gen_pmax)) || return Int[]
     required = Int[]
@@ -117,7 +115,7 @@ end
 
 function _isp_reftrace_cache_path(
     root,
-    edition::Integer,
+    edition::ISPEdition,
     family,
     year;
     scenario = nothing,
@@ -129,7 +127,7 @@ function _isp_reftrace_cache_path(
     elseif family === :rooftop_pv
         stem *= "_scenario$(scenario)"
     end
-    reference_year = _isp_reftrace(Val(Int(edition))).reference_year
+    reference_year = _isp_reftrace(edition).reference_year
     return joinpath(root, "Traces", "refyear$(reference_year)", "$(stem)_$(year).parquet")
 end
 
@@ -152,14 +150,8 @@ function _read_isp_reftrace_cache(path; columns = nothing)
 end
 
 function _write_isp_reftrace_cache(path, table)
-    mkpath(dirname(path))
-    temporary, io = mktemp(dirname(path))
-    close(io)
-    try
+    _write_replacing(path) do temporary
         Parquet2.writefile(temporary, table; compression_codec = :zstd)
-        Base.Filesystem.rename(temporary, path)
-    finally
-        isfile(temporary) && rm(temporary)
     end
     return path
 end
@@ -169,7 +161,7 @@ year from `read_source(reference_year, years)`."""
 function _cached_isp_reftrace(
     read_source,
     root,
-    edition::Integer,
+    edition::ISPEdition,
     target_years,
     family;
     scenario = nothing,
@@ -200,11 +192,16 @@ end
 
 """Join each plan period's rows from its source reference year, per asset, relabelled as the
 synthetic reference year with the source year in `source_reference_year`."""
-function _compose_isp_reftrace(read_source, edition::Integer, target_years, family::Symbol)
+function _compose_isp_reftrace(
+    read_source,
+    edition::ISPEdition,
+    target_years,
+    family::Symbol,
+)
     plan = _isp_reftrace_plan(edition, target_years, family)
-    reference_year = _isp_reftrace(Val(Int(edition))).reference_year
+    reference_year = _isp_reftrace(edition).reference_year
     fragments = DataFrame[]
-    for ref in _isp_reftrace_source_years(edition, target_years, family)
+    for ref in sort!(unique(Int[p.selector for p in plan]))
         periods = filter(p -> p.selector == ref, plan)
         table = read_source(ref, sort!(unique(year(p.start_date) for p in periods)))
         dates = Date.(table.Year, table.Month, table.Day)

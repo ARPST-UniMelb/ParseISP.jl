@@ -6,30 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Hydro Scheme Inflows`. Hydroelectric Storage Inflows (GWh) — Blowering, Eucumbene and Guthega (monthly Snowy scheme storage inflows by reference year, used to construct the Snowy hydro schedule).
+The `Hydro Scheme Inflows` worksheet gives the monthly storage inflows of hydro schemes, in GWh.
+The Queensland and Victorian schemes have long-term historical inflows (`Hydro Scheme Inflows!B5`), which do not change with the reference year.
+The Snowy inflows are AEMO's interpretation of public data and can differ from the confidential data in AEMO's modelling (`Hydro Scheme Inflows!B32`).
 
 
 ## How it is read
 
-### Hydroelectric Storage Inflows (GWh)
-
-Text source ranges: title `Hydro Scheme Inflows!B2:B2`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-hydro_scheme_inflows_text_01_title = read_source_range("Hydro Scheme Inflows", "B2:B2");
-````
-
-```@raw html
-</details>
-```
-
 ### Hydroelectric Storage Inflows (GWh) — Queensland and Victoria schemes
 
-Table set ranges: title `Hydro Scheme Inflows!B4:B4`; notes `Hydro Scheme Inflows!B2:B2`, `Hydro Scheme Inflows!B5:B5`; table `Hydro Scheme Inflows!B6:O11`.
+The table is in `Hydro Scheme Inflows!B6:O11`, its title is in `B4`, and its notes are in `B2` and `B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -61,25 +47,9 @@ Hydroelectric Storage Inflows (GWh) — Queensland and Victoria schemes: 5 rows 
 | Eildon | 42.7076 | 55.5742 | 40.1304 | 27.5012 | 12.1187 | 11.7573 | 3.6585 | 2.8218 | 4.0923 | 4.3094 | 11.1419 | 25.963 | 241.7762 |
 
 
-### Queensland
-
-Text source ranges: title `Hydro Scheme Inflows!B13:J13`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-hydro_scheme_inflows_text_02_title = read_source_range("Hydro Scheme Inflows", "B13:J13");
-````
-
-```@raw html
-</details>
-```
-
 ### Snowy scheme
 
-Table set ranges: title `Hydro Scheme Inflows!B31:B31`; notes `Hydro Scheme Inflows!B32:B33`; table `Hydro Scheme Inflows!B34:O47`.
+The table is in `Hydro Scheme Inflows!B34:O47`, its title is in `B31`, and its notes are in `B32:B33`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -116,25 +86,9 @@ Snowy scheme: 13 rows × 14 columns [Hydro Scheme Inflows!B34:O47] (showing firs
 | 2020 | 555.0751 | 332.7789 | 347.7537 | 383.1557 | 177.0014 | 269.5024 | 243.6951 | 242.1022 | 73.1086 | 240.1663 | 320.1379 | 553.4619 | 3737.9392 |
 
 
-### Snowy
-
-Text source ranges: title `Hydro Scheme Inflows!B49:B49`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-hydro_scheme_inflows_text_03_title = read_source_range("Hydro Scheme Inflows", "B49:B49");
-````
-
-```@raw html
-</details>
-```
-
 ### Hydroelectric Storage Inflows (GWh) — Tasmania
 
-Table set ranges: title `Hydro Scheme Inflows!B67:B67`; notes `Hydro Scheme Inflows!B2:B2`, `Hydro Scheme Inflows!B68:B68`; table `Hydro Scheme Inflows!B69:O82`.
+The table is in `Hydro Scheme Inflows!B69:O82`, its title is in `B67`, and its notes are in `B2` and `B68`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -171,25 +125,10 @@ Hydroelectric Storage Inflows (GWh) — Tasmania: 13 rows × 14 columns [Hydro S
 | 2020 | 2287.6441 | 1316.0493 | 853.3929 | 396.2097 | 854.4045 | 660.0899 | 180.6144 | 176.603 | 462.1835 | 1124.2055 | 1002.6674 | 910.0462 | 10224.1103 |
 
 
-### Tasmania
-
-Text source ranges: title `Hydro Scheme Inflows!B84:B84`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-hydro_scheme_inflows_text_04_title = read_source_range("Hydro Scheme Inflows", "B84:B84");
-````
-
-```@raw html
-</details>
-```
-
 ## How ParseISP uses it
 
-`schedule`. Read by `hydro_scheme_inflows`.
+ParseISP uses the Snowy scheme's monthly inflows for Blowering, Eucumbene, and Guthega to build the Murray 1, Murray 2, and Upper Tumut rows in `Generator_inflow_sched` and the Tumut 3 rows in `ESS_inflow_sched`.
+[Hydro inflow](../../../../../editions/isp2024.md#Hydro-inflow) gives the conversion to MW.
 
 ## Where to go next
 

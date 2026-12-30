@@ -6,32 +6,20 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Costs Summary - PEM`.
+The `Costs Summary - PEM` worksheet gives the build and operating costs of proton exchange membrane (PEM) electrolysers in each subregion, already multiplied by their locational cost factor.
+AEMO's file has Green Energy Exports selected, so the cost in another scenario is the cost in [Build Costs - PEM](build-costs-pem.md) multiplied by the factor in this worksheet.
+The build costs leave out the grid connection (`Costs Summary - PEM!B53`).
+The fixed operating cost is 3% of the build cost each year (`Costs Summary - PEM!B77`), and AEMO's formula leaves out the share of land and development (`Costs Summary - PEM!G80`).
+An electrolyser keeps the fixed operating cost of the year in which it is built (`Costs Summary - PEM!B77`).
+AEMO's model adds the discounted fixed operating cost over the project life to the build cost, but the build costs in this worksheet do not include it.
+The variable operating cost is 0 because AEMO includes it in the fixed operating cost (`Costs Summary - PEM!B103`).
 
 
 ## How it is read
 
-### Locational Cost Factors - Hydrogen Technologies
-
-Text source ranges: title `Costs Summary - PEM!B2:B2`; notes `Costs Summary - PEM!B3:B6`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-costs_summary_pem_text_01_title = read_source_range("Costs Summary - PEM", "B2:B2");
-costs_summary_pem_text_01_notes =
-    [read_source_range("Costs Summary - PEM", cell_range) for cell_range in ["B3:B6"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Locational cost factors
 
-Table set ranges: title `Costs Summary - PEM!B8:B8`; notes `Costs Summary - PEM!B25:B27`; table `Costs Summary - PEM!B9:F24`.
+The table is in `Costs Summary - PEM!B9:F24`, its title is in `B8`, and its notes are in `B25:B27`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -70,7 +58,7 @@ Locational cost factors: 15 rows × 5 columns [Costs Summary - PEM!B9:F24] (show
 
 ### Technology cost breakdown ratios
 
-Table set ranges: title `Costs Summary - PEM!B35:B35`; notes `Costs Summary - PEM!B38:B39`; table `Costs Summary - PEM!B36:F37`.
+The table is in `Costs Summary - PEM!B36:F37`, its title is in `B35`, and its notes are in `B38:B39`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -100,7 +88,7 @@ Technology cost breakdown ratios: 1 rows × 5 columns [Costs Summary - PEM!B36:F
 
 ### Technology-specific locational cost factors
 
-Table set ranges: title `Costs Summary - PEM!B42:B42`; notes `Costs Summary - PEM!B5:B5`, `Costs Summary - PEM!C43:C43`; table `Costs Summary - PEM!B44:C50`.
+The table is in `Costs Summary - PEM!B43:C50`, its title is in `B42`, and its notes are in `B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -111,8 +99,8 @@ costs_summary_pem_technology_specific_locational_cost_factors = parse_table_set(
     "Costs Summary - PEM",
     "Technology-specific locational cost factors";
     title_range = "B42:B42",
-    note_ranges = ["B5:B5", "C43:C43"],
-    table_range = "B44:C50",
+    note_ranges = ["B5:B5"],
+    table_range = "B43:C50",
 )
 show_table(costs_summary_pem_technology_specific_locational_cost_factors)
 ````
@@ -121,10 +109,11 @@ show_table(costs_summary_pem_technology_specific_locational_cost_factors)
 </details>
 ```
 
-Technology-specific locational cost factors: 6 rows × 2 columns [Costs Summary - PEM!B44:C50]
+Technology-specific locational cost factors: 7 rows × 2 columns [Costs Summary - PEM!B43:C50]
 
-| VIC Low | 1.0 |
+| Value 1 | Electrolysers - Proton Exchange Membrane |
 |:--|--:|
+| VIC Low | 1 |
 | QLD Low | 1 |
 | NSW Low | 1 |
 | SA Low | 1 |
@@ -135,7 +124,7 @@ Technology-specific locational cost factors: 6 rows × 2 columns [Costs Summary 
 
 ### Hydrogen technology build costs, after application of locational cost factors (\$/kW) — technology and scenario drop-down selection
 
-Table set ranges: title `Costs Summary - PEM!B52:B52`; notes `Costs Summary - PEM!B53:B55`; table `Costs Summary - PEM!B58:C59`.
+The table is in `Costs Summary - PEM!B58:C59`, its title is in `B52`, and its notes are in `B53:B55`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -165,7 +154,7 @@ Hydrogen technology build costs, after application of locational cost factors (\
 
 ### Hydrogen technology build costs, after application of locational cost factors (\$/kW) — build costs by location for the saved drop-down selection (B59:C59)
 
-Table set ranges: title none; notes none; table `Costs Summary - PEM!B61:AL73`.
+The table is in `Costs Summary - PEM!B61:AL73`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -204,7 +193,7 @@ Hydrogen technology build costs, after application of locational cost factors (\
 
 ### Hydrogen technology Fixed OPEX, after application of locational cost factors (\$/kW/year) — for the saved drop-down selection (B59:C59)
 
-Table set ranges: title `Costs Summary - PEM!B76:B76`; notes `Costs Summary - PEM!B77:B77`, `Costs Summary - PEM!B92:B93`; table `Costs Summary - PEM!B79:AL91`.
+The table is in `Costs Summary - PEM!B79:AL91`, its title is in `B76`, and its notes are in `B77` and `B92:B93`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -241,9 +230,9 @@ Hydrogen technology Fixed OPEX, after application of locational cost factors (\$
 | Electrolysers - Proton Exchange Membrane | Green Energy Exports | SESA | SA Medium | 1.0244 | 91.4691 | 79.8149 | 71.5382 | 62.5921 | 54.7415 | 47.895 | 41.9005 | 36.6668 | 32.072 | 28.0554 | 24.5561 | 21.4828 | 18.805 | 16.4316 | 14.3928 | 12.5975 | 11.0152 | 9.6155 | 8.4288 | 7.7594 | 7.2116 | 6.8161 | 6.4509 | 6.1466 | 5.9032 | 5.5989 | 5.3555 | 5.112 | 4.7469 | 4.7469 | 4.5948 | 4.5948 |
 
 
-### Hydrogen technology Variable OPEX, after application of locational cost factors (workbook unit conflict: caption B96 states \$/MWh sent out; column header C98 states \$/kW/year)
+### Hydrogen technology Variable OPEX, after application of locational cost factors
 
-Table set ranges: title `Costs Summary - PEM!B96:B96`; notes `Costs Summary - PEM!B101:B103`; table `Costs Summary - PEM!B98:Q100`.
+The table is in `Costs Summary - PEM!B98:Q100`, its title is in `B96`, and its notes are in `B101:B103`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -252,7 +241,7 @@ Table set ranges: title `Costs Summary - PEM!B96:B96`; notes `Costs Summary - PE
 ````julia
 costs_summary_pem_variable_opex = parse_table_set(
     "Costs Summary - PEM",
-    "Hydrogen technology Variable OPEX, after application of locational cost factors (workbook unit conflict: caption B96 states \\\$/MWh sent out; column header C98 states \\\$/kW/year)";
+    "Hydrogen technology Variable OPEX, after application of locational cost factors";
     title_range = "B96:B96",
     note_ranges = ["B101:B103"],
     table_range = "B98:Q100",
@@ -265,7 +254,7 @@ show_table(costs_summary_pem_variable_opex)
 </details>
 ```
 
-Hydrogen technology Variable OPEX, after application of locational cost factors (workbook unit conflict: caption B96 states \$/MWh sent out; column header C98 states \$/kW/year): 1 rows × 16 columns [Costs Summary - PEM!B98:Q100]
+Hydrogen technology Variable OPEX, after application of locational cost factors: 1 rows × 16 columns [Costs Summary - PEM!B98:Q100]
 
 | Technology Type | Variable OPEX (\$/kW/year) — VIC Low | Variable OPEX (\$/kW/year) — VIC Medium | Variable OPEX (\$/kW/year) — VIC High | Variable OPEX (\$/kW/year) — QLD Low | Variable OPEX (\$/kW/year) — QLD Medium | Variable OPEX (\$/kW/year) — QLD High | Variable OPEX (\$/kW/year) — NSW Low | Variable OPEX (\$/kW/year) — NSW Medium | Variable OPEX (\$/kW/year) — NSW High | Variable OPEX (\$/kW/year) — SA Low | Variable OPEX (\$/kW/year) — SA Medium | Variable OPEX (\$/kW/year) — SA High | Variable OPEX (\$/kW/year) — TAS Low | Variable OPEX (\$/kW/year) — TAS Medium | Variable OPEX (\$/kW/year) — TAS High |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|

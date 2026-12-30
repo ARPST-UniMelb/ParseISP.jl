@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS residual accounting — Phoenix proof
+# # 2026 ISP ESS residual accounting — Phoenix proof
 #
 # At FY2032-33, Core books Phoenix's 810 MW / 9,720 MWh step in CNSW deep.
 # IASR's 12 h technology classifies it as medium, so Core residual accounting
@@ -26,7 +26,7 @@
 # \mathrm{residual} = \mathrm{Core} - \mathrm{named}.
 # $$
 #
-# Scope: ISP 2026 · Phoenix Pumped Hydro · CNSW · FY boundary 2031-32 → 2032-33.
+# Scope: 2026 ISP · Phoenix Pumped Hydro · CNSW · FY boundary 2031-32 → 2032-33.
 # Sources: Core `Storage Capacity` /
 # `Storage Energy`; IASR `Maximum capacity` + `Storage properties`; named
 # pre/post totals from `residuals_matrix.csv`.
@@ -841,7 +841,7 @@ print(
 #
 # - Phoenix named lifecycle from **2032-07-01**.
 # - Keep generic duration rule: `4 ≤ h ≤ 12 → medium` (Phoenix is 12 h).
-# - **Exception:** book named Phoenix as **deep** for ISP 2026 Core residual
+# - **Exception:** book named Phoenix as **deep** for 2026 ISP Core residual
 #   accounting — Core already places its +810 MW / +9.72 GWh in CNSW deep
 #   (`Dispatchable Built` 0→810; retired 0; all scenarios).
 # - Do **not** scale Core; do **not** remap Core deep → medium; do **not** call

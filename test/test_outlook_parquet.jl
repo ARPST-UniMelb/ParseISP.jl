@@ -34,10 +34,10 @@ end
         # each once instead of repeating the same Parquet round-trip for every
         # outlook label that shares that shape.
         roundtrip_cases = (
-            (2024, :capacity),
-            (2026, :storage_capacity),
-            (2026, :rez_capacity),
-            (2026, :electrolyzer_load),
+            (ISP24(), :capacity),
+            (ISP26(), :storage_capacity),
+            (ISP26(), :rez_capacity),
+            (ISP26(), :electrolyzer_load),
         )
         for (edition, kind) in roundtrip_cases
             ParseISP._ensure_core_outlook_table(root, edition, kind; reader)
@@ -46,7 +46,7 @@ end
         end
         # Replacement warnings, selection, and CSV export are shape-independent. Test those
         # behaviours once on the canonical 2026 capacity table.
-        edition, kind = 2026, :capacity
+        edition, kind = ISP26(), :capacity
         ParseISP._ensure_core_outlook_table(root, edition, kind; reader)
         expected = vcat((outlook_fixture(sc, kind) for sc = 1:3)...)
         stats = Dict{Symbol,Int}()
@@ -99,16 +99,16 @@ end
         @test_throws ArgumentError ParseISP._write_outlook_parquet(
             joinpath(root, "bad.parquet"),
             bad,
-            2024,
+            ISP24(),
             :capacity,
         )
         part = outlook_fixture(1, :capacity)[1:1, :]
         ParseISP.Parquet2.writefile(
-            ParseISP._outlook_parquet_path(root, 2024, :capacity),
+            ParseISP._outlook_parquet_path(root, ISP24(), :capacity),
             ParseISP.Tables.partitioner([part, part]);
             compute_statistics = true,
-            metadata = ParseISP._outlook_aux_metadata(2024, :capacity),
+            metadata = ParseISP._outlook_aux_metadata(ISP24(), :capacity),
         )
-        @test_throws ArgumentError ParseISP.read_core_outlook_aux(root, 2024, :capacity)
+        @test_throws ArgumentError ParseISP.read_core_outlook_aux(root, ISP24(), :capacity)
     end
 end

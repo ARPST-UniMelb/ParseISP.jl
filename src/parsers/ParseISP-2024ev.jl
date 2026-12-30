@@ -1,15 +1,9 @@
-const EV_2024_VEHICLE_NUMBER_VALUE_COLUMN_BY_SHEET = OrderedDict(
-    "BEV_Numbers" => :number_bev,
-    "PHEV_Numbers" => :number_phev,
-    "FCEV_Numbers" => :number_fcev,
-    "ICE_Numbers" => :number_ice,
-)
-const EV_2024_STATE_CODE_BY_NAME =
-    Dict(state_name => state_code for (state_code, state_name) in NAME_BY_AREA)
-const EV_2024_SCENARIO_ID_BY_NAME = Dict(
+const ISP24_EV_SCENARIO_ID_BY_NAME = Dict(
     scenario_name => scenario_id for
     (scenario_name, scenario_id) in ISP24_SCENARIO_ID_BY_NAME
 )
+const ISP24_EV_STATE_CODE_BY_NAME =
+    Dict(state_name => state_code for (state_code, state_name) in NAME_BY_AREA)
 
 function ev_build_subregional_demand_allocation_dataframe(
     inputs_workbook::ISP2024InputsWorkbook;
@@ -28,8 +22,8 @@ function ev_build_subregional_demand_allocation_dataframe(
     for row in non_empty_rows
         if ev_is_singleton_label_row(row)
             label = ev_singleton_label(row)
-            if haskey(EV_2024_SCENARIO_ID_BY_NAME, label)
-                current_scenario = EV_2024_SCENARIO_ID_BY_NAME[label]
+            if haskey(ISP24_EV_SCENARIO_ID_BY_NAME, label)
+                current_scenario = ISP24_EV_SCENARIO_ID_BY_NAME[label]
             end
             continue
         end
@@ -51,7 +45,7 @@ function ev_build_subregional_demand_allocation_dataframe(
         if haskey(NAME_BY_AREA, subregion)
             current_state = ev_map_state_name_to_code(
                 NAME_BY_AREA[subregion];
-                state_code_by_name = EV_2024_STATE_CODE_BY_NAME,
+                state_code_by_name = ISP24_EV_STATE_CODE_BY_NAME,
             )
         end
 
@@ -76,6 +70,8 @@ function ev_melt_subregional_demand_allocation_dataframe(df::DataFrame)
         df,
         [:state, :subregion, :scenario],
         :share;
+        # Drop multi-subregion (QLD, NSW, SA) state-total summary rows to avoid
+        # double-counting, while keeping single-subregion TAS and VIC.
         row_filter = row ->
             !(row.state == row.subregion && row.share == 1.0 && row.state ∉ ("TAS", "VIC")),
     )
@@ -95,33 +91,6 @@ function ev_assign_subregional_bus_ids!(subregional_df::DataFrame, ts)
         [bus_id_by_name[subregion] for subregion in subregional_df.subregion]
     return subregional_df
 end
-
-
-_isp2024_ev_profiles(ev::ISP2024EVWorkbook)::DataFrame = ev_profiles(
-    ev,
-    (
-        (:weekend, EV_2024_BEV_PHEV_PROFILE_WEEKEND_SOURCE),
-        (:weekday, EV_2024_BEV_PHEV_PROFILE_WEEKDAY_SOURCE),
-    );
-    state_code_by_name = EV_2024_STATE_CODE_BY_NAME,
-)
-
-_isp2024_ev_vehicle_numbers(ev::ISP2024EVWorkbook)::DataFrame = ev_vehicle_numbers(
-    ev,
-    (
-        (EV_2024_BEV_NUMBERS_SOURCE, :number_bev),
-        (EV_2024_PHEV_NUMBERS_SOURCE, :number_phev),
-    );
-    scenario_id_by_name = EV_2024_SCENARIO_ID_BY_NAME,
-    state_code_by_name = EV_2024_STATE_CODE_BY_NAME,
-)
-
-_isp2024_ev_charging_shares(ev::ISP2024EVWorkbook)::DataFrame = ev_charging_shares(
-    ev,
-    EV_2024_BEV_PHEV_CHARGE_TYPE_SOURCE;
-    scenario_id_by_name = EV_2024_SCENARIO_ID_BY_NAME,
-    state_code_by_name = EV_2024_STATE_CODE_BY_NAME,
-)
 
 function _isp2024_ev_allocation_source(inputs_workbook::ISP2024InputsWorkbook)::DataFrame
     return ev_melt_subregional_demand_allocation_dataframe(
@@ -153,6 +122,43 @@ function _isp2024_ev_allocations(source::DataFrame, ts)::DataFrame
     return DataFrame(rows)
 end
 
+# NOTE: EV demand reduction contains the four static charging types only, as AEMO's regional `EV`
+# trace does in the 2026 ISP. The workbook's Vehicle to Grid and Vehicle to Home profiles are the
+# energy that these cars use for driving, not the energy that they later discharge
+# (`BEV_PHEV_Profile_kW (Weekday)`, `B4`). The hours of these two profiles are only indicative, and
+# Vehicle to Grid charging does "not have static time of day profiles" (`B5`).
+# `VPP_CER_<subregion>` includes the batteries of Vehicle to Grid cars, not their driving energy.
+# NOTE: The 2024 ISP demand traces that ParseISP reads have no `EV` component, so the workbook's
+# indicative profiles stay in use, without monthly changes or network losses.
+_isp2024_ev_profiles(ev::ISP2024EVWorkbook)::DataFrame = filter!(
+    :charging_profile => !in(("Vehicle to Grid", "Vehicle to Home")),
+    ev_profiles(
+        ev,
+        (
+            (:weekend, EV_2024_BEV_PHEV_PROFILE_WEEKEND_SOURCE),
+            (:weekday, EV_2024_BEV_PHEV_PROFILE_WEEKDAY_SOURCE),
+        );
+        state_code_by_name = ISP24_EV_STATE_CODE_BY_NAME,
+    ),
+)
+
+_isp2024_ev_vehicle_numbers(ev::ISP2024EVWorkbook)::DataFrame = ev_vehicle_numbers(
+    ev,
+    (
+        (EV_2024_BEV_NUMBERS_SOURCE, :number_bev),
+        (EV_2024_PHEV_NUMBERS_SOURCE, :number_phev),
+    );
+    scenario_id_by_name = ISP24_EV_SCENARIO_ID_BY_NAME,
+    state_code_by_name = ISP24_EV_STATE_CODE_BY_NAME,
+)
+
+_isp2024_ev_charging_shares(ev::ISP2024EVWorkbook)::DataFrame = ev_charging_shares(
+    ev,
+    EV_2024_BEV_PHEV_CHARGE_TYPE_SOURCE;
+    scenario_id_by_name = ISP24_EV_SCENARIO_ID_BY_NAME,
+    state_code_by_name = ISP24_EV_STATE_CODE_BY_NAME,
+)
+
 """Read the EV workbook once and build 2024 ISP EV inputs before static identities exist.
 `inputs_workbook` is the shared inputs-workbook read."""
 function _build_isp2024_ev_inputs(
@@ -168,6 +174,24 @@ function _build_isp2024_ev_inputs(
     )
 end
 
-"""Bind already-read 2024 ISP EV sources to the final Bus and EV DER identities."""
-_isp2024_bind_ev_inputs(sources::NamedTuple, ts)::NamedTuple =
+_isp_bind_ev_inputs(::ISP24, sources::NamedTuple, ts)::NamedTuple =
     bind_ev_inputs(sources, _isp2024_ev_allocations(sources.allocation_source, ts), ts)
+
+_populate_isp_ev_der_schedule!(
+    ::ISP24,
+    target::DataFrame,
+    problems::DataFrame,
+    ev::NamedTuple,
+    tstep::Integer,
+) = append_ev_der_schedule!(
+    target,
+    build_ev_der_schedule(
+        problems,
+        ev.profiles,
+        ev.vehicle_numbers,
+        ev.charging_shares,
+        ev.allocations,
+        ev.der_ids;
+        tstep,
+    ),
+)

@@ -6,17 +6,19 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Hybrid site limits`. Interval-level charging/dispatch limits for sites with a combination of VRE and battery storage at one connection point.
-[Demand and distributed resources](../../../../shared/source-material/demand-and-distributed-resources.md) explains the subject and how ParseISP uses it.
+The `Hybrid site limits` worksheet gives the maximum output of each site where a solar or wind farm and its batteries have one connection to the grid.
+The limit is for the whole site, so the rows of a farm and its batteries repeat one limit, and adding them counts it more than once.
+In AEMO's model, the output of the farm plus the discharge of the batteries minus their charging stays within the limit in every interval.
+At Goulburn River, for example, a solar farm of 588 MW and a battery of 49.8 MW ([`Maximum capacity`](maximum-capacity.md)) share a connection of 450 MW.
+Each farm and each battery also has its own limit in [`Seasonal ratings`](seasonal-ratings.md) (`Hybrid site limits!B6`).
+[Demand and distributed resources](../../../../shared/source-material/demand-and-distributed-resources.md) describes rooftop PV and customer batteries.
 
 
 ## How it is read
 
 ### Hybrid-site limits
 
-Contains the verified hybrid-site limit source table.
-
-Table set ranges: title `Hybrid site limits!B8:G8`; notes none; table `Hybrid site limits!B9:G67`.
+The table is in `Hybrid site limits!B9:G67`, and its title is in `B8:G8`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

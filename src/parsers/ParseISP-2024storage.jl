@@ -1,4 +1,3 @@
-"""Read the five 2024 battery and pumped-storage source tables."""
 function read_isp2024_storage_sources(inputs_workbook::ISP2024InputsWorkbook)::NamedTuple
     return (
         bess_properties = ParseISP.read_xlsx_with_header(
@@ -34,12 +33,7 @@ const _ISP24_PUMPED_STORAGE_LABELS = Dict(
 )
 
 """
-Return the efficiency, generation and pump capacity (MW), and energy (MWh) of one pumped
-storage from the IASR `Pumped hydro properties` table. Charge and discharge efficiency are each
-the square root of the published pumping (round-trip) efficiency, and energy is generation
-capacity times storage hours. Pump capacity is the IASR value where published (Kidston),
-Tumut 3's `PARAMETERS_BY_PUMPED_STORAGE` value, otherwise the station's summed PLEXOS `Pump Load` from
-`pump_mw_by_station`, falling back to installed capacity.
+Return the efficiency, generation and pump capacity (MW), and energy (MWh) of one pumped storage from the IASR `Pumped hydro properties` table. Pump capacity is the IASR value where published (Kidston), Tumut 3's `PARAMETERS_BY_PUMPED_STORAGE` value, otherwise the station's summed PLEXOS `Pump Load`, falling back to installed capacity.
 """
 function _isp2024_pumped_storage_values(
     table::DataFrame,
@@ -101,115 +95,102 @@ function _isp2024_pumped_storage_values(
     )
 end
 
-"""Normalise 2024 storage rows and count events using explicit pumped-storage rows."""
 function normalize_isp2024_storage_rows(
     sources::NamedTuple,
     buses::DataFrame,
     pumped_storage::DataFrame;
     pump_load_mw::AbstractDict{String,Float64},
 )::NamedTuple
-    bess_properties = sources.bess_properties
-    pumped_storage_properties = sources.pumped_storage_properties
-    bess_capacity = sources.bess_capacity
-    bess_mapping = sources.bess_mapping
-    new_reliability = sources.new_reliability
+    (; bess_properties, pumped_storage_properties, bess_capacity, new_reliability) = sources
     convention = _ESS_REDUCED_STORAGE_CONVENTION
-
-
-    bess_mapping = bess_mapping[3:end, :]
+    bess_mapping = sources.bess_mapping[3:end, :]
     property_columns = [
         Symbol(replace(value, "All " => "")) for
         value in bess_mapping[!, Symbol("VOM (\$/MWh sent-out)")]
     ]
-    charge_properties = first(
-        eachrow(filter(:Property => ==("Charge efficiency (utility)"), bess_properties)),
-    )
-    discharge_properties = first(
-        eachrow(filter(:Property => ==("Discharge efficiency (utility)"), bess_properties)),
-    )
+    property_row(name) = first(eachrow(filter(:Property => ==(name), bess_properties)))
+    charge_properties = property_row("Charge efficiency (utility)")
+    discharge_properties = property_row("Discharge efficiency (utility)")
     minimum_soc = bess_properties[
         findfirst(==("Allowable min state of charge"), bess_properties.Property),
         Symbol("Battery storage (2hrs storage)"),
     ]
-
-    bess_rows = DataFrame(id_ess = 1:nrow(bess_capacity))
-    bess_rows[!, :name] = bess_capacity[!, :Storage]
-    bess_rows[!, :alias] = [
-        ParseISP.databess[bess_capacity[!, :Storage][k]][2] for
-        k = 1:length(bess_capacity[!, :Storage])
-    ]
-    bess_rows[!, :tech] = ["BESS" for k = 1:nrow(bess_capacity)]
-    bess_rows[!, :type] = ["SHALLOW" for k = 1:nrow(bess_capacity)]
-    bess_rows[!, :capacity] = bess_capacity[!, Symbol("Installed capacity (MW)")]
-    bess_rows[!, :id_bus] = Int64.([
-        buses[
-            buses[!, :name] .== bess_mapping[
-                bess_mapping[!, :Batteries] .== k,
+    bus_id = Dict(String(row.name) => Int64(row.id_bus) for row in eachrow(buses))
+    installed = Symbol("Installed capacity (MW)")
+    bess_rows = DataFrame([
+        (
+            id_ess = k,
+            name = row.Storage,
+            alias = ParseISP.databess[row.Storage][2],
+            tech = "BESS",
+            type = "SHALLOW",
+            capacity = row[installed],
+            id_bus = bus_id[bess_mapping[
+                bess_mapping[!, :Batteries] .== row.Storage,
                 Symbol("Sub-region"),
-            ][1],
-            :id_bus,
-        ][1] for k in bess_capacity[!, :Storage]
+            ][1]],
+            ch_eff = round(charge_properties[property_columns[k]], digits = 4) / 100,
+            dch_eff = round(discharge_properties[property_columns[k]], digits = 4) / 100,
+            eini = minimum_soc,
+            emin = minimum_soc,
+            emax = row[Symbol("Energy (MWh)")],
+            pmax = row[installed],
+            lmax = row[installed],
+            fullout = new_reliability[8, 2] / 100,
+            mttrfull = new_reliability[8, 4],
+            longitude = ParseISP.databess[row.Storage][1][2],
+            latitude = ParseISP.databess[row.Storage][1][1],
+            n = Int64(row[Symbol("Project status")] == "Existing"),
+        ) for (k, row) in enumerate(eachrow(bess_capacity))
     ])
-    bess_rows[!, :ch_eff] =
-        round.(
-            [charge_properties[property_columns[k]] for k = 1:nrow(bess_capacity)],
-            digits = 4,
-        ) ./ 100
-    bess_rows[!, :dch_eff] =
-        round.(
-            [discharge_properties[property_columns[k]] for k = 1:nrow(bess_capacity)],
-            digits = 4,
-        ) ./ 100
-    bess_rows[!, :eini] = fill(minimum_soc, nrow(bess_capacity))
-    bess_rows[!, :emin] = fill(minimum_soc, nrow(bess_capacity))
-    bess_rows[!, :emax] = bess_capacity[!, Symbol("Energy (MWh)")]
-    bess_rows[!, :pmax] = bess_capacity[!, Symbol("Installed capacity (MW)")]
-    bess_rows[!, :lmax] = bess_capacity[!, Symbol("Installed capacity (MW)")]
-    bess_rows[!, :fullout] = [new_reliability[8, 2]/100 for k = 1:nrow(bess_capacity)]
-    bess_rows[!, :mttrfull] = [new_reliability[8, 4] for k = 1:nrow(bess_capacity)]
-    bess_rows[!, :longitude] =
-        [ParseISP.databess[k][1][2] for k in bess_capacity[!, :Storage]]
-    bess_rows[!, :latitude] =
-        [ParseISP.databess[k][1][1] for k in bess_capacity[!, :Storage]]
-    bess_rows[!, :n] = Int64.(bess_capacity[!, Symbol("Project status")] .== "Existing")
 
-    pumped_storage_rows = DataFrame(
-        id_ess = (nrow(bess_capacity)+1):(nrow(bess_capacity)+nrow(pumped_storage)),
-    )
-    pumped_storage_rows[!, :name] = string.(pumped_storage[!, :Generator])
-    pumped_storage_rows[!, :alias] =
-        [ParseISP.PARAMETERS_BY_PUMPED_STORAGE[k][8] for k in pumped_storage[!, :Generator]]
-    pumped_storage_rows[!, :tech] = ["PS" for k = 1:nrow(pumped_storage)]
-    pumped_storage_rows[!, :type] =
-        [ParseISP.PARAMETERS_BY_PUMPED_STORAGE[k][9] for k in pumped_storage[!, :Generator]]
     pump_mw_by_station = Dict(
         station => sum(pump_load_mw[unit] for unit in units) for
         (station, units) in _ISP_PHES_PLEXOS_PUMP_UNITS
     )
-    ps_values = [
-        _isp2024_pumped_storage_values(pumped_storage_properties, k, pump_mw_by_station) for k in pumped_storage[!, :Generator]
-    ]
-    pumped_storage_rows[!, :capacity] = [max(v.generation_mw, v.pump_mw) for v in ps_values]
-    pumped_storage_rows[!, :id_bus] = Int64.(pumped_storage[!, :id_bus])
-    pumped_storage_rows[!, :ch_eff] = [v.efficiency for v in ps_values]
-    pumped_storage_rows[!, :dch_eff] = [v.efficiency for v in ps_values]
-    pumped_storage_rows[!, :eini] =
-        [_PUMPED_HYDRO_STORED_ENERGY_PERCENT for k in pumped_storage[!, :Generator]]
-    pumped_storage_rows[!, :emin] =
-        [_PUMPED_HYDRO_STORED_ENERGY_PERCENT for k in pumped_storage[!, :Generator]]
-    pumped_storage_rows[!, :emax] = [v.energy_mwh for v in ps_values]
-    pumped_storage_rows[!, :pmax] = [v.generation_mw for v in ps_values]
-    pumped_storage_rows[!, :lmax] = [v.pump_mw for v in ps_values]
-    pumped_storage_rows[!, :fullout] =
-        [new_reliability[15, 2]/100 for k = 1:nrow(pumped_storage)]
-    pumped_storage_rows[!, :mttrfull] =
-        [new_reliability[15, 4] for k = 1:nrow(pumped_storage)]
-    pumped_storage_rows[!, :longitude] =
-        [ParseISP.PARAMETERS_BY_PUMPED_STORAGE[k][7] for k in pumped_storage[!, :Generator]]
-    pumped_storage_rows[!, :latitude] =
-        [ParseISP.PARAMETERS_BY_PUMPED_STORAGE[k][6] for k in pumped_storage[!, :Generator]]
-    pumped_storage_rows[!, :n] =
-        Int64.(pumped_storage[!, Symbol("Commissioning date")] .< DateTime(2024, 1, 1))
+    function pumped_storage_row(id_ess, station, id_bus, n)
+        parameters = ParseISP.PARAMETERS_BY_PUMPED_STORAGE[station]
+        values = _isp2024_pumped_storage_values(
+            pumped_storage_properties,
+            station,
+            pump_mw_by_station,
+        )
+        return (;
+            id_ess,
+            name = String(station),
+            alias = parameters[8],
+            tech = "PS",
+            type = parameters[9],
+            capacity = max(values.generation_mw, values.pump_mw),
+            id_bus,
+            ch_eff = values.efficiency,
+            dch_eff = values.efficiency,
+            eini = _PUMPED_HYDRO_STORED_ENERGY_PERCENT,
+            emin = _PUMPED_HYDRO_STORED_ENERGY_PERCENT,
+            emax = values.energy_mwh,
+            pmax = values.generation_mw,
+            lmax = values.pump_mw,
+            fullout = new_reliability[15, 2] / 100,
+            mttrfull = new_reliability[15, 4],
+            longitude = parameters[7],
+            latitude = parameters[6],
+            n,
+        )
+    end
+    pumped_storage_rows = DataFrame([
+        pumped_storage_row(
+            nrow(bess_rows) + k,
+            row.Generator,
+            Int64(row.id_bus),
+            Int64(row[Symbol("Commissioning date")] < DateTime(2024, 1, 1)),
+        ) for (k, row) in enumerate(eachrow(pumped_storage))
+    ])
+    # NOTE: Cethana is written with `active = 0`. Automatic 2024 builds replace this row with
+    # the PLEXOS candidate `BOTN - Cethana - 20h`; manual builds keep it inactive.
+    push!(
+        pumped_storage_rows,
+        pumped_storage_row(nrow(bess_rows) + nrow(pumped_storage) + 1, "Cethana", 10, 1),
+    )
 
     defaults = (
         investment = false,
@@ -231,43 +212,7 @@ function normalize_isp2024_storage_rows(
         end
         select!(frame, :id_ess, _ESS_NORMALIZED_COLUMNS[3:end]...)
     end
-
-    # NOTE: Cethana is written with `active = 0`. Automatic 2024 builds replace this row with
-    # the PLEXOS candidate `BOTN - Cethana - 20h`; manual builds keep it inactive.
-    cethana = _isp2024_pumped_storage_values(
-        pumped_storage_properties,
-        "Cethana",
-        pump_mw_by_station,
-    )
-    push!(
-        pumped_storage_rows,
-        merge(
-            defaults,
-            _ESS_CLASS_CONVENTIONS.pumped_hydro,
-            (
-                id_ess = maximum(pumped_storage_rows.id_ess) + 1,
-                name = "Cethana",
-                alias = ParseISP.PARAMETERS_BY_PUMPED_STORAGE["Cethana"][end-1],
-                tech = "PS",
-                type = ParseISP.PARAMETERS_BY_PUMPED_STORAGE["Cethana"][end],
-                capacity = max(cethana.generation_mw, cethana.pump_mw),
-                active = 0,
-                id_bus = 10,
-                ch_eff = cethana.efficiency,
-                dch_eff = cethana.efficiency,
-                eini = _PUMPED_HYDRO_STORED_ENERGY_PERCENT,
-                emin = _PUMPED_HYDRO_STORED_ENERGY_PERCENT,
-                emax = cethana.energy_mwh,
-                pmax = cethana.generation_mw,
-                lmax = cethana.pump_mw,
-                fullout = new_reliability[15, 2]/100,
-                mttrfull = new_reliability[15, 4],
-                longitude = ParseISP.PARAMETERS_BY_PUMPED_STORAGE["Cethana"][7],
-                latitude = ParseISP.PARAMETERS_BY_PUMPED_STORAGE["Cethana"][6],
-                n = 1,
-            ),
-        ),
-    )
+    pumped_storage_rows[end, :active] = 0
 
     all_ess = vcat(bess_rows, pumped_storage_rows)
     ess_rows = select(all_ess, Not(:id_ess))
@@ -278,242 +223,15 @@ function normalize_isp2024_storage_rows(
         :asset_key => String.(all_ess.name),
         :source_row => Union{Missing,Int}[missing for _ = 1:nrow(all_ess)],
     )
-    ess_events = _empty_identity_events()
-    for k = 1:nrow(bess_capacity)
-        if bess_capacity[k, Symbol("Project status")] != "Existing"
-            for sc in keys(ParseISP.ISP24_SCENARIO_NAME_BY_ID)
-                commissioning_date =
-                    bess_capacity[k, Symbol("Indicative commissioning date")]
-                push!(
-                    ess_events,
-                    _identity_event(
-                        bess_rows[k, :id_ess],
-                        bess_rows[k, :name],
-                        sc,
-                        DateTime(
-                            Dates.year(commissioning_date),
-                            Dates.month(commissioning_date),
-                            1,
-                            0,
-                            0,
-                            0,
-                        ),
-                        1,
-                        :commissioning,
-                    ),
-                )
-            end
-        end
-    end
-
-    for k = 1:nrow(pumped_storage_rows)
-        if pumped_storage_rows[k, :name] == "Cethana"
-            continue
-        end
-        commissioning_date = pumped_storage[k, Symbol("Commissioning date")]
-        if commissioning_date >= DateTime(2024, 1, 1)
-            for sc in keys(ParseISP.ISP24_SCENARIO_NAME_BY_ID)
-                push!(
-                    ess_events,
-                    _identity_event(
-                        pumped_storage_rows[k, :id_ess],
-                        pumped_storage_rows[k, :name],
-                        sc,
-                        DateTime(
-                            Dates.year(commissioning_date),
-                            Dates.month(commissioning_date),
-                            1,
-                            0,
-                            0,
-                            0,
-                        ),
-                        1,
-                        :commissioning,
-                    ),
-                )
-            end
-        end
-    end
+    ess_events = _build_isp2024_ess_commissioning_events(
+        bess_rows,
+        bess_capacity,
+        pumped_storage_rows,
+        pumped_storage,
+    )
     return (rows = ess_rows, n_events = ess_events)
 end
 
-"""Read the VPP column of the 2024 IASR battery `Storage properties` table. Efficiencies and
-`max_soc` are fractions; `min_soc_percent` stays in percent, the unit of `eini` and `emin`."""
-function _isp2024_vpp_properties(bess_properties::DataFrame)::NamedTuple
-    column = only(
-        filter(name -> startswith(name, "Virtual Power Plants"), names(bess_properties)),
-    )
-    percent(label) = Float64(
-        only(
-            bess_properties[startswith.(String.(bess_properties.Property), label), column],
-        ),
-    )
-    # NOTE: The IASR gives VPPs only an aggregated round-trip efficiency; charge and discharge
-    # each take its square root.
-    efficiency = _storage_symmetric_leg_efficiency(
-        percent("Round trip efficiency (aggregated)") / 100,
-    )
-    return (
-        ch_eff = efficiency,
-        dch_eff = efficiency,
-        max_soc = percent("Allowable max state of charge") / 100,
-        min_soc_percent = percent("Allowable min state of charge"),
-    )
-end
-
-"""Build coordinated-CER storage rows from the 2024 ISP VPP capacity and energy outlooks.
-`emax` is the outlook energy limited to the allowable maximum state of charge."""
-function _build_isp2024_vpp_rows(
-    buses::DataFrame,
-    storage_capacity_outlook::DataFrame,
-    storage_energy_outlook::DataFrame,
-    properties::NamedTuple,
-)
-    sc = collect(keys(ParseISP.ISP24_SCENARIO_ID_BY_NAME))[2]
-    capacity = filter(
-        row ->
-            row.scenario == sc &&
-            row.CDP == "CDP14" &&
-            row[Symbol("storage category")] == "Coordinated CER storage",
-        storage_capacity_outlook,
-    )
-    energy = filter(
-        row ->
-            row.scenario == sc &&
-            row.CDP == "CDP14" &&
-            row.Technology == "Coordinated CER storage",
-        storage_energy_outlook,
-    )
-    power_by_bus = Dict(
-        group.Subregion[1] => first(eachrow(group)) for
-        group in groupby(capacity, :Subregion; sort = false)
-    )
-    energy_by_bus = Dict(
-        group.Subregion[1] => first(eachrow(group)) for
-        group in groupby(energy, :Subregion; sort = false)
-    )
-    row_properties = (
-        charge_efficiency = properties.ch_eff,
-        discharge_efficiency = properties.dch_eff,
-        minimum_state_of_charge = Float64(properties.min_soc_percent) / 100,
-        fullout = _ESS_REDUCED_STORAGE_CONVENTION.fullout,
-        mttrfull_hours = _ESS_REDUCED_STORAGE_CONVENTION.mttrfull_hours,
-    )
-    vpp_rows = NamedTuple[]
-    vpp_class = _ESS_CLASS_CONVENTIONS.vpp
-    for st in keys(ParseISP.COORDINATES_BY_BUS)
-        bus_id = buses[buses[!, :name] .== st, :id_bus][1]
-        data_cap = power_by_bus[st][Symbol("2024-25")]
-        data_ene = energy_by_bus[st][Symbol("2024-25")] * 1000 * properties.max_soc
-        bus = (
-            longitude = ParseISP.COORDINATES_BY_BUS[st][2],
-            latitude = ParseISP.COORDINATES_BY_BUS[st][1],
-        )
-        fields = _storage_ess_row_fields(
-            "VPP_CER_$(st)",
-            row_properties,
-            data_cap,
-            data_cap,
-            data_ene,
-            bus,
-            bus_id;
-            tech = "BESS",
-            type = "SHALLOW",
-            class = vpp_class,
-            investment = false,
-            initial_energy_percent = properties.min_soc_percent,
-        )
-        push!(
-            vpp_rows,
-            merge(
-                (output_order = length(vpp_rows) + 1,),
-                fields,
-                (emin = properties.min_soc_percent, source_row = missing),
-            ),
-        )
-    end
-    return select!(
-        DataFrame(vpp_rows),
-        Not(:emax_nom, :emax_derating_ann, :emax_derating_const),
-    )
-end
-
-function _build_isp2024_vpp_trajectories(
-    probs::DataFrame,
-    storage_capacity_outlook::DataFrame,
-    storage_energy_outlook::DataFrame,
-    max_soc::Real,
-)
-    trajectories = DataFrame(
-        output_order = Int[],
-        asset_key = String[],
-        scenario = Int[],
-        date = DateTime[],
-        pmax = Union{Missing,Float64}[],
-        lmax = Union{Missing,Float64}[],
-        emax = Union{Missing,Float64}[],
-        source_row = Union{Missing,Int}[],
-    )
-    identity_count = length(keys(ParseISP.COORDINATES_BY_BUS))
-    outlooks = Dict{Int,NamedTuple}()
-    for p = 1:nrow(probs)
-        scid = probs[p, :scenario][1]
-        dstart = probs[p, :dstart]
-        yr = Dates.year(dstart)
-        ms = Dates.month(dstart)
-
-        yr = ms < 7 ? yr - 1 : yr
-        power_by_bus, energy_by_bus = get!(outlooks, Int(scid)) do
-            capacity = filter(
-                row ->
-                    row.scenario_id == scid &&
-                    row.CDP == "CDP14" &&
-                    row[Symbol("storage category")] == "Coordinated CER storage",
-                storage_capacity_outlook,
-            )
-            energy = filter(
-                row ->
-                    row.scenario_id == scid &&
-                    row.CDP == "CDP14" &&
-                    row.Technology == "Coordinated CER storage",
-                storage_energy_outlook,
-            )
-            (
-                power = Dict(
-                    group.Subregion[1] => first(eachrow(group)) for
-                    group in groupby(capacity, :Subregion; sort = false)
-                ),
-                energy = Dict(
-                    group.Subregion[1] => first(eachrow(group)) for
-                    group in groupby(energy, :Subregion; sort = false)
-                ),
-            )
-        end
-        financial_year = Symbol("$(yr)-$(string(yr+1)[3:end])")
-        for (st_index, st) in enumerate(keys(ParseISP.COORDINATES_BY_BUS))
-            data_cap = power_by_bus[st][financial_year]
-            data_ene = energy_by_bus[st][financial_year] * 1000 * max_soc
-
-            push!(
-                trajectories,
-                (
-                    output_order = (p - 1) * identity_count + st_index,
-                    asset_key = "VPP_CER_$(st)",
-                    scenario = Int(scid),
-                    date = dstart,
-                    pmax = Float64(data_cap),
-                    lmax = Float64(data_cap),
-                    emax = Float64(data_ene),
-                    source_row = missing,
-                ),
-            )
-        end
-    end
-    return trajectories
-end
-
-
-"""Materialise Additional fixed batteries from IASR identities, nominal power, energy and properties."""
 function build_isp2024_additional_bess_rows(
     capacity,
     mapping,
@@ -570,106 +288,4 @@ function build_isp2024_additional_bess_rows(
         )
     end
     return DataFrame(rows)
-end
-
-function _isp2024_additional_bess_inputs(
-    root,
-    inputs_workbook,
-    storage_sources,
-    seasonal,
-    buses;
-    scenarios,
-    output_order_start,
-)
-    capacity = read_xlsx_with_header(
-        inputs_workbook,
-        source_spec(:maximum_capacity_additional, 2024),
-    )
-    mapping = _isp2024_summary_mapping_table(inputs_workbook, "B372:AB387")
-    rows = build_isp2024_additional_bess_rows(
-        capacity,
-        mapping,
-        storage_sources.bess_properties,
-        storage_sources.new_reliability,
-        seasonal,
-        buses;
-        output_order_start,
-    )
-    models = _isp2024_named_storage_models(root)
-    events = build_isp2024_additional_bess_events(rows, capacity, models, scenarios)
-    return (; rows, events)
-end
-
-function build_isp2024_additional_bess_events(rows, capacity, models, scenarios)
-    events = _empty_identity_events()
-    for row in eachrow(rows)
-        name = String(row.name)
-        key = String(row.asset_key)
-        source = only(filter(:Project => ==(name), capacity))
-        commissioning = DateTime(source[Symbol("Indicative commissioning date")])
-        units = models[key].properties["Units"]
-        retirement = minimum(
-            DateTime(r.date_from) for r in units if r.value == 0 &&
-                r.date_from !== nothing &&
-                DateTime(r.date_from) > commissioning
-        )
-        # NOTE: IASR gives commissioning dates and closure years; fixed PLEXOS Units supply exact retirement dates.
-        for scenario in scenarios
-            push!(
-                events,
-                _identity_event(
-                    nrow(events) + 1,
-                    key,
-                    Int(scenario),
-                    commissioning,
-                    1,
-                    :commissioning,
-                ),
-            )
-            push!(
-                events,
-                _identity_event(
-                    nrow(events) + 1,
-                    key,
-                    Int(scenario),
-                    retirement,
-                    0,
-                    :retirement,
-                ),
-            )
-        end
-    end
-    return events
-end
-
-function _isp2024_ess_seasonal_members(ess, seasonal; source_stations = String[])
-    members =
-        DataFrame(asset_key = String[], member_asset_key = String[], region = String[])
-    for owner in eachrow(ess)
-        source = unique(
-            select(
-                filter(:station => ==(String(owner.name)), seasonal),
-                :asset_key,
-                :region,
-            ),
-        )
-        for row in eachrow(source)
-            push!(
-                members,
-                (String(owner.asset_key), String(row.asset_key), String(row.region)),
-            )
-        end
-    end
-    expected = Set(
-        String(row.asset_key) for row in eachrow(seasonal) if row.source_section ==
-        :seasonal_ratings_existing_committed_and_anticipated_batteries ||
-            String(row.station) in source_stations
-    )
-    missing_members = setdiff(expected, Set(members.member_asset_key))
-    isempty(missing_members) || throw(
-        ArgumentError(
-            "2024 rated ESS members have no output owner: $(sort!(collect(missing_members))).",
-        ),
-    )
-    return members
 end

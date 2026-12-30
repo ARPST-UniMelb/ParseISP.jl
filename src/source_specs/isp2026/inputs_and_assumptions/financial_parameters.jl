@@ -25,6 +25,7 @@ register_source_specs!(
         note_ranges = ["B44:G45", "B49:G51"],
         description = "Financial parameters, Value of Customer Reliability (\$/MWh, real 2025)",
         source_family = :inputs_and_assumptions,
+        consumer = :read_value_of_customer_reliability,
     ),
     _isp2026_xlsx_source(
         id = :financial_parameters_value_of_emissions_reduction,

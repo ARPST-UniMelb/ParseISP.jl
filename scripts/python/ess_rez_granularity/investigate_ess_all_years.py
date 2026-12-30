@@ -851,8 +851,8 @@ display(
 # Start with a 2026-only spatial projection after the fixed stock is built.
 #
 # 1. Add the projection beside `_new_entrant_storage_trajectories_from_reconstruction` in `src/parsers/ParseISP-new-entrant-storage.jl`. Consume its result without changing the stock solver, parent bus, family, duration, MW, MWh, or dates. Allocate by unique-parent subtraction; retain LP bounds as the investigation oracle, not a runtime dependency.
-# 2. Connect it in `src/parsers/ParseISP-2026core.jl`, before `build_isp2026_utility_storage_ess_rows`. Retain the unresolved NNSW parent in `src/parsers/ParseISP-2024core.jl`.
+# 2. Connect it in `src/parsers/ParseISP-2026core-static.jl`, before `build_isp2026_utility_storage_ess_rows`. Retain the unresolved NNSW parent in `src/parsers/ParseISP-2024core.jl`.
 # 3. Define the REZ metadata and stable child-key contract in `src/datamodel/ParseISPdata-infrastructure.jl`, `src/parsers/ParseISP-output-storage.jl`, and `src/parsers/ParseISP-static-id-registry.jl`. Carry explicit child zero states and the parent's named technology into seasonal schedules.
 # 4. Extend the existing storage and static-ID tests. Require the parent, Core, and seasonal conservation checks above to pass before enabling finer output rows.
 #
-# First action: open `src/parsers/ParseISP-2026core.jl` at the fixed-trajectory → ESS-row boundary.
+# First action: open `src/parsers/ParseISP-2026core-static.jl` at the fixed-trajectory → ESS-row boundary.

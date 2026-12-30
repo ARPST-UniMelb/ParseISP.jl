@@ -1,3 +1,7 @@
+populate_generator_static(inventory; kwargs...) = ParseISP.generator_output_dataframe(
+    ParseISP._build_isp2026_generator_static_rows(inventory; kwargs...),
+)
+
 # Two named assets, G2 then G1, with identity and capacity evidence.
 generator_inventory_fixture() = DataFrames.DataFrame(
     Symbol("IASR ID") => ["G2", "G1"],
@@ -97,13 +101,15 @@ function core_retirement_fixture(scenario_id, scenario, CDP, station, leading, r
 end
 
 @testset "2026 source labels project to detailed physical types" begin
-    # Rows mirror 2026 Summary Mapping rows 85, 87, 127, and 166. The pmin, slope,
-    # and inertia columns check that relabelling keeps the 2026 values.
+    # Rows mirror 2026 Summary Mapping rows 85, 87, 127, and 166, plus sized OCGT rows.
+    # The pmin, slope, and inertia columns check that relabelling keeps the 2026 values.
     cases = (
         ("NPS", "CCGT - Steam Turbine", 500.0, 100.0),
         ("TORRB1", "CCGT - Steam Turbine", 200.0, 40.0),
         ("CPSA_ST", "CCGT - Steam Turbine", 57.0, 13.1),
         ("CPSA_GT1", "CCGT - Gas Turbine", 43.7, 20.0),
+        ("OCGT_L", "OCGT (large GT)", 188.0, 60.0),
+        ("OCGT_S", "OCGT (small GT)", 50.0, 0.0),
         ("WHOLE", "CCGT", 100.0, 10.0),
     )
     inventory = vcat(
@@ -120,18 +126,34 @@ end
         Symbol("IASR ID") => inventory[!, Symbol("IASR ID")],
         Symbol("Minimum Stable Limit") => collect(getindex.(cases, 4)),
     )
-    result = ParseISP.populate_isp2026_generator_static(
+    result = populate_generator_static(
         inventory;
         identity_catalogue = generator_catalogue_fixture(inventory),
         operation,
     )
     expected = DataFrame(
-        alias = ["CPSA_GT1", "CPSA_ST", "NPS", "TORRB1", "WHOLE"],
-        fuel_backup = [String[], String[], ["Liquid Fuel"], String[], String[]],
-        tech = ["GT", "ST", "ST", "ST", "CCGT"],
-        type = ["CCGT-GT", "CCGT-ST", "GPST", "GPST", "CCGT"],
-        pmin = [20.0, 13.1, 100.0, 40.0, 10.0],
-        slope = 0.4,
+        alias = ["CPSA_GT1", "CPSA_ST", "NPS", "OCGT_L", "OCGT_S", "TORRB1", "WHOLE"],
+        fuel_backup = [
+            String[],
+            String[],
+            ["Liquid Fuel"],
+            String[],
+            String[],
+            String[],
+            String[],
+        ],
+        tech = ["GT", "ST", "ST", "OCGT", "OCGT", "ST", "CCGT"],
+        type = [
+            "CCGT-GT",
+            "CCGT-ST",
+            "GPST",
+            "OCGT (large GT)",
+            "OCGT (small GT)",
+            "GPST",
+            "CCGT",
+        ],
+        pmin = [20.0, 13.1, 100.0, 60.0, 16.5, 40.0, 10.0],
+        slope = [0.4, 0.4, 0.4, 0.6, 0.6, 0.4, 0.4],
         inertia = 4.0,
     )
     @test select(result, names(expected)) == expected
@@ -146,12 +168,8 @@ end
         Symbol("Scope 1 emissions intensity (kg/MWh as-gen)") => [900, 500],
         :source_row => [9, 10],
     )
-    result = ParseISP.populate_isp2026_generator_static(
-        inventory;
-        identity_catalogue,
-        emissions,
-        economics...,
-    )
+    result =
+        populate_generator_static(inventory; identity_catalogue, emissions, economics...)
     @test result.alias == ["G1", "G2"]
     @test result.capacity == result.pmax == [110.0, 220.0]
     @test result.co2 == [900.0, 500.0]
@@ -165,7 +183,7 @@ end
     legacy_labels = copy(inventory)
     legacy_labels[1, Symbol("Fuel Type")] = "Liquid Fuel"
     legacy_labels[2, Symbol("Fuel Type")] = "Black Coal"
-    legacy_label_result = ParseISP.populate_isp2026_generator_static(
+    legacy_label_result = populate_generator_static(
         legacy_labels;
         identity_catalogue = generator_catalogue_fixture(legacy_labels),
         emissions,
@@ -198,7 +216,7 @@ end
         Symbol("2025-26") => [0.25, 0.005, 0.5, 3, 1],
         :source_row => collect(80:84),
     )
-    joined = ParseISP.populate_isp2026_generator_static(
+    joined = populate_generator_static(
         inventory;
         identity_catalogue,
         emissions,
@@ -212,7 +230,7 @@ end
     @test joined.partialout == [0.005, 0.005]
     @test joined.forate == [0.7475, 0.7475]
 
-    with_mut = ParseISP.populate_isp2026_generator_static(
+    with_mut = populate_generator_static(
         inventory;
         identity_catalogue,
         emissions,
@@ -220,20 +238,17 @@ end
     )
     @test with_mut.down_time == with_mut.up_time == [6.0, 0.0]
 
-    ess_owned = ParseISP.populate_isp2026_generator_static(
-        inventory;
-        identity_catalogue,
-        ess_iasr_ids = ["G2"],
-    )
+    ess_owned =
+        populate_generator_static(inventory; identity_catalogue, ess_iasr_ids = ["G2"])
     @test ess_owned.alias == ["G1"]
 
     # Duplicate inventory IDs and orphan source properties must fail rather than duplicate
     # a Generator or silently drop source evidence.
-    @test_throws ArgumentError ParseISP.populate_isp2026_generator_static(
+    @test_throws ArgumentError populate_generator_static(
         vcat(inventory, inventory[1:1, :]);
         identity_catalogue,
     )
-    @test_throws ArgumentError ParseISP.populate_isp2026_generator_static(
+    @test_throws ArgumentError populate_generator_static(
         inventory;
         identity_catalogue,
         emissions = DataFrames.DataFrame(
@@ -263,10 +278,7 @@ end
         source_row = 823,
     )
 
-    result = ParseISP.populate_isp2026_generator_static(
-        inventory;
-        identity_catalogue = catalogue,
-    )
+    result = populate_generator_static(inventory; identity_catalogue = catalogue)
     @test result.name == ["Canonical Station"]
     @test result.pmax == [123.0]
     @test result.investment == [false]
@@ -275,7 +287,7 @@ end
 @testset "2026 ISP Generator economics come from source-native sheets" begin
     inventory = g1_inventory()
     economics = generator_economics_fixture()
-    result = ParseISP.populate_isp2026_generator_static(
+    result = populate_generator_static(
         inventory;
         identity_catalogue = generator_catalogue_fixture(inventory),
         economics...,
@@ -484,7 +496,7 @@ end
 
     mktempdir() do root
         ParseISP._ensure_isp2026_retirements_aux(root; reader = _ -> normalised)
-        cached = ParseISP.read_core_outlook_aux(root, 2026, :retirements)
+        cached = ParseISP.read_core_outlook_aux(root, ISP26(), :retirements)
         @test isequal(cached, normalised)
 
     end

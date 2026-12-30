@@ -159,6 +159,78 @@ end
     )
 end
 
+@testset "2024 Project EnergyConnect binds by bus name and requires both endpoints" begin
+    preseeded_buses = DataFrame(
+        name = ["CQ", "NQ", "OTHER_A", "OTHER_B", "SNSW", "CSA"],
+        id_bus = [1, 2, 8, 11, 20, 21],
+    )
+    network =
+        ParseISP.normalize_isp2024_line_inputs(_isp2024_line_test_raw(), preseeded_buses)
+    pec = only(eachrow(network.rows[network.rows.line_key .== "Project EnergyConnect", :]))
+    @test (pec.bus_from, pec.bus_to) == ("SNSW", "CSA")
+
+    for missing_bus in ("SNSW", "CSA")
+        incomplete_buses = filter(:name => !=(missing_bus), preseeded_buses)
+        @test_throws ArgumentError ParseISP.normalize_isp2024_line_inputs(
+            _isp2024_line_test_raw(),
+            incomplete_buses,
+        )
+    end
+end
+
+@testset "2024 ISP line capability preserves decimals and rejects missing or NA cells" begin
+    raw = _isp2024_line_test_raw()
+    raw.capability[2, :rev_summer] = "1100.5"
+    network = _isp2024_line_test_network(raw)
+    cq = network.capacity_states[network.capacity_states.line_key .== "CQ->NQ", :]
+    @test cq.rvcap_mw == [900.0, 1100.5, 1300.0]
+
+    for bad_value in (missing, "NA")
+        bad_raw = _isp2024_line_test_raw()
+        bad_raw.capability[!, :rev_summer] = Any["Reverse summer", bad_value]
+        @test_throws ArgumentError _isp2024_line_test_network(bad_raw)
+    end
+end
+
+@testset "2024 ISP QNI outage rate maps only to inter-regional QNI North" begin
+    base = _isp2024_line_test_raw()
+    paths = ["CQ-NQ", "CQ-GG", "SQ-CQ", "NNSW-SQ", "NNSW-SQ", "CNSW-NNSW"]
+    n = length(paths)
+    raw = merge(
+        base,
+        (
+            capability = DataFrame(
+                flow_path = ["Flow path"; paths],
+                fwd_peak = ["Forward peak"; fill("1000", n)],
+                fwd_summer = ["Forward summer"; fill("1000", n)],
+                fwd_winter = ["Forward winter"; fill("1000", n)],
+                rev_peak = ["Reverse peak"; fill("1000", n)],
+                rev_summer = ["Reverse summer"; fill("1000", n)],
+                rev_winter = ["Reverse winter"; fill("1000", n)],
+            ),
+            circuit_counts = (
+                counts = Dict(
+                    k => (n_tl = 1, n_cir = 1) for k in (
+                        "CQ->NQ",
+                        "CQ->GG",
+                        "SQ->CQ",
+                        "QNI North",
+                        "Terranora",
+                        "QNI South",
+                        "Project EnergyConnect",
+                    )
+                ),
+                post = base.circuit_counts.post,
+            ),
+        ),
+    )
+    rows = _isp2024_line_test_network(raw).rows
+    qni_north = only(eachrow(rows[rows.line_key .== "QNI North", :]))
+    qni_south = only(eachrow(rows[rows.line_key .== "QNI South", :]))
+    @test (qni_north.fullout, qni_north.mttrfull_hours) == (0.4, 40.0)
+    @test (qni_south.fullout, qni_south.mttrfull_hours) == (0.0, 1.0)
+end
+
 @testset "2024 ISP Lines follow each direction's regional Timeslice state" begin
     line_network = _isp2024_line_test_network()
     network = merge(
@@ -191,11 +263,11 @@ end
         state = [:peak, :summer, :winter],
     )
     resolver = ParseISP.line_capacity_resolver(network, timeslice, ParseISP.AREA_BY_BUS)
-    events = ParseISP._isp2024_line_capacity_events(
-        network,
+    events = ParseISP._window_line_events(
+        ISP24(),
+        (static_tables = (; network),),
         [2],
-        DateTime(2030, 1, 1),
-        DateTime(2030, 6, 30),
+        (dstart = DateTime(2030, 1, 1), dend = DateTime(2030, 6, 30)),
         resolver,
     )
 
@@ -216,11 +288,11 @@ end
     @test pec.rvcap_mw == [800.0]
     @test (pec.n_tl, pec.n_cir) == ([1], [2])
     # Project EnergyConnect has no lines in service before its first stage.
-    staged = ParseISP._isp2024_line_capacity_events(
-        network,
+    staged = ParseISP._window_line_events(
+        ISP24(),
+        (static_tables = (; network),),
         [2],
-        DateTime(2024, 11, 1),
-        DateTime(2024, 12, 31),
+        (dstart = DateTime(2024, 11, 1), dend = DateTime(2024, 12, 31)),
         resolver,
     )
     staged = staged[staged.line_key .== "Project EnergyConnect", :]
@@ -379,8 +451,13 @@ end
                 [1700.0],
             ),
         )
-            schedule =
-                ParseISP._isp2024_line_capacity_events(network, [2], dstart, dend, resolver)
+            schedule = ParseISP._window_line_events(
+                ISP24(),
+                (static_tables = (; network),),
+                [2],
+                (; dstart, dend),
+                resolver,
+            )
             qni = schedule[schedule.line_key .== "QNI", :]
             @test (qni.date, qni.fwcap_mw, qni.rvcap_mw) == (dates, forward, reverse)
             north = schedule[schedule.line_key .== "NORTH", :]

@@ -6,14 +6,15 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Hydrogen monthly profiles`. Projections of monthly profiles of export/commodities hydrogen demand.
+The `Hydrogen monthly profiles` worksheet gives the share of annual hydrogen consumption in each month, for exports and green commodities.
+The profiles do not apply to domestic hydrogen, which AEMO assumes is not seasonal (`Hydrogen monthly profiles!B4`).
 
 
 ## How it is read
 
 ### NEM monthly hydrogen consumption profiles (%)
 
-Table set ranges: title `Hydrogen monthly profiles!B2:AG2`; notes `Hydrogen monthly profiles!B3:AG6`; table `Hydrogen monthly profiles!B8:AG44`.
+The table is in `Hydrogen monthly profiles!B8:AG44`, its title is in `B2:AG2`, and its notes are in `B3:AG6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -49,6 +50,10 @@ NEM monthly hydrogen consumption profiles (%): 36 rows × 32 columns [Hydrogen m
 | September | Slower Growth | 0.0833 | 0.0833 | 0.0833 | 0.0833 | 0.0834 | 0.0834 | 0.0835 | 0.0834 | 0.0834 | 0.0835 | 0.0835 | 0.0837 | 0.084 | 0.0841 | 0.0839 | 0.084 | 0.0841 | 0.0839 | 0.0839 | 0.0843 | 0.0843 | 0.0843 | 0.0843 | 0.0843 | 0.0843 | 0.0843 | 0.0843 | 0.0843 | 0.0843 | 0.0843 |
 | October | Slower Growth | 0.0833 | 0.0833 | 0.0833 | 0.0834 | 0.0834 | 0.0835 | 0.0836 | 0.0836 | 0.0836 | 0.0835 | 0.0835 | 0.0839 | 0.0847 | 0.085 | 0.0848 | 0.085 | 0.0853 | 0.0848 | 0.0848 | 0.0855 | 0.0855 | 0.0855 | 0.0855 | 0.0855 | 0.0855 | 0.0855 | 0.0855 | 0.0855 | 0.0855 | 0.0855 |
 
+
+## How ParseISP uses it
+
+ParseISP uses these monthly shares to divide annual green-commodities hydrogen demand across calendar months in `Electrolyser_energy_sched` ([Monthly hydrogen energy](../../../../../editions/output-data-model.md#Monthly-hydrogen-energy)).
 
 ## Where to go next
 

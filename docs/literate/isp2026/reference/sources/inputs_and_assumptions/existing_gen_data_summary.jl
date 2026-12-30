@@ -3,7 +3,14 @@
 #
 # ## What this is
 #
-# `Existing Gen Data Summary`. Summary (calculated) of the generator technical data.
+# The `Existing Gen Data Summary` worksheet summarises the location, technical data, and operating costs of each existing and planned generation and storage unit, calculated from other worksheets.
+# The fuel price and the short-run marginal cost (`SRMC`) are for Step Change in FY2025–26, but the emissions are for Accelerated Transition in FY2025–26.
+# The summer peak rating is for FY2025–26, the summer typical rating for FY2032–33, and the winter rating for 2033.
+# The units of Eraring, for example, have 660 MW in the first and 0 MW in the other two, because they close in 2029.
+# The outage rates and the derating factor are fractions although the headers say `%`.
+# For `Dubbo GT` and 58 batteries, `not found` in the repair times and the derating factor is an error of the worksheet.
+# [`Generator Reliability Settings`](generator-reliability-settings.md) gives these values for `Dubbo GT` in its rows for gas and liquid fuel, and the full-outage repair time for the batteries.
+# The heat rate is for each MWh generated, as in [`Heat rates`](heat-rates.md), although its header says sent out (`s.o.`).
 # [Existing generation and storage](../../../../shared/source-material/existing-generation-and-storage.md) explains the subject and how ParseISP uses it.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
@@ -21,9 +28,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Existing generation data summary
 #
-# Summarises technical data for existing, committed, anticipated, and additional generators.
-#
-# Table set ranges: title `Existing Gen Data Summary!B3:AT3`; notes `Existing Gen Data Summary!B4:AT7`; table `Existing Gen Data Summary!B10:AT738`.
+# The table is in `Existing Gen Data Summary!B10:AT738`, its title is in `B3:AT3`, and its notes are in `B4:AT7`.
 
 
 existing_gen_data_summary_existing_generation_data_summary = parse_table_set(
@@ -38,9 +43,7 @@ show_table(existing_gen_data_summary_existing_generation_data_summary)
 
 # ## How ParseISP uses it
 #
-# The build does not read this table. ParseISP reads each value from the sheet that this
-# summary looks it up from. `read_isp2026_existing_generator_summary` reads the table for
-# inspection.
+# ParseISP takes the values of existing and planned units from the original worksheets, such as `Generator.hrate` from [`Heat rates`](heat-rates.md), `Generator.cfuel` from [`Fuel Price Summary`](fuel-price-summary.md), and `Generator.fullout` from [`Generator Reliability Settings`](generator-reliability-settings.md).
 
 # ## Where to go next
 #

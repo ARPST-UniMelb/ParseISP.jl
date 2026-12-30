@@ -6,8 +6,12 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-The `PVNSG` sheet gives the capacity and generation forecast for PV non-scheduled generation (PVNSG), the distributed PV systems larger than rooftop PV.
-[Rooftop PV in the Generator tables](../../../tutorials/rooftop-pv-generators.md) shows that ParseISP's `RTPV_<subregion>` generators cover rooftop PV and PVNSG together.
+The `PVNSG` worksheet gives the capacity and annual generation of PV non-scheduled generation (PVNSG), the distributed PV systems between 100 kW and 30 MW.
+The [`Rooftop PV`](rooftop-pv.md) worksheet gives the smaller systems, and ParseISP's `RTPV_<subregion>` generators cover both ([Rooftop PV in the Generator tables](../../../tutorials/rooftop-pv-generators.md)).
+The capacity is at 30 June, the end of the financial year, and the energy is the generation of the whole year (`PVNSG!B5`).
+Using the capacity on 30 June to calculate the annual capacity factor therefore understates it when capacity grows during the year.
+The capacity is degraded (`PVNSG!B12`), so it already includes the loss of output as panels age, and reducing it again counts the ageing twice.
+The `WEM` rows are for Western Australia, which is not in the NEM.
 [Demand and distributed resources](../../../../shared/source-material/demand-and-distributed-resources.md) explains the subject and how ParseISP uses it.
 
 
@@ -15,7 +19,7 @@ The `PVNSG` sheet gives the capacity and generation forecast for PV non-schedule
 
 ### Consultant forecast mapping
 
-Table set ranges: title `PVNSG!B8:E8`; notes `PVNSG!B3:B3`; table `PVNSG!B9:E10`.
+The table is in `PVNSG!B9:E10`, its title is in `B8:E8`, and its notes are in `B3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -43,9 +47,9 @@ Consultant forecast mapping: 1 rows × 4 columns [PVNSG!B9:E10]
 | Consultant's scenario name | CSIRO | GEM | GEM |
 
 
-### capacity (MW degraded)
+### PVNSG capacity (MW degraded)
 
-Table set ranges: title `PVNSG!B12:AH12`; notes `PVNSG!R2:S2`, `PVNSG!B3:B5`, `PVNSG!B13:AH13`; table `PVNSG!B15:AH63`.
+The table is in `PVNSG!B15:AH63`, its title is in `B12:AH12`, and its notes are in `R2:S2`, `B3:B5`, and `B13:AH13`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -54,7 +58,7 @@ Table set ranges: title `PVNSG!B12:AH12`; notes `PVNSG!R2:S2`, `PVNSG!B3:B5`, `P
 ````julia
 pvnsg_pvnsg_capacity = parse_table_set(
     "PVNSG",
-    "capacity (MW degraded)";
+    "PVNSG capacity (MW degraded)";
     title_range = "B12:AH12",
     note_ranges = ["R2:S2", "B3:B5", "B13:AH13"],
     table_range = "B15:AH63",
@@ -66,7 +70,7 @@ show_table(pvnsg_pvnsg_capacity)
 </details>
 ```
 
-capacity (MW degraded): 48 rows × 33 columns [PVNSG!B15:AH63] (showing first 10 of 48 rows)
+PVNSG capacity (MW degraded): 48 rows × 33 columns [PVNSG!B15:AH63] (showing first 10 of 48 rows)
 
 | Subregion | Region | Scenario | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 | 2054-55 |
 |:--|:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -82,9 +86,9 @@ capacity (MW degraded): 48 rows × 33 columns [PVNSG!B15:AH63] (showing first 10
 | NSA | SA | Slower Growth | 37.5642 | 38.9509 | 40.5684 | 42.7111 | 44.4145 | 48.7013 | 50.8305 | 55.389 | 57.4514 | 61.9435 | 63.9403 | 68.3675 | 70.3001 | 74.6638 | 76.5335 | 80.8347 | 82.6426 | 86.883 | 88.6304 | 92.8107 | 94.4989 | 98.6206 | 100.2507 | 104.3148 | 105.888 | 109.8955 | 111.413 | 115.3654 | 116.8281 | 120.7266 |
 
 
-### energy (GWh)
+### PVNSG energy (GWh)
 
-Table set ranges: title `PVNSG!B65:AH65`; notes `PVNSG!R2:S2`, `PVNSG!B3:B5`, `PVNSG!B66:AH66`; table `PVNSG!B68:AH116`.
+The table is in `PVNSG!B68:AH116`, its title is in `B65:AH65`, and its notes are in `R2:S2`, `B3:B5`, and `B66:AH66`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -93,7 +97,7 @@ Table set ranges: title `PVNSG!B65:AH65`; notes `PVNSG!R2:S2`, `PVNSG!B3:B5`, `P
 ````julia
 pvnsg_pvnsg_energy = parse_table_set(
     "PVNSG",
-    "energy (GWh)";
+    "PVNSG energy (GWh)";
     title_range = "B65:AH65",
     note_ranges = ["R2:S2", "B3:B5", "B66:AH66"],
     table_range = "B68:AH116",
@@ -105,7 +109,7 @@ show_table(pvnsg_pvnsg_energy)
 </details>
 ```
 
-energy (GWh): 48 rows × 33 columns [PVNSG!B68:AH116] (showing first 10 of 48 rows)
+PVNSG energy (GWh): 48 rows × 33 columns [PVNSG!B68:AH116] (showing first 10 of 48 rows)
 
 | Subregion | Region | Scenario | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 | 2054-55 |
 |:--|:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|

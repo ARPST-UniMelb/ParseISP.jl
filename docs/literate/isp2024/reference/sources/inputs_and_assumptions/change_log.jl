@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Change Log`. Records changes made across workbook releases.
+# The `Change Log` worksheet lists what AEMO changed in each version of the workbook since February 2019.
+# The version number is only in the first row of its changes, and version 6, for the final 2024 ISP, starts in `Change Log!B424`.
+# An entry can be out of date, because a later version can change the same values again.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -20,7 +22,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Version history
 #
-# Table set ranges: title `Change Log!B2:D2`; notes none; table `Change Log!B3:D442`.
+# The table is in `Change Log!B3:D442`, and its title is in `B2:D2`.
 
 change_log_version_history = parse_table_set(
     "Change Log",

@@ -6,90 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Sub-regional demand allocation`. Regional --> Sub-regional demand allocations — Aggregated BEV and PHEV (Energy, % of regional allocation) by subregion, scenario and financial year.
+The `Sub-regional demand allocation` worksheet gives the share of each region's rooftop PV, PV non-scheduled generation (PVNSG), electric vehicles, and small-scale batteries that is in each subregion.
+The shares are fractions although the titles say `%`, so 0.16 is 16%.
+The `NSW`, `QLD`, and `SA` rows are the total of the region, and the shares of the subregions below them add up to 1.
+The shares do not apply to the rest of the demand, which AEMO divides between the subregions with other methods ([2023 ISP Methodology, pp. 14–16](../../../../../../../data/ISP24/pisp-reports/2023-isp-methodology.pdf#page=14); `Sub-regional demand allocation!B6`).
 
 
 ## How it is read
 
-### Overview
-
-Text source ranges: title `Sub-regional demand allocation!B2:B2`; notes `Sub-regional demand allocation!B3:B10`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-sub_regional_demand_allocation_overview_title =
-    read_source_range("Sub-regional demand allocation", "B2:B2");
-sub_regional_demand_allocation_overview_notes = [
-    read_source_range("Sub-regional demand allocation", cell_range) for
-    cell_range in ["B3:B10"]
-];
-````
-
-```@raw html
-</details>
-```
-
-### Network representation link
-
-Source block: role `navigation`; range `Sub-regional demand allocation!E4:E4`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-sub_regional_demand_allocation_network_representation_link =
-    read_source_range("Sub-regional demand allocation", "E4:E4");
-````
-
-```@raw html
-</details>
-```
-
-### Layout artifacts
-
-Source block: role `helper`; range `Sub-regional demand allocation!AI1:AI12`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-sub_regional_demand_allocation_layout_artifacts =
-    read_source_range("Sub-regional demand allocation", "AI1:AI12");
-````
-
-```@raw html
-</details>
-```
-
-### Rooftop pv allocation
-
-Text source ranges: title `Sub-regional demand allocation!B13:B13`; notes `Sub-regional demand allocation!B14:B14`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-sub_regional_demand_allocation_rooftop_pv_allocation_title =
-    read_source_range("Sub-regional demand allocation", "B13:B13");
-sub_regional_demand_allocation_rooftop_pv_allocation_notes = [
-    read_source_range("Sub-regional demand allocation", cell_range) for
-    cell_range in ["B14:B14"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Rooftop PV (Capacity, % of regional allocation) — Progressive Change
 
-Table set ranges: title `Sub-regional demand allocation!B16:B16`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B13:B14`; table `Sub-regional demand allocation!B17:AG32`.
+The table is in `Sub-regional demand allocation!B17:AG32`, its title is in `B16`, and its notes are in `B3` and `B13:B14`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -128,7 +55,7 @@ Rooftop PV (Capacity, % of regional allocation) — Progressive Change: 15 rows 
 
 ### Rooftop PV (Capacity, % of regional allocation) — Step Change
 
-Table set ranges: title `Sub-regional demand allocation!B34:B34`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B13:B14`; table `Sub-regional demand allocation!B35:AG50`.
+The table is in `Sub-regional demand allocation!B35:AG50`, its title is in `B34`, and its notes are in `B3` and `B13:B14`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -167,7 +94,7 @@ Rooftop PV (Capacity, % of regional allocation) — Step Change: 15 rows × 32 c
 
 ### Rooftop PV (Capacity, % of regional allocation) — Green Energy Exports
 
-Table set ranges: title `Sub-regional demand allocation!B52:B52`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B13:B14`; table `Sub-regional demand allocation!B53:AG68`.
+The table is in `Sub-regional demand allocation!B53:AG68`, its title is in `B52`, and its notes are in `B3` and `B13:B14`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -204,30 +131,9 @@ Rooftop PV (Capacity, % of regional allocation) — Green Energy Exports: 15 row
 | Southern QLD (SQ) | 0.7613 | 0.7602 | 0.7597 | 0.7594 | 0.7596 | 0.7598 | 0.7602 | 0.7606 | 0.7609 | 0.7614 | 0.7618 | 0.7621 | 0.7623 | 0.7624 | 0.7624 | 0.7624 | 0.7623 | 0.7623 | 0.7622 | 0.762 | 0.7619 | 0.7618 | 0.7617 | 0.7616 | 0.7615 | 0.7613 | 0.7611 | 0.7609 | 0.7606 | 0.7604 | 0.7602 |
 
 
-### PVNSG (Capacity, % of regional allocation)
-
-Text source ranges: title `Sub-regional demand allocation!B70:B70`; notes `Sub-regional demand allocation!B71:B71`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-sub_regional_demand_allocation_text_01_title =
-    read_source_range("Sub-regional demand allocation", "B70:B70");
-sub_regional_demand_allocation_text_01_notes = [
-    read_source_range("Sub-regional demand allocation", cell_range) for
-    cell_range in ["B71:B71"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### PVNSG (Capacity, % of regional allocation) — Progressive Change
 
-Table set ranges: title `Sub-regional demand allocation!B73:B73`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B70:B71`; table `Sub-regional demand allocation!B74:AG89`.
+The table is in `Sub-regional demand allocation!B74:AG89`, its title is in `B73`, and its notes are in `B3` and `B70:B71`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -266,7 +172,7 @@ PVNSG (Capacity, % of regional allocation) — Progressive Change: 15 rows × 32
 
 ### PVNSG (Capacity, % of regional allocation) — Step Change
 
-Table set ranges: title `Sub-regional demand allocation!B91:B91`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B70:B71`; table `Sub-regional demand allocation!B92:AG107`.
+The table is in `Sub-regional demand allocation!B92:AG107`, its title is in `B91`, and its notes are in `B3` and `B70:B71`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -305,7 +211,7 @@ PVNSG (Capacity, % of regional allocation) — Step Change: 15 rows × 32 column
 
 ### PVNSG (Capacity, % of regional allocation) — Green Energy Exports
 
-Table set ranges: title `Sub-regional demand allocation!B109:B109`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B70:B71`; table `Sub-regional demand allocation!B110:AG125`.
+The table is in `Sub-regional demand allocation!B110:AG125`, its title is in `B109`, and its notes are in `B3` and `B70:B71`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -342,30 +248,9 @@ PVNSG (Capacity, % of regional allocation) — Green Energy Exports: 15 rows × 
 | Southern QLD (SQ) | 0.6603 | 0.6693 | 0.6741 | 0.691 | 0.6934 | 0.6478 | 0.6342 | 0.6271 | 0.6333 | 0.6412 | 0.644 | 0.6162 | 0.6265 | 0.6338 | 0.6093 | 0.618 | 0.6207 | 0.6198 | 0.616 | 0.6044 | 0.611 | 0.6115 | 0.6022 | 0.6089 | 0.6083 | 0.6033 | 0.6083 | 0.6044 | 0.6034 | 0.6086 | 0.6137 |
 
 
-### Aggregated BEV and PHEV (Energy, % of regional allocation)
+### Aggregated BEV and PHEV (Energy, % of regional allocation) — Progressive Change
 
-Text source ranges: title `Sub-regional demand allocation!B127:B127`; notes `Sub-regional demand allocation!B128:B128`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-sub_regional_demand_allocation_text_02_title =
-    read_source_range("Sub-regional demand allocation", "B127:B127");
-sub_regional_demand_allocation_text_02_notes = [
-    read_source_range("Sub-regional demand allocation", cell_range) for
-    cell_range in ["B128:B128"]
-];
-````
-
-```@raw html
-</details>
-```
-
-### Progressive Change
-
-Table set ranges: title `Sub-regional demand allocation!B130:B130`; notes none; table `Sub-regional demand allocation!B131:AG146`.
+The table is in `Sub-regional demand allocation!B131:AG146`, and its title is in `B130`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -374,7 +259,7 @@ Table set ranges: title `Sub-regional demand allocation!B130:B130`; notes none; 
 ````julia
 sub_regional_demand_allocation_table_08 = parse_table_set(
     "Sub-regional demand allocation",
-    "Progressive Change";
+    "Aggregated BEV and PHEV (Energy, % of regional allocation) — Progressive Change";
     title_range = "B130:B130",
     note_ranges = String[],
     table_range = "B131:AG146",
@@ -386,7 +271,7 @@ show_table(sub_regional_demand_allocation_table_08)
 </details>
 ```
 
-Progressive Change: 15 rows × 32 columns [Sub-regional demand allocation!B131:AG146] (showing first 10 of 15 rows)
+Aggregated BEV and PHEV (Energy, % of regional allocation) — Progressive Change: 15 rows × 32 columns [Sub-regional demand allocation!B131:AG146] (showing first 10 of 15 rows)
 
 | Value 1 | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -402,9 +287,9 @@ Progressive Change: 15 rows × 32 columns [Sub-regional demand allocation!B131:A
 | Southern QLD (SQ) | 0.938 | 0.8738 | 0.8237 | 0.8039 | 0.7928 | 0.7859 | 0.7814 | 0.7783 | 0.7761 | 0.7745 | 0.7733 | 0.7725 | 0.7718 | 0.7713 | 0.7708 | 0.7705 | 0.7702 | 0.77 | 0.7698 | 0.7696 | 0.7695 | 0.7691 | 0.769 | 0.7689 | 0.7689 | 0.7688 | 0.7688 | 0.7687 | 0.7687 | 0.7687 | 0.7686 |
 
 
-### Step Change
+### Aggregated BEV and PHEV (Energy, % of regional allocation) — Step Change
 
-Table set ranges: title `Sub-regional demand allocation!B148:B148`; notes none; table `Sub-regional demand allocation!B149:AG164`.
+The table is in `Sub-regional demand allocation!B149:AG164`, and its title is in `B148`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -413,7 +298,7 @@ Table set ranges: title `Sub-regional demand allocation!B148:B148`; notes none; 
 ````julia
 sub_regional_demand_allocation_table_09 = parse_table_set(
     "Sub-regional demand allocation",
-    "Step Change";
+    "Aggregated BEV and PHEV (Energy, % of regional allocation) — Step Change";
     title_range = "B148:B148",
     note_ranges = String[],
     table_range = "B149:AG164",
@@ -425,7 +310,7 @@ show_table(sub_regional_demand_allocation_table_09)
 </details>
 ```
 
-Step Change: 15 rows × 32 columns [Sub-regional demand allocation!B149:AG164] (showing first 10 of 15 rows)
+Aggregated BEV and PHEV (Energy, % of regional allocation) — Step Change: 15 rows × 32 columns [Sub-regional demand allocation!B149:AG164] (showing first 10 of 15 rows)
 
 | Value 1 | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -441,9 +326,9 @@ Step Change: 15 rows × 32 columns [Sub-regional demand allocation!B149:AG164] (
 | Southern QLD (SQ) | 0.9294 | 0.8491 | 0.8015 | 0.7879 | 0.7812 | 0.7773 | 0.7748 | 0.7733 | 0.7723 | 0.7721 | 0.7719 | 0.7718 | 0.7718 | 0.7717 | 0.7717 | 0.7716 | 0.7716 | 0.7716 | 0.7716 | 0.7716 | 0.7716 | 0.7715 | 0.7715 | 0.7715 | 0.7716 | 0.7716 | 0.7716 | 0.7715 | 0.7714 | 0.7713 | 0.7713 |
 
 
-### Green Energy Exports
+### Aggregated BEV and PHEV (Energy, % of regional allocation) — Green Energy Exports
 
-Table set ranges: title `Sub-regional demand allocation!B166:B166`; notes none; table `Sub-regional demand allocation!B167:AG182`.
+The table is in `Sub-regional demand allocation!B167:AG182`, and its title is in `B166`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -452,7 +337,7 @@ Table set ranges: title `Sub-regional demand allocation!B166:B166`; notes none; 
 ````julia
 sub_regional_demand_allocation_table_10 = parse_table_set(
     "Sub-regional demand allocation",
-    "Green Energy Exports";
+    "Aggregated BEV and PHEV (Energy, % of regional allocation) — Green Energy Exports";
     title_range = "B166:B166",
     note_ranges = String[],
     table_range = "B167:AG182",
@@ -464,7 +349,7 @@ show_table(sub_regional_demand_allocation_table_10)
 </details>
 ```
 
-Green Energy Exports: 15 rows × 32 columns [Sub-regional demand allocation!B167:AG182] (showing first 10 of 15 rows)
+Aggregated BEV and PHEV (Energy, % of regional allocation) — Green Energy Exports: 15 rows × 32 columns [Sub-regional demand allocation!B167:AG182] (showing first 10 of 15 rows)
 
 | Value 1 | 2023-24 | 2024-25 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -480,30 +365,9 @@ Green Energy Exports: 15 rows × 32 columns [Sub-regional demand allocation!B167
 | Southern QLD (SQ) | 0.855 | 0.8067 | 0.7904 | 0.7829 | 0.7786 | 0.7759 | 0.7741 | 0.7735 | 0.773 | 0.7726 | 0.7723 | 0.772 | 0.7718 | 0.7717 | 0.7716 | 0.7715 | 0.7714 | 0.7714 | 0.7714 | 0.7713 | 0.7713 | 0.7712 | 0.7711 | 0.771 | 0.7708 | 0.7707 | 0.7706 | 0.7704 | 0.7703 | 0.7701 | 0.77 |
 
 
-### FCEV (Uptake, % of regional allocation)
-
-Text source ranges: title `Sub-regional demand allocation!B184:B184`; notes `Sub-regional demand allocation!B185:B185`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-sub_regional_demand_allocation_text_03_title =
-    read_source_range("Sub-regional demand allocation", "B184:B184");
-sub_regional_demand_allocation_text_03_notes = [
-    read_source_range("Sub-regional demand allocation", cell_range) for
-    cell_range in ["B185:B185"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### FCEV (Uptake, % of regional allocation) — Progressive Change
 
-Table set ranges: title `Sub-regional demand allocation!B187:B187`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B184:B185`; table `Sub-regional demand allocation!B188:AG203`.
+The table is in `Sub-regional demand allocation!B188:AG203`, its title is in `B187`, and its notes are in `B3` and `B184:B185`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -542,7 +406,7 @@ FCEV (Uptake, % of regional allocation) — Progressive Change: 15 rows × 32 co
 
 ### FCEV (Uptake, % of regional allocation) — Step Change
 
-Table set ranges: title `Sub-regional demand allocation!B205:B205`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B184:B185`; table `Sub-regional demand allocation!B206:AG221`.
+The table is in `Sub-regional demand allocation!B206:AG221`, its title is in `B205`, and its notes are in `B3` and `B184:B185`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -581,7 +445,7 @@ FCEV (Uptake, % of regional allocation) — Step Change: 15 rows × 32 columns [
 
 ### FCEV (Uptake, % of regional allocation) — Green Energy Exports
 
-Table set ranges: title `Sub-regional demand allocation!B223:B223`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B184:B185`; table `Sub-regional demand allocation!B224:AG239`.
+The table is in `Sub-regional demand allocation!B224:AG239`, its title is in `B223`, and its notes are in `B3` and `B184:B185`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -618,30 +482,9 @@ FCEV (Uptake, % of regional allocation) — Green Energy Exports: 15 rows × 32 
 | Southern QLD (SQ) | 0.5647 | 0.5931 | 0.618 | 0.642 | 0.664 | 0.6846 | 0.7449 | 0.7587 | 0.7616 | 0.7629 | 0.7636 | 0.764 | 0.7643 | 0.7644 | 0.7645 | 0.7646 | 0.7647 | 0.7647 | 0.7648 | 0.7648 | 0.7648 | 0.7648 | 0.7647 | 0.7646 | 0.7645 | 0.7643 | 0.7642 | 0.764 | 0.7638 | 0.7636 | 0.7635 |
 
 
-### Embedded energy storages (small-scale batteries, % of regional allocation)
-
-Text source ranges: title `Sub-regional demand allocation!B241:B241`; notes `Sub-regional demand allocation!B242:B242`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-sub_regional_demand_allocation_text_04_title =
-    read_source_range("Sub-regional demand allocation", "B241:B241");
-sub_regional_demand_allocation_text_04_notes = [
-    read_source_range("Sub-regional demand allocation", cell_range) for
-    cell_range in ["B242:B242"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Embedded energy storages (small-scale batteries, % of regional allocation) — Progressive Change
 
-Table set ranges: title `Sub-regional demand allocation!B244:B244`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B9:B9`, `Sub-regional demand allocation!B241:B242`; table `Sub-regional demand allocation!B245:AG260`.
+The table is in `Sub-regional demand allocation!B245:AG260`, its title is in `B244`, and its notes are in `B3`, `B9`, and `B241:B242`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -681,7 +524,7 @@ Embedded energy storages (small-scale batteries, % of regional allocation) — P
 
 ### Embedded energy storages (small-scale batteries, % of regional allocation) — Step Change
 
-Table set ranges: title `Sub-regional demand allocation!B262:B262`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B9:B9`, `Sub-regional demand allocation!B241:B242`; table `Sub-regional demand allocation!B263:AG278`.
+The table is in `Sub-regional demand allocation!B263:AG278`, its title is in `B262`, and its notes are in `B3`, `B9`, and `B241:B242`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -720,7 +563,7 @@ Embedded energy storages (small-scale batteries, % of regional allocation) — S
 
 ### Embedded energy storages (small-scale batteries, % of regional allocation) — Green Energy Exports
 
-Table set ranges: title `Sub-regional demand allocation!B280:B280`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B9:B9`, `Sub-regional demand allocation!B241:B242`; table `Sub-regional demand allocation!B281:AG296`.
+The table is in `Sub-regional demand allocation!B281:AG296`, its title is in `B280`, and its notes are in `B3`, `B9`, and `B241:B242`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -758,30 +601,9 @@ Embedded energy storages (small-scale batteries, % of regional allocation) — G
 | Southern QLD (SQ) | 0.714 | 0.7186 | 0.7233 | 0.7246 | 0.7263 | 0.7283 | 0.7316 | 0.7354 | 0.7378 | 0.7387 | 0.7389 | 0.7388 | 0.7386 | 0.7387 | 0.7387 | 0.7387 | 0.7387 | 0.7387 | 0.7386 | 0.7387 | 0.7386 | 0.7387 | 0.7388 | 0.7389 | 0.7391 | 0.7392 | 0.7393 | 0.7393 | 0.7394 | 0.7393 | 0.7393 |
 
 
-### Aggregated embedded energy storages (small-scale batteries, % of regional allocation)
-
-Text source ranges: title `Sub-regional demand allocation!B298:B298`; notes `Sub-regional demand allocation!B299:B299`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-sub_regional_demand_allocation_text_05_title =
-    read_source_range("Sub-regional demand allocation", "B298:B298");
-sub_regional_demand_allocation_text_05_notes = [
-    read_source_range("Sub-regional demand allocation", cell_range) for
-    cell_range in ["B299:B299"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Aggregated embedded energy storages (small-scale batteries, % of regional allocation) — Progressive Change
 
-Table set ranges: title `Sub-regional demand allocation!B301:B301`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B9:B9`, `Sub-regional demand allocation!B298:B299`; table `Sub-regional demand allocation!B302:AG317`.
+The table is in `Sub-regional demand allocation!B302:AG317`, its title is in `B301`, and its notes are in `B3`, `B9`, and `B298:B299`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -821,7 +643,7 @@ Aggregated embedded energy storages (small-scale batteries, % of regional alloca
 
 ### Aggregated embedded energy storages (small-scale batteries, % of regional allocation) — Step Change
 
-Table set ranges: title `Sub-regional demand allocation!B319:B319`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B9:B9`, `Sub-regional demand allocation!B298:B299`; table `Sub-regional demand allocation!B320:AG335`.
+The table is in `Sub-regional demand allocation!B320:AG335`, its title is in `B319`, and its notes are in `B3`, `B9`, and `B298:B299`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -860,7 +682,7 @@ Aggregated embedded energy storages (small-scale batteries, % of regional alloca
 
 ### Aggregated embedded energy storages (small-scale batteries, % of regional allocation) — Green Energy Exports
 
-Table set ranges: title `Sub-regional demand allocation!B337:B337`; notes `Sub-regional demand allocation!B3:B3`, `Sub-regional demand allocation!B9:B9`, `Sub-regional demand allocation!B298:B299`; table `Sub-regional demand allocation!B338:AG353`.
+The table is in `Sub-regional demand allocation!B338:AG353`, its title is in `B337`, and its notes are in `B3`, `B9`, and `B298:B299`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -900,7 +722,8 @@ Aggregated embedded energy storages (small-scale batteries, % of regional alloca
 
 ## How ParseISP uses it
 
-`schedule`. Read by `ev_subregional_demand_allocation`.
+ParseISP uses the shares of BEV and PHEV energy to divide each region's EV charging on static profiles between the `DEM_<subregion>_EV` rows of `DER`.
+`DER_pred_sched` gives the resulting MW ([Demand-side participation, EVs, and rooftop PV](../../../../../editions/isp2024.md#Demand-side-participation,-EVs,-and-rooftop-PV)).
 
 ## Where to go next
 

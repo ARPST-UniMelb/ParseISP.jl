@@ -121,8 +121,7 @@ const ISP_REPORT_TARGETS = (
 
 report_targets() = ISP_REPORT_TARGETS
 
-"""Download selected 2024 AEMO report PDFs; keep valid files unless `overwrite=true`, redownload invalid files.
-Warn on individual failures, continue later targets and return `nothing`."""
+"""Download 2024 ISP reports and return `nothing`. `overwrite=false` keeps existing files without validation. Warn and continue on failure."""
 download_reports(;
     outdir = DEFAULT_REPORTS_OUTDIR,
     overwrite = false,

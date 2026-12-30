@@ -16,7 +16,7 @@ const ISP24_REFTRACE4006_FAMILIES = (
     hydro = (clock = :hydro, mode = :official),
 )
 
-_isp_reftrace(::Val{2024}) = (
+_isp_reftrace(::ISP24) = (
     reference_year = 4006,
     first_financial_year = 2024,
     last_financial_year = 2051,

@@ -6,33 +6,20 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Connection Costs forecast`.
+The `Connection Costs forecast` worksheet gives the projected [connection cost](connection-cost.md) of wind and solar farms, in real 2023 dollars for a whole connection and not per kW.
+In [`Connection cost`](connection-cost.md), AEMO gives a cost per kW (`Connection cost!H7`) for connection capacities in MVA (`Connection cost!E7`).
+Following AEMO's convention, a connection costing \$35.4 million for 300 MVA costs about \$118/kW.
+The system strength tables give the cost of a synchronous condenser of each size, and not of a connection.
+The costs already include AEMO's projected cost changes from year to year (`Connection Costs forecast!B4:B6`), so applying an escalation rate again counts them twice.
+`Green Energy Scenario` is Green Energy Exports (`Connection Costs forecast!B6`).
+Some offshore zones have no cost, because it comes from AEMO's 2023 Transmission Expansion Options Report (`Connection Costs forecast!B57`).
 
 
 ## How it is read
 
-### Connection costs forecast per REZ (real 2023 dollars)
-
-Text source ranges: title `Connection Costs forecast!B2:B2`; notes `Connection Costs forecast!B3:B6`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-connection_costs_forecast_text_01_title =
-    read_source_range("Connection Costs forecast", "B2:B2");
-connection_costs_forecast_text_01_notes =
-    [read_source_range("Connection Costs forecast", cell_range) for cell_range in ["B3:B6"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Step Change/ Green Energy Scenario — Connection Costs for Wind and Solar
 
-Table set ranges: title `Connection Costs forecast!B9:B9`; notes `Connection Costs forecast!B2:B6`, `Connection Costs forecast!B8:B8`, `Connection Costs forecast!B56:B59`; table `Connection Costs forecast!B10:AM54`.
+The table is in `Connection Costs forecast!B10:AM54`, its title is in `B9`, and its notes are in `B2:B6`, `B8`, and `B56:B59`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -69,29 +56,9 @@ Step Change/ Green Energy Scenario — Connection Costs for Wind and Solar: 44 r
 | North West New South Wales | NSW | 330 | 400 | 10 | 53975030.78 | 54372620.4312 | 55489852.1438 | 56568966.643 | 57287183.6883 | 57632082.33 | 58039503.7983 | 56979711.5349 | 57362651.0228 | 57724554.8134 | 57821842.1876 | 57920914.6513 | 58021772.2043 | 58124414.8469 | 58228396.3064 | 58334609.1278 | 58442607.0386 | 58552390.0389 | 58663958.1286 | 58774187.4012 | 58884862.9461 | 58995538.4911 | 59105767.7637 | 59216443.3087 | 59327118.8536 | 59437794.3986 | 59548469.9436 | 59659145.4885 | 59769821.0335 | 59880496.5784 | 59991172.1234 | 60101847.6684 | 60212523.21 |
 
 
-### Source notes 2
-
-Text source ranges: title `Connection Costs forecast!B56:B56`; notes `Connection Costs forecast!B57:B59`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-connection_costs_forecast_text_02_title =
-    read_source_range("Connection Costs forecast", "B56:B56");
-connection_costs_forecast_text_02_notes = [
-    read_source_range("Connection Costs forecast", cell_range) for cell_range in ["B57:B59"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Step Change/ Green Energy Scenario — System strength services cost options
 
-Table set ranges: title `Connection Costs forecast!B62:B62`; notes `Connection Costs forecast!B3:B4`, `Connection Costs forecast!B6:B6`, `Connection Costs forecast!B8:B8`; table `Connection Costs forecast!B63:AM67`.
+The table is in `Connection Costs forecast!B63:AM67`, its title is in `B62`, and its notes are in `B3:B4`, `B6`, and `B8`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -125,7 +92,7 @@ Step Change/ Green Energy Scenario — System strength services cost options: 4 
 
 ### Step Change/ Green Energy Scenario — Non-REZ connection costs
 
-Table set ranges: title `Connection Costs forecast!B70:B70`; notes `Connection Costs forecast!B3:B4`, `Connection Costs forecast!B6:B6`, `Connection Costs forecast!B8:B8`, `Connection Costs forecast!B75:B77`; table `Connection Costs forecast!B71:AM73`.
+The table is in `Connection Costs forecast!B71:AM73`, its title is in `B70`, and its notes are in `B3:B4`, `B6`, `B8`, and `B75:B77`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -154,29 +121,9 @@ Step Change/ Green Energy Scenario — Non-REZ connection costs: 2 rows × 38 co
 | Victoria Non-REZ | VIC | 500 | 600 | 20 | 134000000 | 135024600.6149 | 138098402.4595 | 141172204.3042 | 143221405.534 | 144246006.1489 | 145270606.7637 | 146295207.3786 | 148344408.6084 | 149151682.7119 | 149614481.7767 | 150085772.5675 | 150565555.0842 | 151053829.3269 | 151548472.3641 | 152053730.0587 | 152567479.4793 | 153089720.6259 | 153620453.4984 | 154144817.5764 | 154671304.5859 | 155197791.5955 | 155722155.6735 | 156248642.683 | 156775129.6925 | 157301616.7021 | 157828103.7116 | 158354590.7211 | 158881077.7306 | 159407564.7402 | 159934051.7497 | 160460538.7592 | 160987025.7687 |
 
 
-### Source notes 3
-
-Text source ranges: title `Connection Costs forecast!B75:B75`; notes `Connection Costs forecast!B76:B77`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-connection_costs_forecast_text_03_title =
-    read_source_range("Connection Costs forecast", "B75:B75");
-connection_costs_forecast_text_03_notes = [
-    read_source_range("Connection Costs forecast", cell_range) for cell_range in ["B76:B77"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Progressive Change Scenario — Connection Costs for Wind and Solar
 
-Table set ranges: title `Connection Costs forecast!B81:B81`; notes `Connection Costs forecast!B2:B6`, `Connection Costs forecast!B80:B80`, `Connection Costs forecast!B128:B131`; table `Connection Costs forecast!B82:AM126`.
+The table is in `Connection Costs forecast!B82:AM126`, its title is in `B81`, and its notes are in `B2:B6`, `B80`, and `B128:B131`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -213,30 +160,9 @@ Progressive Change Scenario — Connection Costs for Wind and Solar: 44 rows × 
 | North West New South Wales | NSW | 330 | 400 | 10 | 53975030.78 | 54372620.4312 | 55489852.1438 | 56568966.643 | 57287183.6883 | 57634060.5224 | 57723273.7339 | 57814839.8274 | 57908469.547 | 58003989.8923 | 58101277.2665 | 58200349.7301 | 58301207.2832 | 58403849.9257 | 58507831.3853 | 58614044.2066 | 58722042.1174 | 58831825.1177 | 58943393.2074 | 59053622.48 | 59164298.0249 | 59274973.5699 | 59385202.8425 | 59495878.3875 | 59606553.9324 | 59717229.4774 | 59827905.0224 | 59938580.5673 | 60049256.1123 | 60159931.6573 | 60270607.2022 | 60381282.7472 | 60491958.2922 |
 
 
-### Source notes 4
-
-Text source ranges: title `Connection Costs forecast!B128:B128`; notes `Connection Costs forecast!B129:B131`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-connection_costs_forecast_text_04_title =
-    read_source_range("Connection Costs forecast", "B128:B128");
-connection_costs_forecast_text_04_notes = [
-    read_source_range("Connection Costs forecast", cell_range) for
-    cell_range in ["B129:B131"]
-];
-````
-
-```@raw html
-</details>
-```
-
 ### Progressive Change Scenario — System strength services cost options
 
-Table set ranges: title `Connection Costs forecast!B134:B134`; notes `Connection Costs forecast!B3:B4`, `Connection Costs forecast!B6:B6`, `Connection Costs forecast!B80:B80`; table `Connection Costs forecast!B135:AM139`.
+The table is in `Connection Costs forecast!B135:AM139`, its title is in `B134`, and its notes are in `B3:B4`, `B6`, and `B80`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -269,7 +195,7 @@ Progressive Change Scenario — System strength services cost options: 4 rows ×
 
 ### Progressive Change Scenario — Non-REZ connection costs
 
-Table set ranges: title `Connection Costs forecast!B142:B142`; notes `Connection Costs forecast!B3:B4`, `Connection Costs forecast!B6:B6`, `Connection Costs forecast!B80:B80`, `Connection Costs forecast!B147:B149`; table `Connection Costs forecast!B143:AM145`.
+The table is in `Connection Costs forecast!B143:AM145`, its title is in `B142`, and its notes are in `B3:B4`, `B6`, `B80`, and `B147:B149`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -297,27 +223,6 @@ Progressive Change Scenario — Non-REZ connection costs: 2 rows × 38 columns [
 | New South Wales Non-REZ | NSW | 500 | 600 | 20 | 148000000 | 148000000 | 151168480.8432 | 154336961.6863 | 156449282.2485 | 157271211.7894 | 157629824.6759 | 157997895.4777 | 158374261.3623 | 158758226.8998 | 159149295.5947 | 159547539.8619 | 159952959.7016 | 160365555.1136 | 160783532.2049 | 161210478.7617 | 161644600.8908 | 162085898.5924 | 162534371.8663 | 162977463.4609 | 163422348.9487 | 163867234.4364 | 164310326.031 | 164755211.5188 | 165200097.0065 | 165644982.4943 | 166089867.982 | 166534753.4697 | 166979638.9575 | 167424524.4452 | 167869409.9329 | 168314295.4207 | 168759180.9084 |
 | Victoria Non-REZ | VIC | 500 | 600 | 20 | 134000000 | 135024600.6149 | 138098402.4595 | 141172204.3042 | 143221405.534 | 143859397.2198 | 144283786.7944 | 144719370.1308 | 145164769.1411 | 145619161.9727 | 146081961.0375 | 146553251.8283 | 147033034.345 | 147521308.5877 | 148015951.6249 | 148521209.3195 | 149034958.7401 | 149557199.8867 | 150087932.7592 | 150612296.8372 | 151138783.8467 | 151665270.8562 | 152189634.9343 | 152716121.9438 | 153242608.9533 | 153769095.9629 | 154295582.9724 | 154822069.9819 | 155348556.9914 | 155875044.001 | 156401531.0105 | 156928018.02 | 157454505.0295 |
 
-
-### Source notes 5
-
-Text source ranges: title `Connection Costs forecast!B147:B147`; notes `Connection Costs forecast!B148:B149`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-connection_costs_forecast_text_05_title =
-    read_source_range("Connection Costs forecast", "B147:B147");
-connection_costs_forecast_text_05_notes = [
-    read_source_range("Connection Costs forecast", cell_range) for
-    cell_range in ["B148:B149"]
-];
-````
-
-```@raw html
-</details>
-```
 
 ## Where to go next
 

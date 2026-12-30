@@ -1,5 +1,3 @@
-"""Internal source evidence and exact finite-thermal Generator grouping."""
-
 const _GENERATOR_UNIT_EVIDENCE_COLUMNS = (
     (:member_asset_key, String),
     (:source_asset_key, String),
@@ -44,8 +42,8 @@ function _generator_unit_representation(;
     return (:finite_thermal, :verified_unit_partition)
 end
 
-"""Return the site key for source-backed coordinates; a 0,0 placeholder is unknown."""
 function _generator_site_evidence(latitude, longitude)
+    # A 0,0 coordinate is a placeholder, so its site is unknown.
     known =
         latitude isa Real &&
         longitude isa Real &&
@@ -74,7 +72,6 @@ function _generator_unit_site(
     return (site_key = "isp$(edition):station:$(station)", site_verified = true)
 end
 
-"""Build one member's grouping eligibility detail: its evidence `basis` and unknown parameters."""
 _generator_evidence_detail(; basis::Symbol, unknown_parameters = Symbol[]) = (
     basis = basis,
     unknown_parameters = sort!(unique(Symbol.(collect(unknown_parameters)))),
@@ -123,7 +120,6 @@ function _push_generator_unit_evidence!(
     return nothing
 end
 
-"""Assemble `unit_evidence` from member records, sorted by member key."""
 function _generator_unit_evidence_frame(records)::DataFrame
     frame = DataFrame([
         column => type[getproperty(record, column) for record in records] for
@@ -321,24 +317,22 @@ function build_grouped_generator_count_events(
     return result
 end
 
-"""Group verified finite thermal units by exact per-unit properties, seasonal rating rows and
-capacity histories; same-site members share season dates, so this needs no Timeslice calendar.
-Keep singleton rows and member IDs; sum envelopes and count states, not capacity or event increments.
-Missing site, material properties or initial counts leave a member ungrouped.
-Members group only with members that took the same fields from defaults.
+"""With `mode = :identical`, merge site-verified finite thermal units that share a site, unit
+size, material properties, defaults, seasonal ratings, and capacity history into one row.
+A group sums `n` and initial counts but keeps per-unit capacity, and singletons keep their rows.
+A member without a site, material property, or initial count stays ungrouped.
+Same-site members share season dates, so no Timeslice calendar is needed.
 """
 function group_identical_generators(
     rows::DataFrame,
     evidence::DataFrame,
     histories::NamedTuple;
-    edition::Integer,
+    edition::ISPEdition,
     mode::Symbol = :none,
     details::AbstractDict = Dict(),
     identity_rows = rows,
 )
     _generator_grouping_mode(mode)
-    edition in (2024, 2026) ||
-        throw(ArgumentError("Unsupported grouping edition $edition."))
     _require_columns(rows, _GENERATOR_NORMALIZED_COLUMNS, "Generator grouping rows")
     _validate_generator_unit_evidence(evidence)
     allunique(rows.asset_key) || throw(ArgumentError("Generator rows repeat asset keys."))
@@ -467,7 +461,6 @@ function group_identical_generators(
     return (; rows = result_rows, membership, count_events, identity_rows, initial_counts)
 end
 
-"""Keep one representative's intrinsic events under its group key; retain singleton events."""
 function _generator_group_intrinsic_events(events, membership)
     grouped = membership[membership.group_asset_key .!= membership.member_asset_key, :]
     target = Dict(
@@ -552,7 +545,6 @@ function _isp_generator_grouping(prepared::NamedTuple, mode::Symbol)
     return (; static_tables, result = merge(result, (histories = grouped_histories,)))
 end
 
-"""Replace a prepared build's Generator histories with its grouped static histories."""
 function _isp_apply_generator_grouping(prepared::NamedTuple, static::NamedTuple)
     hasproperty(static, :generator_grouping) || return prepared
     if hasproperty(prepared.edition_inputs, :seasonal)

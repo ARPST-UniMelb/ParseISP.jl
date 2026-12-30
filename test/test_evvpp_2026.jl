@@ -47,7 +47,7 @@ _reference_node_workbook(type, path, edition) = type(
             2026,
         )
         rows = ParseISP.mark_reference_buses!(
-            ParseISP._isp2026_static_bus_rows(),
+            ParseISP._build_isp2026_bus_rows(),
             workbook,
             2026,
         )
@@ -96,12 +96,11 @@ _reference_node_workbook(type, path, edition) = type(
             2026,
         )
         @test_throws ArgumentError ParseISP.mark_reference_buses!(
-            ParseISP._isp2026_static_bus_rows(),
+            ParseISP._build_isp2026_bus_rows(),
             unknown,
             2026,
         )
     end
-    @test !any(ParseISP._isp2024_demand_static_rows().icl)
 end
 
 const _EVVPP_TEST_SHARES = Dict("CSA" => 0.5, "NSA" => 0.3, "SESA" => 0.2)
@@ -356,19 +355,19 @@ end
     ]
     only_poe90 =
         @test_logs (:warn, r"not supported for POE90") ParseISP._isp_request_tables(
-            Val(2026),
+            ISP26(),
             tables,
             [90],
         )
     @test only_poe90 == [:gen_pmax, :dem_load_modelling]
-    @test ParseISP._isp_request_tables(Val(2026), tables, [10, 50]) == tables
-    @test ParseISP._isp_poe_tables(Val(2026), 90, tables) ==
+    @test ParseISP._isp_request_tables(ISP26(), tables, [10, 50]) == tables
+    @test ParseISP._isp_poe_tables(ISP26(), 90, tables) ==
           [:gen_pmax, :dem_load_modelling, :evvpp_energy, :evvpp_lmax]
-    @test ParseISP._isp_request_tables(Val(2024), tables, [10]) == [:gen_pmax, :dem_load]
+    @test ParseISP._isp_request_tables(ISP24(), tables, [10]) == [:gen_pmax, :dem_load]
     @test ParseISP._output_filename(:evvpp_load, 50) == "EVVPP_load_poe50_sched"
     @test ParseISP._output_filename(:dem_icl, 50) == "Demand_icl_poe50_sched"
     @test ParseISP._output_filename(:dem_load_modelling, 90) ==
           "Demand_load_modelling_poe90_sched"
     @test ParseISP._output_filename(:evvpp_lmax, 10) == "EVVPP_lmax_sched"
-    @test !(:evvpp in ParseISP._isp_static_fields(Val(2024)))
+    @test !(:evvpp in ParseISP._isp_static_fields(ISP24()))
 end

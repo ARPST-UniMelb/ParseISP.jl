@@ -147,7 +147,7 @@ end
                     joinpath(root, "Traces", "2026 ISP Wind traces", "wind.parquet"),
                 )
                 @test !isfile(joinpath(root, "Traces", solar))
-                cache = ParseISP._isp_reftrace_cache_path(root, 2026, :wind, 2026)
+                cache = ParseISP._isp_reftrace_cache_path(root, ISP26(), :wind, 2026)
                 mkpath(dirname(cache))
                 touch(cache)
                 rm(joinpath(root, "Traces", wind))
@@ -198,7 +198,8 @@ end
 
     mktempdir() do root
         requested_model = String[]
-        ParseISP.download_ISP26_model(;
+        ParseISP.download_model(
+            edition = ISP26(),
             downloadpath = root,
             download_function = stub_download(requested_model),
         )
@@ -209,7 +210,8 @@ end
 
     mktempdir() do root
         requested_assets = String[]
-        ParseISP.download_isp2026_assets(;
+        ParseISP.download_assets(
+            edition = ISP26(),
             outdir = root,
             download_function = stub_download(requested_assets),
         )
@@ -263,7 +265,7 @@ end
         @test !isfile(joinpath(root, demand))
         requested_repeat = String[]
         ParseISP._download_isp_build_sources(
-            Val(2026),
+            ISP26(),
             root,
             selected;
             download_function = stub_download(requested_repeat),

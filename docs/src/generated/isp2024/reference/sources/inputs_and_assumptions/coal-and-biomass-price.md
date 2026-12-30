@@ -6,33 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Coal and Biomass price`. Coal fuel price for each coal generator.
+The `Coal and Biomass price` worksheet gives the coal price of each coal power station and one price for biomass, in real 2023 dollars per GJ.
+AEMO calls the coal prices of Progressive Change `High price`, of Step Change `Central`, and of Green Energy Exports `Low price`.
+The biomass price is AEMO's own assumption, and is the same in every scenario and year (`Coal and Biomass price!B4`).
 
 
 ## How it is read
 
-### Price-source description
-
-Text source ranges: title `Coal and Biomass price!B2:B2`; notes `Coal and Biomass price!B3:C4`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-coal_and_biomass_price_description_title =
-    read_source_range("Coal and Biomass price", "B2:B2");
-coal_and_biomass_price_description_notes =
-    [read_source_range("Coal and Biomass price", cell_range) for cell_range in ["B3:C4"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Consultant scenario mapping from modelling scenario to fuel cost scenario
 
-Table set ranges: title `Coal and Biomass price!H4:K4`; notes none; table `Coal and Biomass price!H5:K6`.
+The table is in `Coal and Biomass price!H5:K6`, and its title is in `H4:K4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -60,25 +43,9 @@ consultant scenario mapping from modelling scenario to fuel cost scenario: 1 row
 | Fuel Cost Scenario | High price | Central | Low price |
 
 
-### Modelling-scenario label
-
-Source block: role `helper`; range `Coal and Biomass price!B6:B6`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-coal_and_biomass_price_scenario_label = read_source_range("Coal and Biomass price", "B6:B6");
-````
-
-```@raw html
-</details>
-```
-
 ### Coal price (\$/GJ, real 2023 dollars) — Progressive Change
 
-Table set ranges: title `Coal and Biomass price!B8:B8`; notes `Coal and Biomass price!B2:B4`; table `Coal and Biomass price!A9:AI24`.
+The table is in `Coal and Biomass price!A9:AI24`, its title is in `B8`, and its notes are in `B2:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -117,7 +84,7 @@ Coal price (\$/GJ, real 2023 dollars) — Progressive Change: 15 rows × 35 colu
 
 ### Coal price (\$/GJ, real 2023 dollars) — Step Change
 
-Table set ranges: title `Coal and Biomass price!B26:B26`; notes `Coal and Biomass price!B2:B4`; table `Coal and Biomass price!A27:AI42`.
+The table is in `Coal and Biomass price!A27:AI42`, its title is in `B26`, and its notes are in `B2:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -156,7 +123,7 @@ Coal price (\$/GJ, real 2023 dollars) — Step Change: 15 rows × 35 columns [Co
 
 ### Coal price (\$/GJ, real 2023 dollars) — Green Energy Exports
 
-Table set ranges: title `Coal and Biomass price!B44:B44`; notes `Coal and Biomass price!B2:B4`; table `Coal and Biomass price!A45:AI60`.
+The table is in `Coal and Biomass price!A45:AI60`, its title is in `B44`, and its notes are in `B2:B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -195,7 +162,7 @@ Coal price (\$/GJ, real 2023 dollars) — Green Energy Exports: 15 rows × 35 co
 
 ### Biomass price — All scenarios (No updates)
 
-Table set ranges: title `Coal and Biomass price!B63:B63`; notes `Coal and Biomass price!B4:B4`; table `Coal and Biomass price!B64:AI67`.
+The table is in `Coal and Biomass price!B64:AI67`, its title is in `B63`, and its notes are in `B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

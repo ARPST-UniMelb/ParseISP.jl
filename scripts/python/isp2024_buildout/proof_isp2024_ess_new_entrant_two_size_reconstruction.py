@@ -15,7 +15,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2024 ESS New Entrant candidate-size proof
+# # 2024 ISP ESS New Entrant candidate-size proof
 #
 # This proof checks the 2024 New Entrant storage reconstruction against the
 # three CDP14 Core workbooks, released PLEXOS scenario models, and ParseISP's

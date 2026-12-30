@@ -25,7 +25,6 @@ read_isp2026_gas_pipelines(workbook::ISP2026InputsWorkbook) = _read_isp2026_gas_
     ["Name", "Status", "Location", "Capacity (TJ per day)", "Source"],
 )
 
-"""Read processing facilities and their reported basin labels and capacities (TJ/day)."""
 read_isp2026_gas_processing_facilities(workbook::ISP2026InputsWorkbook) =
     _read_isp2026_gas_table(
         workbook,
@@ -73,7 +72,6 @@ read_isp2026_gas_production_costs(workbook::ISP2026InputsWorkbook) =
         ["Basin", "2P", "2C", "Source"],
     )
 
-"""Read the six gas component/cost blocks."""
 function read_isp2026_gas_sources(workbook::ISP2026InputsWorkbook)
     return (
         pipelines = read_isp2026_gas_pipelines(workbook),
@@ -329,11 +327,10 @@ const _ISP26_GAS_PROCESSING_BASINS = Dict(
     "Bass Basin" => "Bass",
 )
 
-"""Normalise gas source facts into four static tables, retaining raw qualifiers and join evidence.
-Pipeline forward is the first capacity direction label, otherwise the first directional tariff.
-Area endpoints follow forward; area membership retains source order.
-Unverified basin references remain missing.
-Rates are converted to GJ/day and inventories to GJ; raw qualifiers keep the source TJ/day or PJ text."""
+"""Normalise gas sources into four static tables, keeping raw qualifiers and join keys.
+Pipelines run forward in their first capacity direction label, else their sole directional tariff, and area endpoints follow.
+Area membership keeps source order, and unverified basin references stay `missing`.
+Rates become GJ/day and inventories GJ, while raw qualifiers keep source TJ/day or PJ text."""
 function normalize_isp2026_gas_sources(sources)
     pipelines = select(schema_to_dataframe(MOD_GAS_PIPELINE), Not(:id_gpip))
     allowmissing!(pipelines, [:id_area_from, :id_area_to])

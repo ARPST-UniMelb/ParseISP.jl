@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Electrification`. Electrification in all sectors excluding road transportation.
+The `Electrification` worksheet gives the electricity that replaces other fuels, such as gas for heating, cooking, and industrial processes.
+The values exclude road transport (`Electrification!B4`), and the [`Battery & Plug-in EVs`](battery-plug-in-evs.md) worksheet gives the energy of EVs.
+The demand traces already contain electrification, as `ELECTRIFICATION_BUS` and `ELECTRIFICATION_RES`, so adding the values to a demand schedule counts it twice ([Demand components](../../demand-components.md#Demand-components)).
+The `WEM` rows are for Western Australia, which is not in the NEM, and in Accelerated Transition they are based on another scenario, Green Energy Exports (`Electrification!B10`).
 
 
 ## How it is read
 
 ### Consultant forecast mapping
 
-Table set ranges: title `Electrification!B7:E7`; notes `Electrification!B2:B5`, `Electrification!B10:E10`; table `Electrification!B8:E9`.
+The table is in `Electrification!B8:E9`, its title is in `B7:E7`, and its notes are in `B2:B5` and `B10:E10`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -43,7 +46,7 @@ Consultant forecast mapping: 1 rows × 4 columns [Electrification!B8:E9]
 
 ### Electrification (TWh) — Slower Growth
 
-Table set ranges: title `Electrification!B12:AF12`; notes `Electrification!B2:B5`; table `Electrification!B13:AF19`.
+The table is in `Electrification!B13:AF19`, its title is in `B12:AF12`, and its notes are in `B2:B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -78,7 +81,7 @@ Electrification (TWh) — Slower Growth: 6 rows × 31 columns [Electrification!B
 
 ### Electrification (TWh) — Step Change
 
-Table set ranges: title `Electrification!B21:AF21`; notes `Electrification!B2:B5`; table `Electrification!B22:AF28`.
+The table is in `Electrification!B22:AF28`, its title is in `B21:AF21`, and its notes are in `B2:B5`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -111,9 +114,9 @@ Electrification (TWh) — Step Change: 6 rows × 31 columns [Electrification!B22
 | WEM | 0.0041 | 0.0269 | 0.084 | 0.3467 | 0.7391 | 1.1969 | 1.5681 | 1.9547 | 2.4135 | 3.2116 | 4.2181 | 5.1077 | 6.0913 | 7.406 | 8.7966 | 10.0408 | 11.257 | 12.4017 | 13.4458 | 13.9663 | 14.4532 | 14.8137 | 15.1468 | 15.3626 | 15.5776 | 15.7275 | 15.8947 | 15.9692 | 16.0754 | 16.1709 |
 
 
-### Electrification (TWh) — Accelerated Transition, with the WEM row using High-scenario data based on Green Energy Exports
+### Electrification (TWh) — Accelerated Transition
 
-Table set ranges: title `Electrification!B30:AF30`; notes `Electrification!B2:B5`, `Electrification!B10:E10`; table `Electrification!B31:AF37`.
+The table is in `Electrification!B31:AF37`, its title is in `B30:AF30`, and its notes are in `B2:B5` and `B10:E10`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -122,7 +125,7 @@ Table set ranges: title `Electrification!B30:AF30`; notes `Electrification!B2:B5
 ````julia
 electrification_electrification_accelerated_transition = parse_table_set(
     "Electrification",
-    "Electrification (TWh) — Accelerated Transition, with the WEM row using High-scenario data based on Green Energy Exports";
+    "Electrification (TWh) — Accelerated Transition";
     title_range = "B30:AF30",
     note_ranges = ["B2:B5", "B10:E10"],
     table_range = "B31:AF37",
@@ -134,7 +137,7 @@ show_table(electrification_electrification_accelerated_transition)
 </details>
 ```
 
-Electrification (TWh) — Accelerated Transition, with the WEM row using High-scenario data based on Green Energy Exports: 6 rows × 31 columns [Electrification!B31:AF37]
+Electrification (TWh) — Accelerated Transition: 6 rows × 31 columns [Electrification!B31:AF37]
 
 | Value 1 | 2025-26 | 2026-27 | 2027-28 | 2028-29 | 2029-30 | 2030-31 | 2031-32 | 2032-33 | 2033-34 | 2034-35 | 2035-36 | 2036-37 | 2037-38 | 2038-39 | 2039-40 | 2040-41 | 2041-42 | 2042-43 | 2043-44 | 2044-45 | 2045-46 | 2046-47 | 2047-48 | 2048-49 | 2049-50 | 2050-51 | 2051-52 | 2052-53 | 2053-54 | 2054-55 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|

@@ -3,7 +3,7 @@
 #
 # ## What this is
 #
-# `Connection cost`. Cost to connect different generation technologies.
+# The `Connection cost` worksheet gives the cost of connecting a new project to the grid, in \$/kW, in addition to its [build cost](build-costs.md) (`Connection cost!B3`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,17 +18,16 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Initial connection costs (\$/kW)
-#
-# Text source ranges: title `Connection cost!B2:B2`; notes `Connection cost!B3:B4`.
-
-connection_cost_text_01_title = read_source_range("Connection cost", "B2:B2");
-connection_cost_text_01_notes =
-    [read_source_range("Connection cost", cell_range) for cell_range in ["B3:B4"]];
-
 # ### Initial connection costs (\$/kW) — Connection Costs for Wind and Solar
 #
-# Table set ranges: title `Connection cost!B6:B6`; notes `Connection cost!B2:B4`, `Connection cost!B53:B56`; table `Connection cost!B7:I51`.
+# AEMO adds the system strength cost in the last column to the connection cost.
+# A system strength cost of 0 means that AEMO includes this cost in the expansion cost of the REZ (`Connection cost!B56`).
+# Five offshore zones have no connection cost here, because it comes from AEMO's 2023 Transmission Expansion Options Report (`Connection cost!B54`).
+# The connection costs are those of FY2021–22 in real 2023 dollars, and [Connection Costs forecast](connection-costs-forecast.md) also gives later years.
+# Gippsland is an exception, because its row repeats the 2,000 MVA connection of the offshore zone Gippsland Coast, at \$340/kW.
+# The forecast gives Gippsland a 250 MVA connection of \$48.7 million, or \$195/kW.
+#
+# The table is in `Connection cost!B7:I51`, its title is in `B6`, and its notes are in `B2:B4` and `B53:B56`.
 
 connection_cost_wind_and_solar = parse_table_set(
     "Connection cost",
@@ -39,17 +38,11 @@ connection_cost_wind_and_solar = parse_table_set(
 )
 show_table(connection_cost_wind_and_solar)
 
-# ### Source notes 2
-#
-# Text source ranges: title `Connection cost!B53:B53`; notes `Connection cost!B54:B56`.
-
-connection_cost_text_02_title = read_source_range("Connection cost", "B53:B53");
-connection_cost_text_02_notes =
-    [read_source_range("Connection cost", cell_range) for cell_range in ["B54:B56"]];
-
 # ### Initial connection costs (\$/kW) — Other generation - regional connection costs derived from connection voltage1 (\$/kW)
 #
-# Table set ranges: title `Connection cost!B58:B58`; notes `Connection cost!B2:B4`, `Connection cost!B66:B69`; table `Connection cost!B59:Q64`.
+# Pumped hydro has 0 because its build cost already includes the connection (`Connection cost!B69`).
+#
+# The table is in `Connection cost!B59:Q64`, its title is in `B58`, and its notes are in `B2:B4` and `B66:B69`.
 
 connection_cost_other_generation_regional = parse_table_set(
     "Connection cost",
@@ -59,14 +52,6 @@ connection_cost_other_generation_regional = parse_table_set(
     table_range = "B59:Q64",
 )
 show_table(connection_cost_other_generation_regional)
-
-# ### Source notes 3
-#
-# Text source ranges: title `Connection cost!B66:B66`; notes `Connection cost!B67:B69`.
-
-connection_cost_text_03_title = read_source_range("Connection cost", "B66:B66");
-connection_cost_text_03_notes =
-    [read_source_range("Connection cost", cell_range) for cell_range in ["B67:B69"]];
 
 # ## Where to go next
 #

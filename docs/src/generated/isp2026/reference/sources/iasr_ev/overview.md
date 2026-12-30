@@ -4,8 +4,9 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/iasr_ev/overview
 
 # 2026 ISP: 2025 IASR EV workbook
 
-The 2025 IASR EV workbook (`aemo-2025-iasr-ev-workbook.xlsx`) is a separate release from the
-inputs and assumptions workbook. The table below links the workbook sheets documented here.
+The 2025 IASR EV workbook (`aemo-2025-iasr-ev-workbook.xlsx`) gives AEMO's electric vehicle (EV) forecast for the 2026 ISP by vehicle type, with the charging types and the half-hourly charging profiles.
+The inputs and assumptions workbook, a separate file, gives the numbers and electricity of the same forecast for each subregion ([`Battery & Plug-in EVs`](../inputs_and_assumptions/battery-plug-in-evs.md) and [`Fuel cell EVs`](../inputs_and_assumptions/fuel-cell-evs.md)).
+The table links to the page of each worksheet.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -27,14 +28,14 @@ SHEET_PAGE_SLUGS = [
 ]
 
 rows = DataFrame(sheet = ["[$(name)]($(slug))" for (name, slug) in SHEET_PAGE_SLUGS])
-rename(rows, ["Sheet"])
+rename(rows, ["Worksheet"])
 ````
 
 ```@raw html
 </details>
 ```
 
-| Sheet |
+| Worksheet |
 |:--|
 | [BEV_Numbers](bev-numbers.md) |
 | [PHEV_Numbers](phev-numbers.md) |

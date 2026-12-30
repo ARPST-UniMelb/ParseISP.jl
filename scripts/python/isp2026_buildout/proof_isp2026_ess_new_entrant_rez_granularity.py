@@ -15,7 +15,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2026 ESS — New Entrant REZ granularity proof
+# # 2026 ISP ESS — New Entrant REZ granularity proof
 #
 # Core `REZ Generation Capacity` reports storage MW by REZ. A positive value
 # maps to a duration-resolved New Entrant group only when the eligible source

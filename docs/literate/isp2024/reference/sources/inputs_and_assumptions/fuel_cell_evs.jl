@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Fuel cell EVs`. Fuel cell electric vehicles uptake.
+# The `Fuel cell EVs` worksheet gives the number of fuel cell electric vehicles (FCEVs) in use.
+# These vehicles run on hydrogen, so the electricity in [`Battery & Plug-in EVs`](battery-plug-in-evs.md) does not include them.
+# [`Sub-regional demand allocation`](sub-regional-demand-allocation.md) gives each subregion's share of these vehicles.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,17 +20,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Distributed Energy Resources: Fuel Cell Electric Vehicles (FCEVs)
-#
-# Text source ranges: title `Fuel cell EVs!B2:B2`; notes `Fuel cell EVs!B3:B3`.
-
-fuel_cell_evs_text_01_title = read_source_range("Fuel cell EVs", "B2:B2");
-fuel_cell_evs_text_01_notes =
-    [read_source_range("Fuel cell EVs", cell_range) for cell_range in ["B3:B3"]];
-
 # ### Consultant forecast mapping
 #
-# Table set ranges: title `Fuel cell EVs!B5:B5`; notes none; table `Fuel cell EVs!B6:E7`.
+# The table is in `Fuel cell EVs!B6:E7`, and its title is in `B5`.
 
 fuel_cell_evs_mapping = parse_table_set(
     "Fuel cell EVs",
@@ -39,17 +33,9 @@ fuel_cell_evs_mapping = parse_table_set(
 )
 show_table(fuel_cell_evs_mapping)
 
-# ### FCEV uptake description
-#
-# Text source ranges: title `Fuel cell EVs!B8:B8`; notes `Fuel cell EVs!B9:B9`.
-
-fuel_cell_evs_uptake_description_title = read_source_range("Fuel cell EVs", "B8:B8");
-fuel_cell_evs_uptake_description_notes =
-    [read_source_range("Fuel cell EVs", cell_range) for cell_range in ["B9:B9"]];
-
 # ### FCEV (Uptake, Number of vehicles) — Progressive Change
 #
-# Table set ranges: title `Fuel cell EVs!B11:B11`; notes `Fuel cell EVs!B3:B3`, `Fuel cell EVs!B8:B9`; table `Fuel cell EVs!B12:AH17`.
+# The table is in `Fuel cell EVs!B12:AH17`, its title is in `B11`, and its notes are in `B3` and `B8:B9`.
 
 fuel_cell_evs_progressive_change = parse_table_set(
     "Fuel cell EVs",
@@ -62,7 +48,7 @@ show_table(fuel_cell_evs_progressive_change)
 
 # ### FCEV (Uptake, Number of vehicles) — Step Change
 #
-# Table set ranges: title `Fuel cell EVs!B19:B19`; notes `Fuel cell EVs!B3:B3`, `Fuel cell EVs!B8:B9`; table `Fuel cell EVs!B20:AH25`.
+# The table is in `Fuel cell EVs!B20:AH25`, its title is in `B19`, and its notes are in `B3` and `B8:B9`.
 
 fuel_cell_evs_step_change = parse_table_set(
     "Fuel cell EVs",
@@ -75,7 +61,7 @@ show_table(fuel_cell_evs_step_change)
 
 # ### FCEV (Uptake, Number of vehicles) — Green Energy Exports
 #
-# Table set ranges: title `Fuel cell EVs!B27:B27`; notes `Fuel cell EVs!B3:B3`, `Fuel cell EVs!B8:B9`; table `Fuel cell EVs!B28:AH33`.
+# The table is in `Fuel cell EVs!B28:AH33`, its title is in `B27`, and its notes are in `B3` and `B8:B9`.
 
 fuel_cell_evs_green_energy_exports = parse_table_set(
     "Fuel cell EVs",

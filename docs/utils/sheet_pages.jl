@@ -53,10 +53,9 @@ function sheet_spec_table(edition::Integer, workbook, sheet_name)
             isempty(row.columns) ? ParseISP.source_spec(row.id, edition).description :
             row.columns for row in rows
         ],
-        consumer = [isempty(row.consumer) ? "" : row.consumer for row in rows],
     )
     return markdown_table(
         table;
-        column_labels = ["Source spec", "Cell range", "Columns or description", "Consumer"],
+        column_labels = ["Source spec", "Cell range", "Columns or description"],
     )
 end

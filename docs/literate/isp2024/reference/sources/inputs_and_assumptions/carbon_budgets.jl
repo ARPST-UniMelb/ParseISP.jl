@@ -3,7 +3,11 @@
 #
 # ## What this is
 #
-# `Carbon Budgets`. Global mean temperature increases by 2100 aligned with each scenario, and cumulative carbon budgets over the period to 2050.
+# The `Carbon Budgets` worksheet gives the total emissions, in Mt CO₂-e, that AEMO allows from the NEM in each scenario, and from the electricity sector of NSW, QLD, SA, and VIC.
+# It also gives the global warming by 2100 that each scenario assumes.
+# The 2030 budget and the long-term budget of a scenario apply at the same time, and the long-term budget also covers the years to FY2029–30, so the two are not added.
+# AEMO calculates the state budgets from targets for the whole economy of each state (`Carbon Budgets!B18`).
+# `VIC1` is VIC with a footnote number.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -20,7 +24,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Cumulative NEM-wide carbon budgets
 #
-# Table set ranges: title `Carbon Budgets!B2:B2`; notes `Carbon Budgets!B3:B5`, `Carbon Budgets!B11:B14`; table `Carbon Budgets!B7:E10`.
+# The table is in `Carbon Budgets!B7:E10`, its title is in `B2`, and its notes are in `B3:B5` and `B11:B14`.
 
 carbon_budgets_cumulative_nem_wide = parse_table_set(
     "Carbon Budgets",
@@ -33,7 +37,7 @@ show_table(carbon_budgets_cumulative_nem_wide)
 
 # ### Cumulative state-based carbon budgets
 #
-# Table set ranges: title `Carbon Budgets!B16:B16`; notes `Carbon Budgets!B17:B19`, `Carbon Budgets!B26:B27`; table `Carbon Budgets!B21:E25`.
+# The table is in `Carbon Budgets!B21:E25`, its title is in `B16`, and its notes are in `B17:B19` and `B26:B27`.
 
 carbon_budgets_cumulative_state_based = parse_table_set(
     "Carbon Budgets",

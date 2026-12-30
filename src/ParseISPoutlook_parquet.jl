@@ -8,12 +8,9 @@ function _isp_other_outlook_kinds end
 """Read one Core outlook kind of one scenario from one ISP edition's workbooks."""
 function _read_isp_core_outlook end
 
-_core_outlook_kinds(edition) = _isp_core_outlook_kinds(Val(edition))
-
 function _outlook_filename(edition, kind)
-    edition in (2024, 2026) || throw(ArgumentError("unsupported outlook edition $edition"))
-    kind in _core_outlook_kinds(edition) ||
-        kind in _isp_other_outlook_kinds(Val(edition)) ||
+    kind in _isp_core_outlook_kinds(edition) ||
+        kind in _isp_other_outlook_kinds(edition) ||
         throw(ArgumentError("unknown Core outlook $kind"))
     stem =
         kind === :capacity ? "CapacityOutlook" :
@@ -22,7 +19,7 @@ function _outlook_filename(edition, kind)
         kind === :rez_capacity ? "REZCapacityOutlook" :
         kind === :electrolyzer_capacity ? "ElectrolyzerCapacityOutlook" :
         kind === :electrolyzer_load ? "ElectrolyzerLoadOutlook" : "Retirements"
-    return "$stem$edition"
+    return "$stem$(_isp_year(edition))"
 end
 
 _outlook_parquet_path(root, edition, kind) =
@@ -56,7 +53,7 @@ function _outlook_aux_metadata(edition, kind)
         "parseisp_auxiliary" => "1",
         "parseisp_auxiliary_family" => "core_outlook",
         "parseisp_auxiliary_schema" => "1",
-        "edition" => string(edition),
+        "edition" => string(_isp_year(edition)),
         "table" => string(kind),
         "source_case" => kind === :retirements ? "Core + IASR + PLEXOS" : "Core",
         "unit" =>
@@ -169,6 +166,15 @@ function _read_outlook_parquet(ds; scenario_ids = nothing, cdps = nothing, stats
     return vcat(selected...; cols = :setequal)
 end
 
+"""
+    ParseISP.read_core_outlook_aux(root, edition, kind; scenario_ids=nothing, cdps=nothing, stats=nothing)
+
+Read a Parquet cache from `root/Auxiliary` into a `DataFrame`. `ISP24()` and `ISP26()` support `:capacity`, `:storage_capacity`, `:storage_energy`, and `:rez_capacity`. The 2026 edition adds `:electrolyzer_capacity`, `:electrolyzer_load`, and `:retirements`.
+
+`scenario_ids` and `cdps` default to all scenario IDs and development path labels. With both filters, every requested pair must exist. Empty selections or missing groups raise an `ArgumentError`.
+
+A `stats` dictionary counts row groups visited and loaded, plus source rows loaded.
+"""
 function read_core_outlook_aux(root, edition, kind; kwargs...)
     ds = _outlook_parquet_dataset(_outlook_parquet_path(root, edition, kind), edition, kind)
     return _read_outlook_parquet(ds; kwargs...)
@@ -177,10 +183,7 @@ end
 function _write_outlook_parquet(path, table, edition, kind)
     _validate_outlook_schema(Tables.schema(table), kind)
     ordered = sort(table, _outlook_sort_columns(kind))
-    mkpath(dirname(path))
-    temporary, io = mktemp(dirname(path); cleanup = false)
-    close(io)
-    try
+    return _write_replacing(path) do temporary
         Parquet2.writefile(
             temporary,
             Tables.partitioner(groupby(ordered, [:scenario_id, :CDP]; sort = true));
@@ -190,19 +193,15 @@ function _write_outlook_parquet(path, table, edition, kind)
         )
         written = _read_outlook_parquet(_outlook_parquet_dataset(temporary, edition, kind))
         isequal(written, ordered) || error("Core outlook Parquet round-trip mismatch")
-        Base.Filesystem.rename(temporary, path)
-        return written
-    finally
-        isfile(temporary) && rm(temporary)
+        written
     end
 end
 
-"""Warn that a build replaced `path` with different content."""
 _warn_auxiliary_changed(path) =
     @warn "Replaced $(path) with different content. Outputs built earlier from the same download folder may be stale; rebuild them."
 
 _read_raw_core_outlook(root, edition, kind, scenario_id) =
-    _read_isp_core_outlook(Val(edition), root, kind, scenario_id)
+    _read_isp_core_outlook(edition, root, kind, scenario_id)
 
 """Build one outlook table and replace its Parquet cache, and its CSV copy when `save_csv` or the
 CSV exists. Warn when an existing cache was unreadable or held a different table."""
@@ -225,14 +224,7 @@ function _ensure_outlook_auxiliary(
     table = _write_outlook_parquet(path, build_table(), edition, kind)
     existed && !isequal(old, table) && _warn_auxiliary_changed(path)
     if save_csv || isfile(csv_path)
-        temporary, io = mktemp(dirname(csv_path); cleanup = false)
-        close(io)
-        try
-            CSV.write(temporary, table)
-            Base.Filesystem.rename(temporary, csv_path)
-        finally
-            isfile(temporary) && rm(temporary)
-        end
+        _write_replacing(temporary -> CSV.write(temporary, table), csv_path)
     end
     return path
 end
@@ -253,7 +245,7 @@ function _ensure_core_outlook_table(
 end
 
 function ensure_core_outlook_auxiliary(root, edition; save_csv::Bool = false)
-    kinds = _core_outlook_kinds(edition)
+    kinds = _isp_core_outlook_kinds(edition)
     return NamedTuple{kinds}(
         Tuple(_ensure_core_outlook_table(root, edition, kind; save_csv) for kind in kinds),
     )
@@ -263,9 +255,9 @@ function _read_core_outlooks(
     root,
     edition;
     scenario_ids = 1:3,
-    cdps = [_isp_development_path(Val(edition))],
+    cdps = [_isp_development_path(edition)],
 )
-    kinds = _core_outlook_kinds(edition)
+    kinds = _isp_core_outlook_kinds(edition)
     return NamedTuple{kinds}(
         Tuple(
             read_core_outlook_aux(root, edition, kind; scenario_ids, cdps) for kind in kinds

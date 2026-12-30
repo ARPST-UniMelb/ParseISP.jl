@@ -1,21 +1,14 @@
 #src # NOTE: Purpose: Explain how passive battery and EV schedules affect South Australia's winter evening demand.
 # # 2026 ISP: South Australian demand and the evening peak
 #
-# AEMO's June 2026 [South Australian demand traces](https://www.aemo.com.au/2026-06-ISP-Demand-Traces/ISP-Demand-Traces-SA-Step-Change-POE50) show why the winter evening peak weakens in later years. ParseISP uses their subregional counterpart to `OPSO_MODELLING_PVLITE` in `Demand_load_modelling_poe<poe>_sched.csv`.
+# Before rooftop PV is subtracted, South Australia's winter evening peak weakens in later years of AEMO's [demand traces](https://www.aemo.com.au/2026-06-ISP-Demand-Traces/ISP-Demand-Traces-SA-Step-Change-POE50).
+# Customer batteries and EVs charge around midday, and batteries and vehicle-to-home EVs discharge in the evening; the profiles below measure how much of the change comes from those battery and EV flows.
 #
-# The selection is:
+# ParseISP writes the subregional version of this demand, `OPSO_MODELLING_PVLITE`, to `Demand_load_modelling_poe<poe>_sched.csv`, so the sum of this schedule over South Australia has the same shape.
+# AEMO publishes the battery and EV traces (`ESS`, `RES_VTOH`, and `EVVPP`) for the five regions only, so the comparison is for the whole of SA and cannot be repeated for a subregion, such as SESA.
 #
-# - Region: SA, the whole NEM region, not the CSA, NSA, or SESA subregions.
-# - Scenario: Step Change.
-# - POE: 50.
-# - Weather reference year: 2025.
-#
-# The weather reference year is the historical weather pattern AEMO applies to every forecast year; it is not a calendar year.
-# Each file has one row per day from 1 July 2025 to 30 June 2056, with 48 half-hourly MW values.
-# The comparison uses five files from the regional archive: `OPSO_MODELLING_PVLITE`, `PV_TOT`, `EVVPP`, `ESS`, and `RES_VTOH`. Their names follow `SA_RefYear_2025_STEP_CHANGE_POE50_<COMPONENT>.csv`.
-# ParseISP's own 2026 demand schedules use the subregional archives, which only supply `OPSO_MODELLING`, `OPSO_MODELLING_PVLITE`, and `PV_TOT`, together with the regional `EVVPP` and `ICL` files.
-# AEMO publishes `ESS`, `EVVPP`, and `RES_VTOH` only in the five regional archives (NSW, QLD, SA, VIC, and TAS), so no source file gives them for the 15 subregions, such as SESA.
-# Column `01` is the half-hour starting 00:00 and column `48` starts 23:30, matching ParseISP's demand schedules.
+# The files are `SA_RefYear_2025_STEP_CHANGE_POE50_<COMPONENT>.csv`, for Step Change, POE50, and reference year 2025.
+# They start on 1 July 2025 and end on 30 June 2056.
 
 using DataFrames
 using Dates
@@ -57,13 +50,14 @@ nothing #hide
 
 # ## What the modelling demand contains
 #
-# [AEMO's demand forecasting methodology, p. 64](../../../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=64) defines `OPSO_MODELLING = OPSO - ICL + EVVPP` and `OPSO_MODELLING_PVLITE = OPSO_MODELLING + PV_TOT`.
+# [AEMO's demand forecasting methodology, p. 64](../../../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=64) defines `OPSO_MODELLING = OPSO - ICL + EVVPP`.
+# AEMO's [2026 ISP page](https://www.aemo.com.au/energy-systems/major-publications/integrated-system-plan-isp/2026-integrated-system-plan-isp) defines `OPSO_MODELLING_PVLITE = OPSO_MODELLING + PV_TOT`, and the regional traces match it.
 
-# `OPSO` is operational sent-out demand, not underlying consumption.
-# It already contains the net flow of passive customer batteries (`ESS`, charging minus discharging) and vehicle-to-home operation (`RES_VTOH`).
-# Both charge around midday and discharge in the evening, so they move demand from the evening into the solar hours.
-# `EVVPP` is coordinated EV charging and is never negative; it adds load mainly around midday and is close to zero in the evening.
-# Adding `PV_TOT` back restores rooftop and other small PV output, which raises the midday hours only.
+# `OPSO` is sent-out operational demand, and it already contains passive customer batteries (`ESS`, charging minus discharging) and the battery flow of vehicle-to-home EVs (`RES_VTOH`).
+# On average, both traces are positive around midday and negative in the evening, so they move demand from the evening to the solar hours.
+# `EVVPP` is coordinated EV charging, so it is never negative; it adds demand mainly around midday and is close to zero in the evening.
+# `OPSO_MODELLING_PVLITE` also includes the demand that rooftop and other small PV supplies, so it is higher than `OPSO_MODELLING` in daylight hours.
+# The table gives the lowest and highest half-hour of the three battery and EV traces, in MW.
 
 signs = DataFrame(
     component = ["EVVPP", "ESS", "RES_VTOH"],
@@ -75,8 +69,10 @@ signs
 
 # ## Mean daily profiles
 #
-# The dashed line removes `ESS`, `RES_VTOH`, and `EVVPP` from `OPSO_MODELLING_PVLITE`.
-# This is arithmetic on the published components for the same dates; it does not rerun AEMO's forecast.
+# The dashed line is `OPSO_MODELLING_PVLITE` minus `ESS`, `RES_VTOH`, and `EVVPP`.
+# It only subtracts three of AEMO's traces, so it is not a forecast of demand without batteries and EVs, and it still includes all other EV charging (`EV`).
+# The traces start on 1 July 2025, so the 2025 panels show December only for summer, and July and August for winter.
+# The other summer panels show January, February, and December of the same calendar year.
 
 profile(component, selected) = vec(mean(values[component][selected, :]; dims = 1))
 
@@ -116,8 +112,10 @@ plot(panels...; layout = (2, 3), size = (1350, 760), margin = 4Plots.mm)
 
 # ## Winter noon and evening
 #
-# The table gives winter means at 12:00 and 18:00.
-# In 2035 and 2049 the evening is below noon in `OPSO_MODELLING_PVLITE`, and the evening peak returns once the three components are removed.
+# The table gives winter means at 12:00 and 18:00, for July and August only in 2025.
+# In `OPSO_MODELLING_PVLITE`, demand at 18:00 is lower than at noon, by 566 MW in 2035 and 1,559 MW in 2049.
+# In 2049, the three components add about 1,350 MW at noon and take away about 220 MW at 18:00, so most of the difference comes from charging at midday.
+# Without them, noon and 18:00 differ by less than 50 MW in both years, and the dashed line in the figure has an evening peak again, slightly lower than its highest value before noon.
 
 winter = DataFrame(
     year = Int[],
@@ -134,9 +132,12 @@ for year in YEARS
 end
 winter
 
-# The weak evening peak is part of AEMO's demand definition, not a ParseISP transformation.
-# A model that represents customer batteries or vehicle-to-home separately must not also use `OPSO_MODELLING_PVLITE` unchanged, because that counts their evening discharge twice.
-# [Demand components](../../../editions/isp2026-demand-schedules.md#Demand-components) lists every component and how ParseISP uses it.
+# The weak evening peak is in AEMO's traces, and ParseISP does not create it.
+# This demand is before rooftop PV.
+# After `PV_TOT` is subtracted, demand at 18:00 is above noon in all three years, by 1,464 MW in 2049.
+# `OPSO_MODELLING_PVLITE` already contains the passive customer batteries and the battery flow of vehicle-to-home EVs, so a model that adds them as storage counts them twice.
+# `OPSO_MODELLING_PVLITE` does not contain the charging and discharging of the coordinated batteries and vehicle-to-grid EVs in the `VPP_CER_<subregion>` rows of `ESS.csv`, which AEMO's models optimise as storage.
+# [AEMO demand components](../reference/demand-components.md) lists every component, and [ParseISP demand schedules](../../../editions/isp2026-demand-schedules.md#Which-output-contains-each-component) shows which output contains it.
 
 #src # NOTE: Investigation findings for SA, Step Change, POE50, reference year 2025. ESS and RES_VTOH are inside OPSO, so "OPSO_MODELLING_PVLITE = demand + ICL + EVVPP" understates what the trace removes from the evening.
 #src # NOTE: Winter 2049 at 18:00: ESS is about -200 MW and RES_VTOH about -65 MW, while EVVPP is about 0 MW. At 12:00 EVVPP adds about 840 MW, ESS about 300 MW and RES_VTOH about 210 MW on top of about 3,000 MW of PV_TOT.

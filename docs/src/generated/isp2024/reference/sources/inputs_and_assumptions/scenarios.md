@@ -6,16 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-The `Scenarios` sheet summarises the settings of each 2024 ISP scenario.
+The `Scenarios` worksheet summarises the settings of each 2024 ISP scenario.
 ParseISP's scenario IDs are 1 for Progressive Change, 2 for Step Change, and 3 for Green Energy Exports.
-[Scenarios and sensitivities](../../../../shared/source-material/scenarios-and-sensitivities.md) explains the subject and how ParseISP uses it.
+[Scenarios and sensitivities](../../../../shared/source-material/scenarios-and-sensitivities.md) gives the climate pathway of each scenario, and matches the scenarios of the 2024 ISP and the 2026 ISP.
 
 
 ## How it is read
 
 ### Scenario definitions
 
-Table set ranges: title `Scenarios!B2:B2`; notes `Scenarios!B3:B3`, `Scenarios!B30:B31`; table `Scenarios!B5:E29`.
+The table is in `Scenarios!B5:E29`, its title is in `B2`, and its notes are in `B3` and `B30:B31`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -51,22 +51,6 @@ scenario definitions: 24 rows × 4 columns [Scenarios!B5:E29] (showing first 10 
 | CER uptake (i.e. batteries, PV and EVs)\u200b | Higher\u200b | High | Lower\u200b |
 | Hydrogen and Biomethane | missing | missing | missing |
 
-
-### Calculation helper
-
-Source block: role `calculation`; range `Scenarios!D203:D206`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-scenarios_calculation_helper = read_source_range("Scenarios", "D203:D206");
-````
-
-```@raw html
-</details>
-```
 
 ## Where to go next
 

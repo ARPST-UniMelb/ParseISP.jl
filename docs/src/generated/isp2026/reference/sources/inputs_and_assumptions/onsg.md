@@ -6,15 +6,18 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-The `ONSG` sheet gives the installed capacity forecast for other non-scheduled generation (ONSG), the generation under 30 MW that is not PV, by subregion and by region.
-[Rooftop PV in the Generator tables](../../../tutorials/rooftop-pv-generators.md#Other-non-scheduled-generation-(ONSG)) explains how AEMO nets ONSG output out of the demand traces and counts peaking-only ONSG in the DSP forecast, so no ParseISP output reads this sheet.
+The `ONSG` worksheet gives the installed capacity of other non-scheduled generation (ONSG), the generation under 30 MW that is not PV, at the end of each financial year (`ONSG!B4`).
+AEMO has already subtracted the output of ONSG from the demand traces, so a model that adds ONSG as generators counts this output twice ([Rooftop PV in the Generator tables](../../../tutorials/rooftop-pv-generators.md#Other-non-scheduled-generation-(ONSG))).
+The worksheet leaves out ONSG that runs only at peak times, because AEMO counts it in the [DSP forecast](dsp.md) ([2025 IASR, p. 57](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=57)).
+In Accelerated Transition, the regional table gives more capacity for NSW, SA, and VIC than the sum of their subregions.
+In FY2054–55, the difference is 105 MW in NSW and 90 MW in SA and in VIC.
 
 
 ## How it is read
 
 ### Sub-regional installed capacity (MW)
 
-Table set ranges: title `ONSG!B8:AH8`; notes `ONSG!B2:B4`, `ONSG!Q2:R2`; table `ONSG!B10:AH55`.
+The table is in `ONSG!B10:AH55`, its title is in `B8:AH8`, and its notes are in `B2:B4` and `Q2:R2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -53,7 +56,7 @@ Sub-regional installed capacity (MW): 45 rows × 33 columns [ONSG!B10:AH55] (sho
 
 ### Regional installed capacity (MW)
 
-Table set ranges: title `ONSG!B57:AG57`; notes `ONSG!B2:B4`, `ONSG!Q2:R2`; table `ONSG!B59:AG74`.
+The table is in `ONSG!B59:AG74`, its title is in `B57:AG57`, and its notes are in `B2:B4` and `Q2:R2`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

@@ -6,32 +6,15 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Max Ramp Rates`. Maximum Ramp Rates (Time-Sequential Model) — Existing generators (maximum ramp up/down rates, MW/min).
+The `Max Ramp Rates` worksheet gives the maximum rates at which thermal units can raise and lower their output, for AEMO's time-sequential model.
+The rates of existing coal units come from the 90th percentile of the ramp rates in their bids from April 2020 to March 2023 (`Max Ramp Rates!B3`).
 
 
 ## How it is read
 
-### Overview
-
-Text source ranges: title `Max Ramp Rates!B2:B2`; notes `Max Ramp Rates!B3:B5`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-max_ramp_rates_overview_title = read_source_range("Max Ramp Rates", "B2:B2");
-max_ramp_rates_overview_notes =
-    [read_source_range("Max Ramp Rates", cell_range) for cell_range in ["B3:B5"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Existing maximum ramp rates
 
-Table set ranges: title `Max Ramp Rates!B7:F7`; notes none; table `Max Ramp Rates!B8:F72`.
+The table is in `Max Ramp Rates!B8:F72`, and its title is in `B7:F7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -70,7 +53,7 @@ existing maximum ramp rates: 64 rows × 5 columns [Max Ramp Rates!B8:F72] (showi
 
 ### New entrant maximum ramp rates
 
-Table set ranges: title `Max Ramp Rates!H7:J7`; notes `Max Ramp Rates!B4:B5`, `Max Ramp Rates!H15:J15`; table `Max Ramp Rates!H8:J14`.
+The table is in `Max Ramp Rates!H8:J14`, its title is in `H7:J7`, and its notes are in `B4:B5` and `H15:J15`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -105,7 +88,9 @@ new entrant maximum ramp rates: 6 rows × 3 columns [Max Ramp Rates!H8:J14]
 
 ## How ParseISP uses it
 
-`static`. Read by `generator_maximum_ramp_rates`.
+ParseISP writes the rates to `Generator.rup` and `Generator.rdw`.
+AEMO applies the rate of a combined-cycle station to its gas turbines only (`Max Ramp Rates!B4`), and ParseISP also gives it to the steam turbine.
+Other units that the worksheet does not list have 9999 MW/min, because AEMO assumes that their ramp rate does not limit dispatch (`Max Ramp Rates!B5`).
 
 ## Where to go next
 

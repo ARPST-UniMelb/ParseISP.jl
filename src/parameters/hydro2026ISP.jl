@@ -112,11 +112,10 @@ HYDRO2026_UNBUILT_HEAD_GENERATORS = ["Hydro Tas NS flexibility"]
 # exact alias join and need no name table. This replaces the constraint-name
 # indirection 2024 ISP needs, where five Tasmanian stations share one
 # `HT Annual Storage Constraint` column.
-# NOTE: eight columns carry a `_summer` or `_winter` suffix on the four Trevallyn
-# units. They match no alias, 2024 ISP has no seasonal annual-limit equivalent,
-# and the release does not say how they combine with the unsuffixed column.
-# TODO: consume the seasonal Trevallyn columns once their relationship to the
-# unsuffixed column is stated by a source.
+# NOTE: eight `_summer`/`_winter` columns on the four Trevallyn units match no alias,
+# have no 2024 ISP equivalent, and have no stated relationship to the unsuffixed columns.
+# AEMO's 2026 PLEXOS model takes Trevallyn's water from the `Hydro TAS` (`Tasmania`)
+# inflow trace and ignores all Trevallyn `MaxEnergyYear` columns.
 HYDRO2026_MAX_ENERGY_SEASONAL_SUFFIXES = ["_summer", "_winter"]
 
 # NOTE: the 2026 ISP workbook labels every conventional hydro station `Hydro`, so the

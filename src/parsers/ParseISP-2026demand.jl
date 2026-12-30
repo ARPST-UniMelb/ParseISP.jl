@@ -1,7 +1,5 @@
-"""Source-faithful 2026 ISP demand readers and static Demand normalization."""
-
 function _isp_demand_trace_filename(
-    ::Val{2026},
+    ::ISP26,
     directory::AbstractString,
     filename::AbstractString,
 )
@@ -37,12 +35,9 @@ function _isp_demand_trace_filename(
     )
 end
 
-const _ISP26_ROOFTOP_PV_REGIONS = Set(["NSW", "QLD", "SA", "TAS", "VIC", "WEM"])
-
-# Use the NEM market price cap (MPC) as this edition's Demand VOLL convention.
-# AEMC lists the 2026–27 cap at $23,200/MWh:
+# The NEM market price cap (MPC) for 2026–27, $23,200/MWh:
 # https://www.aemc.gov.au/news-centre/media-releases/aemc-updates-market-price-cap-2026-27
-const _ISP26_DEMAND_VOLL_PER_MWH = 23200.0
+const _ISP26_MARKET_PRICE_CAP_PER_MWH = 23200.0
 
 # The AER 2025 NEM residential value of customer reliability, $43.06/kWh (AER 2025 VCR annual
 # adjustment summary, table `By state/territory in $/kWh - $2025`, PDF p. 2):
@@ -55,7 +50,7 @@ const _AER_2025_VCR_PER_MWH = 43060.0
 # match the IASR, ParseISP keeps the three IASR bands and costs each at its upper price.
 # NOTE: Costing Reliability Response, and so EV demand reduction, at `_AER_2025_VCR_PER_MWH`
 # is a maintainer decision.
-# NOTE: The ISP 2024 counterpart costs each band at its lower price.
+# NOTE: The 2024 ISP counterpart costs each band at its lower price.
 const ISP26_DSP_PRICE_BANDS = [
     "\$300-\$500" => 500.0,
     "\$500-\$7500" => 7500.0,
@@ -63,58 +58,7 @@ const ISP26_DSP_PRICE_BANDS = [
     "Reliability Response" => _AER_2025_VCR_PER_MWH,
 ]
 
-function _isp2026_demand_scenario_id(scenario, source_id, source_row)
-    try
-        return isp2026_scenario_id(scenario)
-    catch
-        throw(
-            ArgumentError(
-                "Source $(source_id) has an unknown scenario label at source row $(source_row): " *
-                "$(repr(scenario)).",
-            ),
-        )
-    end
-end
-
 _isp2026_source_location(spec) = "$(spec.workbook)!$(spec.worksheet)!$(spec.cell_range)"
-
-function _isp2026_validate_fy_values(table, fy_names, spec)
-    for name in fy_names
-        column = Symbol(name)
-        converted = Vector{Union{Missing,Float64}}(undef, nrow(table))
-        for (row, value) in enumerate(table[!, column])
-            if value === missing
-                converted[row] = missing
-            elseif value isa Real
-                converted[row] = Float64(value)
-            else
-                throw(
-                    ArgumentError(
-                        "Source $(spec.id) ($(_isp2026_source_location(spec))) has a non-numeric " *
-                        "value for `$(name)` at source row $(table.source_row[row]): $(repr(value)).",
-                    ),
-                )
-            end
-        end
-        table[!, column] = converted
-    end
-    return table
-end
-
-function _isp2026_check_unique_keys(table, key_columns, source_id)
-    seen = Set{Tuple}()
-    for row in axes(table, 1)
-        key = Tuple(table[row, column] for column in key_columns)
-        key in seen && throw(
-            ArgumentError(
-                "Source $(source_id) has a duplicate source key at source row " *
-                "$(table.source_row[row]): $(key).",
-            ),
-        )
-        push!(seen, key)
-    end
-    return table
-end
 
 function _isp2026_dsp_section(cells, local_rows, names, first_source_row)
     price_bands = Set(first.(ISP26_DSP_PRICE_BANDS))
@@ -136,7 +80,6 @@ function _isp2026_dsp_section(cells, local_rows, names, first_source_row)
     return DataFrame(columns)
 end
 
-"""Return the 2026 ISP DSP Winter calendar-year label for each Summer financial-year label."""
 _isp2026_dsp_winter_labels(financial_years) = [
     string(year(financial_year_bounds(String(label)).end_exclusive)) for
     label in financial_years
@@ -194,59 +137,18 @@ function normalize_isp2026_dsp_availability(table::DataFrame)::DataFrame
     return incremental_dsp_availability(result)
 end
 
-function _read_isp2026_rooftop_pv_table(
-    inputs_workbook::ISP2026InputsWorkbook,
-    spec::XlsxSourceSpec,
-)
-    cells = read_xlsx_cells(inputs_workbook, spec)
-    names, _ = _isp_exact_header(cells, spec)
-
-    data_rows = 2:size(cells, 1)
-    n = length(data_rows)
-    subregions = [_isp_cell_text(cells[row, 1]) for row in data_rows]
-    regions = [_isp_cell_text(cells[row, 2]) for row in data_rows]
-    scenarios = [_isp_cell_text(cells[row, 3]) for row in data_rows]
-    first_source_row = _isp_cell_range_start_row(spec.cell_range) + 1
-    source_rows = collect(first_source_row:(first_source_row+n-1))
-
-    for (index, region) in enumerate(regions)
-        region in _ISP26_ROOFTOP_PV_REGIONS || throw(
-            ArgumentError(
-                "Source $(spec.id) has an unknown region at source row $(source_rows[index]): " *
-                "$(repr(region)).",
-            ),
-        )
-    end
-    scenario_ids = [
-        _isp2026_demand_scenario_id(scenario, spec.id, source_rows[index]) for
-        (index, scenario) in enumerate(scenarios)
-    ]
-
-    fy_names = names[4:end]
-    columns = Pair{Symbol,Any}[
-        :source_row=>source_rows,
-        :scenario_id=>scenario_ids,
-        :Subregion=>subregions,
-        :Region=>regions,
-        :Scenario=>scenarios,
-    ]
-    for (offset, name) in enumerate(fy_names)
-        push!(columns, Symbol(name) => Any[cells[row, 3+offset] for row in data_rows])
-    end
-    table = DataFrame(columns; makeunique = false)
-
-    _isp2026_validate_fy_values(table, fy_names, spec)
-    _isp2026_check_unique_keys(table, [:Subregion, :Region, :Scenario], spec.id)
-    return validate_source_columns(table, spec)
+function _build_isp2026_dsp_inputs(inputs_workbook::ISP2026InputsWorkbook)::NamedTuple
+    availability = normalize_isp2026_dsp_availability(read_isp2026_dsp(inputs_workbook))
+    labels = getfield.(source_spec(:dsp_assumptions, 2026).columns, :name)[5:end]
+    return (
+        availability = availability,
+        dates = dsp_dates(
+            sort(unique(availability.region)),
+            labels,
+            _isp2026_dsp_winter_labels(labels),
+        ),
+    )
 end
-
-"""Read `Rooftop PV!B15:AH63`, the rooftop-PV degraded capacity table (48 records, MW)."""
-read_isp2026_rooftop_pv_capacity(inputs_workbook::ISP2026InputsWorkbook) =
-    _read_isp2026_rooftop_pv_table(inputs_workbook, source_spec(:rooftop_pv_capacity, 2026))
-
-"""Read `Rooftop PV!B68:AH116`, the rooftop-PV annual energy table (48 records, GWh)."""
-read_isp2026_rooftop_pv_energy(inputs_workbook::ISP2026InputsWorkbook) =
-    _read_isp2026_rooftop_pv_table(inputs_workbook, source_spec(:rooftop_pv_energy, 2026))
 
 """Read regional annual data-centre consumption in TWh, keyed by scenario, area, and financial-year start year."""
 function read_isp2026_data_centre_forecasts(
@@ -322,13 +224,11 @@ function _isp2026_split_demand_components(
     return (demand = demand, evvpp = load, icl = icl[is_ref, :])
 end
 
-"""Re-allocate negative half-hourly demand `profiles` within each NEM region, in place.
+"""
+Re-allocate negative half-hourly demand `profiles` within each NEM region, in place.
 
-A negative subregion becomes zero, and the region's positive subregions give up its deficit
-in proportion to their demand, so the regional total is unchanged. Throws when a region's
-total is negative or the region is incomplete. When anything moved, logs one summary of
-half-hours, MWh and minimum MW per region and scenario, labelled by `table`,
-`reference_year`, `poe` and `window`, and returns it."""
+A negative subregion becomes zero, and the region's positive subregions give up its deficit in proportion to their demand. Throws when a region's total is negative or the region is incomplete. Logs and returns one summary per region and scenario when anything moved.
+"""
 function _isp2026_reallocate_negative_demand!(
     profiles::DataFrame;
     table::Symbol,
@@ -336,8 +236,7 @@ function _isp2026_reallocate_negative_demand!(
     poe::Integer,
     window = nothing,
 )::DataFrame
-    region_of =
-        Dict(String(row.name) => String(row.nem_region) for row in ISP26_BUS_CONVENTION)
+    region_of = _ISP26_BUS_NEM_REGION
     members = Dict{String,Set{String}}()
     for (subregion, region) in region_of
         push!(get!(Set{String}, members, region), subregion)
@@ -447,7 +346,7 @@ function _isp2026_evvpp_lmax(
         scenario in scenarios && financial_year in financial_years || continue
         source_year =
             reference_year == 5000 ?
-            _isp_reftrace_selector(2026, Date(financial_year, 7, 1), :reference) :
+            _isp_reftrace_selector(ISP26(), Date(financial_year, 7, 1), :reference) :
             reference_year
         region = (evvpp.state[subregion], financial_year)
         result[(scenario, subregion, financial_year)] =

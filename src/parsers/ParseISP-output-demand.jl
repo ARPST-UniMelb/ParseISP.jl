@@ -1,5 +1,3 @@
-"""Source-independent demand and rooftop-PV schedule construction."""
-
 const _TRACE_PROFILE_COLUMNS =
     (:source_file, :source_row, :scenario, :subregion, :reference_year, :poe, :date)
 

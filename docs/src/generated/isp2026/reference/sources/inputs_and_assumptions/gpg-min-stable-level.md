@@ -6,15 +6,16 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`GPG Min Stable Level`. Minimum operating levels for large GPG units.
-[Generator operating assumptions](../../../../shared/source-material/generator-operation.md) explains the subject and how ParseISP uses it.
+The `GPG Min Stable Level` worksheet gives the minimum stable level of all thermal units except coal units, for AEMO's time-sequential model.
+The level usually follows a local limit on air pollution, and a gas turbine can run below it for less than an hour (`GPG Min Stable Level!B4`).
+[Generator operating assumptions](../../../../shared/source-material/generator-operation.md) lists the other operating limits of thermal units.
 
 
 ## How it is read
 
 ### Existing GPG minimum stable levels
 
-Table set ranges: title `GPG Min Stable Level!B10:E10`; notes none; table `GPG Min Stable Level!B11:E150`.
+The table is in `GPG Min Stable Level!B11:E150`, and its title is in `B10:E10`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -53,7 +54,9 @@ Existing GPG minimum stable levels: 139 rows × 4 columns [GPG Min Stable Level!
 
 ### New entrant GPG minimum stable levels
 
-Table set ranges: title `GPG Min Stable Level!G10:H10`; notes `GPG Min Stable Level!G33:H35`; table `GPG Min Stable Level!G11:H32`.
+The table gives fractions, although its heading says `% of nameplate`, so 0.46 for a CCGT means 46%.
+
+The table is in `GPG Min Stable Level!G11:H32`, its title is in `G10:H10`, and its notes are in `G33:H35`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -92,7 +95,7 @@ New entrant GPG minimum stable levels: 21 rows × 2 columns [GPG Min Stable Leve
 
 ## How ParseISP uses it
 
-`static`. Read by `read_isp2026_gpg_minimum_stable_level`.
+ParseISP writes the levels of thermal units to `Generator.pmin`, and multiplies the new-entrant fractions by the unit size.
 
 ## Where to go next
 

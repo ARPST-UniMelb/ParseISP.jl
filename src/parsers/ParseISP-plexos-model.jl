@@ -84,7 +84,6 @@ function _isp_plexos_property_value_at(records, boundary::Date)
     return found ? best_value : 0.0
 end
 
-"""Read selected Core-model objects and their effective-dated PLEXOS properties."""
 function _isp_read_model_properties(
     select_object::Function,
     path::AbstractString,
@@ -206,7 +205,6 @@ function _isp_read_model_properties(
     return objects, records
 end
 
-"""Read exact Core-model retirement dates from effective-dated PLEXOS `Units`."""
 function _isp_read_model_retirement_dates(
     path::AbstractString,
     target_names::AbstractSet{String},
@@ -283,7 +281,7 @@ whose values repeat the previous date's are not steps.
 """
 function _isp_read_model_line_steps(
     root::AbstractString,
-    edition::Integer,
+    edition::ISPEdition,
     scenario::Integer,
     line_names::AbstractSet{String},
 )
@@ -291,7 +289,7 @@ function _isp_read_model_line_steps(
     objects, records = _isp_read_model_properties(
         path,
         ("Max Flow", "Min Flow");
-        class_ids = (_ISP_PLEXOS_LINE_CLASS_ID[Int(edition)],),
+        class_ids = (_ISP_PLEXOS_LINE_CLASS_ID[_isp_year(edition)],),
         object_label = "Lines",
         include_data_id = true,
         include_tag = true,
@@ -364,9 +362,11 @@ end
 
 # NOTE: Pumped-hydro stations whose pumping comes from the PLEXOS `Pump Load`, keyed by IASR
 # station name, with their PLEXOS generator names. These names equal the IASR unit IDs in
-# both editions. The IASR gives these stations no pump capacity, except Kidston, whose 2026
-# IASR capacity disagrees with PLEXOS. Tumut 3 keeps its IASR pump capacity, and stations that
-# PLEXOS models as `Battery` objects (Borumba, Phoenix, Cethana) pump at generation capacity.
+# both editions. The IASR gives these stations no pump capacity, except Kidston in the 2024 ISP
+# (`Storage properties!G24`, 325 MW, the same as PLEXOS). Tumut 3 is not listed, because its
+# 600 MW comes from the 2026 IASR (`Storage properties!B33`) and, for the 2024 ISP, from
+# `PARAMETERS_BY_PUMPED_STORAGE`. Stations that PLEXOS models as `Battery` objects (Borumba,
+# Phoenix, Cethana) pump at generation capacity.
 # In 2024 this map deliberately replaces `PARAMETERS_BY_PUMPED_STORAGE` pumping for Snowy 2.0 (2,040 MW in `PARAMETERS_BY_PUMPED_STORAGE`,
 # 1,998 MW in PLEXOS) and Wivenhoe (570 MW in `PARAMETERS_BY_PUMPED_STORAGE`, 480 MW in PLEXOS).
 const _ISP_PHES_PLEXOS_PUMP_UNITS = Dict(
@@ -405,13 +405,11 @@ function _isp_read_model_pump_loads(path::AbstractString)
     return Dict(unit => loads[unit] for unit in units)
 end
 
-"""Return `storage => (energy_mwh, aliases, volume_ml, efficiency)` for each PLEXOS Storage
-whose `Head Storage` generators are all in `aliases`. `volume_ml` is `Max Volume − Min Volume`
-[1000 m³], `efficiency` the head generators' `Efficiency Incr` [MW/(m³/s)], and `energy_mwh`
-is `volume_ml × 1000 × efficiency / 3600`. Downstream (tail) stations are not counted.
-A storage with none of its head generators in `aliases`, such as a pumped-hydro storage whose
-units are ESS rows, is skipped. Throws on partial membership, a generator heading two storages,
-a missing, repeated, dated or tagged value, or head generators with different efficiencies."""
+"""
+Return `storage => (energy_mwh, aliases, volume_ml, efficiency)` for each PLEXOS Storage whose `Head Storage` generators are all in `aliases`, with `volume_ml` in 1000 m³ and `efficiency` in MW/(m³/s).
+
+Downstream (tail) stations are not counted. A storage with none of its head generators in `aliases`, such as a pumped-hydro storage whose units are ESS rows, is skipped. Throws on partial membership, a generator heading two storages, a missing, repeated, dated or tagged value, or head generators with different efficiencies.
+"""
 function _isp_read_model_hydro_storage_energy(path::AbstractString, aliases; unbuilt = ())
     # Class 2 is Generator and class 9 is Storage.
     objects, records = _isp_read_model_properties(
@@ -512,7 +510,7 @@ function _isp_read_model_hydro_storage_energy(path::AbstractString, aliases; unb
             ),
         )
         energy[objects[storage]] = (
-            energy_mwh = volume * 1000 * only(efficiency) / 3600,
+            energy_mwh = _hydro_storage_energy_mwh(volume, only(efficiency)),
             aliases = names,
             volume_ml = volume,
             efficiency = only(efficiency),
@@ -521,7 +519,6 @@ function _isp_read_model_hydro_storage_energy(path::AbstractString, aliases; unb
     return energy
 end
 
-"""Read selected objects' Node memberships and raw property-tag references in one XML pass."""
 function _isp_read_model_metadata(path::AbstractString, selected)
     node_names, tag_names = Dict{Int,String}(), Dict{Int,String}()
     memberships, tags = Tuple{Int,Int}[], Dict{Int,Vector{Int}}()
@@ -552,13 +549,14 @@ function _isp_read_model_metadata(path::AbstractString, selected)
     return (; nodes, tags, tag_names)
 end
 
-function _isp_model_path(root::AbstractString, edition::Integer, scenario_id::Integer)
-    scenario = _isp_scenario_labels(Val(Int(edition)))[Int(scenario_id)]
+function _isp_model_path(root::AbstractString, edition::ISPEdition, scenario_id::Integer)
+    scenario = _isp_scenario_labels(edition)[Int(scenario_id)]
+    year = _isp_year(edition)
     return normpath(
         root,
-        "$(edition) ISP Model",
-        "$(edition) ISP $(scenario)",
-        "$(edition) ISP $(scenario) Model.xml",
+        "$(year) ISP Model",
+        "$(year) ISP $(scenario)",
+        "$(year) ISP $(scenario) Model.xml",
     )
 end
 
@@ -568,7 +566,7 @@ end
 # Transition. PLEXOS is followed.
 """Return `(scenario_id, REZ) => (fixed = MW, floating = MW)` offshore wind build limits from
 the PLEXOS `<REZ>_WFX_*` (fixed) and `<REZ>_WFL_*` (floating) generators."""
-function _isp_offshore_build_limits(root::AbstractString, edition::Integer, scenarios)
+function _isp_offshore_build_limits(root::AbstractString, edition::ISPEdition, scenarios)
     result =
         Dict{Tuple{Int,String},NamedTuple{(:fixed, :floating),Tuple{Float64,Float64}}}()
     for scenario in scenarios
@@ -605,7 +603,7 @@ largest `Units` (`unit_count`), effective at `start`, or its first record for a 
 starts later. `events` hold each later `Max Capacity` change before `stop`, in every scenario."""
 function _isp_generator_unit_capacity(
     root::AbstractString,
-    edition::Integer,
+    edition::ISPEdition,
     names::AbstractSet{String},
     scenarios::AbstractVector{<:Integer},
     start::DateTime,

@@ -6,15 +6,19 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Flow path augmentation options`. Capability, cost and timing for flow path augmentation options.
+The `Flow path augmentation options` worksheet gives the projects that can raise the transfer limits between subregions, with their cost and lead time.
+Each increase adds to the limits in [Network capability](network-capability.md) (`Flow path augmentation options!B5`).
+The costs are in millions of real 2025 dollars, and AEMO assumes an operation and maintenance cost of 1% of the capital cost (`Flow path augmentation options!B133`).
+The lead times start at the final 2026 ISP (`Flow path augmentation options!B132`).
 [Network and transmission assumptions](../../../../shared/source-material/network-and-transmission.md) explains the subject and how ParseISP uses it.
 
 
 ## How it is read
 
-### Physical flow-path option tables
+### Options for each flow path
 
-Each repeated block is a separate table set with its own local title and two-row table header.
+Each table gives the options of one flow path, and an option can need the projects in the column `Pre-requisite options` first.
+The \$1,850 million of `CQ-NQ Option 4` is the full cost, and AEMO models about half of it ([Flow path cost forecasts](flow-path-cost-forecasts.md)).
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -24,7 +28,7 @@ Each repeated block is a separate table set with its own local title and two-row
 flow_path_augmentation_options_flow_path_augmentation_options = [
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 01";
+        "Options for CQ-NQ";
         title_range = "B11:Q11",
         note_ranges = ["B3:Q8"],
         table_range = "B12:Q15",
@@ -33,7 +37,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 02";
+        "Options for CQ-GG";
         title_range = "B17:Q17",
         note_ranges = ["B3:Q8"],
         table_range = "B18:Q23",
@@ -42,7 +46,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 03";
+        "Options for SQ-CQ";
         title_range = "B25:Q25",
         note_ranges = ["B3:Q8"],
         table_range = "B26:Q34",
@@ -51,7 +55,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 04";
+        "Options for NNSW-SQ";
         title_range = "B36:Q36",
         note_ranges = ["B3:Q8"],
         table_range = "B37:Q43",
@@ -60,7 +64,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 05";
+        "Options for CNSW-NNSW";
         title_range = "B45:Q45",
         note_ranges = ["B3:Q8"],
         table_range = "B46:Q51",
@@ -69,7 +73,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 06";
+        "Options for CNSW-SNW";
         title_range = "B53:Q53",
         note_ranges = ["B3:Q8"],
         table_range = "B54:Q65",
@@ -78,7 +82,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 07";
+        "Options for SNSW-CNSW";
         title_range = "B67:Q67",
         note_ranges = ["B3:Q8"],
         table_range = "B68:Q74",
@@ -87,7 +91,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 08";
+        "Options for WNV-SNSW";
         title_range = "B76:Q76",
         note_ranges = ["B3:Q8"],
         table_range = "B77:Q79",
@@ -96,7 +100,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 09";
+        "Options for TAS-SEV";
         title_range = "B81:Q81",
         note_ranges = ["B3:Q8"],
         table_range = "B82:Q86",
@@ -105,7 +109,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 10";
+        "Options for WNV-SESA";
         title_range = "B88:Q88",
         note_ranges = ["B3:Q8"],
         table_range = "B89:Q93",
@@ -114,7 +118,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 11";
+        "Options for SESA-CSA";
         title_range = "B95:Q95",
         note_ranges = ["B3:Q8"],
         table_range = "B96:Q101",
@@ -123,7 +127,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 12";
+        "Options for CSA-NSA";
         title_range = "B103:Q103",
         note_ranges = ["B3:Q8"],
         table_range = "B104:Q110",
@@ -132,7 +136,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 13";
+        "Options for MEL-WNV";
         title_range = "B112:Q112",
         note_ranges = ["B3:Q8"],
         table_range = "B113:Q118",
@@ -141,7 +145,7 @@ flow_path_augmentation_options_flow_path_augmentation_options = [
     ),
     parse_table_set(
         "Flow path augmentation options",
-        "Flow-path augmentation option 14";
+        "Options for SEV-MEL";
         title_range = "B120:Q120",
         note_ranges = ["B3:Q8"],
         table_range = "B121:Q127",
@@ -156,7 +160,7 @@ show_table(flow_path_augmentation_options_flow_path_augmentation_options)
 </details>
 ```
 
-Flow-path augmentation option 01: 2 rows × 14 columns [Flow path augmentation options!B12:Q15]
+Options for CQ-NQ: 2 rows × 14 columns [Flow path augmentation options!B12:Q15]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date | Additional REZ transmission capacity provided |
 |:--|:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|--:|:--|:--|
@@ -164,7 +168,7 @@ Flow-path augmentation option 01: 2 rows × 14 columns [Flow path augmentation o
 | CQ-NQ | CQ-NQ path | Increase stability limits in NQ to increase the CQ-NQ flow path limit | CQ-NQ Option 4 | • A new 275 kV high-capacity double-circuit line between Bouldercombe and Broadsound • A new 275 kV high-capacity double-circuit line between Broadsound and Nebo • Decommission the existing single circuits Bouldercombe-Broadsound (#820), Bouldercombe-Nebo (#821) and Broadsound-Nebo (#834). | CQ to NQ | 500 | 1000 | 1850.16 | Powerlink | Class 5b(±50%) | 307 | Long: (7 years) | CQ1: 1,600 |
 
 
-Flow-path augmentation option 02: 4 rows × 14 columns [Flow path augmentation options!B18:Q23]
+Options for CQ-GG: 4 rows × 14 columns [Flow path augmentation options!B18:Q23]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date |
 |:--|:--|:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|--:|:--|
@@ -174,7 +178,7 @@ Flow-path augmentation option 02: 4 rows × 14 columns [Flow path augmentation o
 | CQ-GG | Existing CQ-GG path | To access incresed generation from NQ and CQ to GG | CQ-GG Option 4 | • Rebuild Calliope River to Wurdong 275 kV line (#818) as high-capacity double-circuit line | CQ-GG Option 1 or CQ-GG Option 2 | CQ to GG | 550 | 1950 | 191.8194 | AEMO TCD | Class 5b(±50%) | 17 | Medium: (6 years) |
 
 
-Flow-path augmentation option 03: 7 rows × 15 columns [Flow path augmentation options!B26:Q34]
+Options for SQ-CQ: 7 rows × 15 columns [Flow path augmentation options!B26:Q34]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date | Additional REZ transmission capacity provided |
 |:--|:--|:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|--:|:--|:--|
@@ -187,7 +191,7 @@ Flow-path augmentation option 03: 7 rows × 15 columns [Flow path augmentation o
 | SQ-CQ | Existing SQ-CQ path | Increase transfer capability between Blackwall and Karana Downs - this is the critical contingency of SQ-CQ forward transfer limit. | SQ-CQ Option 7 | • New high-capacity double circuit 275 kV between Blackwall and the Karana Downs location. • Rearrange existing 275 kV circuits between Blackwall, South Pine and Rocklea as Blackwall to Rocklea double circuit, and Blackwall to South Pine double circuit. | missing | SQ to CQ | 685 | 0 | 62.7776 | Powerlink | Class 5 (-20% to +30%) | 4 | Medium: (6 years) | missing |
 
 
-Flow-path augmentation option 04: 5 rows × 14 columns [Flow path augmentation options!B37:Q43]
+Options for NNSW-SQ: 5 rows × 14 columns [Flow path augmentation options!B37:Q43]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date |
 |:--|:--|:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|--:|:--|
@@ -198,7 +202,7 @@ Flow-path augmentation option 04: 5 rows × 14 columns [Flow path augmentation o
 | NNSW-SQ | missing | Increase transfer capability between NNSW and SQ by increasing thermal capacity and, voltage and transient stability limits of 330 kV and 275 kV lines between Armidale and Braemar. | NNSW–SQ Option 5 | • Establish a new substation in NNSW (new Dumaresq) and to New England REZ North (Hub 10). • A new 500kV substation at Halys with 2 x 500/275kV transformers. • A new 1x500 kV double-circuit line between Halys and new Dumaresq 500kV substation in NNSW. • Expand Northern (Hub 10) switching station to 500/330kV substation with 3 x 500/330/33kV 1,500 MVA transformers • A new 1x500 kV double-circuit line between new Dumaresq and New England REZ Northern (Hub 10). • 2x 500/330 kV transformers connecting at new Dumaresq to 330kV Dumaresq 330 kV. | CNSW-NNSW Option 1 | NNSW to SQ | 3000 | 2250 | 5270.664 | Transgrid & Powerlink prepatory activity | Class 5b(±50%) | 520 | Long: (8 years) |
 
 
-Flow-path augmentation option 05: 4 rows × 15 columns [Flow path augmentation options!B46:Q51]
+Options for CNSW-NNSW: 4 rows × 15 columns [Flow path augmentation options!B46:Q51]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date | Additional REZ transmission capacity provided |
 |:--|:--|:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|:--|:--|:--|
@@ -208,7 +212,7 @@ Flow-path augmentation option 05: 4 rows × 15 columns [Flow path augmentation o
 | CNSW-NNSW | Near the existing CNSW-NNSW corridor | Increase voltage and transient capability of CNSW-NNSW 500 kV options. | CNSW-NNSW Option 6 | • Expand Bayswater Hub to accommodate 1,900 MVAr capacitor banks and 1,300 MVAr dynamic reactive plant (static VAR compensator [SVC]/STATCOM) at 330 kV | CNSW-NNSW Option 1 | CNSW to NNSW | 1500 | 1360 | 442.9605 | AEMO TCD | Class 5b(±50%) | 0 | Long: (9 years) | missing |
 
 
-Flow-path augmentation option 06: 10 rows × 15 columns [Flow path augmentation options!B54:Q65]
+Options for CNSW-SNW: 10 rows × 15 columns [Flow path augmentation options!B54:Q65]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date | Additional REZ transmission capacity provided |
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|--:|:--|:--|:--|:--|:--|
@@ -224,7 +228,7 @@ Flow-path augmentation option 06: 10 rows × 15 columns [Flow path augmentation 
 | CNSW-SNW | Northern side of Sydney | Retirement of coal-powered generation in New South Wales. | CNSW-SNW Option 6b | • A new 500 kV double-circuit line between Eraring and Bayswater substation. • A new 500/330 kV substation in locality of Richmond Vale with two 500/330 kV 1,500 MVA transformers, cut in Newcastle-Liddell (#81) and Tomago-Liddell (#82) 330 kV lines, and a new 5 km DCST cutting-in between Tomago-Newcastle 330 kV line (#95). • Two 500/330 kV 1,500 MVA transformers (bringing the total to four transformers) near Eraring. • 1 x 330 kV single-circuit line between Vales Pt and new Eraring. • 1 x 330 kV single-circuit line between Vales Pt and Munmorah. • Thermal upgrade for 330 kV lines Vales Pt – Eraring (#24) and Newcastle – Vales Point (#92). • 1 x 330 kV single-circuit line between locality of Richmond Vale – Newcastle. • Line reactors on 500 kV transmission lines. | CNSW-SNW Option 1 | CNSW to SNW | 4,400 (This capacity increase is for accommodation of additional new generation from NNSW and CNSW) | N/A | 1707.7509 | AEMO TCD | Class 5b(±50%) | 238 | Medium: (6 years) | missing |
 
 
-Flow-path augmentation option 07: 5 rows × 15 columns [Flow path augmentation options!B68:Q74]
+Options for SNSW-CNSW: 5 rows × 15 columns [Flow path augmentation options!B68:Q74]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date | Additional REZ transmission capacity provided |
 |:--|:--|:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|:--|:--|:--|
@@ -235,14 +239,14 @@ Flow-path augmentation option 07: 5 rows × 15 columns [Flow path augmentation o
 | SNSW-CNSW | HumeLink | Increased import from Victoria and South Australia and increased SWNSW REZ generation with high existing and Snowy 2.0 hydro generation | SNSW-CNSW Option 5 | • A new Switching Station near Wondalga at the Y point connecting the 3 x 500 kV HumeLink lines: - Bannaby - Gugaa 500 kV line - Bannaby - Maragle 500 kV line - Gugaa - Maragle 500 kV line • 4x150 MVAr line reactors | HumeLink | SNSW to CNSW | 450 | 450 | 219.8028 | AEMO TCD | Class 5b(±50%) | 0 | Short: (4 years) | missing |
 
 
-Flow-path augmentation option 08: 1 rows × 15 columns [Flow path augmentation options!B77:Q79]
+Options for WNV-SNSW: 1 rows × 15 columns [Flow path augmentation options!B77:Q79]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date | Additional REZ transmission capacity provided |
 |:--|:--|:--|:--|:--|:--|:--|--:|--:|:--|:--|:--|--:|:--|:--|
 | WNV-SNSW | West of VNI 330 kV path | Increase thermal capacity and, voltage and stability limit of VIC-NSW interconnector. Provide route diversity of existing VNI 330 kV corridor | WNV-SNSW Option 1 - VNI West | South West NSW REZ (N5 Option 1) Stage 1: • Upgrade Dinawan – Wagga Wagga – Gugaa double-circuit line from 330 kV to 500 kV operation and bypass at Wagga Wagga (lines built at 500 kV as part of Project EnergyConnect and HumeLink). • Establish Dinawan 500 kV switchyard with two 500/330 kV 1,500 MVA transformers. • 500 kV line shunt reactors at both ends of the 500 kV double circuits Dinawan – Gugaa. • Bring forward the line shunt reactors for the Dinawan – Tragowel 500 kV double circuit for voltage support at Dinawan. • Cut-in Gugga substation between Lower Tumut - Wagga 330 kV single-circuit overhead line (line TL51). • Rebuild 330 kV line between Gugga and Wagga (section of TL51) as a new double circuit overhead line, using the Line TL51 easement. Victoria – New South Wales (Bulgana – Kerang – Dinawan) Stage 2: • A new 500 kV double-circuit overhead line from near Bulgana to Tragowel (near Kerang) to locality of Dinawan, including series compensation on the line near Tragowel. • Establish new Tragowel Terminal Station with two 500/220 kV 1,000 MVA transformers. • 220 kV connections from the new Tragowel Terminal Station to the existing 220 kV lines near Kerang. • Eildon – Thomastown and Rowville - Thomastown 220 kV lines are to be cut into at South Morang creating normally operating direct connection between Eildon 220 kV and Rowville 220 kV, in place of previously proposed modular power flow controllers, to prevent overloading on the 220 kV lines between Dederang and Thomastown. South Morang - Thomastown sections of lines are to be bridged together with existing South Morang-Thomastown lines increasing the capacity of those lines. • 500 kV line shunt reactors at both ends of the two following 500 kV circuits: (i) near Bulgana – Tragowel (ii) Tragowel – Dinawan at Tragowel • Two new 500 kV bays and line exits with a total of two 500 kV line shunt reactors at the Terminal Station near Bulgana. • Up to +/- 400 MVAr dynamic reactive compensation at the new 220 kV Tragowel Terminal Station. • Reconfigure 2 x 120 MVAr reactors at Wagga 330 kV substation for voltage support. • Series compensation capacitors on both of the 500 kV circuits between Tragowel and near Bulgana, to reduce impedance on the new 500 kV network and thereby improve network load sharing with, and manage network loading on, the existing 330 kV Victoria – New South Wales Interconnector and the existing 220 kV western Victoria network between Bendigo and Kerang. | Western Renewables Link, HumeLink, Project EnergyConnect | WNV to SNSW | 1890 | 1670 | 7035 (Transgrid has advised \$565 million of this amount relates to approved early works and other incurred costs that should be excluded from the total cost estimate of \$7,600 million for the 2026 ISP in accordance with the AER’s CBA Guidelines.) | Transgrid and AEMO (Victorian Planning) | Class 4(-30% to +50%) | 491 | Short: (5 years) | WV2:200 N5: 600 NW1: 1580 |
 
 
-Flow-path augmentation option 09: 3 rows × 14 columns [Flow path augmentation options!B82:Q86]
+Options for TAS-SEV: 3 rows × 14 columns [Flow path augmentation options!B82:Q86]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date |
 |:--|:--|:--|:--|:--|:--|:--|--:|:--|:--|:--|:--|:--|:--|
@@ -251,7 +255,7 @@ Flow-path augmentation option 09: 3 rows × 14 columns [Flow path augmentation o
 | TAS-SEV | Proposed Marinus Link path (path between Burnie area and Latrobe Valley area) | Access to high quality wind resources in Tasmania and deep storage capability of Tasmanian hydro generation. | TAS-SEV Option 2A (Project Marinus Stage 2A) | • An additional 750 MW monopole HVDC link between Burnie area in Tasmania and Hazelwood area in Victoria. • An additional new 750 MW HVDC monopole converter station in Burnie area. • An additional new 750 MW HVDC monopole converter station in Hazelwood area. • A new 220 kV switching station at Staverton. • A new double-circuit 220 kV transmission line from Staverton to Hampshire • Cut-in both Sheffield-Mersey Forth double-circuit 220 kV lines at Staverton. • Capacity increase of the four Sheffield–Staverton 220 kV transmission circuits. • A new 500 kV connection from converter station in Hazelwood area. | TAS-SEV Option 1, T2 Option 1 | TAS to SEV | 750 | 750[footnote15] | 2431 (This figure reflects the estimate from Option 2 with a portion costed at Class 5b removed.) | Marinus Link Pty Ltd & TasNetworks & AEMO | Class 4(±30%) | (0 underground cable) 69 (HVAC new easement) | Long: (8 years) |
 
 
-Flow-path augmentation option 10: 3 rows × 13 columns [Flow path augmentation options!B89:Q93]
+Options for WNV-SESA: 3 rows × 13 columns [Flow path augmentation options!B89:Q93]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date |
 |:--|:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|--:|:--|
@@ -260,7 +264,7 @@ Flow-path augmentation option 10: 3 rows × 13 columns [Flow path augmentation o
 | WNV-SESA | Near existing VIC-SESA corridor | Increase transfer capability between WNV and SESA to access increased renewable generation. | WNV-SESA Option 3 | • A 1,500 MW HVDC bi-pole overhead transmission line from Heywood to South East SA (near Krongart). • A new 1,500 MW HVDC bipole converter station in locality of Krongart. • A new 1,500 MW HVDC bipole converter station in locality of Heywood. • AC network connection between HVDC converter station and 275 kV substation in the locality of Krogart. • AC network connection between HVDC converter station and 500 kV AC network in Heywood. | WNV to SESA | 1500 | 1500 | 3207.2609 | AEMO TCD | Class 5b(±50%) | 110 | Medium: (6 years) |
 
 
-Flow-path augmentation option 11: 4 rows × 14 columns [Flow path augmentation options!B96:Q101]
+Options for SESA-CSA: 4 rows × 14 columns [Flow path augmentation options!B96:Q101]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date |
 |:--|:--|:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|--:|:--|
@@ -270,7 +274,7 @@ Flow-path augmentation option 11: 4 rows × 14 columns [Flow path augmentation o
 | SESA-CSA | East of existing SESA-CSA corridor | Increased power transfer capability with Victoria | SESA-CSA Option 4 | • A 1,500 MW HVDC bi-pole overhead transmission line from Bundey to near Krongart. • A new 1,500 MW HVDC bipole converter station in locality of Krongart. • A new 1,500 MW HVDC bipole converter station in locality of Bundey. • AC network connection between HVDC converter station and 275 kV substation in locality of Krongart • AC network connection between HVDC converter station and 275 kV AC network in Bundey. | missing | SESA to CSA | 1500 | 1500 | 4348.2818 | AEMO TCD | Class 5b(±50%) | 420 | Long: (8 years) |
 
 
-Flow-path augmentation option 12: 5 rows × 14 columns [Flow path augmentation options!B104:Q110]
+Options for CSA-NSA: 5 rows × 14 columns [Flow path augmentation options!B104:Q110]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date |
 |:--|:--|:--|:--|:--|:--|:--|:--|--:|:--|:--|:--|--:|:--|
@@ -281,7 +285,7 @@ Flow-path augmentation option 12: 5 rows × 14 columns [Flow path augmentation o
 | CSA-NSA | North of existing CSA-NSA corridor | To increase transfer capability between CSA and NSA to accommodate increased renewable generation and/or increased load in NSA. | CSA-NSA Option 4 Stage 2 | Stage 2 (line upgrade – energised to 500 kV): •A new 275/500 kV substation in the vicinity of Bundey (Bundey North) with three 1500 MVA 500/275 kV transformers •A new 275 kV connection between Bundey and Bundey North •A new 500/275 kV substation at Narcoona North (in the vicinity of Narcoona) with three 1500 MVA 500/275 kV transformers •4 x new 500 kV 50 MVAr line-connected reactors at each end of Bundey North - Yunta 500 kV lines. •4 x new 500 kV 50 MVAr line-connected reactors at each end of Yunta - Narcoona North 500 kV lines. •Upgrade transformers for dynamic reactive plants at Yunta and Narcoona •Upgrade other switchgear as required at Yunta | CSA-NSA Option 4 Stage 1 | CSA to NSA | 900 | 900 | 1,459 (ElectraNet has advised that approximately \$23 million of this amount relates to approved early works costs and other incurred costs. These already incurred costs have been excluded from the 2026 ISP CBA in accordance with the AER’s CBA Guidelines.) | ElectraNet | Class 5b(±50%) | 0 | Long: (8 years) |
 
 
-Flow-path augmentation option 13: 4 rows × 15 columns [Flow path augmentation options!B113:Q118]
+Options for MEL-WNV: 4 rows × 15 columns [Flow path augmentation options!B113:Q118]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date | Notes |
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|--:|:--|:--|:--|:--|:--|
@@ -291,7 +295,7 @@ Flow-path augmentation option 13: 4 rows × 15 columns [Flow path augmentation o
 | MEL-WNV | Existing 220 kV lines between Geelong and Keilor | To increase WNV to MEL transfer capability | MEL-WNV Option 4 | • Replacement of the existing 330/220 kV transformers at South Morang (H1 and H2) with higher rated units. • One transformer is to be in service and other is to be a hot spare to manage fault levels. • This project is to bring forward asset renewal of 330/220 kV transformers at South Morang. | missing | MEL-WNV | NA | 250 (This assumes additional generation from the north) | 70 | VicGrid | Class 5(-50% to +100%) | 0 | Short: (4 years) | There are three 330/220 kV transformers at South Morang and two transformers are in service during system normal operation. The replacement of the transformers at South Morang is also part of an active asset replacement Regulatory Investment Test for Transmission (RIT-T) being undertaken by AusNet Services. There will be further investigation to assess the differential cost and benefit of either replacing with higher capacity units or operation of 330kV/220kV transformers in parallel |
 
 
-Flow-path augmentation option 14: 5 rows × 14 columns [Flow path augmentation options!B121:Q127]
+Options for SEV-MEL: 5 rows × 14 columns [Flow path augmentation options!B121:Q127]
 
 | Flow path | Development path | Development driver | Option name | Augmentation description | Pre-requisite options | Forward direction power flow | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Forward direction | Notional transfer level increase (MW) Note: Same increase applies to all transfer limit conditions (Peak demand, Summer typical and Winter reference) — Reverse direction | Indicative cost estimate  (\$2025, \$ million) | Cost estimate source | Cost estimate class | Easement length (km) | Lead time or earliest in service date |
 |:--|:--|:--|:--|:--|:--|:--|--:|:--|--:|:--|:--|--:|:--|
@@ -302,58 +306,17 @@ Flow-path augmentation option 14: 5 rows × 14 columns [Flow path augmentation o
 | SEV-MEL | Existing SEV-MEL path | To increase transfer capability from SEV to MEL | SEV-MEL Option 5 | Install a second Hazelwood to Yallourn 220 kV double circuit line | Post Yallourn power station closure. Latrobe Valley modified parallel mode switching configuration. | SEV-MEL | 400 | NA | 100 | VicGrid | Class 5(-50% to +100%) | 10 | Short: (2 years) |
 
 
-### Reader selection
-
-The option blocks above are read as one window rather than block by block.
-The selection and the option-row total come from the registered `SourceSpec`
-and the parsed blocks themselves.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-flow_path_augmentation_options_selection = let
-    spec = ParseISP.source_spec(:flow_path_augmentation_options, 2026)
-    blocks = flow_path_augmentation_options_flow_path_augmentation_options
-    (
-        frame -> rename(
-            frame,
-            Pair.(names(frame), ["Reader selection", "Option blocks", "Option rows"]),
-        )
-    )(
-        DataFrame(
-            selection = ["$(spec.worksheet)!$(spec.cell_range)"],
-            blocks = [length(blocks)],
-            option_rows = [sum(size(block)[1] for block in blocks)],
-        ),
-    )
-end
-````
-
-```@raw html
-</details>
-```
-
-| Reader selection | Option blocks | Option rows |
-|:--|--:|--:|
-| Flow path augmentation options!B11:Q127 | 14 | 62 |
-
-
 ## How ParseISP uses it
 
-`static+schedule`. Read by `read_isp2026_flow_path_augmentation_options`.
-
-Each option with a nonzero direct transfer contribution becomes its own Line, separate
-from every baseline Line. HumeLink, whose increase the [uplift table](network-capability.md#Committed-project-transfer-capability-uplift) already applies to
-the baseline Line, and options with no direct transfer contribution are not represented
-as separate Lines. An option [stays at zero capacity until it is built](../../../tutorials/reading-schedules.md#A-step-from-a-network-upgrade), then takes its
-increase on the build date. Committed and anticipated options in the project timing
-table (Project Marinus Stage 1 and the New England REZ Network Infrastructure Project)
-are built on their service date in every scenario; other options are built when the
-selected Core CDP commissions them. An option the CDP never selects stays zero for the
-whole horizon. SQ-CQ Option 7 adds 685 MW in peak and summer but 250 MW in winter,
-following the 2026 ISP PLEXOS models rather than the same increase in every season.
+Each option that raises a limit is a row of `Line`, with its increases in `Line.fwcap` and `Line.rvcap`, and 0 MW where AEMO gives `NA`.
+An option that does not raise a limit, such as `CNSW-SNW Option 2d`, has no row.
+HumeLink also has no row, because the [uplift table](network-capability.md#Committed-project-transfer-capability-uplift) already adds its increase to the SNSW-CNSW line.
+In `Line_fwcap_sched` and `Line_rvcap_sched`, an option [stays at zero capacity until it is built](../../../tutorials/reading-schedules.md#A-step-from-a-network-upgrade).
+[Network augmentations](../../buildout-defaults.md#Network-augmentations) gives the source of the build dates, which depend on the scenario.
+Project Marinus Stage 1 and the New England REZ Network Infrastructure Project (`CNSW-NNSW Option 1`) are the exception, and start on their service date in every scenario.
+An option that the development path does not build stays at 0 MW in every year.
+`SQ-CQ Option 7` adds 685 MW at peak demand and on typical summer days but 250 MW in winter, as in AEMO's PLEXOS models, although the worksheet gives one increase for all seasons.
+`Line.n_tl` and `Line.n_cir` count the lines and circuits that the `Augmentation description` adds between the two subregions ([Line and circuit counts](../../output-tables.md#Line-and-circuit-counts)).
 
 ## Where to go next
 

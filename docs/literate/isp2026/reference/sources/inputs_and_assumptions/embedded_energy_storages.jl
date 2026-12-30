@@ -3,7 +3,11 @@
 #
 # ## What this is
 #
-# `Embedded energy storages`. Embedded consumer energy storage (battery) forecast.
+# The `Embedded energy storages` worksheet gives the power and energy of all customer batteries in homes and businesses, whether or not a retailer or aggregator operates them.
+# AEMO's demand forecast already includes the effect of the batteries that no aggregator operates, and AEMO models the others like a virtual power plant (VPP) (`Embedded energy storages!B4`).
+# The demand schedules and the `VPP_CER_<subregion>` rows of `ESS` therefore already contain these batteries, so adding the worksheet as storage counts them twice.
+# The energy is degraded (`Embedded energy storages!B66`), so it already includes the loss of capacity as batteries age, and reducing it again counts the ageing twice.
+# The `WEM` rows are for Western Australia, which is not in the NEM.
 # [Demand and distributed resources](../../../../shared/source-material/demand-and-distributed-resources.md) explains the subject and how ParseISP uses it.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
@@ -21,7 +25,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Forecast mapping
 #
-# Table set ranges: title `Embedded energy storages!B7:E7`; notes none; table `Embedded energy storages!B8:E9`.
+# The table is in `Embedded energy storages!B8:E9`, and its title is in `B7:E7`.
 
 
 embedded_energy_storages_forecast_mapping = parse_table_set(
@@ -35,7 +39,7 @@ show_table(embedded_energy_storages_forecast_mapping)
 
 # ### Embedded energy storages (small-scale batteries, MW)
 #
-# Table set ranges: title `Embedded energy storages!B11:AH11`; notes `Embedded energy storages!B2:B5`, `Embedded energy storages!T2:U2`, `Embedded energy storages!B12:AH12`; table `Embedded energy storages!B14:AH62`.
+# The table is in `Embedded energy storages!B14:AH62`, its title is in `B11:AH11`, and its notes are in `B2:B5`, `T2:U2`, and `B12:AH12`.
 
 
 embedded_energy_storages_embedded_energy_storage_capacity = parse_table_set(
@@ -49,7 +53,7 @@ show_table(embedded_energy_storages_embedded_energy_storage_capacity)
 
 # ### Embedded energy storages (small-scale batteries, degraded MWh)
 #
-# Table set ranges: title `Embedded energy storages!B65:AH65`; notes `Embedded energy storages!B2:B5`, `Embedded energy storages!T2:U2`, `Embedded energy storages!B66:AH66`; table `Embedded energy storages!B68:AH116`.
+# The table is in `Embedded energy storages!B68:AH116`, its title is in `B65:AH65`, and its notes are in `B2:B5`, `T2:U2`, and `B66:AH66`.
 
 
 embedded_energy_storages_embedded_energy_storage_degraded_energy = parse_table_set(

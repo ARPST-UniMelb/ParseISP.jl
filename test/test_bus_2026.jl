@@ -32,7 +32,7 @@ const _ISP26_EXPECTED_BUS_NAMES = [
     )
     target = ParseISP.ParseISPtimeStatic().bus
     returned_ids =
-        ParseISP.populate_bus_output!(target, rows, ParseISP.StaticIDRegistry(2026))
+        ParseISP.populate_bus_output!(target, rows, ParseISP.StaticIDRegistry(ISP26()))
     @test returned_ids == Dict("B1" => 1, "B2" => 2)
     @test target.id_bus == [1, 2]
     @test target.name == ["B1", "B2"]
@@ -83,7 +83,7 @@ end
 end
 
 @testset "2026 ISP Bus normalized inputs" begin
-    rows = ParseISP._isp2026_static_bus_rows()
+    rows = ParseISP._build_isp2026_bus_rows()
     @test rows.output_order == collect(1:15)
     @test rows.name == _ISP26_EXPECTED_BUS_NAMES
 end

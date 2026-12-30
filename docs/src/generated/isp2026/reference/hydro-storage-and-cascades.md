@@ -2,16 +2,16 @@
 EditURL = "../../../../literate/isp2026/reference/hydro_storage_and_cascades.jl"
 ```
 
-# 2026 ISP: Hydro storage, energy limits and cascades
+# 2026 ISP: Hydro storage, energy limits, and cascades
 
-This page answers three questions about the 2026 ISP hydro model:
+Murray 2, Upper Tumut 2, and Tumut 3 generate with water that has already passed a station above them.
+AEMO's inflow traces for Upper Tumut 2 and Tumut 3 do not include this water, and Murray 2 has no trace at all.
+AEMO's PLEXOS model passes the water from one storage to the next.
+ParseISP has no links between stations, so by default it adds the inflow of the upper storages to the stations below.
 
-1. How does AEMO's PLEXOS model limit each station's water and energy, and move water between storages?
-2. Which model storage and generators does each inflow trace feed? ParseISP's hydro constants copy this pairing.
-3. How does ParseISP represent water that passes through several stations while keeping every station a separate generator, and how much inflow energy does that add?
-
-The examples use the Step Change PLEXOS model, the `Traces/hydro` folder, and the inputs workbook's `Hydro Scheme Inflows` sheet.
-Averages cover the financial years 2026-27 to 2050-51 of the published `RefYear5000` traces.
+This page shows how AEMO limits the water and energy of each station, which generators use each trace, and how much energy ParseISP adds for the cascades.
+The tables use the Step Change PLEXOS model, the `Traces/hydro` folder, and the `Hydro Scheme Inflows` worksheet of the inputs workbook.
+Averages cover FY2026–27 to FY2050–51 of AEMO's `RefYear5000` traces.
 
 [Hydro parameters and constants](hydro-parameters-and-constants.md) lists the trace assignments and conversion coefficients that ParseISP uses.
 
@@ -29,7 +29,7 @@ working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd())
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads")
 
 SCENARIO = ParseISP.ISP26_ESS_STATIC_BASELINE_SCENARIO
-MODEL = ParseISP._isp_model_path(download_root, 2026, SCENARIO)
+MODEL = ParseISP._isp_model_path(download_root, ISP26(), SCENARIO)
 TRACES = joinpath(download_root, "Traces", "hydro")
 WORKBOOK = joinpath(download_root, "2026-isp-inputs-and-assumptions-workbook.xlsm")
 FIRST_FY, LAST_FY = 2026, 2050
@@ -37,20 +37,7 @@ FIRST_FY, LAST_FY = 2026, 2050
 fy_label(start) = "$(start)-$(lpad(mod(start + 1, 100), 2, '0'))"
 fy_hours(start) = 24 * Dates.value(Date(start + 1, 7, 1) - Date(start, 7, 1))
 r(x, digits = 1) = round(x; digits)
-````
 
-```@raw html
-</details>
-```
-
-Read the PLEXOS model once: objects, memberships, and the undated, untagged property values
-of the storages and generators.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
 classes = Dict{String,String}()
 collections = Dict{String,String}()
 properties = Dict{String,String}()
@@ -161,37 +148,10 @@ for (collection, parent, child) in values(memberships)
         station[p] = c
     end
 end
-````
 
-```@raw html
-</details>
-```
-
-`Hydro Tas NS flexibility` is a PLEXOS-only head generator of `Hydro TAS` that the workbook does not list.
-ParseISP builds no row for it, so it takes no water, and the tables below leave it out.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
 UNBUILT = ParseISP.HYDRO2026_UNBUILT_HEAD_GENERATORS
 foreach(generator -> delete!(head, generator), UNBUILT)
-````
 
-```@raw html
-</details>
-```
-
-Storages that feed pumped hydro or an `ESS` row are kept apart from conventional hydro: Shoalhaven,
-Kidston and Wivenhoe through `_ISP_PHES_PLEXOS_PUMP_UNITS`, and Snowy 2.0 and Tumut 3 through
-`HYDRO2026_ESS_TRACE_GENERATORS`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
 generators_of = Dict{String,Vector{String}}()
 for (generator, storage) in head
     push!(get!(generators_of, storage, String[]), generator)
@@ -206,20 +166,7 @@ storage_mw(s) = sum(value_of[(g, "Max Capacity")] for g in generators_of[s])
 storage_efficiency(s) = value_of[(first(generators_of[s]), "Efficiency Incr")]
 region(s) = node[first(generators_of[s])] == "TAS" ? "Tasmania" : "Mainland"
 stations(s) = join(unique(station[g] for g in generators_of[s]), ", ")
-````
 
-```@raw html
-</details>
-```
-
-The trace filenames spell some storages differently from the model, for example `Tasmania` for `Hydro TAS`.
-The package's cascade table uses the trace spelling, so `to_model` maps it back.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
 trace_name = Dict(
     s => only(match(r"^[A-Za-z]+NaturalInflow_(.+)_RefYear\d+_Flat\.csv$", file).captures) for (s, file) in inflow_file
 )
@@ -236,17 +183,29 @@ to_model(name) = get(model_name, name, name)
 The [2025 IASR (§3.4.5, pp. 126–127)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=126) sorts NEM hydro into five categories:
 power-only, primary hydroelectric, secondary hydroelectric (irrigation), run-of-river, and pumped hydro.
 [Appendix A2 (pp. 216–222)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=216) describes how each scheme is modelled.
-In the released PLEXOS model a station is limited in one of two ways:
+AEMO models each hydro generator with one of two methods, "Storage management" or "Energy constraints" ([2025 ISP Methodology, p. 32](../../../../../data/ISP26/pisp-reports/2025-isp-methodology.pdf#page=32)).
+In its PLEXOS model, a station is therefore limited in one of two ways:
 
-- by a **head storage**, a `Storage` object with a `Max Volume` that receives a natural inflow trace and feeds the station's generators, or
+- by a **head storage**, a `Storage` object with a `Max Volume` that receives water from an inflow trace or from other storages and feeds the station's generators, or
 - by an **annual energy limit**, the generator's `Max Energy Year` from `MaxEnergyYear_RefYear5000_Flat.csv`, with no storage object.
 
 ## Which storage each inflow trace feeds
 
-Each natural inflow trace is named after the storage that receives it, and `to_model` gives the model's spelling of that storage.
-The table lists the storage's `Head Storage` generators, their stations, and their `Efficiency Incr` in MW per m³/s.
-`ParseISP.HYDRO2026_TRACE_GENERATORS`, `HYDRO2026_CASCADE_ONLY_GENERATORS`, and `HYDRO2026_ESS_TRACE_GENERATORS` list the same generators for each trace, and the matching `*_EFFICIENCY_MW_PER_M3S` constants hold the same `Efficiency Incr`.
-The exception is `Talbingo`: its generators are the six Tumut 3 units of the Lower Tumut station, which ParseISP builds as one `Tumut 3` `ESS` row.
+Each natural inflow trace has the name of the storage that receives it.
+Some names differ from the PLEXOS model, for example `Tasmania` for `Hydro TAS`, so the table gives both.
+The file names say natural inflow, but the [Hydro Scheme Inflows](sources/inputs_and_assumptions/hydro-scheme-inflows.md) worksheet describes most of the traces in another way:
+
+- **Blowering, Dartmouth, Eildon, and Hume Dam:** releases from the dams, mainly for irrigation (`B4` and `B5`). AEMO says that "the scheduled releases must occur irrespective of discharge via generators, or outlet releases" ([2025 IASR, p. 222](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=222)), so a study that stores this water for months gives these stations more flexibility than they have.
+- **Kareeya (`Koombaloomba Dam`) and Barron Gorge (`Kuranda Weir`):** historical outflows (`B82`).
+- **The Snowy storages:** net inflows, which include "inferred historic transfers from major upstream reservoirs" (`B144`).
+
+`efficiency_MW_per_m3s` is the `Efficiency Incr` of the generators that use the water of the storage: the MW that they generate from 1 m³/s.
+`parseisp_rows` gives the ParseISP table that receives the inflow. `Cascade only` marks Murray 2 Pondage, which has no trace: its rows in `Generator` receive only the water from the storage above.
+
+ParseISP uses the generators and efficiencies of the PLEXOS model ([Hydro trace assignments](hydro-parameters-and-constants.md#Hydro-trace-assignments)), with two differences:
+
+- The six generators of `Talbingo` form the Lower Tumut station in the model. ParseISP builds them as one `Tumut 3` row in `ESS`.
+- `Hydro Tas NS flexibility` also uses water from `Hydro TAS` in the model. The inputs workbook does not list this generator, so ParseISP has no row for it, and the tables on this page leave it out.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -322,9 +281,10 @@ Its energy is the usable volume converted at the head generators' `Efficiency In
 E\,[\mathrm{MWh}] = (\mathrm{Max\ Volume} - \mathrm{Min\ Volume}) \times 1000 \times \mathrm{Efficiency\ Incr} / 3600
 ```
 
-`Min Volume` is 0 for every storage, and no storage has a dated or tagged volume.
-Downstream stations are not counted: water that also passes a station below generates again there (see [How PLEXOS connects the stations](#How-PLEXOS-connects-the-stations)); with cascades on, ParseISP adds the volumes of the storages above to the storage below (see [How `Generator.emax` is filled](#How-Generator.emax-is-filled)).
-`MW` is the sum of the head generators' `Max Capacity` in the PLEXOS model, which can differ from `Generator.pmax`, and `hours` is the energy divided by `MW`.
+The energy counts only the generators of the storage itself, although water that also passes a station below generates there again ([How PLEXOS connects the stations](#How-PLEXOS-connects-the-stations)).
+By default, `Generator.emax` of Murray 2 and Upper Tumut 2 also includes the volume of the storages above them ([How `Generator.emax` is filled](#How-Generator.emax-is-filled)).
+`MW` is the sum of the generators' `Max Capacity` in the PLEXOS model, which can differ from `Generator.pmax`, and `hours` is the energy divided by `MW`.
+The table leaves out the storages of Shoalhaven, Kidston, Wivenhoe, Snowy 2.0, and Tumut 3, which are pumped hydro and `ESS` rows in ParseISP.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -373,15 +333,17 @@ head_storages
 | Hydro TAS | Anthony Pieman, Catagunya, MF Low, MF Top, Gordon, John Butters, Liapootah, Lake Echo, Lower Derwent, Poatina, Tarraleah, Trevallyn, Tungatinah, Wayatinah | Tasmania | 2176.7 | 5.96101e6 | 0.0 | 3.6 | 5961.01 | 2738.6 |
 
 
-The sizes range from multi-year reservoirs (Dartmouth and Eildon, about 8,500 and 5,500 hours) to pondages and weirs holding a few hours (Murray 2 Pondage, Tumut 2, Kuranda Weir).
-Hydro TAS holds the whole Tasmanian scheme, about 2,700 hours of its units' output.
-Kareeya and Barron Gorge are labelled run-of-river, but only Kuranda Weir behaves like one: Koombooloomba Dam holds about 2,000 hours of Kareeya's output.
+The sizes range from large reservoirs, such as Dartmouth and Eildon with about 8,500 and 5,500 hours of full output, to pondages and weirs with less than a day, such as Murray 2 Pondage, Tumut 2, and Kuranda Weir.
+`Hydro TAS` combines all the reservoirs of the Tasmanian scheme, and holds about 2,700 hours of its units' full output.
+AEMO describes Kareeya and Barron Gorge as run-of-river stations "modelled with no effective water management capacity" ([2025 IASR, p. 220](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=220)).
+The published PLEXOS model nevertheless gives Kareeya the volume of Koombooloomba Dam, about 2,000 hours of its output.
+ParseISP uses this volume for `Generator.emax`, so a study can move Kareeya's energy over months.
 
 ## Stations limited by an annual energy limit
 
-Twelve units have no head storage.
-PLEXOS limits each one only by its `Max Energy Year`, so it can place the year's energy at any time within the financial year.
-The file's `Year` is the year a financial year ends; ParseISP reads it with `_isp2026_hydro_annual_limits`.
+Only the twelve units of the Kiewa scheme have no head storage.
+Their only energy limit in the PLEXOS model is a `Max Energy Year` for each unit, so the model can use this energy at any time within the financial year.
+AEMO's file labels a financial year by the year in which it ends, so `2027` is FY2026–27.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -433,7 +395,7 @@ annual_rows
 | West Kiewa | WKIEWA2_2 | 17.0 | 31.4 | 15.118 | 49.224 | 2026-27 | 33.1 |
 
 
-The [2025 IASR, Appendix A2.4 (p. 222)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=222) gives the reason for the Kiewa scheme (West Kiewa, Bogong and McKay Creek):
+The [2025 IASR, Appendix A2.4 (p. 222)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=222) gives the reason for the Kiewa scheme (West Kiewa, Bogong, and McKay Creek):
 
 > This hydroelectric scheme is modelled using maximum energy constraints (yearly) on each individual generator object; these are West Kiewa and Bogong-Mackay.
 
@@ -441,12 +403,14 @@ Its footnote 244 adds:
 
 > These generators are fed from a very large storage (Rocky Valley Dam), which effectively means they have an annual energy supply from rain and snow that they can use flexibly throughout the year. Annual capacity factor constraints are therefore most appropriate to constrain the generation from these units.
 
-For these units ParseISP writes the annual limit as a constant MW inflow for each financial year in `Generator_inflow_sched`, which keeps the annual energy but not PLEXOS's freedom to shift it within the year.
+For these units, ParseISP writes the annual limit as a constant MW inflow for each financial year in `Generator_inflow_sched`.
+The inflow is an energy budget for the financial year, and not a limit on the power in each hour ([Hydro inflow schedules](../../../editions/output-data-model.md#Hydro-inflow-schedules)).
+A model that receives the energy hour by hour cannot use it earlier in the year, as AEMO's model can.
 
 ## Annual energy limits of stations with a head storage
 
-Stations with a head storage also carry a `MaxEnergyYear` column.
-ParseISP gives them their inflow trace instead (see [Annual energy limits](hydro-parameters-and-constants.md#Annual-energy-limits)).
+The `MaxEnergyYear` file also has annual limits for some of the stations with a head storage.
+AEMO's PLEXOS model does not apply these limits, and ParseISP also uses only the inflow trace of these stations ([Annual energy limits](hydro-parameters-and-constants.md#Annual-energy-limits)).
 The table compares each station's largest annual limit, summed over its units, with its storage energy.
 
 ```@raw html
@@ -503,14 +467,17 @@ sort(limit_rows, :max_over_storage)
 | Kuranda Weir | Barron Gorge | 70.0 | 101.0 | 170.4 | 2022-23 | 27.8 | 0.89 | 190.66 |
 
 
-Large reservoirs (Eildon, Dartmouth) hold several times their largest year, and Hydro TAS about 1.3 times.
-Pondages (Guthega, Kuranda Weir) hold well under a day, so their annual limit is a budget, not a storage size.
+The reservoirs of Eildon and Dartmouth hold several times their largest annual limit.
+The `Hydro TAS` row adds the limits of only 15 units, but its `MW` and `storage_GWh` are for all 45, so its capacity factor and ratio do not describe the scheme.
+The scheme's storage holds roughly two thirds of its mean inflow of about 9,000 GWh a year ([The Tasmania trace is the scheme inflow](#The-Tasmania-trace-is-the-scheme-inflow)).
+The pondages of Guthega and Barron Gorge hold less than a day of full output, so their annual limit does not show the size of the storage.
 
 ## Inflow above turbine capacity
 
 A station's turbines pass at most `MW / Efficiency Incr` m³/s.
-The table compares that flow with the storage's natural inflow trace.
-PLEXOS stores the excess up to `Max Volume` and spills it up to `Max Spill`; any further inflow must be absorbed by the storage.
+The table compares that flow with the storage's inflow trace.
+In the PLEXOS model, a storage keeps the excess up to its `Max Volume`, and the rest spills or leaves through a waterway ([How PLEXOS connects the stations](#How-PLEXOS-connects-the-stations)).
+`max_spill_m3s` is the `Max Spill` of the storage, and is empty where the model does not set one.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -565,15 +532,23 @@ sort(turbine_rows, :share_above_turbine_pct; rev = true)
 | Tumut 2 | Upper Tumut 2 | 118.4 | 0.7 | 2.6 | 0.0 |  |
 
 
-The [2025 IASR, Appendix A2.3 (p. 220)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=220) describes Kareeya and Barron Gorge as fed through "very small head `pondages'", where water is "rapidly discharged via generation or else spilled".
-In the model, Koombooloomba Dam (184,500 ML) can still hold the excess, while Kuranda Weir (1,387 ML) spills it.
+The [2025 IASR, Appendix A2.3 (p. 220)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=220) describes Kareeya and Barron Gorge as fed through "very small head ‘pondages’", where water is "rapidly discharged via generation or else spilled".
+In the PLEXOS model, Koombooloomba Dam (184,500 ML) can store much of the excess, but not all of it, while Kuranda Weir (1,387 ML) can store almost none.
+
+`Generator_inflow_sched` contains the whole inflow, including the part above the turbine flow, so a model needs to allow spill.
+At Barron Gorge, the largest inflow is about 210 times the turbine flow, and in every financial year some of the water comes faster than the station can use or store it.
+Without spill, a model of a full year therefore has no solution there.
+AEMO says that many of the very high flows there "would be the result of extreme tropical weather and could not be converted into energy (naturally spilling)" ([Hydro Scheme Inflows](sources/inputs_and_assumptions/hydro-scheme-inflows.md), `B121`).
 
 ## How PLEXOS connects the stations
 
-In the released model a `Storage` gains water from its natural inflow trace, from the tailrace of every generator whose `Tail Storage` it is, from every `Waterway` whose `Storage To` it is, and from pumping.
-It loses water through its head generators' turbines, through every `Waterway` whose `Storage From` it is, and through spill.
-A turbine's water goes on to the generator's `Tail Storage`, or leaves the modelled system when the generator has none.
-A waterway carries water up to its `Max Flow` and, without a `Storage To`, takes it out of the modelled system.
+In AEMO's PLEXOS model, water moves between storages in three ways:
+
+- **Turbines:** the water of a generator flows from its head storage to its `Tail Storage`.
+- **Waterways:** a `Waterway`, such as a river outlet or a spillway, moves water from its `Storage From` to its `Storage To`, up to its `Max Flow`.
+- **Pumps:** a pump moves water from the `Tail Storage` of a generator back to its head storage.
+
+Water leaves the model where a generator has no `Tail Storage`, where a waterway has no `Storage To`, and where a storage spills.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -605,7 +580,7 @@ links.to_natural_inflow = [haskey(inflow_file, s) ? "yes" : "no" for s in links.
 </details>
 ```
 
-Links between two storages:
+This table lists the links between two storages, and whether AEMO publishes a natural inflow trace for each of them:
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -634,8 +609,8 @@ sort(links, [:to, :from])
 | Split Yard Creek Dam | Wivenhoe | tailrace of Wivenhoe | no | no |
 
 
-Water that leaves the modelled system, from storages that feed a generator or lie on a link above.
-A storage's `Max Spill` also leaves the system; no storage spills into another.
+The next table lists where water leaves the model, for the storages that have generators or a link in the table above.
+The `spill` rows give the `Max Spill` of a storage.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -716,8 +691,7 @@ sort(unique(leaving), [:storage, :route])
 | Tantangara | waterway Tantangara Spillway | up to 900.0 m³/s |
 
 
-Pumping moves water from a generator's `Tail Storage` back to its head storage.
-The table lists the generators with a `Pump Load`.
+These stations have a `Pump Load`, so they can pump water back up:
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -756,14 +730,16 @@ sort(pumps, :station)
 | Wivenhoe | Wivenhoe | Split Yard Creek Dam | 2 | 480.0 |
 
 
-The released traces are each storage's **local** natural inflow.
-A downstream storage in PLEXOS therefore receives its own trace plus everything released from the storages above it that does not leave the system on the way.
-The [2025 IASR (A2.1.2–A2.1.3, pp. 217–219)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=217) states this for Murray 2, which "can only receive water from Murray 1 via the Murray 1 generator tailrace", and for Tumut, where "Tumut 1 releases (or spills) flow downstream into the Tumut 2 pondage".
+The traces of Tumut 2 and Talbingo do not include the water that the storages above release to them.
+In the PLEXOS model, these two storages receive this water in addition to their own trace, and Murray 2 Pondage, which has no trace, receives only the water from Murray 1.
+The [2025 IASR (A2.1.2–A2.1.3, pp. 217–219)](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=217) describes both cascades: Murray 2 "can only receive water from Murray 1 via the Murray 1 generator tailrace", and "Tumut 1 releases (or spills) flow downstream into the Tumut 2 pondage".
 
 Every way out of Tumut and Tumut 2 ends in the storage below, so all water of the Tumut chain reaches Talbingo.
 Geehi can release water into the Geehi River past Murray 2, through its River Outlet and Spillway.
 Tantangara's water reaches Talbingo either through Snowy 2.0, which has units only from December 2028, or through the `Indirect - Tantangara to Tumut` waterway, which has no limit, and then Tumut and Tumut 2.
-The optimisation chooses between the two routes; the IASR (p. 218) expects little transfer to Tumut once Snowy 2.0 runs.
+Tantangara's water can also leave the model, through the Tantangara River Outlet and Spillway.
+The model chooses between these routes.
+AEMO expects the route through Snowy 2.0 once it is commissioned: "it is unlikely inflows into Tantangara will be transferred to Tumut 1 as occurred historically", and "The inflow traces into Tumut 1 reflect this" ([2025 IASR, p. 218](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=218)).
 
 The IASR draws the modelled cascades in Appendix A2.
 Figure 83 shows Murray 1 releasing into the Murray 2 Pondage, which receives no other inflow:
@@ -779,21 +755,22 @@ It labels the Tantangara to Tumut link "Pre Snowy 2.0: Indirect Inflow Transfers
 
 *Figure 84, "Model Representation of Tumut 1, 2, 3, and Snowy 2.0 (part of the Snowy-Tumut Scheme)", [2025 IASR, p. 219](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=219). © AEMO.*
 
-Figure 85 shows the Tasmanian topology: Tungatinah and Tarraleah release into Lower Derwent, Mersey Forth Upper into Mersey Forth Lower, and Poatina (Great Lake) into Trevallyn; Gordon, John Butters and Anthony Pieman stand alone:
+Figure 85 shows the Tasmanian topology: Tungatinah and Tarraleah release into Lower Derwent, Mersey Forth Upper into Mersey Forth Lower, and Poatina (Great Lake) into Trevallyn. In the figure, Gordon, John Butters, and Anthony Pieman have no storage below them:
 
 [![IASR Figure 85: Hydro Tasmania scheme topology. Tungatinah (units 1 to 5) and Tarraleah (units 1 to 6) each take natural inflow and release into Lower Derwent, which feeds Liapootah, Wayatinah, Catagunya, Repulse and Meadowbank. Mersey Forth Upper feeds Fisher and Lemonthyme, which release into Mersey Forth Lower, feeding Cethana, Devils Gate and Wilmot. Great Lake feeds Poatina units 1 to 6, which release into Trevallyn, feeding Trevallyn units 1 to 4. Gordon, John Butters and Anthony Pieman (Tribute, Mackintosh, Bastyan, Reece) each take natural inflow with no downstream storage.](../../../assets/isp2026-hydro/iasr2025-fig85-tasmania.png)](../../../assets/isp2026-hydro/iasr2025-fig85-tasmania.png)
 
 *Figure 85, "Hydro Tasmania scheme topology", [2025 IASR, p. 220](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=220). © AEMO.*
 
-The released model does not draw this topology.
-It gives the whole scheme one storage, `Hydro TAS`, fed by one trace, `MonthlyNaturalInflow_Tasmania`, and every Tasmanian unit draws on it at 3.6 MW per m³/s, so the model has no Tasmanian cascade.
+AEMO's published PLEXOS model has only one storage for the whole scheme, `Hydro TAS`, with one trace, `MonthlyNaturalInflow_Tasmania`.
+All conventional hydro units in Tasmania use its water at 3.6 MW per m³/s, so the model has no Tasmanian cascade.
+AEMO says that "The capacity outlook model may aggregate long-term storages together to reduce simulation time" ([2025 IASR, p. 219, footnote 243](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=219)), and the published model is a capacity outlook model ([2026 ISP PLEXOS Model Instructions, p. 5](../../../../../data/ISP26/pisp-reports/2026-isp-plexos-model-instructions.pdf#page=5)).
 
 ### The Tasmania trace is the scheme inflow
 
-The workbook gives the inflow of the whole Hydro Tasmania scheme in GWh for each hydrological year.
-The Tasmania trace at 3.6 MW per m³/s is within about 1.5% of it in every year.
-`trace_GWh` is computed from the released inflow as ParseISP reads it.
-Each financial year is matched to its hydrological year by the package's `RefYear5000` hydro clock (see [Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000)).
+The inputs workbook gives the inflow of the whole Hydro Tasmania scheme as energy, in GWh for each hydrological year, and AEMO treats it "with a corresponding fixed conversion factor in modelling" ([Hydro Scheme Inflows](sources/inputs_and_assumptions/hydro-scheme-inflows.md), `B125`).
+At the 3.6 MW per m³/s of the PLEXOS model, the Tasmania trace gives the same energy within 1.5% in every year.
+The trace therefore already contains the energy of the whole scheme, and ParseISP adds no cascade in Tasmania.
+[Creating RefYear5000](../../../editions/isp2026-preprocessing.md#Creating-RefYear5000) gives the hydrological year of each financial year.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -822,7 +799,7 @@ workbook_gwh = Dict(
 )
 tas_rows = DataFrame([
     begin
-        hydro_year = strip(string(ParseISP._isp_hydro_clock_year(2026, fy)))
+        hydro_year = strip(string(ParseISP._isp_hydro_clock_year(ISP26(), fy)))
         trace = fy_energy_gwh(released.gen, fy)
         book = workbook_gwh[hydro_year]
         (
@@ -872,18 +849,19 @@ tas_rows
 
 ## How ParseISP represents cascades
 
-ParseISP keeps every station a separate unit with its own inflow and storage, and does not model releases from one storage into the next.
-`build_ISP26_datasets(; cascade_hydro_inflow = true)`, the default, instead gives each storage below others the water of every storage above it:
+ParseISP gives every station its own inflow and storage, and has no links between stations.
+With `build_datasets(ISP26(); cascade_hydro_inflow = true)`, the default, a lower storage therefore receives the water of every storage above it:
 
 ```math
 \mathrm{water}(S) = \mathrm{own}(S) + \sum_{U \text{ directly above } S} \mathrm{water}(U), \qquad \mathrm{inflow}(S)\,[\mathrm{MW}] = \mathrm{water}(S)\,[\mathrm{m^3/s}] \times \mathrm{Efficiency\ Incr}(S)
 ```
 
-so each storage above counts once, however far up it lies.
-The combined series is formed from the source rates, before negative inflow is netted and before a reference year other than `5000` rearranges the hydrological years, and is then split across the storage's units by capacity, as before.
-The storages above keep their own inflow, so the same water generates at every station it passes, as it does in PLEXOS.
+Each upper storage counts once, however far up it is.
+ParseISP combines the source traces before offsetting negative inflow and before a historical reference year rearranges the hydrological years, then divides the combined inflow between the storage's units.
+Each upper storage keeps its own inflow, so the same water generates at every station that it passes, as in the PLEXOS model.
+A model that passes water from one station to the next needs `cascade_hydro_inflow = false`, so that it does not count the water twice.
 
-`ParseISP.HYDRO2026_CASCADE_DOWNSTREAM` lists the links, spelled as the trace filenames spell the storages.
+ParseISP uses these links (`ParseISP.HYDRO2026_CASCADE_DOWNSTREAM`):
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -905,11 +883,11 @@ NOT_CASCADED = Dict(
     (
         "Tantangara",
         "Tumut",
-    ) => "alternative route for Tantangara's water; the Snowy 2.0 route is taken",
+    ) => "ParseISP takes the other route for this water, through Snowy 2.0",
     (
         "Talbingo",
         "Jounama Pondage",
-    ) => "Jounama feeds no generator; Tumut 3 pumps back from it",
+    ) => "no generator uses the water of Jounama, and Tumut 3 pumps back from it",
     ("Fitzroy Falls", "Bendeela Pondage") => "Shoalhaven pumped-hydro loop",
     ("Bendeela Pondage", "Lake Yarrunga") => "Shoalhaven pumped-hydro loop",
     ("Fitzroy Falls", "Lake Yarrunga") => "Shoalhaven pumped-hydro loop",
@@ -934,7 +912,7 @@ cascade_links
 | Tumut | Tumut 2 | tailrace of Upper Tumut 1; waterway Tumut River Outlet (up to 203.8 m³/s); waterway Tumut River Spillway (up to 1926.0 m³/s) |
 
 
-Links that are not cascaded:
+ParseISP leaves out the other links between two storages:
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -958,23 +936,23 @@ DataFrame([
 | Fitzroy Falls | Lake Yarrunga | Shoalhaven pumped-hydro loop |
 | Kidston Upper | Kidston Lower | Kidston pumped-hydro loop |
 | Split Yard Creek Dam | Wivenhoe | Wivenhoe pumped-hydro loop |
-| Talbingo | Jounama Pondage | Jounama feeds no generator; Tumut 3 pumps back from it |
-| Tantangara | Tumut | alternative route for Tantangara's water; the Snowy 2.0 route is taken |
+| Talbingo | Jounama Pondage | no generator uses the water of Jounama, and Tumut 3 pumps back from it |
+| Tantangara | Tumut | ParseISP takes the other route for this water, through Snowy 2.0 |
 
 
 The representation makes these simplifications:
 
-- **All water passes down.** Outlets and spillways that leave the system (Geehi's River Outlet and Spillway) are ignored, so the added energy is an upper bound.
-- **Water arrives with the natural inflow.** The storage below receives the upstream inflow when it falls, not when the station above releases it. The added storage below (see [How `Generator.emax` is filled](#How-Generator.emax-is-filled)) lets it hold that water as flexibly as the storage above.
-- **Tantangara's water reaches Tumut 3 through Snowy 2.0 at every date**, also before Snowy 2.0 exists. Before then PLEXOS can only route it through Tumut and Tumut 2, so it reaches Talbingo either way. Snowy 2.0 keeps Tantangara's own inflow, and Upper Tumut 1 and 2 do not receive Tantangara's water.
+- **All water passes down.** ParseISP ignores the outlets and spillways that take water out of the model (the River Outlet and Spillway of Geehi and of Tantangara), so a station below can receive more water than in the PLEXOS model.
+- **Water arrives with the natural inflow.** The storage below receives the upstream inflow when it falls, not when the station above releases it. The added storage of Murray 2 and Upper Tumut 2 (see [How `Generator.emax` is filled](#How-Generator.emax-is-filled)) lets them hold that water as flexibly as the storage above, but Tumut 3 has no added storage.
+- **Tantangara's water reaches Tumut 3 through Snowy 2.0 at every date**, also before Snowy 2.0 exists. Before then, PLEXOS can send it to Talbingo only through Tumut and Tumut 2, where it also generates. Snowy 2.0 keeps Tantangara's own inflow, and Upper Tumut 1 and 2 do not receive Tantangara's water.
 - **Murray 2 Pondage has no trace** and receives only Geehi's water, at Murray 2's `Efficiency Incr` of 2.493 MW per m³/s (`ParseISP.HYDRO2026_CASCADE_ONLY_GENERATORS`).
 
 `cascade_hydro_inflow = false` gives each storage only its own trace, as the PLEXOS storages receive it, so Murray 2 receives no inflow.
 
 ### Energy added by the cascades
 
-The energy added at a storage is the upstream water converted at its own efficiency.
-Talbingo feeds Tumut 3, which ParseISP builds as one pumped-hydro `ESS`.
+The water from above generates at the efficiency of the lower storage.
+The PLEXOS model gives Tumut 3 the name Lower Tumut, and ParseISP builds it as one pumped-hydro `ESS` row.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -1011,7 +989,7 @@ added_rows
 | Tumut 2 | Upper Tumut 2 | Mainland | Tumut | 0.65 | 22.07 | 14.0 | 471.0 |
 
 
-The totals compare the added energy with the inflow energy without cascades: every natural inflow trace at its own station's efficiency, plus the mean annual limit of the units without a head storage.
+The next table compares this energy with the inflow energy without cascades, which is every natural inflow trace at the efficiency of its own storage, plus the mean annual limits of the Kiewa units:
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -1064,25 +1042,24 @@ totals
 | NEM | 13819.0 | 1494.0 | 10.8 |
 
 
-The figure without cascades overstates usable energy at Kareeya and Barron Gorge, whose inflow often exceeds turbine flow (see [Inflow above turbine capacity](#Inflow-above-turbine-capacity)).
+The energy without cascades includes inflow that Kareeya and Barron Gorge cannot use, because their inflow is often above the turbine flow ([Inflow above turbine capacity](#Inflow-above-turbine-capacity)).
 
 ## How `Generator.emax` is filled
 
-`Generator.emax` is the stored energy of a hydro unit in MWh (see [Output tables](output-tables.md)).
-ParseISP fills it in this order:
+`Generator.emax` is the energy that a hydro unit can store, in MWh (see [Output tables](output-tables.md)).
+The `Storage Capacity (MWh)` column of the `Maximum capacity` worksheet is empty for conventional hydro, so ParseISP uses two other AEMO sources:
 
-1. The workbook's `Maximum capacity` `Storage Capacity (MWh)` when it is above zero.
-   The workbook leaves this blank for every conventional hydro unit, so no unit takes this value today.
-2. ParseISP allocates PLEXOS head-storage energy to generator rows in proportion to `capacity × n`, as for generator inflow. Dividing each row's share by `n` gives the energy per unit.
-   With `cascade_hydro_inflow = true`, a storage below others first adds the volume of every storage above it, converted at its own efficiency, so the water it receives from them can be held as in the storages above.
-3. For a unit without a head storage, its largest `MaxEnergyYear` value over every row of the file, divided by `n`, following the IASR's "annual energy supply ... they can use flexibly throughout the year".
+- **Units with a head storage** share the energy of that storage in proportion to their capacity. With `cascade_hydro_inflow = true`, the energy of a lower storage also includes the volume of every storage above it, converted at the efficiency of the lower storage. A model can then keep the water for as long as the upper storage could.
+- **The Kiewa units** have no head storage, so their `emax` is the largest annual limit of any year in AEMO's file. This follows the IASR, which says that they have an "annual energy supply ... they can use flexibly throughout the year".
 
-Every other generator has `emax = 0`.
-A storage whose units mix the workbook and PLEXOS values stops the build.
-Tumut 3's `ESS.emax` is an inherited ParseISP assumption of 60,000 MWh. The [storage properties worksheet](sources/inputs_and_assumptions/storage-properties.md) leaves Lower Tumut's duration blank.
-The value approximates the energy released by drawing down the modelled Talbingo head storage. A repeatable pumping cycle also depends on how much water Jounama Pondage can hold.
-See [Hydro parameters and constants](hydro-parameters-and-constants.md) for the inherited value and its use.
-The storages whose energy the cascades change, computed with the package's own functions:
+All other generators have `emax = 0`.
+
+`ESS.emax` of Tumut 3 is 60,000 MWh. This is a ParseISP assumption, because the [storage properties worksheet](sources/inputs_and_assumptions/storage-properties.md) gives no duration for Lower Tumut.
+It is close to the energy of a full Talbingo storage: 160,400 ML × 1000 × 1.325 MW per m³/s ÷ 3600 ≈ 59,000 MWh.
+Repeated pumping also depends on how much water Jounama Pondage can hold.
+[Hydro parameters and constants](hydro-parameters-and-constants.md) describes the use of the 60,000 MWh.
+
+The cascades change the stored energy of these storages:
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -1117,19 +1094,18 @@ emax_rows
 | Tumut 2 | Upper Tumut 2 | 288.0 | 0.98 | 33.79 | 117.3 |
 
 
-Tumut 2 holds a copy of Tumut's storage at its own efficiency, about 117 hours of its output, and Murray 2 Pondage a copy of Geehi's, about 16 hours.
+The cascades raise the storage of Upper Tumut 2 from about 3 to 117 hours of full output, and the storage of Murray 2 from about 1 to 16 hours.
+`ESS.emax` of Tumut 3 does not change.
 
 ## The 2024 ISP
 
 The 2024 ISP build has no cascade option.
-It gives Murray 1 and Murray 2 the same share of the Snowy scheme's monthly workbook inflow (`SNOWY_HYDRO_GROUPS`, Eucumbene's dam share), so both stations receive the same energy, whatever their efficiencies.
-That inflow is the workbook's `Hydroelectric Storage Inflows (GWh)` per month divided by the hours in the month and multiplied by 1000, which turns energy into average MW with no head or efficiency factor; the uniform 100 m head and 0.9 efficiency of `_isp2024_hydro_inflow_equivalent_mw` apply only to the `MonthlyNaturalInflow_*` traces.
+[Hydro inflow](../../../editions/isp2024.md#Hydro-inflow) on the 2024 ISP page explains how ParseISP calculates the inflow and divides it between the Snowy stations.
 Tumut 3 is meant to receive Upper Tumut's share of the Eucumbene and Blowering inflow, but `build_ess_hydro_inflow_schedule` divides it by Upper Tumut's unit count (8) instead of Tumut 3's (1), so it receives one eighth of that share.
-The Tasmanian stations each take their own trace or a shared annual limit, with no cascade.
 
 ## Data oddities
 
-Units whose `MaxEnergyYear` value exceeds what they could produce running at `Max Capacity` all year:
+For these units, the largest annual limit is more energy than they can generate in a whole year at `Max Capacity`:
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -1161,10 +1137,10 @@ impossible
 | TR112-4 | 26.5 | 263.3 | 232.1 |
 
 
-The four Trevallyn unit columns carry the same value, which looks like a station total copied onto each unit.
-ParseISP does not use them, because Trevallyn's units take the Tasmania inflow trace, and it already leaves Trevallyn's `_summer` and `_winter` columns unused.
+The four Trevallyn units have the same limit as each other in every year, so it looks like the limit of the whole station, repeated for each unit.
+Neither AEMO's PLEXOS model nor ParseISP uses it: both take the water of these units from the Tasmania trace.
 
-Annual limits below 1% capacity factor:
+Lake Echo is the only unit with an annual limit below a capacity factor of 1%:
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -1194,5 +1170,5 @@ unique(low, [:unit, :GWh])
 | LK_ECHO | 0.709 | 2021-22 | 0.25 |
 
 
-No 2026 ISP report explains Lake Echo's limit of under 1 GWh in that hydrological year.
+No 2026 ISP report explains Lake Echo's limit of under 1 GWh in FY2021–22, FY2037–38, and FY2053–54.
 Lake Echo takes the Tasmania inflow trace, so ParseISP does not use the limit.

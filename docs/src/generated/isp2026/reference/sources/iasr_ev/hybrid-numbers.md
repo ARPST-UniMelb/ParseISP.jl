@@ -6,7 +6,9 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/iasr_ev/hybrid_n
 
 ## What this is
 
-`Hybrid_Numbers`. Vehicle counts for non-plug-in hybrid vehicles, by scenario, region, and financial year.
+The `Hybrid_Numbers` worksheet gives the number of hybrid vehicles by vehicle type, scenario, region, and financial year.
+These vehicles cannot charge from the grid, and [`PHEV_Numbers`](phev-numbers.md) gives the plug-in hybrids.
+The `WEM` tables are for Western Australia, which is not in the NEM.
 [Electric vehicles](../../../../shared/source-material/electric-vehicles.md) explains the subject and how ParseISP uses it.
 
 ```@raw html
@@ -40,9 +42,9 @@ ParseISPDocUtils.sheet_spec_table(2026, "aemo-2025-iasr-ev-workbook.xlsx", "Hybr
 </details>
 ```
 
-| Source spec | Cell range | Columns or description | Consumer |
-|:--|:--|:--|:--|
-| hybrid_numbers | B1:AG303 | 2025 IASR EV vehicle-number source sheet Hybrid_Numbers. | `_isp2026_ev_vehicle_numbers` |
+| Source spec | Cell range | Columns or description |
+|:--|:--|:--|
+| hybrid_numbers | B1:AG303 | 2025 IASR EV vehicle-number source sheet Hybrid_Numbers. |
 
 
 ## Where to go next

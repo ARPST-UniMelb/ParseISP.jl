@@ -6,32 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Energy Efficiency`. Forecast of energy efficiency impact on annual consumption forecasts.
+The `Energy Efficiency` worksheet gives the electricity that homes and businesses save each year through energy efficiency, compared with FY2022–23 (`Energy Efficiency!B4`).
+All business savings are 0 in FY2023–24, the first year of the tables.
+AEMO applies the savings to its forecast of electricity consumption ([2023 IASR, p. 81](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=81)), so the demand schedule already includes their effect.
+The `Reduced Energy Efficiency` sensitivity is Step Change with existing efficiency policies only ([2023 IASR, p. 80](../../../../../../../data/ISP24/pisp-reports/2023-inputs-assumptions-and-scenarios-report.pdf#page=80)).
 
 
 ## How it is read
 
-### Energy Efficiency (GWh)
-
-Text source ranges: title `Energy Efficiency!B2:L2`; notes `Energy Efficiency!B3:B4`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-energy_efficiency_text_01_title = read_source_range("Energy Efficiency", "B2:L2");
-energy_efficiency_text_01_notes =
-    [read_source_range("Energy Efficiency", cell_range) for cell_range in ["B3:B4"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Consultant forecast mapping
 
-Table set ranges: title `Energy Efficiency!B6:B6`; notes `Energy Efficiency!B3:B3`; table `Energy Efficiency!B7:F8`.
+The table is in `Energy Efficiency!B7:F8`, its title is in `B6`, and its notes are in `B3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -59,25 +44,9 @@ Consultant forecast mapping: 1 rows × 5 columns [Energy Efficiency!B7:F8]
 | Consultant's scenario/sensitivity name | Progressive Change | Orchestrated Step Change | Green Energy Exports | Low Energy Efficiency sensitivity |
 
 
-### Residential Energy Efficiency (GWh)
-
-Text source ranges: title `Energy Efficiency!B10:B10`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-energy_efficiency_text_02_title = read_source_range("Energy Efficiency", "B10:B10");
-````
-
-```@raw html
-</details>
-```
-
 ### Residential Energy Efficiency (GWh) — Progressive Change
 
-Table set ranges: title `Energy Efficiency!B12:B12`; notes `Energy Efficiency!K2:L2`, `Energy Efficiency!B3:B4`, `Energy Efficiency!B10:B10`; table `Energy Efficiency!B13:AG18`.
+The table is in `Energy Efficiency!B13:AG18`, its title is in `B12`, and its notes are in `K2:L2`, `B3:B4`, and `B10`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -111,7 +80,7 @@ Residential Energy Efficiency (GWh) — Progressive Change: 5 rows × 32 columns
 
 ### Residential Energy Efficiency (GWh) — Step Change
 
-Table set ranges: title `Energy Efficiency!B20:B20`; notes `Energy Efficiency!K2:L2`, `Energy Efficiency!B3:B4`, `Energy Efficiency!B10:B10`; table `Energy Efficiency!B21:AG26`.
+The table is in `Energy Efficiency!B21:AG26`, its title is in `B20`, and its notes are in `K2:L2`, `B3:B4`, and `B10`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -145,7 +114,7 @@ Residential Energy Efficiency (GWh) — Step Change: 5 rows × 32 columns [Energ
 
 ### Residential Energy Efficiency (GWh) — Green Energy Exports
 
-Table set ranges: title `Energy Efficiency!B28:B28`; notes `Energy Efficiency!K2:L2`, `Energy Efficiency!B3:B4`, `Energy Efficiency!B10:B10`; table `Energy Efficiency!B29:AG34`.
+The table is in `Energy Efficiency!B29:AG34`, its title is in `B28`, and its notes are in `K2:L2`, `B3:B4`, and `B10`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -177,26 +146,9 @@ Residential Energy Efficiency (GWh) — Green Energy Exports: 5 rows × 32 colum
 | VIC | 388.9889 | 804.1777 | 994.1344 | 1270.3445 | 1575.7839 | 1852.1215 | 2104.4983 | 2440.862 | 2765.0338 | 3074.4907 | 3524.9535 | 3970.0455 | 4475.8455 | 4981.825 | 5488.781 | 6088.0175 | 6570.249 | 7190.478 | 7814.868 | 8444.191 | 9078.935 | 9720.417 | 10574.646 | 11441.782 | 12320.884 | 13209.661 | 13878.946 | 14552.372 | 15230.482 | 15913.936 | 16606.361 |
 
 
-### Green Energy Exports helper total
-
-Source block: role `calculation`; range `Energy Efficiency!H35:H35`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-energy_efficiency_green_energy_exports_helper =
-    read_source_range("Energy Efficiency", "H35:H35");
-````
-
-```@raw html
-</details>
-```
-
 ### Residential Energy Efficiency (GWh) — Reduced Energy Efficiency (Sensitivity)
 
-Table set ranges: title `Energy Efficiency!B36:B36`; notes `Energy Efficiency!K2:L2`, `Energy Efficiency!B3:B4`, `Energy Efficiency!B10:B10`; table `Energy Efficiency!B37:AG42`.
+The table is in `Energy Efficiency!B37:AG42`, its title is in `B36`, and its notes are in `K2:L2`, `B3:B4`, and `B10`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -228,25 +180,9 @@ Residential Energy Efficiency (GWh) — Reduced Energy Efficiency (Sensitivity):
 | VIC | 398.495 | 814.2461 | 994.1819 | 1254.1395 | 1535.305 | 1773.4068 | 2007.2576 | 2189.7447 | 2361.9075 | 2576.4262 | 2879.4997 | 3176.8708 | 3377.86 | 3573.7917 | 3765.1505 | 4042.9457 | 4326.6365 | 4631.1015 | 4934.886 | 5238.916 | 5542.914 | 5847.944 | 6154.4175 | 6462.87 | 6772.4615 | 7081.6915 | 7390.3935 | 7699.039 | 8007.9835 | 8317.643 | 8628.91 |
 
 
-### Business Energy Efficiency (GWh)
-
-Text source ranges: title `Energy Efficiency!B44:B44`; notes none.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-energy_efficiency_text_03_title = read_source_range("Energy Efficiency", "B44:B44");
-````
-
-```@raw html
-</details>
-```
-
 ### Business Energy Efficiency (GWh) — Progressive Change
 
-Table set ranges: title `Energy Efficiency!B46:B46`; notes `Energy Efficiency!K2:L2`, `Energy Efficiency!B3:B4`, `Energy Efficiency!B44:B44`; table `Energy Efficiency!B47:AG52`.
+The table is in `Energy Efficiency!B47:AG52`, its title is in `B46`, and its notes are in `K2:L2`, `B3:B4`, and `B44`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -280,7 +216,7 @@ Business Energy Efficiency (GWh) — Progressive Change: 5 rows × 32 columns [E
 
 ### Business Energy Efficiency (GWh) — Step Change
 
-Table set ranges: title `Energy Efficiency!B54:B54`; notes `Energy Efficiency!K2:L2`, `Energy Efficiency!B3:B4`, `Energy Efficiency!B44:B44`; table `Energy Efficiency!B55:AG60`.
+The table is in `Energy Efficiency!B55:AG60`, its title is in `B54`, and its notes are in `K2:L2`, `B3:B4`, and `B44`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -314,7 +250,7 @@ Business Energy Efficiency (GWh) — Step Change: 5 rows × 32 columns [Energy E
 
 ### Business Energy Efficiency (GWh) — Green Energy Exports
 
-Table set ranges: title `Energy Efficiency!B62:B62`; notes `Energy Efficiency!K2:L2`, `Energy Efficiency!B3:B4`, `Energy Efficiency!B44:B44`; table `Energy Efficiency!B63:AG68`.
+The table is in `Energy Efficiency!B63:AG68`, its title is in `B62`, and its notes are in `K2:L2`, `B3:B4`, and `B44`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -348,7 +284,7 @@ Business Energy Efficiency (GWh) — Green Energy Exports: 5 rows × 32 columns 
 
 ### Business Energy Efficiency (GWh) — Reduced Energy Efficiency (Sensitivity)
 
-Table set ranges: title `Energy Efficiency!B70:B70`; notes `Energy Efficiency!K2:L2`, `Energy Efficiency!B3:B4`, `Energy Efficiency!B44:B44`; table `Energy Efficiency!B71:AG76`.
+The table is in `Energy Efficiency!B71:AG76`, its title is in `B70`, and its notes are in `K2:L2`, `B3:B4`, and `B44`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

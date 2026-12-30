@@ -467,7 +467,7 @@ worksheet = "CapacityOutlook"
 range = "A1:G14356"
 owner = "shared-source-generation-storage-outlook"
 status = "active"
-notes = "Condensed capacity outlook used for solar schedule construction."
+notes = "Capacity of solar in each subregion and financial year."
 
 [[source_read]]
 id = "aux-rez-capacity-solar"
@@ -480,7 +480,7 @@ worksheet = "REZ Generation Capacity"
 range = "A1:AG2238"
 owner = "shared-source-generation-storage-outlook"
 status = "active"
-notes = "Scenario-specific REZ capacity intermediate used for solar."
+notes = "Capacity of solar in each renewable energy zone."
 
 [[source_read]]
 id = "aux-capacity-outlook-wind"
@@ -493,7 +493,7 @@ worksheet = "CapacityOutlook"
 range = "A1:G14356"
 owner = "shared-source-generation-storage-outlook"
 status = "active"
-notes = "Condensed capacity outlook used for wind schedule construction."
+notes = "Capacity of wind in each subregion and financial year."
 
 [[source_read]]
 id = "aux-rez-capacity-wind"
@@ -506,7 +506,7 @@ worksheet = "REZ Generation Capacity"
 range = "A1:AG2238"
 owner = "shared-source-generation-storage-outlook"
 status = "active"
-notes = "Scenario-specific REZ capacity intermediate used for wind."
+notes = "Capacity of wind in each renewable energy zone."
 
 [[source_read]]
 id = "aux-storage-capacity-vpp"
@@ -514,12 +514,12 @@ source_path = "src/source_specs/ParseISP-2024storage.jl"
 line = 36
 edition = "2024"
 classification = "pisp_generated_intermediate"
-artefact = "Auxiliary/StorageCapacityOutlook_2024_ISP.xlsx"
-worksheet = "<scenario>"
+artefact = "Auxiliary/StorageCapacityOutlook2024.parquet"
+worksheet = "Storage Capacity"
 range = "A1:AG1769"
 owner = "shared-source-generation-storage-outlook"
 status = "active"
-notes = "ParseISP-generated scenario storage-capacity intermediate."
+notes = "Power of coordinated customer storage."
 
 [[source_read]]
 id = "aux-storage-energy-vpp"
@@ -527,12 +527,12 @@ source_path = "src/source_specs/ParseISP-2024storage.jl"
 line = 45
 edition = "2024"
 classification = "pisp_generated_intermediate"
-artefact = "Auxiliary/StorageEnergyOutlook_2024_ISP.xlsx"
-worksheet = "<scenario>"
+artefact = "Auxiliary/StorageEnergyOutlook2024.parquet"
+worksheet = "Storage Energy"
 range = "A1:AG1769"
 owner = "shared-source-generation-storage-outlook"
 status = "active"
-notes = "ParseISP-generated scenario storage-energy intermediate."
+notes = "Energy of coordinated customer storage."
 
 [[source_read]]
 id = "aux-storage-capacity-vpp-loop"
@@ -540,12 +540,12 @@ source_path = "src/source_specs/ParseISP-2024storage.jl"
 line = 36
 edition = "2024"
 classification = "pisp_generated_intermediate"
-artefact = "Auxiliary/StorageCapacityOutlook_2024_ISP.xlsx"
-worksheet = "<scenario>"
+artefact = "Auxiliary/StorageCapacityOutlook2024.parquet"
+worksheet = "Storage Capacity"
 range = "A1:AG1769"
 owner = "shared-source-generation-storage-outlook"
 status = "active"
-notes = "Repeated active read during VPP schedule construction."
+notes = "Power of coordinated customer storage."
 
 [[source_read]]
 id = "aux-storage-energy-vpp-loop"
@@ -553,12 +553,12 @@ source_path = "src/source_specs/ParseISP-2024storage.jl"
 line = 45
 edition = "2024"
 classification = "pisp_generated_intermediate"
-artefact = "Auxiliary/StorageEnergyOutlook_2024_ISP.xlsx"
-worksheet = "<scenario>"
+artefact = "Auxiliary/StorageEnergyOutlook2024.parquet"
+worksheet = "Storage Energy"
 range = "A1:AG1769"
 owner = "shared-source-generation-storage-outlook"
 status = "active"
-notes = "Repeated active read during VPP schedule construction."
+notes = "Energy of coordinated customer storage."
 
 [[source_read]]
 id = "outlook-capacity"
@@ -1255,7 +1255,7 @@ source_path = "src/parameters/general2024ISP.jl"
 classification = "package_convention"
 family = "scenario, geography, bus, area, source labels, and weather-year identifiers"
 owner = "isp2024-parameters-and-mappings"
-notes = "Canonical package identifiers used across the 2024 pipeline."
+notes = "Package identifiers used across the 2024 ISP build."
 
 [[parameter_family]]
 id = "parameters-storage"
@@ -1280,6 +1280,22 @@ classification = "package_convention"
 family = "hydro files, constraints, weather years, dam shares, and groupings"
 owner = "shared-source-hydro-inflows"
 notes = "Hydro source-file and allocation conventions."
+
+[[parameter_family]]
+id = "parameters-vre-traces"
+source_path = "src/parameters/vre2024ISP.jl"
+classification = "package_convention"
+family = "trace file of each named wind and solar farm"
+owner = "shared-source-existing-generation-storage"
+notes = "Trace names from the generator ratings in AEMO's PLEXOS models."
+
+[[parameter_family]]
+id = "parameters-reference-trace"
+source_path = "src/parameters/reftrace2024ISP.jl"
+classification = "package_convention"
+family = "historical year of each financial year in reference trace 4006"
+owner = "isp2024-parameters-and-mappings"
+notes = "Sequence from Table 1 of the 2024 ISP PLEXOS Model Instructions."
 
 [[parameter_family]]
 id = "parameters-buildout"
@@ -1381,8 +1397,8 @@ notes = "Package convention used in generated generator records."
 
 [[mapping_family]]
 id = "renewable-candidate-development-path-solar"
-source_path = "src/parsers/ParseISP-2024traces.jl"
-line = 247
+source_path = "src/parsers/ParseISP-2024vre.jl"
+line = 302
 family = "scenario to candidate development path for solar"
 classification = "package_convention"
 owner = "shared-source-renewable-energy-zones"
@@ -1390,8 +1406,8 @@ notes = "All current scenario identifiers select CDP14."
 
 [[mapping_family]]
 id = "renewable-candidate-development-path-wind"
-source_path = "src/parsers/ParseISP-2024traces.jl"
-line = 247
+source_path = "src/parsers/ParseISP-2024vre.jl"
+line = 302
 family = "scenario to candidate development path for wind"
 classification = "package_convention"
 owner = "shared-source-renewable-energy-zones"
@@ -1410,7 +1426,7 @@ notes = "Maps source price bands to package values."
 id = "dsp-source-ranges"
 source_path = "src/source_specs/ParseISP-2024demand.jl"
 line = 2
-family = "scenario/region/season DSP ranges"
+family = "DSP ranges by scenario, region, and season"
 classification = "package_convention"
 owner = "shared-source-demand-side-participation"
 notes = "Selects the 30 workbook blocks listed in the source-read ledger."
@@ -1498,8 +1514,8 @@ notes = "Selects user-provided build-out tables for each scenario."
 
 [[mapping_family]]
 id = "solar-generator-id-runtime"
-source_path = "src/parsers/ParseISP-2024traces.jl"
-line = 341
+source_path = "src/parsers/ParseISP-2024vre.jl"
+line = 165
 family = "solar source rows to generated IDs"
 classification = "parsed_representation"
 owner = "shared-source-existing-generation-storage"
@@ -1507,8 +1523,8 @@ notes = "Derived during parsing; not a separately maintained constant."
 
 [[mapping_family]]
 id = "solar-trace-name-runtime"
-source_path = "src/parsers/ParseISP-2024traces.jl"
-line = 349
+source_path = "src/parsers/ParseISP-2024vre.jl"
+line = 165
 family = "solar source names to trace names"
 classification = "parsed_representation"
 owner = "shared-source-existing-generation-storage"
@@ -1516,8 +1532,8 @@ notes = "Derived during parsing from source and package trace mappings."
 
 [[mapping_family]]
 id = "wind-generator-id-runtime"
-source_path = "src/parsers/ParseISP-2024traces.jl"
-line = 341
+source_path = "src/parsers/ParseISP-2024vre.jl"
+line = 165
 family = "wind source rows to generated IDs"
 classification = "parsed_representation"
 owner = "shared-source-existing-generation-storage"

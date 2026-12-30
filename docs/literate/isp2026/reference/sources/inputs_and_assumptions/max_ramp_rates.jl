@@ -3,8 +3,9 @@
 #
 # ## What this is
 #
-# `Max Ramp Rates`. Maximum rates of change for thermal unit output up and down.
-# [Generator operating assumptions](../../../../shared/source-material/generator-operation.md) explains the subject and how ParseISP uses it.
+# The `Max Ramp Rates` worksheet gives the maximum rates at which each thermal unit can raise and lower its output, for AEMO's time-sequential model.
+# The rates of existing units come from the highest ramp rates observed between January 2024 and July 2025 (`Max Ramp Rates!B3`).
+# [Generator operating assumptions](../../../../shared/source-material/generator-operation.md) lists the other operating limits of thermal units.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -21,7 +22,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Existing thermal generator maximum ramp rates
 #
-# Table set ranges: title `Max Ramp Rates!B7:F7`; notes none; table `Max Ramp Rates!B8:F191`.
+# The table is in `Max Ramp Rates!B8:F191`, and its title is in `B7:F7`.
 
 
 max_ramp_rates_existing_thermal_generator_maximum_ramp_rates = parse_table_set(
@@ -35,7 +36,7 @@ show_table(max_ramp_rates_existing_thermal_generator_maximum_ramp_rates)
 
 # ### New entrant maximum ramp rates
 #
-# Table set ranges: title `Max Ramp Rates!H7:J7`; notes `Max Ramp Rates!H30:J30`; table `Max Ramp Rates!H8:J29`.
+# The table is in `Max Ramp Rates!H8:J29`, its title is in `H7:J7`, and its notes are in `H30:J30`.
 
 
 max_ramp_rates_new_entrant_maximum_ramp_rates = parse_table_set(
@@ -49,7 +50,10 @@ show_table(max_ramp_rates_new_entrant_maximum_ramp_rates)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `read_isp2026_generator_max_ramp_rates`.
+# ParseISP writes the rates to `Generator.rup` and `Generator.rdw`.
+# `Assumed sufficiently high` means that the ramp rate does not limit half-hourly dispatch (`Max Ramp Rates!B4`), and ParseISP writes it as 9999 MW/min.
+# ParseISP also gives 9999 MW/min to hydro units, which the worksheet does not list.
+# The worksheet gives `OsborneGT` a ramp-down rate of 0, and ParseISP uses its ramp-up rate instead ([Known issues in AEMO inputs](../../known-issues-in-aemo-inputs.md#Generation)).
 
 # ## Where to go next
 #

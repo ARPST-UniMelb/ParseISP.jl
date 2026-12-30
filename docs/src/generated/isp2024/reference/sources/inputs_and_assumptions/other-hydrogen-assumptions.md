@@ -6,14 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Other hydrogen assumptions`. Various hydrogen-related assumptions.
+The `Other hydrogen assumptions` worksheet gives the heat content of hydrogen, and the electricity use, lead time, and life of electrolysers.
+The electricity for the conversion to ammonia, which AEMO assumes only for exports (`Other hydrogen assumptions!B14`), and the baseload (`Other hydrogen assumptions!B20`) are in addition to the electricity that makes the hydrogen.
+The baseload is a fraction although its title says `%`, so 0.045 is 4.5%.
 
 
 ## How it is read
 
 ### Hydrogen heat content
 
-Table set ranges: title `Other hydrogen assumptions!B3:B3`; notes `Other hydrogen assumptions!B4:B4`; table `Other hydrogen assumptions!B5:C6`.
+The table is in `Other hydrogen assumptions!B5:C6`, its title is in `B3`, and its notes are in `B4`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -43,7 +45,7 @@ hydrogen heat content: 1 rows × 2 columns [Other hydrogen assumptions!B5:C6]
 
 ### Electrolysers electricity consumption rate (kWh/kg H2)
 
-Table set ranges: title `Other hydrogen assumptions!B8:B8`; notes `Other hydrogen assumptions!B9:B9`; table `Other hydrogen assumptions!B10:AH11`.
+The table is in `Other hydrogen assumptions!B10:AH11`, its title is in `B8`, and its notes are in `B9`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -73,7 +75,7 @@ electrolysers electricity consumption rate (kWh/kg H2): 1 rows × 33 columns [Ot
 
 ### Electricity consumption rate adjustments to include conversion to ammonia (kWh/kg H2)
 
-Table set ranges: title `Other hydrogen assumptions!B13:B13`; notes `Other hydrogen assumptions!B14:B14`, `Other hydrogen assumptions!B17:B17`; table `Other hydrogen assumptions!B15:AH16`.
+The table is in `Other hydrogen assumptions!B15:AH16`, its title is in `B13`, and its notes are in `B14` and `B17`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -103,7 +105,7 @@ electricity consumption rate adjustments to include conversion to ammonia (kWh/k
 
 ### Electrolysers baseload (%) by domestic and export applications
 
-Table set ranges: title `Other hydrogen assumptions!B19:B19`; notes `Other hydrogen assumptions!B20:B20`; table `Other hydrogen assumptions!B21:C23`.
+The table is in `Other hydrogen assumptions!B21:C23`, its title is in `B19`, and its notes are in `B20`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -134,7 +136,7 @@ electrolysers baseload (%) by domestic and export applications: 2 rows × 2 colu
 
 ### PEM Electrolyser technical parameters
 
-Table set ranges: title `Other hydrogen assumptions!B25:B25`; notes `Other hydrogen assumptions!B26:B26`, `Other hydrogen assumptions!B29:B35`; table `Other hydrogen assumptions!B27:H28`.
+The table is in `Other hydrogen assumptions!B27:H28`, its title is in `B25`, and its notes are in `B26` and `B29:B35`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

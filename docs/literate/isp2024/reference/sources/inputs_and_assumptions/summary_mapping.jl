@@ -3,7 +3,7 @@
 #
 # ## What this is
 #
-# `Summary Mapping`. Master look-up table for generator, storage, and electrolyser assets.
+# The `Summary Mapping` worksheet lists the technology, location, status, and worksheet lookup keys of generators, storage, and new entrants.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,13 +18,13 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Summary Mapping
+# ### Existing generators
 #
-# Table set ranges: title `Summary Mapping!B2:B2`; notes none; table `Summary Mapping!B4:AG258`.
+# The table is in `Summary Mapping!B4:AG258`, and its title is in `B2`.
 
 summary_mapping_table_01 = parse_table_set(
     "Summary Mapping",
-    "Summary Mapping";
+    "Existing generators";
     title_range = "B2:B2",
     note_ranges = String[],
     table_range = "B4:AG258",
@@ -32,13 +32,13 @@ summary_mapping_table_01 = parse_table_set(
 )
 show_table(summary_mapping_table_01)
 
-# ### Table 2
+# ### Committed generators
 #
-# Table set ranges: title none; notes none; table `Summary Mapping!B261:AG290`.
+# The table is in `Summary Mapping!B261:AG290`.
 
 summary_mapping_table_02 = parse_table_set(
     "Summary Mapping",
-    "table 2";
+    "Committed generators";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B261:AG290",
@@ -46,13 +46,13 @@ summary_mapping_table_02 = parse_table_set(
 )
 show_table(summary_mapping_table_02)
 
-# ### Table 3
+# ### Anticipated projects
 #
-# Table set ranges: title none; notes none; table `Summary Mapping!B293:AG311`.
+# The table is in `Summary Mapping!B293:AG311`.
 
 summary_mapping_table_03 = parse_table_set(
     "Summary Mapping",
-    "table 3";
+    "Anticipated projects";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B293:AG311",
@@ -60,13 +60,13 @@ summary_mapping_table_03 = parse_table_set(
 )
 show_table(summary_mapping_table_03)
 
-# ### Table 4
+# ### Batteries
 #
-# Table set ranges: title none; notes none; table `Summary Mapping!B314:AG370`.
+# The table is in `Summary Mapping!B314:AG370`.
 
 summary_mapping_table_04 = parse_table_set(
     "Summary Mapping",
-    "table 4";
+    "Batteries";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B314:AG370",
@@ -74,13 +74,13 @@ summary_mapping_table_04 = parse_table_set(
 )
 show_table(summary_mapping_table_04)
 
-# ### Table 5
+# ### Additional projects
 #
-# Table set ranges: title none; notes none; table `Summary Mapping!B372:AG387`.
+# The table is in `Summary Mapping!B372:AG387`.
 
 summary_mapping_table_05 = parse_table_set(
     "Summary Mapping",
-    "table 5";
+    "Additional projects";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B372:AG387",
@@ -88,13 +88,13 @@ summary_mapping_table_05 = parse_table_set(
 )
 show_table(summary_mapping_table_05)
 
-# ### Table 6
+# ### New entrants
 #
-# Table set ranges: title none; notes none; table `Summary Mapping!B390:AG680`.
+# The table is in `Summary Mapping!B390:AG680`.
 
 summary_mapping_table_06 = parse_table_set(
     "Summary Mapping",
-    "table 6";
+    "New entrants";
     title_range = nothing,
     note_ranges = String[],
     table_range = "B390:AG680",
@@ -104,7 +104,8 @@ show_table(summary_mapping_table_06)
 
 # ## How ParseISP uses it
 #
-# `static`. Read by `summary_mapping`.
+# ParseISP uses the worksheet for the fuel of each thermal station, the outage category of each station, and the subregion and storage duration of each named battery.
+# It also uses the worksheet to match station names between the other worksheets ([Existing generation and storage](../../../../shared/source-material/existing-generation-and-storage.md)).
 
 # ## Where to go next
 #

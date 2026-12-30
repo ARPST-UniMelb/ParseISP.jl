@@ -6,32 +6,18 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Retirement`. Expected closure years (calendar year; generator units used in ISP 2024 modelling).
+The `Retirement` worksheet gives the calendar year in which each generating unit is expected to close, and the retirement cost of each type of generator in \$/MW.
+For a unit without an announced closure, the year is the commissioning date plus the technical life of its technology (`Retirement!B3`).
+AEMO's model can retire a unit earlier (`Retirement!B4`).
+Eraring has 2025, because AEMO's modelling does not include the extension to August 2027 (`Retirement!B461`).
+`QEJP` in the table header stands for the Queensland Energy and Jobs Plan.
 
 
 ## How it is read
 
-### Workbook description
-
-Text source ranges: title `Retirement!B2:I2`; notes `Retirement!B3:I4`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-retirement_description_title = read_source_range("Retirement", "B2:I2");
-retirement_description_notes =
-    [read_source_range("Retirement", cell_range) for cell_range in ["B3:I4"]];
-````
-
-```@raw html
-</details>
-```
-
 ### Expected closure years
 
-Table set ranges: title `Retirement!B5:E5`; notes `Retirement!B6:E7`, `Retirement!B461:E461`; table `Retirement!B9:E460`.
+The table is in `Retirement!B9:E460`, its title is in `B5:E5`, and its notes are in `B6:E7` and `B461:E461`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -70,7 +56,7 @@ expected closure years: 451 rows × 4 columns [Retirement!B9:E460] (showing firs
 
 ### Retirement costs
 
-Table set ranges: title `Retirement!H5:I5`; notes `Retirement!H6:I6`; table `Retirement!H9:I16`.
+The table is in `Retirement!H9:I16`, its title is in `H5:I5`, and its notes are in `H6:I6`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -106,7 +92,9 @@ retirement costs: 7 rows × 2 columns [Retirement!H9:I16]
 
 ## How ParseISP uses it
 
-`static`. Read by `generator_retirements`.
+The expected closure years show which thermal stations retire within the schedules, and AEMO's 2024 ISP PLEXOS models give the date of each unit in `Generator_n_sched` ([Retirements](../../../../../editions/isp2024-preprocessing.md#Retirements)).
+The DUIDs match the wind and solar farms to their units in the PLEXOS models.
+After a farm retires, `Generator_pmax_sched` no longer uses its trace, and `Generator_capacity_sched` still follows the Core outlook.
 
 ## Where to go next
 

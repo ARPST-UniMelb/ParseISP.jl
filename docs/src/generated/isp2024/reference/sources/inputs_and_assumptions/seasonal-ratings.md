@@ -6,32 +6,16 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Seasonal ratings`. Winter and summer ratings for existing, committed, advanced and new entrant generators.
+The `Seasonal ratings` worksheet gives the power that each generator and storage unit can dispatch on a hot day (Summer Peak), on other summer days (Summer Typical), and in winter.
+Existing and planned units have ratings in MW, and new technologies have a percentage of the nameplate capacity.
+[Seasonal ratings and timeslices](../../../../../editions/seasonal-ratings-and-timeslices.md) explains which rating applies on each date.
 
 
 ## How it is read
 
-### Seasonal ratings (available for dispatch in each season)
-
-Text source ranges: title `Seasonal ratings!B2:B2`; notes `Seasonal ratings!B3:B8`.
-
-```@raw html
-<details class="source-code"><summary>Show source code</summary>
-```
-
-````julia
-seasonal_ratings_text_01_title = read_source_range("Seasonal ratings", "B2:B2");
-seasonal_ratings_text_01_notes =
-    [read_source_range("Seasonal ratings", cell_range) for cell_range in ["B3:B8"]];
-````
-
-```@raw html
-</details>
-```
-
 ### New generation technologies
 
-Table set ranges: title `Seasonal ratings!B10:B10`; notes `Seasonal ratings!B2:B8`, `Seasonal ratings!B32:B35`; table `Seasonal ratings!B12:E31`.
+The table is in `Seasonal ratings!B12:E31`, its title is in `B10`, and its notes are in `B2:B8` and `B32:B35`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -70,7 +54,7 @@ New generation technologies: 19 rows × 4 columns [Seasonal ratings!B12:E31] (sh
 
 ### Existing generators
 
-Table set ranges: title `Seasonal ratings!B40:B40`; notes `Seasonal ratings!B2:B8`; table `Seasonal ratings!B41:AH492`.
+The table is in `Seasonal ratings!B41:AH492`, its title is in `B40`, and its notes are in `B2:B8`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -108,9 +92,9 @@ Existing generators: 450 rows × 33 columns [Seasonal ratings!B41:AH492] (showin
 | Eraring | ER02 | NSW | 680 | 680 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 680 | 680 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 720 | 720 | 720 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 
-### Committed generators 1
+### Committed generators
 
-Table set ranges: title `Seasonal ratings!B494:B494`; notes `Seasonal ratings!B2:B8`; table `Seasonal ratings!B495:AH531`.
+The table is in `Seasonal ratings!B495:AH531`, its title is in `B494`, and its notes are in `B2:B8`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -119,7 +103,7 @@ Table set ranges: title `Seasonal ratings!B494:B494`; notes `Seasonal ratings!B2
 ````julia
 seasonal_ratings_committed_generators = parse_table_set(
     "Seasonal ratings",
-    "Committed generators 1";
+    "Committed generators";
     title_range = "B494:B494",
     note_ranges = ["B2:B8"],
     table_range = "B495:AH531",
@@ -132,7 +116,7 @@ show_table(seasonal_ratings_committed_generators)
 </details>
 ```
 
-Committed generators 1: 35 rows × 33 columns [Seasonal ratings!B495:AH531] (showing first 10 of 35 rows)
+Committed generators: 35 rows × 33 columns [Seasonal ratings!B495:AH531] (showing first 10 of 35 rows)
 
 | Generator | DUID | Region | Summer Peak — 2023-24 | Summer Peak — 2024-25 | Summer Peak — 2025-26 | Summer Peak — 2026-27 | Summer Peak — 2027-28 | Summer Peak — 2028-29 | Summer Peak — 2029-30 | Summer Peak — 2030-31 | Summer Peak — 2031-32 | Summer Peak — 2032-33 | Summer Typical — 2023-24 | Summer Typical — 2024-25 | Summer Typical — 2025-26 | Summer Typical — 2026-27 | Summer Typical — 2027-28 | Summer Typical — 2028-29 | Summer Typical — 2029-30 | Summer Typical — 2030-31 | Summer Typical — 2031-32 | Summer Typical — 2032-33 | Winter — 2023 | Winter — 2024 | Winter — 2025 | Winter — 2026 | Winter — 2027 | Winter — 2028 | Winter — 2029 | Winter — 2030 | Winter — 2031 | Winter — 2032 |
 |:--|:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -150,7 +134,7 @@ Committed generators 1: 35 rows × 33 columns [Seasonal ratings!B495:AH531] (sho
 
 ### Anticipated projects
 
-Table set ranges: title `Seasonal ratings!B533:B533`; notes `Seasonal ratings!B2:B8`; table `Seasonal ratings!B534:AH551`.
+The table is in `Seasonal ratings!B534:AH551`, its title is in `B533`, and its notes are in `B2:B8`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -190,7 +174,7 @@ Anticipated projects: 16 rows × 33 columns [Seasonal ratings!B534:AH551] (showi
 
 ### Existing, Committed and Anticipated batteries
 
-Table set ranges: title `Seasonal ratings!B553:B553`; notes `Seasonal ratings!B2:B8`; table `Seasonal ratings!B554:AH609`.
+The table is in `Seasonal ratings!B554:AH609`, its title is in `B553`, and its notes are in `B2:B8`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -230,7 +214,7 @@ Existing, Committed and Anticipated batteries: 54 rows × 33 columns [Seasonal r
 
 ### Additional projects
 
-Table set ranges: title `Seasonal ratings!B611:B611`; notes `Seasonal ratings!B2:B8`, `Seasonal ratings!B627:B627`; table `Seasonal ratings!B612:AH626`.
+The table is in `Seasonal ratings!B612:AH626`, its title is in `B611`, and its notes are in `B2:B8` and `B627`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -267,6 +251,12 @@ Additional projects: 13 rows × 33 columns [Seasonal ratings!B612:AH626] (showin
 | Kogan Gas | Kogan Gas | QLD | 0 | 0 | 0 | 168 | 168 | 168 | 168 | 168 | 168 | 168 | 0 | 0 | 0 | 184 | 184 | 184 | 184 | 184 | 184 | 184 | 0 | 0 | 0 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
 | Limondale BESS | Limondale BESS | NSW | 0 | 0 | 50 | 50 | 50 | 50 | 50 | 50 | 50 | 50 | 0 | 0 | 50 | 50 | 50 | 50 | 50 | 50 | 50 | 50 | 0 | 0 | 50 | 50 | 50 | 50 | 50 | 50 | 50 | 50 |
 
+
+## How ParseISP uses it
+
+The ratings set `Generator_pmax_sched` for thermal and hydro generators, and `ESS_pmax_sched` for batteries and pumped hydro.
+The static `Generator.pmax` and `ESS.pmax` contain the highest rating of one year, or the rated power of a unit that has no rating or is not yet in service (`n = 0`) ([ParseISP schedule dates and year labels](../../../../../editions/seasonal-ratings-and-timeslices.md#ParseISP-schedule-dates-and-year-labels)).
+For solar and wind, ParseISP uses AEMO's availability traces, which already include the effect of the season (`Seasonal ratings!B35`).
 
 ## Where to go next
 

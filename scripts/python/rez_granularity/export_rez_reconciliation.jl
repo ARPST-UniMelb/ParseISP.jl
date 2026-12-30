@@ -74,7 +74,7 @@ function export_rez2026(sources, root, output)
     )
     targets = ParseISP._split_offshore_rez_targets(
         targets,
-        ParseISP._isp_offshore_build_limits(root, 2026, scenarios),
+        ParseISP._isp_offshore_build_limits(root, ISP26(), scenarios),
     )
     subregions = copy(core.subregion_targets)
     census = ParseISP._isp2026_apply_distributed_solar_targets!(
@@ -107,7 +107,6 @@ function export_rez2026(sources, root, output)
     end
     existing = ParseISP._isp2026_vre_finalize_profiles!(
         ParseISP._empty_utility_vre_profiles(),
-        profile_assets,
         profile_rez,
         nothing,
         targets,
@@ -153,13 +152,14 @@ function read_rez2024_sources(root)
     outlooks = (
         capacity = vcat(
             [
-                ParseISP._read_isp_core_outlook(Val(2024), root, :capacity, scenario)
-                for scenario = 1:3
+                ParseISP._read_isp_core_outlook(ISP24(), root, :capacity, scenario) for
+                scenario = 1:3
             ]...,
         ),
         rez_capacity = vcat(
             [
-                ParseISP._read_isp_core_outlook(Val(2024), root, :rez_capacity, scenario) for scenario = 1:3
+                ParseISP._read_isp_core_outlook(ISP24(), root, :rez_capacity, scenario)
+                for scenario = 1:3
             ]...,
         ),
     )
@@ -388,7 +388,11 @@ function export_rez_model_links(root, edition, output)
             )
         end
     end
-    return write_rez_evidence("model_memberships_$(edition)", rows, output)
+    return write_rez_evidence(
+        "model_memberships_$(ParseISP._isp_year(edition))",
+        rows,
+        output,
+    )
 end
 
 function export_rez2024_boundaries(sources, root, output)
@@ -403,7 +407,7 @@ function export_rez2024_boundaries(sources, root, output)
     )
     rows = NamedTuple[]
     for scenario = 1:3
-        path = ParseISP._isp_model_path(root, 2024, scenario)
+        path = ParseISP._isp_model_path(root, ISP24(), scenario)
         objects, records =
             ParseISP._isp_read_model_properties(path, ("Units", "Max Capacity")) do fields
                 name = get(fields, "name", "")
@@ -636,7 +640,7 @@ function export_rez_reconciliation()
     mkpath(output)
     root = joinpath(REZ_INVESTIGATION_ROOT, "data")
     root26 = joinpath(root, "ISP26", "pisp-downloads")
-    outlooks = ParseISP._read_core_outlooks(root26, 2026)
+    outlooks = ParseISP._read_core_outlooks(root26, ISP26())
     sources = ParseISP._prepare_isp2026_utility_vre_static_sources(
         root26,
         [1, 2, 3],
@@ -651,13 +655,13 @@ function export_rez_reconciliation()
         export_rez_ledger(edition, inputs, output)
         export_rez_profile_probe(edition, inputs, output)
     end
-    export_rez_model_links(root26, 2026, output)
-    export_rez_model_links(root24, 2024, output)
+    export_rez_model_links(root26, ISP26(), output)
+    export_rez_model_links(root24, ISP24(), output)
     export_rez2024_boundaries(sources24, root24, output)
     candidate_limits = vcat(
         [
             ParseISP._isp_read_model_vre_capacity(
-                ParseISP._isp_model_path(root26, 2026, scenario),
+                ParseISP._isp_model_path(root26, ISP26(), scenario),
                 scenario,
                 collect(2026:2049),
                 Set{String}();
@@ -691,7 +695,7 @@ function export_rez_reconciliation()
         target_years = [2026],
         financial_year_starts = [2026],
         vre_sources,
-        offshore_limits = ParseISP._isp_offshore_build_limits(root26, 2026, [1, 2, 3]),
+        offshore_limits = ParseISP._isp_offshore_build_limits(root26, ISP26(), [1, 2, 3]),
     )
     export_rez_weather_sample(2026, normalised26, weather26.profiles, output)
 

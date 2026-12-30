@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Assumptions Summary`. Provides workbook metadata, worksheet descriptions, and supporting materials.
+# The `Assumptions Summary` worksheet lists the versions of the workbook, what each worksheet contains, and the sources of the values.
+# The 2024 ISP workbook is version 6 of 19 July 2024 (`Assumptions Summary!B28`).
+# Its costs and prices are in real June 2023 dollars, unless a worksheet says otherwise (`B4`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,17 +20,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Overview
-#
-# Text source ranges: title `Assumptions Summary!B2:B2`; notes `Assumptions Summary!B3:B4`.
-
-assumptions_summary_overview_title = read_source_range("Assumptions Summary", "B2:B2");
-assumptions_summary_overview_notes =
-    [read_source_range("Assumptions Summary", cell_range) for cell_range in ["B3:B4"]];
-
 # ### Version history
 #
-# Table set ranges: title `Assumptions Summary!B6:B6`; notes none; table `Assumptions Summary!B7:D28`.
+# The table is in `Assumptions Summary!B7:D28`, and its title is in `B6`.
 
 assumptions_summary_version_history = parse_table_set(
     "Assumptions Summary",
@@ -41,7 +35,7 @@ show_table(assumptions_summary_version_history)
 
 # ### Worksheet descriptions
 #
-# Table set ranges: title `Assumptions Summary!B33:B33`; notes `Assumptions Summary!B3:B3`; table `Assumptions Summary!B34:E107`.
+# The table is in `Assumptions Summary!B34:E107`, its title is in `B33`, and its notes are in `B3`.
 
 assumptions_summary_worksheet_descriptions = parse_table_set(
     "Assumptions Summary",
@@ -54,7 +48,7 @@ show_table(assumptions_summary_worksheet_descriptions)
 
 # ### Supporting materials
 #
-# Table set ranges: title `Assumptions Summary!B109:E109`; notes `Assumptions Summary!B3:B3`; table `Assumptions Summary!B110:E133`.
+# The table is in `Assumptions Summary!B110:E133`, its title is in `B109:E109`, and its notes are in `B3`.
 
 assumptions_summary_supporting_materials = parse_table_set(
     "Assumptions Summary",

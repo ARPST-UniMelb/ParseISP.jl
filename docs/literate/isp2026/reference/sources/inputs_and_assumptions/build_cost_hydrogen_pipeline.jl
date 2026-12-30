@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Build Cost - Hydrogen pipeline`. Projections of cost to build hydrogen pipelines in a given REZ.
+# The `Build Cost - Hydrogen pipeline` worksheet gives the projected cost, per unit of electrolyser capacity, of a pipeline from an electrolyser in a REZ to the place where the hydrogen is used.
+# The worksheet gives two units for this cost, `$/kW` (`Build Cost - Hydrogen pipeline!B2`) and `$/MW` (`Build Cost - Hydrogen pipeline!B6`).
+# [New Electrolyser Data Summary](new-electrolyser-data-summary.md) shows the same values in `$/kW`.
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -20,7 +22,7 @@ ensure_workbook!(workbook_path) #hide
 
 # ### Hydrogen pipeline build costs (workbook unit conflict: \$/kW versus \$/MW)
 #
-# Table set ranges: title `Build Cost - Hydrogen pipeline!B2:AJ2`; notes `Build Cost - Hydrogen pipeline!B3:AJ4`, `Build Cost - Hydrogen pipeline!B6:AJ6`; table `Build Cost - Hydrogen pipeline!B7:AJ156`.
+# The table is in `Build Cost - Hydrogen pipeline!B7:AJ156`, its title is in `B2:AJ2`, and its notes are in `B3:AJ4` and `B6:AJ6`.
 
 
 build_cost_hydrogen_pipeline_hydrogen_pipeline_build_costs = parse_table_set(

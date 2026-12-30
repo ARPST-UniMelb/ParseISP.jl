@@ -8,6 +8,8 @@ function manifest_trace_family(path)
         occursin(r"(^|/)wind_\d{4}/", normalized) ||
         occursin("Wind traces/wind/", normalized)
     ) && return "Wind availability"
+    occursin(r"^(NSW|QLD|VIC|SA|TAS)_RefYear_\d{4}_", normalized) &&
+        return "Regional demand components"
     (startswith(normalized, "demand_") || occursin("/Traces/demand/", normalized)) &&
         return "Demand"
     occursin("/Traces/dnsp/", normalized) && return "DNSP"

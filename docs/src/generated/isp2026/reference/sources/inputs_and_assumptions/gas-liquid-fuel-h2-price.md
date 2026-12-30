@@ -6,14 +6,19 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Gas, Liquid fuel, H2 price`. Fuel price for each gas and liquid fuel generator.
+The `Gas, Liquid fuel, H2 price` worksheet gives AEMO's price forecasts for natural gas, liquid fuel, hydrogen, and biomethane, in real 2025 dollars per GJ.
+The gas prices of generators include pipeline transport ([2025 IASR, p. 149](../../../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=149)).
+The gas prices of generators do not include the biomethane that AEMO assumes in the gas network, which [Fuel Price Summary](fuel-price-summary.md) adds at the `Biomethane (Waste)` price (`Gas, Liquid fuel, H2 price!B452`).
+The hydrogen price includes delivery, but not the cost of the distribution network (`B434`).
+The secondary liquid-fuel prices are for gas generators that can burn liquid fuel now or in the future (`B306`).
+[`Generator.fuel_backup`](../../output-tables.md#Generator-gas-consumption) lists `Liquid Fuel` for the units that can burn it in AEMO's PLEXOS models.
 
 
 ## How it is read
 
 ### Gas Price (\$/GJ, real Jun 2025 dollars) — Existing gas-powered generation fuel costs
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B7:AG7`; notes `Gas, Liquid fuel, H2 price!B2:AG3`; table `Gas, Liquid fuel, H2 price!B9:AG129`.
+The table is in `Gas, Liquid fuel, H2 price!B9:AG129`, its title is in `B7:AG7`, and its notes are in `B2:AG3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -52,7 +57,7 @@ Gas Price (\$/GJ, real Jun 2025 dollars) — Existing gas-powered generation fue
 
 ### Gas Price (\$/GJ, real Jun 2025 dollars) — New entrant gas-powered generation fuel costs
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B132:AG132`; notes `Gas, Liquid fuel, H2 price!B2:AG3`; table `Gas, Liquid fuel, H2 price!B134:AG224`.
+The table is in `Gas, Liquid fuel, H2 price!B134:AG224`, its title is in `B132:AG132`, and its notes are in `B2:AG3`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -91,7 +96,7 @@ Gas Price (\$/GJ, real Jun 2025 dollars) — New entrant gas-powered generation 
 
 ### Industrial fuel costs
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B228:AG228`; notes `Gas, Liquid fuel, H2 price!B229:AG229`; table `Gas, Liquid fuel, H2 price!B231:AG249`.
+The table is in `Gas, Liquid fuel, H2 price!B231:AG249`, its title is in `B228:AG228`, and its notes are in `B229:AG229`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -130,7 +135,7 @@ Industrial fuel costs: 18 rows × 32 columns [Gas, Liquid fuel, H2 price!B231:AG
 
 ### Residential and commercial fuel costs
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B253:AG253`; notes `Gas, Liquid fuel, H2 price!B254:AG254`; table `Gas, Liquid fuel, H2 price!B256:AG274`.
+The table is in `Gas, Liquid fuel, H2 price!B256:AG274`, its title is in `B253:AG253`, and its notes are in `B254:AG254`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -169,7 +174,7 @@ Residential and commercial fuel costs: 18 rows × 32 columns [Gas, Liquid fuel, 
 
 ### Liquid fuel prices
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B278:AG278`; notes `Gas, Liquid fuel, H2 price!B279:AG279`; table `Gas, Liquid fuel, H2 price!B281:AG302`.
+The table is in `Gas, Liquid fuel, H2 price!B281:AG302`, its title is in `B278:AG278`, and its notes are in `B279:AG279`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -208,7 +213,7 @@ Liquid fuel prices: 21 rows × 32 columns [Gas, Liquid fuel, H2 price!B281:AG302
 
 ### GPG secondary liquid-fuel prices
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B305:AG305`; notes `Gas, Liquid fuel, H2 price!B306:AG307`; table `Gas, Liquid fuel, H2 price!B309:AG429`.
+The table is in `Gas, Liquid fuel, H2 price!B309:AG429`, its title is in `B305:AG305`, and its notes are in `B306:AG307`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -247,7 +252,7 @@ GPG secondary liquid-fuel prices: 120 rows × 32 columns [Gas, Liquid fuel, H2 p
 
 ### Hydrogen prices
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B433:AG433`; notes `Gas, Liquid fuel, H2 price!B434:AG434`; table `Gas, Liquid fuel, H2 price!B435:AG438`.
+The table is in `Gas, Liquid fuel, H2 price!B435:AG438`, its title is in `B433:AG433`, and its notes are in `B434:AG434`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -279,7 +284,7 @@ Hydrogen prices: 3 rows × 32 columns [Gas, Liquid fuel, H2 price!B435:AG438]
 
 ### Biomethane prices
 
-Table set ranges: title `Gas, Liquid fuel, H2 price!B440:AG440`; notes `Gas, Liquid fuel, H2 price!B441:AG441`, `Gas, Liquid fuel, H2 price!B452:AG452`; table `Gas, Liquid fuel, H2 price!B442:AG451`.
+The table is in `Gas, Liquid fuel, H2 price!B442:AG451`, its title is in `B440:AG440`, and its notes are in `B441:AG441` and `B452:AG452`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

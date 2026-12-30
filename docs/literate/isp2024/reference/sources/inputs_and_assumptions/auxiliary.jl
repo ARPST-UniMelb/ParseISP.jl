@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Auxiliary`. Auxiliary (self) load for each generator or generator class.
+# The `Auxiliary` worksheet gives the auxiliary load of each type of generator, which is the electricity that a power station uses on site.
+# The worksheet labels the rates as a percentage of nameplate capacity, but AEMO's PLEXOS models apply them to the electricity generated ([Generator auxiliary load](../../../../isp2026/reference/output-tables.md#Generator-auxiliary-load)).
+# Batteries have a rate of 0 because their round-trip efficiency already includes the auxiliary load (`Auxiliary!E31`).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP24", "pisp-downloads") #hide
@@ -18,17 +20,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Overview
-#
-# Text source ranges: title `Auxiliary!B2:B2`; notes `Auxiliary!B3:D4`.
-
-auxiliary_overview_title = read_source_range("Auxiliary", "B2:B2");
-auxiliary_overview_notes =
-    [read_source_range("Auxiliary", cell_range) for cell_range in ["B3:D4"]];
-
 # ### Existing, committed, anticipated, and additional generators auxiliary load
 #
-# Table set ranges: title `Auxiliary!B7:C7`; notes `Auxiliary!B3:B4`, `Auxiliary!B21:C23`; table `Auxiliary!B8:C20`.
+# The table is in `Auxiliary!B8:C20`, its title is in `B7:C7`, and its notes are in `B3:B4` and `B21:C23`.
 
 auxiliary_existing_committed_anticipated_and_additional_generators_auxiliary_load =
     parse_table_set(
@@ -39,12 +33,13 @@ auxiliary_existing_committed_anticipated_and_additional_generators_auxiliary_loa
         table_range = "B8:C20",
     )
 show_table(
-    auxiliary_existing_committed_anticipated_and_additional_generators_auxiliary_load,
+    auxiliary_existing_committed_anticipated_and_additional_generators_auxiliary_load;
+    max_rows = 12,
 )
 
 # ### New entrant auxiliary load
 #
-# Table set ranges: title `Auxiliary!E7:F7`; notes `Auxiliary!B3:B4`, `Auxiliary!E28:F32`; table `Auxiliary!E8:F27`.
+# The table is in `Auxiliary!E8:F27`, its title is in `E7:F7`, and its notes are in `B3:B4` and `E28:F32`.
 
 auxiliary_new_entrant_auxiliary_load = parse_table_set(
     "Auxiliary",
@@ -53,8 +48,13 @@ auxiliary_new_entrant_auxiliary_load = parse_table_set(
     note_ranges = ["B3:B4", "E28:F32"],
     table_range = "E8:F27",
 )
-show_table(auxiliary_new_entrant_auxiliary_load)
+show_table(auxiliary_new_entrant_auxiliary_load; max_rows = 19)
 
+# ## How ParseISP uses it
+#
+# ParseISP writes the rates to `Generator.aux`.
+# Existing and planned units have the rate of their fuel or technology type, and new thermal units have the new-entrant rate of their technology.
+#
 # ## Where to go next
 #
 # - [2024 ISP source data index](../../source-data.md)

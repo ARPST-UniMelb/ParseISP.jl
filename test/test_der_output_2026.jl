@@ -3,7 +3,7 @@ function _test_dsp_ids(demand)
         "$(row.name)_$(band.band_key)" for row in eachrow(demand) for
         band in eachrow(ParseISP.dsp_der_bands(ParseISP.ISP26_DSP_PRICE_BANDS))
     ]
-    return ParseISP.static_ids!(ParseISP.StaticIDRegistry(2026), :der, names)
+    return ParseISP.static_ids!(ParseISP.StaticIDRegistry(ISP26()), :der, names)
 end
 
 using DataFrames

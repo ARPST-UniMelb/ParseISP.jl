@@ -4,9 +4,11 @@
 # Rooftop PV keeps growing, so on sunny, mild days the demand left for large generators falls, and in some regions it falls below zero.
 # At the same time, AEMO's planning assumptions keep a minimum number of coal or gas units online in each mainland region for power system security.
 #
-# The page reads AEMO's raw 2026 ISP regional demand traces, one archive per region named `ISP-Demand-Traces-<region>-Step-Change-POE50` (for example [SA](https://www.aemo.com.au/2026-06-ISP-Demand-Traces/ISP-Demand-Traces-SA-Step-Change-POE50)), and the `Power System Security` sheet of the 2026 ISP inputs and assumptions workbook.
-# The case is Step Change, POE50, and weather reference year 2017.
-# `OPSO` is operational demand after rooftop PV and other small PV, `PV_TOT` is that PV's output, and `OPSO_PVLITE = OPSO + PV_TOT` is demand before it.
+# The demand comes from AEMO's regional traces for Step Change, POE50, and weather reference year 2017.
+# AEMO publishes one archive for each region, named `ISP-Demand-Traces-<region>-Step-Change-POE50` (for example [SA](https://www.aemo.com.au/2026-06-ISP-Demand-Traces/ISP-Demand-Traces-SA-Step-Change-POE50)).
+# The required unit counts come from the `Power System Security` worksheet of the 2026 ISP inputs and assumptions workbook.
+# `PV_TOT` is the output of rooftop PV and other small PV.
+# `OPSO` is operational demand after this PV is subtracted, and `OPSO_PVLITE = OPSO + PV_TOT` is demand before PV is subtracted.
 
 using DataFrames
 using Dates
@@ -29,7 +31,7 @@ REGION_COLOURS = Dict(
 FINANCIAL_YEARS = 2026:2050
 HALF_HOURS = [lpad(string(index), 2, '0') for index = 1:48]
 
-fy_label(fy) = "$(fy - 1)-$(lpad(string(fy % 100), 2, '0'))"
+fy_label(fy) = "$(fy - 1)–$(lpad(string(fy % 100), 2, '0'))"
 
 function read_component(region, component)
     path = joinpath(TRACES, "$(region)_RefYear_2017_STEP_CHANGE_POE50_$(component).csv")
@@ -49,8 +51,7 @@ nothing #hide
 
 # ## Minimum demand falls below zero
 #
-# A financial year runs from 1 July to 30 June and is labelled by both calendar years, so `2029-30` ends on 30 June 2030.
-# Each line is the lowest half-hour of `OPSO` in that year.
+# The figure shows the lowest half-hour of `OPSO` in each financial year, and the number of hours in which `OPSO` is below zero.
 
 financial_year(date) = year(date) + (month(date) >= 7)
 
@@ -113,7 +114,8 @@ plot(
 
 # Operational demand below zero means rooftop PV and other small PV produce more than the region consumes.
 # The surplus must then be exported to another region, stored, or curtailed.
-# South Australia's hours below zero fall from 488 in 2028-29 to 100 in 2029-30 and rise again from 2030-31.
+# South Australia's hours below zero fall from 488 in FY2028–29 to 100 in FY2029–30, because average demand before PV at noon rises by 394 MW, and PV by only 83 MW.
+# They are between 251 and 282 from FY2030–31 to FY2033–34, and rise in every year after that.
 
 first_negative = combine(
     groupby(minimum_demand, :region),
@@ -122,19 +124,26 @@ first_negative = combine(
             (fy, mw) -> any(<(0), mw) ? fy_label(fy[findfirst(<(0), mw)]) : "–"
         ) => "First year below zero",
     [:fy, :minimum_mw] =>
-        ((fy, mw) -> round(Int, mw[fy .== 2030][1])) => "Lowest in 2029-30 (MW)",
+        ((fy, mw) -> round(Int, mw[fy .== 2030][1])) => "Lowest in FY2029–30 (MW)",
     [:fy, :minimum_mw] =>
-        ((fy, mw) -> round(Int, mw[fy .== 2040][1])) => "Lowest in 2039-40 (MW)",
+        ((fy, mw) -> round(Int, mw[fy .== 2040][1])) => "Lowest in FY2039–40 (MW)",
     [:fy, :minimum_mw] =>
-        ((fy, mw) -> round(Int, mw[fy .== 2050][1])) => "Lowest in 2049-50 (MW)",
+        ((fy, mw) -> round(Int, mw[fy .== 2050][1])) => "Lowest in FY2049–50 (MW)",
 )
 rename(first_negative, :region => "Region")
 
+# `OPSO` does not include coordinated EV charging (`EVVPP`), which AEMO describes as "targeting low demand periods, helping to lift minimum demand" ([Electricity Demand Forecasting Methodology, p. 64](../../../../../data/ISP26/pisp-reports/2025-electricity-demand-forecasting-methodology.pdf#page=64)).
+# AEMO's demand for market modelling, `OPSO_MODELLING`, adds this charging and leaves out interconnector losses.
+# The charging is small up to FY2029–30, so the two traces have almost the same minimum in these years.
+# By FY2049–50, the difference is large: QLD and NSW never fall below zero in `OPSO_MODELLING`, and VIC and SA have about half as many hours below zero as in `OPSO`.
+#
 # ## Units AEMO keeps online
 #
-# The [`Power System Security`](../reference/sources/inputs_and_assumptions/power-system-security.md) sheet gives the number of synchronous units that AEMO's market modelling keeps online in each region and financial year.
+# The [`Power System Security`](../reference/sources/inputs_and_assumptions/power-system-security.md) worksheet gives the number of synchronous units that AEMO's market modelling keeps online in each region and financial year.
+# AEMO uses these numbers as "a proxy for the required contribution of these units towards meeting system security requirements in the initial years of the 2026 ISP modelling" ([2025 IASR, p. 200](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=200)).
 # One table covers Step Change and Slower Growth, and a second covers Accelerated Transition.
 # The QLD, NSW, and VIC columns count coal units and the SA column counts gas units.
+# The worksheet has these notes:
 
 workbook = ParseISP.read_isp2026_inputs_workbook(WORKBOOK; tables = :all)
 commitment_tables = (
@@ -167,7 +176,7 @@ qld = groupby(commitment[commitment.region .== "QLD", :], :scenarios) #hide
 notes = split(join(workbook[last(first(commitment_tables))].notes, "\n"), "\n")
 foreach(println, filter(line -> occursin(r"^\d", line), notes))
 
-# A count is a number of units, not a minimum output in MW.
+# The worksheet gives numbers of units, not a minimum output in MW.
 
 panels = []
 for region in ["QLD", "NSW", "VIC", "SA"]
@@ -210,14 +219,14 @@ plot(
     plot_titlefontsize = 11,
 )
 
-# South Australia's counts are the same in both tables.
-# Every count is zero from 2033-34 in Step Change and Slower Growth, and from 2030-31 in Accelerated Transition.
-# The same sheet prices system-strength remediation as a mix of synchronous condensers and grid-forming batteries.
+# AEMO lowers the required number of coal units "as TNSPs progressively procure alternative solutions" for system strength, and requires two gas units in South Australia "until Project EnergyConnect Stage 2 is fully commissioned" ([2025 IASR, p. 200](../../../../../data/ISP26/pisp-reports/2025-inputs-assumptions-and-scenarios-report.pdf#page=200)).
+# Every mainland unit count is zero from FY2033–34 in Step Change and Slower Growth, and from FY2030–31 in Accelerated Transition.
+# South Australia has the same unit counts in both tables.
 
-# ## Where the two meet
+# ## Negative demand while units have to stay online
 #
-# Each cell shows the lowest operational demand of a region and year in colour and the Step Change unit count as a number.
-# A red cell with a non-zero count is a year in which demand falls below zero while AEMO still keeps units online.
+# The colour of each cell shows the lowest operational demand of a region in a financial year, and the number is how many units AEMO keeps online in Step Change.
+# In a red cell with a number above zero, demand falls below zero in at least one half-hour while AEMO still keeps units online.
 
 overlap_years = 2026:2037
 step_change = commitment[commitment.scenarios .== "Step Change and Slower Growth", :]
@@ -253,13 +262,13 @@ for (row, region) in enumerate(REGIONS), (column, fy) in enumerate(overlap_years
 end
 overlap_plot
 
-# South Australia's demand is already below zero in 2025-26, while two gas units must stay online.
-# Victoria follows in 2029-30, while two coal units are still required there.
-# Units that must stay online produce at least their minimum stable output, which adds to the surplus the region must export, store, or curtail.
+# In South Australia, demand is below zero in some hours from FY2025–26, when two gas units have to stay online.
+# In Victoria, this starts in FY2029–30, when two coal units have to stay online.
+# These units produce at least their minimum stable output, which adds to the surplus that the region has to export, store, or curtail.
 
 # ## The lowest day with units still online
 #
-# Among the regions and years with a non-zero Step Change unit count, the selected day holds the lowest half-hour of `OPSO`.
+# The day below has the lowest half-hour of `OPSO` across all regions and years in which Step Change requires at least one unit online.
 
 candidates = innerjoin(
     minimum_demand,
@@ -323,7 +332,7 @@ plot!(
 hline!(day_plot, [0]; color = :black, linestyle = :dash, label = false)
 day_plot
 
-# Without PV, demand would peak around midday.
-# PV output turns that peak into the day's trough.
-# ParseISP's demand schedules hold demand before rooftop PV and model rooftop PV as `RTPV_*` generators, so a model built from them sees this trough as rooftop PV meeting demand.
-# [Demand schedules](../../../editions/isp2026-demand-schedules.md) relates each schedule to AEMO's trace components.
+# On 3 January, demand before PV is highest around midday, and PV turns this peak into the lowest demand of the day.
+# ParseISP's demand schedules contain demand before PV, and the PV is in the `RTPV_*` generators.
+# In a model that uses these tables, Victoria's demand therefore stays positive, and the surplus appears as PV that the model has to export, store, or curtail.
+# [ParseISP demand schedules](../../../editions/isp2026-demand-schedules.md) relates each schedule to AEMO's trace components.

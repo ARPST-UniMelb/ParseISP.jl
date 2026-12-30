@@ -15,7 +15,7 @@
 # ---
 
 # %% [markdown]
-# # ISP 2024 thermal New Entrant reconstruction
+# # 2024 ISP thermal New Entrant reconstruction
 #
 # ## Finding
 #

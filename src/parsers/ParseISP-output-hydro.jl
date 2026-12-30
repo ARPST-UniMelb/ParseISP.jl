@@ -26,7 +26,6 @@ const _HYDRO_ANNUAL_COLUMNS = (
 )
 const _HYDRO_ESS_COLUMNS = (:id_ess, :linked_id_gen, :dam, :dam_share, :source_row)
 
-"""Return whether a Generator `fuel` belongs to a conventional hydro station."""
 _is_hydro_generator(fuel) = _generator_fuel_key(fuel) == "Water"
 
 # `unit_count` is the edition's source unit count, not static `n`, so a committed station
@@ -64,7 +63,6 @@ _empty_hydro_annual_limits() = DataFrame(
     annual_energy_gwh = Float64[],
 )
 
-"""Whether `row` is the first listed day of its month in a date-sorted daily-shaped table."""
 _hydro_month_start_row(table, row) =
     row == 1 ||
     (table.Year[row], table.Month[row]) != (table.Year[row-1], table.Month[row-1])
@@ -114,8 +112,9 @@ end
 #   correlates with the dated Tasmanian `MonthlyNaturalInflow_*` traces summed by financial
 #   year at r 0.82 read as ending years and -0.25 read as starting years, and 6 of the 11
 #   columns are lowest in row 2030, the FY2029-30 dry year of Table 1 of the 2024 ISP PLEXOS
-#   Model Instructions (p. 6).
-"""Append one annual-energy column of a `MaxEnergyYear` trace as per-financial-year limits."""
+#   Model Instructions (p. 6). AEMO's North Queensland hydro generation (Step Change Core
+#   results, CDP14) equals its two limits read as ending years in every year from 2024-25 to
+#   2036-37, and in none read as starting years.
 function _hydro_annual_rows!(annual, table, path, scenario_id::Integer, column::Symbol)
     for (source_row, row) in enumerate(eachrow(table))
         push!(
@@ -382,26 +381,57 @@ function scope_hydro_annual(annual::DataFrame, problems::DataFrame)
     return annual[keep, :]
 end
 
-"""Return `rows` with each row's `financial_year_start`, taken from `date` when absent, and its
-`hydro_year`, `clock(inflow_group or constraint, financial_year_start)`. A copy when `copy_rows`,
-so later in-place netting of `rows` leaves the source rates."""
-function _hydro_year_library(rows::DataFrame, clock; copy_rows::Bool = true)
-    library = copy_rows ? copy(rows) : rows
-    hasproperty(library, :financial_year_start) ||
-        (library.financial_year_start = financial_year_start_year.(library.date))
-    groups = hasproperty(library, :inflow_group) ? library.inflow_group : library.constraint
+# NOTE: an annual limit takes the `Hydro Climate Factor` column after its own financial year,
+# because AEMO's 2024 ISP `MaxEnergyYear` files do: the 2029-30 limit holds the 2030-31 factor.
+# No AEMO document gives the reason. Removing and adding the factor both use this column, which
+# keeps AEMO's published limits.
+"""Return `rows` with each value multiplied (`op = *`) or divided (`op = /`) by the climate
+scalar of its area and scenario: that of its own financial year for an inflow, and of the next
+one for an annual limit. Rows without a scalar are dropped; the sheet covers every schedule
+year of both editions."""
+function _scale_hydro_climate(op, edition::ISPEdition, rows::DataFrame, climate_scalars)
+    name, value, year_offset =
+        hasproperty(rows, :inflow_group) ? (:inflow_group, :equivalent_mw, 0) :
+        (:constraint, :annual_energy_gwh, 1)
+    years =
+        hasproperty(rows, :financial_year_start) ? rows.financial_year_start :
+        financial_year_start_year.(rows.date)
+    scalars = fill(NaN, nrow(rows))
+    for part in groupby(rows, [name, :scenario]; sort = false)
+        area = _hydro_climate_area(edition, first(part[!, name]))
+        by_year = climate_scalars[(area, first(part.scenario))]
+        for index in parentindices(part)[1]
+            scalars[index] = get(by_year, years[index] + year_offset, NaN)
+        end
+    end
+    covered = .!isnan.(scalars)
+    scaled = rows[covered, :]
+    scaled[!, value] = op.(scaled[!, value], scalars[covered])
+    return scaled
+end
+_scale_hydro_climate(op, ::ISPEdition, rows::DataFrame, ::Nothing) = rows
+
+"""Return a copy of the `rows` from `edition`'s first sequence year onward, with each row's
+`financial_year_start`, taken from `date` when absent, and its `hydro_year`."""
+function _hydro_year_library(rows::DataFrame, edition::ISPEdition)
+    starts =
+        hasproperty(rows, :financial_year_start) ? rows.financial_year_start :
+        financial_year_start_year.(rows.date)
+    in_sequence = starts .>= _isp_reftrace(edition).first_financial_year
+    library = rows[in_sequence, :]
+    library.financial_year_start = starts[in_sequence]
     library.hydro_year = Union{Int,String}[
-        clock(String(group), Int(start)) for
-        (group, start) in zip(groups, library.financial_year_start)
+        _isp_hydro_clock_year(edition, start) for start in library.financial_year_start
     ]
     return library
 end
 
 # NOTE: a synthetic reference year repeats its sequence: 2024 ISP's RefYear4006 every 14 years
 # and 2026 ISP's RefYear5000 every 16. Copies of one hydrological year are not identical:
-# - 2024 ISP: Tasmanian monthly rates differ between copies by up to 20% (Tarraleah) and
-#   their annual totals by up to 2.3%; `MaxEnergyYear` copies differ by up to 4.1% (Hume Dam
-#   VIC).
+# - 2024 ISP: each copy holds the `Hydro Climate Factor` of its own years. Without it, the
+#   `MaxEnergyYear` copies are equal, except in Step Change (up to 0.1%), whose mainland
+#   factors the sheet rounds to 3 decimals. Tasmanian annual totals still differ by up to
+#   1.4%, and single months by more.
 # - 2026 ISP: Table 1 of the PLEXOS Model Instructions (p. 6) gives the 16 planning years
 #   2025-26 to 2040-41 one hydrological year each, and footnote 3 gives 2040-41 the 2019-20
 #   hydrology, which 2035-36 also uses. Copies of one hydrological year match by calendar
@@ -410,15 +440,16 @@ end
 #     over FY2026-27 to FY2050-51, and by up to 42% (annual totals up to 1.4%) across the full
 #     FY2019-20 to FY2057-58 file.
 #   - Snowy monthly February rates are 0.8% to 2.9% higher in 2040-41 than in 2035-36.
-# Each target year therefore reads the nearest copy.
-"""Return the financial years of `rows` whose `hydro_year` is `hydro_year`."""
-_hydro_copies(rows, hydro_year) =
-    sort!(unique(rows.financial_year_start[isequal.(rows.hydro_year, Ref(hydro_year))]))
-
-"""Return the financial year in `copies` nearest `target`, the earlier one on a tie."""
-function _nearest_hydro_copy(copies::AbstractVector{<:Integer}, target::Integer)
-    ordered = sort(copies)
-    return ordered[argmin(abs.(ordered .- target))]
+# Each target year therefore reads the same copy, the first one in the sequence.
+"""Return the rows of the first financial year in `rows` that holds `hydro_year`."""
+function _first_hydro_copy(rows, hydro_year)
+    copies = view(rows, isequal.(rows.hydro_year, hydro_year), :)
+    isempty(copies) && return copies
+    return view(
+        copies,
+        copies.financial_year_start .== minimum(copies.financial_year_start),
+        :,
+    )
 end
 
 """Append the rows of the financial year starting `source_year` onto the one starting `target_year`,
@@ -459,14 +490,17 @@ end
 
 """Build one window's inflow rows for a single hydrological year from `library`.
 
-Each financial year the window touches, and the one before it so a window opening in a
-source gap holds that year's last row, takes the copy of `hydro_year` nearest it. The rows
-are then scoped to the window and, with `net`, netted over the window alone."""
+Each financial year the window touches takes the first copy of `hydro_year`. The year before
+does too, so a window opening in a source gap keeps the prior year's last row. Each year is
+multiplied by its own `climate_scalars`, unless that is `nothing`. Then the rows are scoped to
+the window and, with `net`, netted over it alone."""
 function _reference_hydro_inflows(
+    edition::ISPEdition,
     library::DataFrame,
     problems::DataFrame,
     hydro_year;
     net::Bool,
+    climate_scalars,
 )
     result = _empty_hydro_inflows()
     (isempty(library) || isempty(problems)) && return result
@@ -477,25 +511,23 @@ function _reference_hydro_inflows(
     target_years = (financial_year_start_year(dstart)-1):financial_year_start_year(dend)
     for rows in groupby(library, [:inflow_group, :scenario]; sort = false)
         Int(first(rows.scenario)) in scenarios || continue
-        copies = _hydro_copies(rows, hydro_year)
-        isempty(copies) && throw(
+        source = _first_hydro_copy(rows, hydro_year)
+        isempty(source) && throw(
             ArgumentError(
                 "Hydro inflow group $(first(rows.inflow_group)) has no " *
                 "$(hydro_year) hydrological year in scenario $(first(rows.scenario)).",
             ),
         )
+        source_year = first(source.financial_year_start)
         series = _empty_hydro_inflows()
         for target_year in target_years
-            source_year = _nearest_hydro_copy(copies, target_year)
-            _shift_hydro_year!(
-                series,
-                view(rows, rows.financial_year_start .== source_year, :),
-                source_year,
-                target_year,
-            )
+            _shift_hydro_year!(series, source, source_year, target_year)
         end
         sort!(series, :date)
-        scoped = scope_hydro_inflows(series, problems)
+        scoped = scope_hydro_inflows(
+            _scale_hydro_climate(*, edition, series, climate_scalars),
+            problems,
+        )
         net && _hydro_net_negative_window!(scoped, dstart, window_end)
         append!(result, scoped)
     end
@@ -503,8 +535,15 @@ function _reference_hydro_inflows(
 end
 
 """Build one window's annual limits for a single hydrological year: each financial year the
-window touches takes the limit of the nearest financial year holding `hydro_year`."""
-function _reference_hydro_annual(annual::DataFrame, problems::DataFrame, hydro_year)
+window touches takes the limit of the first financial year holding `hydro_year`, multiplied by
+its climate scalar unless `climate_scalars` is `nothing`."""
+function _reference_hydro_annual(
+    edition::ISPEdition,
+    annual::DataFrame,
+    problems::DataFrame,
+    hydro_year;
+    climate_scalars,
+)
     result = _empty_hydro_annual_limits()
     (isempty(annual) || isempty(problems)) && return result
     scenarios = Set(Int.(problems.scenario))
@@ -512,16 +551,15 @@ function _reference_hydro_annual(annual::DataFrame, problems::DataFrame, hydro_y
     last_year = financial_year_start_year(maximum(DateTime.(problems.dend)))
     for rows in groupby(annual, [:scenario, :constraint]; sort = false)
         Int(first(rows.scenario)) in scenarios || continue
-        copies = _hydro_copies(rows, hydro_year)
-        isempty(copies) && throw(
+        source = _first_hydro_copy(rows, hydro_year)
+        isempty(source) && throw(
             ArgumentError(
                 "Hydro constraint $(first(rows.constraint)) has no " *
                 "$(hydro_year) hydrological year in scenario $(first(rows.scenario)).",
             ),
         )
+        limit = only(eachrow(source))
         for target_year = first_year:last_year
-            source_year = _nearest_hydro_copy(copies, target_year)
-            limit = only(eachrow(rows[rows.financial_year_start .== source_year, :]))
             push!(
                 result,
                 (
@@ -535,21 +573,57 @@ function _reference_hydro_annual(annual::DataFrame, problems::DataFrame, hydro_y
             )
         end
     end
-    return result
+    return _scale_hydro_climate(*, edition, result, climate_scalars)
 end
 
-"""Return the hydrological year `reference_year` reads in `edition`, requiring inputs loaded for it."""
 function _reference_hydro_year(
     hydro_inputs::NamedTuple,
-    edition::Integer,
+    edition::ISPEdition,
     reference_year::Integer,
 )
     get(hydro_inputs, :library, nothing) === nothing && throw(
         ArgumentError(
-            "$(edition) ISP hydro inputs were loaded without reference year $(reference_year).",
+            "$(_isp_year(edition)) ISP hydro inputs were loaded without reference year $(reference_year).",
         ),
     )
     return _isp_hydro_year_for_reference(edition, reference_year)
+end
+
+"""Window inflows of the `:gen` or `:ess` series: the released rolling sequence at `edition`'s
+synthetic reference year, otherwise the hydrological year paired with `reference_year`."""
+function _hydro_window_inflows(edition, problems, inputs, reference_year, series::Symbol)
+    reference_year == _isp_reftrace(edition).reference_year &&
+        return scope_hydro_inflows(getproperty(inputs, series), problems)
+    hydro_year = _reference_hydro_year(inputs, edition, reference_year)
+    return _reference_hydro_inflows(
+        edition,
+        getproperty(inputs.library, series),
+        problems,
+        hydro_year;
+        net = get(inputs, :net_negative_hydro_inflow, false),
+        inputs.climate_scalars,
+    )
+end
+
+function _generator_hydro_window(edition, problems, inputs, reference_year, snowy)
+    inflows = _hydro_window_inflows(edition, problems, inputs, reference_year, :gen)
+    annual =
+        reference_year == _isp_reftrace(edition).reference_year ?
+        scope_hydro_annual(inputs.annual, problems) :
+        _reference_hydro_annual(
+            edition,
+            inputs.library.annual,
+            problems,
+            _reference_hydro_year(inputs, edition, reference_year);
+            inputs.climate_scalars,
+        )
+    return build_generator_hydro_inflow_schedule(
+        problems,
+        inputs.assets,
+        inflows,
+        annual,
+        snowy,
+    )
 end
 
 function _hydro_snowy_representatives(assets::DataFrame)
@@ -699,7 +773,6 @@ function _hydro_append_snowy!(
     return nothing
 end
 
-"""Build the normalized Generator hydro inflow schedule without mutating a container."""
 function build_generator_hydro_inflow_schedule(
     problems::DataFrame,
     assets::DataFrame,
@@ -758,11 +831,9 @@ function _append_hydro_inflow!(
     return nothing
 end
 
-"""Append a normalized Generator hydro schedule and continue target IDs."""
 append_generator_hydro_inflow!(target::DataFrame, rows::DataFrame) =
     _append_hydro_inflow!(target, rows, :id_gen, "Generator hydro schedule")
 
-"""Build the normalized ESS Snowy inflow schedule without mutating a container."""
 function build_ess_hydro_inflow_schedule(
     problems::DataFrame,
     ess_mapping::DataFrame,
@@ -827,6 +898,39 @@ function build_ess_hydro_inflow_schedule(
     return _hydro_filter_problems(raw, problems, :id_ess)
 end
 
-"""Append a normalized ESS hydro schedule and continue target IDs."""
+_hydro_storage_energy_mwh(volume_ml, efficiency) = volume_ml * 1000 * efficiency / 3600
+
+"""Split each trace-fed ESS inflow group's equivalent MW across its units by `emax`."""
+function _build_ess_trace_hydro_inflow_schedule(
+    problems::DataFrame,
+    assets::DataFrame,
+    inflows::DataFrame,
+    label::AbstractString,
+)::DataFrame
+    id_ess = Int[]
+    scenario = Int[]
+    date = DateTime[]
+    value = Float64[]
+    for group in unique(String.(assets.inflow_group))
+        group_assets = assets[String.(assets.inflow_group) .== group, :]
+        total_emax = sum(Float64.(group_assets.emax))
+        total_emax > 0 || throw(
+            ArgumentError("$(label) ESS hydro inflow group $(group) has zero total emax"),
+        )
+        group_inflows = inflows[String.(inflows.inflow_group) .== group, :]
+        for inflow in eachrow(group_inflows)
+            for asset in eachrow(group_assets)
+                share = Float64(asset.emax) / total_emax
+                push!(id_ess, Int(asset.id_ess))
+                push!(scenario, Int(inflow.scenario))
+                push!(date, DateTime(inflow.date))
+                push!(value, Float64(inflow.equivalent_mw) * share)
+            end
+        end
+    end
+    raw = _hydro_schedule_dataframe(:id_ess, id_ess, scenario, date, value)
+    return _hydro_filter_problems(raw, problems, :id_ess)
+end
+
 append_ess_hydro_inflow!(target::DataFrame, rows::DataFrame) =
     _append_hydro_inflow!(target, rows, :id_ess, "ESS hydro schedule")

@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2024/reference/sources/inputs_and_assum
 
 ## What this is
 
-`H2 GPG_emissions reduction`.
+The `H2 GPG_emissions reduction` worksheet gives the emissions factors of `Kogan Gas` and `SA Hydrogen Turbine`, which burn a blend of natural gas and hydrogen.
+AEMO multiplies the emissions of these two generators in [`Emissions intensity`](emissions-intensity.md) by the factor (`H2 GPG_emissions reduction!B4`).
+AEMO assumes zero greenhouse gas emissions from burning hydrogen (`H2 GPG_emissions reduction!B6`), so a factor of 1 represents natural gas alone and 0 represents hydrogen alone.
+`Generator.co2` of both generators is for natural gas only, and [Operating cost](../../../tutorials/operating-cost.md#Other-generators,-years,-and-costs) shows how to apply the factor.
 
 
 ## How it is read
 
 ### Gas fired generation emissions reduction factor from hydrogen — Kogan Gas
 
-Table set ranges: title `H2 GPG_emissions reduction !B2:B2`; notes `H2 GPG_emissions reduction !B3:B7`; table `H2 GPG_emissions reduction !A8:AH11`.
+The table is in `H2 GPG_emissions reduction !A8:AH11`, its title is in `B2`, and its notes are in `B3:B7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -45,7 +48,7 @@ Gas fired generation emissions reduction factor from hydrogen — Kogan Gas: 3 r
 
 ### Gas fired generation emissions reduction factor from hydrogen — SA Hydrogen Turbine
 
-Table set ranges: title `H2 GPG_emissions reduction !B2:B2`; notes `H2 GPG_emissions reduction !B3:B7`; table `H2 GPG_emissions reduction !A15:AH18`.
+The table is in `H2 GPG_emissions reduction !A15:AH18`, its title is in `B2`, and its notes are in `B3:B7`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>

@@ -1,5 +1,3 @@
-"""Shared problem-window, financial-year, and schedule-time helpers."""
-
 const _NORMALIZED_HALF_HOUR_COLUMNS =
     Tuple(Symbol("hh", lpad(string(index), 2, '0')) for index = 1:48)
 const _EV_SOURCE_HALF_HOUR_COLUMNS = Tuple(
@@ -12,7 +10,7 @@ const _EV_SOURCE_HALF_HOUR_COLUMNS = Tuple(
 
 _next_schedule_id(target::AbstractDataFrame) = isempty(target) ? 1 : maximum(target.id) + 1
 
-function _ordered_event_rows(events::DataFrame, required, label::AbstractString)
+function _ordered_schedule_rows(events, required, label)
     _require_columns(events, required, label)
     any(ismissing, events.output_order) &&
         throw(ArgumentError("$label contains a missing output_order"))
@@ -20,7 +18,11 @@ function _ordered_event_rows(events::DataFrame, required, label::AbstractString)
         throw(ArgumentError("$label contains a missing asset_key"))
     any(ismissing, events.scenario) &&
         throw(ArgumentError("$label contains a missing scenario"))
-    ordered = sort(events, [:output_order, :scenario, :date])
+    return sort(events, [:output_order, :scenario, :date])
+end
+
+function _ordered_event_rows(events::DataFrame, required, label::AbstractString)
+    ordered = _ordered_schedule_rows(events, required, label)
     seen = Set{Tuple{String,Int,DateTime,Symbol}}()
     for row in eachrow(ordered)
         key = (
@@ -70,35 +72,33 @@ function _validate_unique_source_dates(trace::AbstractDataFrame, source_file)
     return nothing
 end
 
-function _append_problem_rows!(
-    rows::DataFrame,
+function _problem_rows(
     blocks,
     scenarios::AbstractVector{<:Integer},
     scenario_labels::AbstractDict{<:Integer,<:AbstractString},
     tstep::Integer,
     range_names::Bool = false,
 )::DataFrame
+    rows = schema_to_dataframe(MOD_PROBLEM)
     row_id = 1
     for (dstart, dend) in blocks
-        suffix = month(dstart) < 7 ? "H1" : "H2"
+        half = month(dstart) < 7 ? "H1" : "H2"
+        suffix = range_names ? schedule_tag(dstart, dend) : "$(year(dstart))_$(half)"
         for scenario in scenarios
             haskey(scenario_labels, scenario) || throw(
                 ArgumentError("No scenario label is registered for scenario $(scenario)."),
             )
             label = replace(String(scenario_labels[scenario]), " " => "_")
-            name = if range_names
-                start_str = Dates.format(dstart, "ddmmyyyy")
-                end_str = Dates.format(dend, "ddmmyyyy")
-                "$(label)_$(start_str)-$(end_str)"
-            else
-                "$(label)_$(year(dstart))_$(suffix)"
-            end
+            name = "$(label)_$(suffix)"
             push!(rows, [row_id, name, Int(scenario), 1.0, "UC", dstart, dend, Int(tstep)])
             row_id += 1
         end
     end
     return rows
 end
+
+_problem_year_bounds(year, tstep) =
+    (DateTime(year, 1, 1), DateTime(year, 12, 31, 23, 60 - tstep))
 
 """Build the two calendar-year problem blocks in caller scenario order."""
 function build_problem_rows_year(
@@ -108,24 +108,9 @@ function build_problem_rows_year(
     tstep::Integer = 30,
 )::DataFrame
     tstep = _validate_problem_tstep(tstep)
-    day_end_minute = 60 - tstep
-    blocks = (
-        (
-            DateTime(Int(year), 1, 1, 0, 0, 0),
-            DateTime(Int(year), 6, 30, 23, day_end_minute, 0),
-        ),
-        (
-            DateTime(Int(year), 7, 1, 0, 0, 0),
-            DateTime(Int(year), 12, 31, 23, day_end_minute, 0),
-        ),
-    )
-    return _append_problem_rows!(
-        schema_to_dataframe(MOD_PROBLEM),
-        blocks,
-        scenarios,
-        scenario_labels,
-        tstep,
-    )
+    dstart, dend = _problem_year_bounds(Int(year), tstep)
+    blocks = _split_financial_year_blocks(dstart, dend, tstep)
+    return _problem_rows(blocks, scenarios, scenario_labels, tstep)
 end
 
 """Build problem blocks split at every financial-year boundary in the range."""
@@ -136,16 +121,8 @@ function build_problem_rows_range(
     scenario_labels::AbstractDict{<:Integer,<:AbstractString};
     tstep::Integer = 30,
 )::DataFrame
-    tstep = _validate_problem_tstep(tstep)
     blocks = _split_financial_year_blocks(dstart, dend, tstep)
-    return _append_problem_rows!(
-        schema_to_dataframe(MOD_PROBLEM),
-        blocks,
-        scenarios,
-        scenario_labels,
-        tstep,
-        true,
-    )
+    return _problem_rows(blocks, scenarios, scenario_labels, tstep, true)
 end
 
 """Return the financial-year start year containing `date`."""
@@ -155,7 +132,6 @@ end
 
 const _FINANCIAL_YEAR_LABEL = r"^(\d{4})-(\d{2})\z"
 
-"""Return July-to-July boundaries for a consecutive `YYYY-YY` label."""
 function financial_year_bounds(label::AbstractString)
     match_result = match(_FINANCIAL_YEAR_LABEL, label)
     match_result === nothing && throw(
@@ -187,7 +163,6 @@ function schedule_tag(dstart::DateTime, dend::DateTime)::String
     return "$(Dates.format(dstart, "ddmmyyyy"))-$(Dates.format(dend, "ddmmyyyy"))"
 end
 
-"""Average adjacent pairs from an even-length half-hour vector."""
 function pair_halfhours_to_hourly(values::AbstractVector)::Vector
     iseven(length(values)) || throw(
         ArgumentError(
@@ -261,7 +236,6 @@ function _split_financial_year_blocks(dstart::DateTime, dend::DateTime, tstep::I
     return blocks
 end
 
-"""Return inclusive interval-start timestamps from `dstart` through `dend` at `tstep` minutes."""
 function problem_interval_dates(
     dstart::DateTime,
     dend::DateTime,
@@ -273,7 +247,6 @@ function problem_interval_dates(
     return collect(dstart:Minute(interval):dend)
 end
 
-"""Clip `dstart`-`dend` to `schedule_bounds`, `(first instant, end instant exclusive)`."""
 function _clip_to_schedule(
     dstart::DateTime,
     dend::DateTime,
@@ -323,46 +296,41 @@ function resolve_isp_windows(;
     end
 
     windows = NamedTuple[]
+    function add_window(key, dstart, dend)
+        blocks = _split_financial_year_blocks(dstart, dend, step_minutes)
+        problem = _problem_rows(
+            blocks,
+            scenario_ids,
+            labels,
+            step_minutes,
+            key isa AbstractString,
+        )
+        push!(
+            windows,
+            (;
+                key,
+                tag = key isa Integer ? schedule_tag(key) : key,
+                dstart,
+                dend,
+                tstep = step_minutes,
+                problem,
+                calendar_years = collect(year(dstart):year(dend)),
+                financial_year_starts = [
+                    financial_year_start_year(first(block)) for block in blocks
+                ],
+            ),
+        )
+    end
     if years !== nothing
         years isa AbstractVector ||
             throw(ArgumentError("years must be a vector of integer years."))
         isempty(years) && throw(ArgumentError("years must not be empty."))
         all(value -> value isa Integer, years) ||
             throw(ArgumentError("years must contain only integer years."))
-        seen_years = Set{Int}()
-        for requested_year in years
-            target_year = Int(requested_year)
-            target_year in seen_years && continue
-            push!(seen_years, target_year)
-
-            dstart, dend = _clip_to_schedule(
-                DateTime(target_year, 1, 1),
-                DateTime(target_year, 12, 31, 23, 60 - step_minutes),
-                schedule_bounds,
-                step_minutes,
-            )
-            blocks = _split_financial_year_blocks(dstart, dend, step_minutes)
-            push!(
-                windows,
-                (
-                    key = target_year,
-                    tag = schedule_tag(target_year),
-                    dstart = dstart,
-                    dend = dend,
-                    tstep = step_minutes,
-                    problem = _append_problem_rows!(
-                        schema_to_dataframe(MOD_PROBLEM),
-                        blocks,
-                        scenario_ids,
-                        labels,
-                        step_minutes,
-                    ),
-                    calendar_years = [target_year],
-                    financial_year_starts = Int[
-                        financial_year_start_year(first(block)) for block in blocks
-                    ],
-                ),
-            )
+        for target_year in unique(Int.(years))
+            dstart, dend = _problem_year_bounds(target_year, step_minutes)
+            dstart, dend = _clip_to_schedule(dstart, dend, schedule_bounds, step_minutes)
+            add_window(target_year, dstart, dend)
         end
     else
         drange isa AbstractVector ||
@@ -391,35 +359,12 @@ function resolve_isp_windows(;
                 )
             end
             seen_tags[tag] = endpoints
-
-            blocks = _split_financial_year_blocks(dstart, dend, step_minutes)
-            push!(
-                windows,
-                (
-                    key = tag,
-                    tag = tag,
-                    dstart = dstart,
-                    dend = dend,
-                    tstep = step_minutes,
-                    problem = build_problem_rows_range(
-                        dstart,
-                        dend,
-                        scenario_ids,
-                        labels;
-                        tstep = step_minutes,
-                    ),
-                    calendar_years = collect(year(dstart):year(dend)),
-                    financial_year_starts = Int[
-                        financial_year_start_year(first(block)) for block in blocks
-                    ],
-                ),
-            )
+            add_window(tag, dstart, dend)
         end
     end
     return windows
 end
 
-"""Shift a date by calendar years and return `nothing` when 29 February has no target date."""
 function _shift_reference_date(date::TimeType, offset::Year)
     if month(date) == 2 && day(date) == 29 && !isleapyear(year(date) + Dates.value(offset))
         return nothing

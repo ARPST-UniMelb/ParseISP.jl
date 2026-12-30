@@ -1,11 +1,6 @@
-"""Edition-independent reading of AEMO ISP Timeslice traces."""
-
-"""ISP Timeslice NEM-region state labels, mapped to the `:peak`/`:summer`/`:winter`
-step states used by baseline Line capacity states."""
 const _TIMESLICE_STATE_LABELS =
     Dict("Hot Day" => :peak, "Typical Summer" => :summer, "Winter" => :winter)
 
-"""NEM regions of both editions' ISP Timeslice traces."""
 const _TIMESLICE_REGIONS = Set(["NSW", "QLD", "SA", "TAS", "VIC"])
 
 # Every NEM region is already `:winter` on the first date of both the 2024
@@ -80,13 +75,13 @@ function timeslice_region_transitions(timeslice::AbstractDataFrame)
 end
 
 """First calendar year of the released financial-year template for `reference_year`."""
-function _isp_timeslice_source_year(edition::Integer, reference_year::Integer)
-    clock = _isp_reftrace(Val(edition))
+function _isp_timeslice_source_year(edition::ISPEdition, reference_year::Integer)
+    clock = _isp_reftrace(edition)
     # The ordinary 2015 slot follows the extra slot paired with dry-year hydrology.
     slot = findlast(row -> row.reference == reference_year, clock.sequence)
     slot === nothing && throw(
         ArgumentError(
-            "ISP $edition has no Timeslice calendar for reftrace $reference_year.",
+            "ISP $(_isp_year(edition)) has no Timeslice calendar for reftrace $reference_year.",
         ),
     )
     return clock.cycle_start + slot - 1
@@ -94,18 +89,18 @@ end
 
 function _isp_timeslice(
     released::DataFrame,
-    edition::Integer,
+    edition::ISPEdition,
     reference_year::Integer,
     target_years,
 )
-    reference_year == _isp_reftrace(Val(edition)).reference_year && return released
+    reference_year == _isp_reftrace(edition).reference_year && return released
     source_year = _isp_timeslice_source_year(edition, reference_year)
     calendar_start, calendar_end = extrema(released.date)
     if calendar_start > DateTime(source_year, 7, 1) ||
        calendar_end < DateTime(source_year + 1, 7, 1)
         throw(
             ArgumentError(
-                "ISP $edition Timeslice trace does not cover the template starting 1 July $source_year.",
+                "ISP $(_isp_year(edition)) Timeslice trace does not cover the template starting 1 July $source_year.",
             ),
         )
     end
@@ -121,15 +116,16 @@ function _prepare_isp_timeslice_schedules(
     network,
     regions,
 )
-    released =
-        normalize_timeslice_trace(read_timeslice_trace(root, edition, request.timeslice))
+    released = normalize_timeslice_trace(
+        read_timeslice_trace(root, _isp_year(edition), request.timeslice),
+    )
     calendar_start, calendar_end = extrema(released.date)
     schedule_start = min(calendar_start, minimum(window.dstart for window in windows))
     schedule_end = max(calendar_end, maximum(window.dend for window in windows))
     target_years =
         financial_year_start_year(schedule_start):financial_year_start_year(schedule_end)
     boundaries = [DateTime(y, 7, 1) for y = year(schedule_start):year(schedule_end)]
-    needs_seasonal = any(in(_isp_timeslice_tables(Val(edition))), request.effective_tables)
+    needs_seasonal = any(in(_isp_timeslice_tables(edition)), request.effective_tables)
     function seasonal_inputs(reference_year)
         calendar =
             needs_seasonal && request.timeslice === nothing ?

@@ -84,7 +84,7 @@ const ISP24_GENERATOR_RETIREMENTS_SOURCE = _isp2024_generator_source(
     cell_range = "B9:D460",
     title_range = "B5:B5",
     note_ranges = ["B3:B4", "B6:B7", "B461:B461"],
-    description = "Retirement, Expected closure years (calendar year; generator units used in ISP 2024 modelling)",
+    description = "Retirement, Expected closure years (calendar year; generator units used in 2024 ISP modelling)",
 )
 const ISP24_EXISTING_GENERATOR_RELIABILITY_SOURCE = _isp2024_generator_source(
     id = :existing_generator_reliability,

@@ -2,6 +2,19 @@ using DataFrames
 using Dates
 using Test
 
+_ess_retirement_events(root, ess, capacity, scenarios) =
+    ParseISP._isp2026_ess_retirement_events(
+        ParseISP._isp2026_ess_retirement_records(root, ess, capacity, scenarios),
+        ess,
+        capacity,
+    )
+_ess_capability_events(root, ess, capacity, scenarios) =
+    ParseISP._isp2026_ess_capability_events(
+        ParseISP._isp2026_ess_retirement_records(root, ess, capacity, scenarios),
+        ess,
+        capacity,
+    )
+
 function _ess_2026_fixture()
     battery = DataFrame(
         :source_row => [6, 7],
@@ -183,8 +196,8 @@ end
         Symbol("Maximum capacity (MW)") => [41.0, 41.0, 82.5, 82.5],
         Symbol("Storage capacity (MWh)") => [240.0, 240.0, 4600.0, 4600.0],
     )
-    bus_rows = ParseISP._isp2026_static_bus_rows()
-    bus_ids = ParseISP.bus_output_ids(bus_rows, ParseISP.StaticIDRegistry(2026))
+    bus_rows = ParseISP._build_isp2026_bus_rows()
+    bus_ids = ParseISP.bus_output_ids(bus_rows, ParseISP.StaticIDRegistry(ISP26()))
     ess_rows(core; status = "Existing") = ParseISP.normalize_isp2026_storage_rows(
         inventory,
         ParseISP.normalize_isp2026_ess_sources(
@@ -259,10 +272,10 @@ end
     )
     mktempdir() do root
         _write_ess_units_model(
-            ParseISP._isp_model_path(root, 2026, 2),
+            ParseISP._isp_model_path(root, ISP26(), 2),
             [(name, name == "SHGEN01" ? 2 : 7, rows) for (name, rows) in zip(names, units)],
         )
-        retirements = ParseISP.build_isp2026_ess_retirement_events(root, ess, capacity, [2])
+        retirements = _ess_retirement_events(root, ess, capacity, [2])
         @test Dict(row.asset_key => row.date for row in eachrow(retirements)) == Dict(
             "Liddell BESS" => DateTime(2046, 7, 1),
             "Great Western Battery" => DateTime(2053, 7, 1),
@@ -273,11 +286,18 @@ end
             ParseISP.build_isp2026_ess_commissioning_events(inventory, capacity, [2]),
             retirements,
         )
+        prepared = (
+            ts = (; ess),
+            histories = (ess_events = events,),
+            edition_inputs = (
+                ess_capability_events = ParseISP._empty_ess_trajectory_rows(),
+            ),
+        )
         tv = ParseISP.ParseISPtimeVarying()
-        ParseISP._isp2026_populate_ess_lifecycle_schedules!(
+        ParseISP._populate_isp_ess_lifecycle!(
+            ISP26(),
             tv,
-            ess,
-            events,
+            prepared,
             (dstart = DateTime(2069, 7, 1), dend = DateTime(2069, 12, 31)),
         )
         for table in (tv.ess_n, tv.ess_pmax, tv.ess_lmax, tv.ess_emax)
@@ -288,7 +308,7 @@ end
         # A resolved window may start mid-year and span a calendar-year boundary.
         tv = ParseISP.ParseISPtimeVarying()
         window = (dstart = DateTime(2045, 7, 1), dend = DateTime(2046, 12, 31, 23))
-        ParseISP._isp2026_populate_ess_lifecycle_schedules!(tv, ess, events, window)
+        ParseISP._populate_isp_ess_lifecycle!(ISP26(), tv, prepared, window)
         ts = ParseISP.ParseISPtimeStatic()
         ts.ess = ess
         ParseISP._materialize_lifecycle_capabilities!(ts, tv)
@@ -301,26 +321,16 @@ end
 
         # A retirement before commissioning must fail rather than leave the asset unbuilt.
         capacity[1, Symbol("Commissioning date")] = Date(2047, 1, 1)
-        @test_throws ArgumentError ParseISP.build_isp2026_ess_retirement_events(
-            root,
-            ess,
-            capacity,
-            [2],
-        )
+        @test_throws ArgumentError _ess_retirement_events(root, ess, capacity, [2])
 
         # A unit that returns after retirement must fail rather than keep the retirement date.
         capacity[1, Symbol("Commissioning date")] = Date(2026, 2, 20)
         units[1] = [(1, "2026-02-20"), (0, "2046-07-01"), (1, "2047-07-01")]
         _write_ess_units_model(
-            ParseISP._isp_model_path(root, 2026, 2),
+            ParseISP._isp_model_path(root, ISP26(), 2),
             [(name, name == "SHGEN01" ? 2 : 7, rows) for (name, rows) in zip(names, units)],
         )
-        @test_throws ArgumentError ParseISP.build_isp2026_ess_retirement_events(
-            root,
-            ess,
-            capacity,
-            [2],
-        )
+        @test_throws ArgumentError _ess_retirement_events(root, ess, capacity, [2])
     end
 end
 
@@ -409,8 +419,8 @@ end
     # `Existing Gen Data Summary` inventory only.
     fixture = _ess_2026_fixture()
     reliability = _ess_2026_reliability_fixture()
-    bus_rows = ParseISP._isp2026_static_bus_rows()
-    bus_ids = ParseISP.bus_output_ids(bus_rows, ParseISP.StaticIDRegistry(2026))
+    bus_rows = ParseISP._build_isp2026_bus_rows()
+    bus_ids = ParseISP.bus_output_ids(bus_rows, ParseISP.StaticIDRegistry(ISP26()))
 
     inventory = DataFrames.DataFrame(
         Symbol("IASR ID") => ["Snowy 2.0", "BOTN - Cethana - 20h"],
@@ -450,8 +460,8 @@ end
 
 @testset "2026 ISP named ESS identity comes from the canonical catalogue" begin
     fixture = _ess_2026_fixture()
-    bus_rows = ParseISP._isp2026_static_bus_rows()
-    bus_ids = ParseISP.bus_output_ids(bus_rows, ParseISP.StaticIDRegistry(2026))
+    bus_rows = ParseISP._build_isp2026_bus_rows()
+    bus_ids = ParseISP.bus_output_ids(bus_rows, ParseISP.StaticIDRegistry(ISP26()))
     inventory = DataFrame(
         Symbol("IASR ID") => ["FUTURE_ESS"],
         Symbol("Power Station") => ["Summary Battery"],
@@ -577,7 +587,7 @@ end
         Symbol("Commissioning date") => fill(missing, 4),
     )
     write_model(root, retired_members) = _write_ess_units_model(
-        ParseISP._isp_model_path(root, 2026, 2),
+        ParseISP._isp_model_path(root, ISP26(), 2),
         [
             (
                 name,
@@ -590,11 +600,11 @@ end
 
     mktempdir() do root
         write_model(root, retirement_dates)
-        retirement = ParseISP.build_isp2026_ess_retirement_events(root, ess, capacity, [2])
+        retirement = _ess_retirement_events(root, ess, capacity, [2])
         @test retirement.asset_key == ["Shoalhaven"]
         @test retirement.date == [DateTime(2043, 7, 1)]
 
-        capability = ParseISP.build_isp2026_ess_capability_events(root, ess, capacity, [2])
+        capability = _ess_capability_events(root, ess, capacity, [2])
         @test capability.pmax == [206.0, 165.0, 82.5, 0.0]
         @test capability.emax == [6422.0, 6422.0, 6422.0, 0.0]
     end
@@ -607,8 +617,8 @@ end
                 "SHGEN02" => retirement_dates["SHGEN02"],
             ),
         )
-        retirement = ParseISP.build_isp2026_ess_retirement_events(root, ess, capacity, [2])
-        capability = ParseISP.build_isp2026_ess_capability_events(root, ess, capacity, [2])
+        retirement = _ess_retirement_events(root, ess, capacity, [2])
+        capability = _ess_capability_events(root, ess, capacity, [2])
         @test isempty(retirement)
         @test capability.pmax == [206.0, 165.0]
         @test capability.emax == [6422.0, 6422.0]
@@ -635,13 +645,13 @@ end
     )
     mktempdir() do root
         _write_ess_units_model(
-            ParseISP._isp_model_path(root, 2026, 2),
+            ParseISP._isp_model_path(root, ISP26(), 2),
             [
                 (members[1], 2, [(1, "1970-01-01"), (0, "2060-07-01")]),
                 (members[2], 2, [(1, "1970-01-01")]),
             ],
         )
-        capability = ParseISP.build_isp2026_ess_capability_events(root, ess, capacity, [2])
+        capability = _ess_capability_events(root, ess, capacity, [2])
         @test capability.pmax == [125.0]
         @test capability.lmax == [162.5]
     end

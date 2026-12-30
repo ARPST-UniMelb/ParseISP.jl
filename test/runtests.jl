@@ -76,7 +76,7 @@ test_files = (
     "test_line_2026.jl",
     "test_plexos_line_dating.jl",
     "test_line_2024.jl",
-    "test_demand_output_2024.jl",
+    "test_demand_voll.jl",
     "test_demand_output_2026.jl",
     "test_der_output_2026.jl",
     "test_evvpp_2026.jl",

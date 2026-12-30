@@ -18,7 +18,7 @@
 # The ODP work is the starting point, not a problem to solve again.
 # The 2026 ESS sequential proof resolves installed family/duration capability; the REZ proof defines its proposed rows as spatial slices of those solved parents.
 # The 2024 ESS/thermal and 2026 thermal unitisation investigations underpin the other adopted ODP paths.
-# Current `ParseISP-2024core.jl` and `ParseISP-2026core.jl` materialise those results, including the adopted conventions, through the shared storage trajectory writer.
+# Current `ParseISP-2024core.jl`, `ParseISP-2026core-static.jl`, and `ParseISP-2026core.jl` materialise those results, including the adopted conventions, through the shared storage trajectory writer.
 #
 # This continuation reads existing `ESS.csv`, `Bus.csv`, and dated ESS schedules as fixed inputs.
 # It asks which realised output rows already identify a REZ, which identify only a bus, and which spatial splits remain to be determined.

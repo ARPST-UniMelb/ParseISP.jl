@@ -3,7 +3,9 @@
 #
 # ## What this is
 #
-# `Hydrogen demand - Domestic`. Projections of domestic hydrogen demand.
+# The `Hydrogen demand - Domestic` worksheet gives the projected additional domestic hydrogen consumption.
+# The values leave out existing consumption (`Hydrogen demand - Domestic!B4`) and the hydrogen for green commodities.
+# AEMO assumes that electrolysers in REZs make all of this hydrogen (`Hydrogen demand - Domestic!B5`), so its electricity in TWh is the consumption in Mt multiplied by the rate in kWh/kg of [Other hydrogen assumptions](other-hydrogen-assumptions.md).
 
 working_directory = get(ENV, "ParseISP_DOCS_REPO_ROOT", pwd()) #hide
 download_root = joinpath(working_directory, "data", "ISP26", "pisp-downloads") #hide
@@ -18,9 +20,9 @@ ensure_workbook!(workbook_path) #hide
 
 # ## How it is read
 
-# ### Total additional REZ-based electrolytic domestic hydrogen consumption, excluding Green commodities (Mt of H2/annum) by NEM ISP subregion, region and scenario for financial years 2025-26 to 2054-55
+# ### Total additional REZ-based electrolytic domestic hydrogen consumption, excluding Green commodities (Mt of H2/annum)
 #
-# Table set ranges: title `Hydrogen demand - Domestic!B2:AH2`; notes `Hydrogen demand - Domestic!B3:AH6`; table `Hydrogen demand - Domestic!B8:AH53`.
+# The table is in `Hydrogen demand - Domestic!B8:AH53`, its title is in `B2:AH2`, and its notes are in `B3:AH6`.
 
 
 hydrogen_demand_domestic_domestic_hydrogen_demand = parse_table_set(
@@ -33,6 +35,11 @@ hydrogen_demand_domestic_domestic_hydrogen_demand = parse_table_set(
 show_table(hydrogen_demand_domestic_domestic_hydrogen_demand)
 
 
+# ## How ParseISP uses it
+#
+# ParseISP converts this hydrogen to electricity and writes it to `Electrolyser_energy_sched`, in MWh for each month ([Electrolysers and arc furnaces](../../../../../editions/output-data-model.md#Electrolysers-and-arc-furnaces)).
+# Each month gets a share in proportion to its number of days.
+#
 # ## Where to go next
 #
 # - [Inputs and assumptions workbook overview](overview.md)

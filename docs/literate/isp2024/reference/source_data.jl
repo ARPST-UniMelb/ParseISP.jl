@@ -1,10 +1,7 @@
 #src # NOTE: Purpose: Identify the source files, selections, keys, and units used by this edition.
 # # 2024 ISP: Source data
 #
-# 2024 ISP source material is organised across the inputs and assumptions workbook, the electric-vehicle workbook, generation and storage outlooks,
-# scenario models, and trace collections.
-# The 2024 parser also reads unit minimum up times from the 2019 inputs and assumptions workbook.
-# This reference lists the files, selections, keys, fields, and units used to describe those sources.
+# This page lists the files that ParseISP can read for the 2024 ISP, and the worksheet and cell range of each table in the workbooks.
 
 using DataFrames
 using ParseISP
@@ -32,7 +29,7 @@ function source_group(row)
 end
 
 function source_selection(row)
-    row.source_format == "csv" && return row.workbook_or_pattern
+    row.source_format == "csv" && return ""
     selection =
         isempty(row.cell_range) ? row.worksheet : "$(row.worksheet)!$(row.cell_range)"
     return selection
@@ -85,18 +82,23 @@ nothing #hide
 
 # ## How to read the tables
 #
-# The 2024 PLEXOS Model Instructions describe the scenario models and the demand, hydro, load-subtracter, solar, timeslice, and wind traces supplied with the release
-# ([p. 5](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=5) and [p. 7](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=7)).
-# The tables below identify the file or pattern, the selected worksheet or folder, and the keys, fields, and units recorded for each source.
-# A source without declared fields is shown with its description.
+# The first column is the ID of each table in ParseISP, written as words, and [2024 ISP: Reading inputs workbook tables](../tutorials/reading-workbook-tables.md) shows how to read a table of the inputs workbook by its ID.
+# The last column gives the column names and units, or a short description.
+# The lists also contain tables that a build does not use, such as the change log of the inputs workbook.
 
 # ## Inputs and assumptions workbook
 #
-# The workbook covers generation, storage, reliability, retirement, network,
-# renewable energy zones, hydro, demand-side participation, and supporting mappings.
-# See the [workbook overview](sources/inputs_and_assumptions/overview.md) for every worksheet in workbook order.
+# The [workbook overview](sources/inputs_and_assumptions/overview.md) lists every worksheet, with a page for each one.
+# Some minimum up times come from AEMO's 2019 inputs and assumptions workbook ([Existing and planned projects](../../../editions/isp2024-preprocessing.md#Existing-and-planned-projects)).
+# The table also lists the optional build-out workbook ([Build-out defaults](buildout-defaults.md)).
+# ParseISP also prepares Parquet files in `Auxiliary` from the Core outlook ([Files that ParseISP prepares](../../shared/source-material/coverage-and-ownership.md#Files-that-ParseISP-prepares)).
 
-inputs_rows = filter(row -> row.group == "Inputs and assumptions workbook", source_rows)
+inputs_rows = filter(
+    row ->
+        row.group == "Inputs and assumptions workbook" &&
+        !startswith(row.path, "Auxiliary/"),
+    source_rows,
+)
 reader_table(inputs_rows)
 #-
 
@@ -110,7 +112,9 @@ reader_table(vehicle_rows)
 
 # ## Generation and storage outlook
 #
-# Core outlook workbooks provide generation capacity, storage power, storage energy, and renewable-energy-zone capacity tables.
+# AEMO publishes one Core workbook for each scenario, and separate workbooks for its sensitivities.
+# Each workbook gives the capacity of generators and storage in several candidate development paths (CDPs), and a build uses only the rows of the optimal development path, `CDP14`, from the Core workbooks ([2024 ISP Cost-Benefit Analysis, p. 124](../../../../../data/ISP24/pisp-reports/a6-cost-benefit-analysis.pdf#page=124)).
+# [Generation and storage outlook](../../shared/source-material/generation-and-storage-outlook.md) explains the tables.
 
 outlook_rows = filter(row -> row.group == "Generation and storage outlook", source_rows)
 reader_table(outlook_rows)
@@ -118,10 +122,11 @@ reader_table(outlook_rows)
 
 # ## Model and trace files
 #
-# Scenario models and trace collections provide demand, hydro, load-subtractor, solar, timeslice, and wind time series ([2024 ISP PLEXOS Model Instructions, p. 7](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=7)).
-# Each demand folder holds `*_OPSO_MODELLING_PVLITE.csv`, modelling demand before the embedded-PV reduction, and `*_PV_TOT.csv`, rooftop PV plus PVNSG.
-# Demand filenames carry `POE10` or `POE50`.
-# The traces cover reference years 2011 to 2023 and the rolling composite `RefYear4006`, which repeats a sequence of 14 historical weather years ([p. 5](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=5)).
+# AEMO publishes a PLEXOS model and its traces for each scenario ([2024 ISP PLEXOS Model Instructions, p. 7](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=7)), and the traces of the historical reference years in separate archives.
+# Each `demand_<subregion>_<scenario>` folder contains the demand traces of one subregion and scenario, for POE10 and POE50.
+# ParseISP reads two kinds of file from each folder: `*_OPSO_MODELLING_PVLITE.csv` is demand before rooftop PV and small non-scheduled PV (PVNSG) are subtracted, and `*_PV_TOT.csv` is the combined generation of both.
+# The traces cover reference years 2011 to 2023 and the rolling `RefYear4006`, which repeats a sequence of 14 historical weather years ([p. 5](../../../../../data/ISP24/pisp-reports/2024-isp-plexos-model-instructions.pdf#page=5)).
+# [Trace coverage](../../../editions/trace-coverage.md) describes the content and the time step of each kind of trace.
 
 trace_rows = filter(row -> row.group == "Model and trace files", source_rows)
 reader_table(trace_rows)
@@ -129,8 +134,8 @@ reader_table(trace_rows)
 
 # ## Reports
 #
-# ParseISP downloads these reports, in this order, with `ParseISP.download_ISP24_reports`.
-# Each row links the downloaded PDF and the AEMO publication.
+# `ParseISP.download_reports(ISP24())` downloads these reports.
+# Each row has a link to the downloaded PDF and a link to AEMO's publication.
 
 report_rows = [
     Any[

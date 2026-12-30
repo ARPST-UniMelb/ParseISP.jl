@@ -904,7 +904,7 @@ display(tailem_links[["scenario", "asset", "counterpart", "counterpart_class"]])
 #
 # Start with physical REZ metadata; keep the scheduler's accounting inputs fixed.
 #
-# 1. Carry separate physical membership through `src/parsers/ParseISP-2024traces.jl` and `src/parsers/ParseISP-2026vre.jl`. Preserve the processor's existing `rez`, `trace_key`, and dated capacity inputs.
+# 1. Carry separate physical membership through `src/parsers/ParseISP-2024vre.jl` and `src/parsers/ParseISP-2026vre.jl`. Preserve the processor's existing `rez`, `trace_key`, and dated capacity inputs.
 # 2. In `src/parsers/ParseISP-output-generator.jl`, retain existing-stock scaling, REZ clipping, and average-profile weights. Keep unsupported finer locations as explicit bus components.
 # 3. Define stable station, REZ-expansion, and bus-component keys through the existing Generator schema and `src/parsers/ParseISP-static-id-registry.jl` before enabling finer rows.
 # 4. Extend `test/test_native_halfhour_vre.jl` and `test/test_static_id_registry.jl`. Require the all-year coefficient check to remain unchanged, then compare both editions' built outputs for the intended schema differences.

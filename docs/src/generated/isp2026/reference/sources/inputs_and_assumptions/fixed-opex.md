@@ -6,14 +6,17 @@ EditURL = "../../../../../../literate/isp2026/reference/sources/inputs_and_assum
 
 ## What this is
 
-`Fixed OPEX`. Fixed operating cost regardless of output for each generator or generator class.
+The `Fixed OPEX` worksheet gives the operating and maintenance cost that a generator or storage unit has each year regardless of its output, in \$/kW per year and real 2025 dollars.
+The costs of existing and planned units already include a [locational cost factor](locational-cost-factors.md) (`Fixed OPEX!B738`), and the base values of new technologies do not.
+AEMO's capacity outlook model used the cost of another battery duration for several committed and anticipated batteries, and this worksheet gives the corrected costs (`Fixed OPEX!B739`).
+For batteries, the cost includes extended warranties for a 20-year battery life (`Fixed OPEX!G32`).
 
 
 ## How it is read
 
 ### Existing generator fixed OPEX
 
-Table set ranges: title `Fixed OPEX!B5:E5`; notes `Fixed OPEX!B734:E739`; table `Fixed OPEX!B6:E733`.
+The table is in `Fixed OPEX!B6:E733`, its title is in `B5:E5`, and its notes are in `B734:E739`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -52,7 +55,7 @@ Existing generator fixed OPEX: 726 rows × 4 columns [Fixed OPEX!B6:E733] (showi
 
 ### New entrant fixed OPEX
 
-Table set ranges: title `Fixed OPEX!G5:I5`; notes `Fixed OPEX!G29:I32`; table `Fixed OPEX!G6:I28`.
+The table is in `Fixed OPEX!G6:I28`, its title is in `G5:I5`, and its notes are in `G29:I32`.
 
 ```@raw html
 <details class="source-code"><summary>Show source code</summary>
@@ -88,6 +91,11 @@ New entrant fixed OPEX: 21 rows × 3 columns [Fixed OPEX!G6:I28] (showing first 
 | Battery storage (2hrs storage) | 13.5434 | \$ |
 | Battery storage (4hrs storage) | 21.588 | \$ |
 
+
+## How ParseISP uses it
+
+ParseISP writes the costs of thermal and hydro generators to `Generator.cfom`, in \$/MW per year.
+For new thermal units, ParseISP multiplies the base value by the factor of the technology in their cost zone ([Locational Cost Factors](locational-cost-factors.md#How-ParseISP-uses-it)).
 
 ## Where to go next
 
