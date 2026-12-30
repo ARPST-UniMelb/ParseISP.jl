@@ -35,13 +35,14 @@ It builds a starter 2026 ISP dataset for the 2030 planning year in the Step Chan
 using ParseISP
 
 build_datasets(ISP26();
-    downloadpath         = joinpath("data", "ISP26", "pisp-downloads"),
-    output_root          = joinpath("data", "ISP26", "pisp-datasets"),
-    scenarios            = [2],
-    reftrace             = [2017],
-    poe                  = [10],
-    years                = [2030],
-    remove_trace_formats = [:zip, :csv],
+    downloadpath                = joinpath("data", "ISP26", "pisp-downloads"),
+    output_root                 = joinpath("data", "ISP26", "pisp-datasets"),
+    scenarios                   = [2],
+    reftrace                    = [2017],
+    poe                         = [10],
+    years                       = [2030],
+    climate_factor_hydro_inflow = true,
+    remove_trace_formats        = [:zip, :csv],
 )
 ```
 
